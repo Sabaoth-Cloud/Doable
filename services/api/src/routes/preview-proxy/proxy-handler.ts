@@ -428,7 +428,8 @@ function renderInstallingDepHTML(pkg: string): string {
  * See BUG-2026-07-15-lovable-ai-chat.
  */
 export async function handleLovableChatBridge(
-  c: Parameters<Parameters<typeof previewRoutes.all>[1]>[0],
+  // Plain Hono Context: inferring it from `previewRoutes.all`'s overloads resolved to `never`.
+  c: import("hono").Context,
   projectId: string,
 ): Promise<Response> {
   const [row] = await sql<{ workspace_id: string }[]>`
