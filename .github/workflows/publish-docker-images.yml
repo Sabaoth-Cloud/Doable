@@ -1,3 +1,28 @@
+# ==============================================================================
+# Publish Doable Docker images to GitHub Container Registry (ghcr.io)
+# ==============================================================================
+# Triggers and what gets built:
+#   - push to `main`          → only the images whose code changed (path filter),
+#                               tagged :sha-<7-char sha> and :main   (dev environment)
+#   - push of tag `v1.2.3`    → all four images, tagged :v1.2.3 and :latest
+#                               (integration environment)
+#   - manual workflow_dispatch → the images typed in the "targets" input,
+#                               tagged :sha-<7-char sha>             (one-off rebuilds)
+#
+# Deployments pin the immutable tags (sha-*, v*); :main and :latest are only
+# convenience pointers and must not be used in manifests.
+#
+# Images published (owner lower-cased, as GHCR requires):
+#   - ghcr.io/<owner>/doable-api:<tag>
+#   - ghcr.io/<owner>/doable-ws:<tag>
+#   - ghcr.io/<owner>/doable-web:<tag>
+#   - ghcr.io/<owner>/doable-migrate:<tag>
+#
+# The web image is built WITHOUT NEXT_PUBLIC_* build args so its client
+# bundle keeps the __DOABLE_*_URL__ placeholders. The container's runtime
+# entrypoint (deployment/docker/web-runtime-entrypoint.sh) sed-replaces them at start
+# with the operator's actual URLs from env. One image works for any URL.
+# ==============================================================================
 
 name: Publish Docker images
 on:
@@ -18,10 +43,18 @@ permissions:
   contents: read
   packages: write
 
+# No concurrency group on purpose: each push builds only the images it changed,
+# so a cancelled or replaced run would silently skip an image. Parallel runs are
+# safe because every run pushes its own immutable sha-<commit> tags.
+
 env:
   REGISTRY: ghcr.io
 
 jobs:
+  # Decide which images to build.
+  #   - push to main: only the images whose code (or shared code) changed
+  #   - version tag: all four, so a release is one matching set
+  #   - manual run: exactly the images listed in the "targets" input
   changes:
     runs-on: ubuntu-latest
     permissions:
@@ -37,6 +70,8 @@ jobs:
         if: github.event_name == 'push' && github.ref_type == 'branch'
         uses: dorny/paths-filter@v3
         with:
+          # Anything in `common` affects every image (deps, build config, Dockerfile).
+          # Shared packages are listed under each image that imports them.
           filters: |
             common: &common
               - 'package.json'
@@ -131,6 +166,7 @@ jobs:
         env:
           TARGET: ${{ matrix.target }}
         run: |
+          # GHCR image names must be lower-case; the org is "Sabaoth-Cloud".
           OWNER="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
           IMAGE="${REGISTRY}/${OWNER}/doable-${TARGET}"
           SHA_TAG="sha-${GITHUB_SHA::7}"
@@ -152,6 +188,10 @@ jobs:
           target: ${{ matrix.target }}
           push: true
           tags: ${{ steps.tags.outputs.tags }}
+          # Cache layers between matrix runs + across workflow invocations
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+          # Intentionally NOT passing NEXT_PUBLIC_* build args for the web
+          # target — we want placeholders baked into the bundle so the
+          # runtime entrypoint can rewrite them per-deployment.
           provenance: false
