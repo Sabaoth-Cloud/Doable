@@ -1,29 +1,18 @@
-# ==============================================================================
-# Publish Doable Docker images to GitHub Container Registry (ghcr.io)
-# ==============================================================================
-# Triggers:
-#   - push of a version tag like `v1.2.3` → publishes :v1.2.3 AND :latest
-#   - manual workflow_dispatch (for one-off rebuilds, publishes :latest only)
-#
-# Images published:
-#   - ghcr.io/doable-me/doable-api:<tag>
-#   - ghcr.io/doable-me/doable-ws:<tag>
-#   - ghcr.io/doable-me/doable-web:<tag>
-#   - ghcr.io/doable-me/doable-migrate:<tag>
-#
-# The web image is built WITHOUT NEXT_PUBLIC_* build args so its client
-# bundle keeps the __DOABLE_*_URL__ placeholders. The container's runtime
-# entrypoint (deployment/docker/web-runtime-entrypoint.sh) sed-replaces them at start
-# with the operator's actual URLs from env. One image works for any URL.
-# ==============================================================================
 
 name: Publish Docker images
-
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*.*.*'
   workflow_dispatch:
+    inputs:
+      targets:
+        description: "Images to build, comma-separated (api, ws, web, migrate)"
+        required: true
+        default: "api,ws,web,migrate"
+        type: string
 
 permissions:
   contents: read
@@ -31,18 +20,98 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/doable
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      targets: ${{ steps.pick.outputs.targets }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect changed paths
+        id: filter
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            common: &common
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - 'tsconfig.base.json'
+              - '.npmrc'
+              - '.dockerignore'
+              - 'deployment/docker/**'
+              - '.github/workflows/publish-docker-images.yml'
+            web:
+              - *common
+              - 'apps/web/**'
+              - 'packages/shared/**'
+              - 'packages/marketplace-bundle/**'
+            api:
+              - *common
+              - 'services/api/**'
+              - 'mcp-servers/**'
+              - 'packages/db/**'
+              - 'packages/doable-ai/**'
+              - 'packages/shared/**'
+              - 'packages/marketplace-bundle/**'
+              - 'packages/docore/**'
+              - 'packages/dovault/**'
+            ws:
+              - *common
+              - 'services/ws/**'
+              - 'packages/shared/**'
+
+      - name: Pick images to build
+        id: pick
+        env:
+          WEB: ${{ steps.filter.outputs.web }}
+          API: ${{ steps.filter.outputs.api }}
+          WS: ${{ steps.filter.outputs.ws }}
+          REQUESTED: ${{ inputs.targets }}
+        run: |
+          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF_TYPE}" == "branch" ]]; then
+            T=()
+            [[ "${API}" == "true" ]] && T+=(api migrate)   # migrations live with the API code
+            [[ "${WS}"  == "true" ]] && T+=(ws)
+            [[ "${WEB}" == "true" ]] && T+=(web)
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            # Manual run: build exactly the images typed in, e.g. "web" or "api, migrate".
+            T=()
+            for t in $(printf '%s' "${REQUESTED}" | tr ',' ' '); do
+              case "$t" in
+                api|ws|web|migrate)
+                  [[ " ${T[*]} " == *" $t "* ]] || T+=("$t") ;;
+                *)
+                  echo "::error::Unknown image '$t'. Use any of: api, ws, web, migrate"
+                  exit 1 ;;
+              esac
+            done
+          else
+            T=(api ws web migrate)
+          fi
+          if (( ${#T[@]} == 0 )); then
+            JSON='[]'
+          else
+            JSON="[$(printf '"%s",' "${T[@]}" | sed 's/,$//')]"
+          fi
+          echo "targets=${JSON}" >> "$GITHUB_OUTPUT"
+          echo "Images to build: ${JSON}"
+
   publish:
+    needs: changes
+    if: needs.changes.outputs.targets != '[]'
     runs-on: ubuntu-latest
     strategy:
-      # Build each target serially — they share the same `deps` and `build`
-      # stages via buildx cache, so back-to-back builds are nearly free after
-      # the first. Parallel would multiply the cache-miss cost.
       fail-fast: false
       matrix:
-        target: [api, ws, web, migrate]
+        target: ${{ fromJSON(needs.changes.outputs.targets) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -59,16 +128,21 @@ jobs:
 
       - name: Compute tags
         id: tags
+        env:
+          TARGET: ${{ matrix.target }}
         run: |
-          IMAGE="${IMAGE_PREFIX}-${{ matrix.target }}"
-          if [[ "${{ github.event_name }}" == "push" && "${{ github.ref_type }}" == "tag" ]]; then
-            VERSION="${GITHUB_REF_NAME}"
-            echo "tags=${IMAGE}:${VERSION},${IMAGE}:latest" >> "$GITHUB_OUTPUT"
-            echo "Building ${IMAGE}:${VERSION} (+ :latest)"
+          OWNER="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          IMAGE="${REGISTRY}/${OWNER}/doable-${TARGET}"
+          SHA_TAG="sha-${GITHUB_SHA::7}"
+          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            TAGS="${IMAGE}:${GITHUB_REF_NAME},${IMAGE}:latest"
+          elif [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF_NAME}" == "main" ]]; then
+            TAGS="${IMAGE}:${SHA_TAG},${IMAGE}:main"
           else
-            echo "tags=${IMAGE}:latest" >> "$GITHUB_OUTPUT"
-            echo "Building ${IMAGE}:latest only (manual dispatch)"
+            TAGS="${IMAGE}:${SHA_TAG}"
           fi
+          echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
+          echo "Building ${TAGS}"
 
       - name: Build and push ${{ matrix.target }}
         uses: docker/build-push-action@v6
@@ -78,10 +152,6 @@ jobs:
           target: ${{ matrix.target }}
           push: true
           tags: ${{ steps.tags.outputs.tags }}
-          # Cache layers between matrix runs + across workflow invocations
           cache-from: type=gha,scope=${{ matrix.target }}
           cache-to: type=gha,mode=max,scope=${{ matrix.target }}
-          # Intentionally NOT passing NEXT_PUBLIC_* build args for the web
-          # target — we want placeholders baked into the bundle so the
-          # runtime entrypoint can rewrite them per-deployment.
           provenance: false
