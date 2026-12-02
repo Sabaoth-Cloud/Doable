@@ -40,6 +40,7 @@ COPY mcp-servers/markdown-builder/package.json mcp-servers/markdown-builder/
 COPY mcp-servers/pdf-builder/package.json mcp-servers/pdf-builder/
 COPY mcp-servers/presentation-builder/package.json mcp-servers/presentation-builder/
 COPY mcp-servers/spreadsheet-builder/package.json mcp-servers/spreadsheet-builder/
+COPY mcp-servers/image-generator/package.json mcp-servers/image-generator/
 # notebooklm/server is a workspace member (pnpm-workspace.yaml). Without
 # its package.json in this stage, `pnpm install --frozen-lockfile` errors
 # with "workspace package not found: notebooklm-mcp-server" and the whole
