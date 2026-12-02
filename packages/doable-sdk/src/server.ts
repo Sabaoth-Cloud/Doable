@@ -173,5 +173,19 @@ export function createServerClient(config?: ServerClientConfig): DoableClient {
         }
       },
     },
+    // Voice is browser-only (speaker + microphone). On the server every call is a
+    // safe no-op that reports engine "none", matching the "never throws" contract.
+    voice: {
+      async speak(): Promise<{ engine: "elevenlabs" | "browser" | "none" }> {
+        return { engine: "none" };
+      },
+      stopSpeaking(): void {},
+      async listen(): Promise<{ text: string; engine: "elevenlabs" | "browser" | "none" }> {
+        return { text: "", engine: "none" };
+      },
+      async isElevenLabsAvailable(): Promise<boolean> {
+        return false;
+      },
+    },
   };
 }

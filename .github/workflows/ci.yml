@@ -8,7 +8,9 @@ on:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which the notebooklm MCP server's
+    # Playwright version doesn't support (its postinstall fails there).
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     steps:
@@ -27,6 +29,9 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
+        # CI doesn't run NotebookLM, so skip its Chromium download (same as the Dockerfile).
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
         run: pnpm install --frozen-lockfile
 
       - name: Type check
