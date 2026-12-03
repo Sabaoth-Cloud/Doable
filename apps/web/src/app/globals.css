@@ -2,123 +2,71 @@
 @config "../../tailwind.config.ts";
 
 @layer base {
-  /* ─── Brand color palettes ─────────────────────────── */
-  :root,
-  [data-brand="purple"] {
-    --brand-50: 250 100% 98%;
-    --brand-100: 251 91% 95%;
-    --brand-200: 251 95% 92%;
-    --brand-300: 253 95% 85%;
-    --brand-400: 255 92% 76%;
-    --brand-500: 258 90% 66%;
-    --brand-600: 262 83% 58%;
-    --brand-700: 263 70% 50%;
-    --brand-800: 263 69% 42%;
-    --brand-900: 264 67% 35%;
-    --brand-950: 261 73% 23%;
-  }
-
-  [data-brand="sunset"] {
-    --brand-50: 33 100% 96%;
-    --brand-100: 34 100% 92%;
-    --brand-200: 32 98% 83%;
-    --brand-300: 31 97% 72%;
-    --brand-400: 27 96% 61%;
-    --brand-500: 25 95% 53%;
-    --brand-600: 21 90% 48%;
-    --brand-700: 17 88% 40%;
-    --brand-800: 15 79% 34%;
-    --brand-900: 15 75% 28%;
-    --brand-950: 13 81% 15%;
-  }
-
-  [data-brand="ocean"] {
-    --brand-50: 204 100% 97%;
-    --brand-100: 204 94% 94%;
-    --brand-200: 201 94% 86%;
-    --brand-300: 199 95% 74%;
-    --brand-400: 198 93% 60%;
-    --brand-500: 199 89% 48%;
-    --brand-600: 200 98% 39%;
-    --brand-700: 201 96% 32%;
-    --brand-800: 201 90% 27%;
-    --brand-900: 202 80% 24%;
-    --brand-950: 204 80% 16%;
-  }
-
-  [data-brand="emerald"] {
-    --brand-50: 152 81% 96%;
-    --brand-100: 149 80% 90%;
-    --brand-200: 152 76% 80%;
-    --brand-300: 156 72% 67%;
-    --brand-400: 158 64% 52%;
-    --brand-500: 160 84% 39%;
-    --brand-600: 161 94% 30%;
-    --brand-700: 163 94% 24%;
-    --brand-800: 163 88% 20%;
-    --brand-900: 164 86% 16%;
-    --brand-950: 166 91% 9%;
-  }
-
-  [data-brand="rose"] {
-    --brand-50: 356 100% 97%;
-    --brand-100: 356 100% 95%;
-    --brand-200: 353 96% 90%;
-    --brand-300: 353 96% 82%;
-    --brand-400: 351 95% 71%;
-    --brand-500: 349 89% 60%;
-    --brand-600: 346 77% 50%;
-    --brand-700: 345 83% 41%;
-    --brand-800: 343 80% 35%;
-    --brand-900: 342 75% 30%;
-    --brand-950: 343 88% 16%;
+  /* ─── Brand palette: Botanical Signal ───────────── */
+  :root {
+    /* Botanical hues at the same luminance steps as the scale the components were tuned for,
+       so existing pairings (white on 500/600, 400 as text on dark) keep their contrast. */
+    --brand-50: 152 60% 95%;
+    --brand-100: 151 55% 88%;
+    --brand-200: 152 54% 80%;
+    --brand-300: 155 58% 59%;
+    --brand-400: 158 68% 41%;
+    --brand-500: 160 84% 30%;
+    --brand-600: 160 85% 25%;
+    --brand-700: 160 86% 21%;
+    --brand-800: 160 87% 18%;
+    --brand-900: 160 84% 15%;
+    --brand-950: 159 79% 10%;
+    /* Acid Chartreuse: fill with chartreuse-ink text, or text on dark pine only, never on light surfaces */
+    --doth-chartreuse: 75 90% 61%;     /* #C8F542 */
+    --doth-chartreuse-ink: 159 83% 9%; /* #042B1D */
   }
 
   /* ─── Light theme ──────────────────────────────────── */
   :root {
-    --background: 40 33% 98%;
-    --foreground: 240 10% 3.9%;
+    --background: 45 24% 94%;   /* #F4F2EC Warm Alabaster */
+    --foreground: 160 80% 10%;  /* #052E20 Deep Pine Ink */
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 160 80% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: var(--brand-700);
-    --primary-foreground: 0 0% 100%;
-    --secondary: 260 10% 95%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 40 20% 94%;
-    --muted-foreground: 240 5% 32%;
-    --accent: 260 10% 95%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
+    --popover-foreground: 160 80% 10%;
+    --primary: 160 87% 12%;     /* #043927 Deep Pine Forest */
+    --primary-foreground: var(--doth-chartreuse);
+    --secondary: 46 21% 89%;    /* #EAE7DD Soft Sage Stone */
+    --secondary-foreground: 160 80% 10%;
+    --muted: 46 21% 89%;
+    --muted-foreground: 153 14% 34%; /* #4B6358 Moss Slate */
+    --accent: 152 60% 94%;
+    --accent-foreground: 160 87% 12%;
+    --destructive: 0 61% 48%;
     --destructive-foreground: 0 0% 98%;
-    --border: 40 10% 90%;
-    --input: 40 10% 88%;
-    --ring: var(--brand-700);
-    --radius: 0.75rem;
+    --border: 120 10% 87%;      /* #DCE2DC Mist Sage */
+    --input: 120 10% 84%;
+    --ring: 160 84% 39%;        /* #10B981 Signal Emerald */
+    --radius: 0.625rem;
   }
 
   /* ─── Dark theme ───────────────────────────────────── */
   .dark {
-    --background: 240 10% 4%;
-    --foreground: 0 0% 95%;
-    --card: 240 10% 6%;
-    --card-foreground: 0 0% 95%;
-    --popover: 240 10% 6%;
-    --popover-foreground: 0 0% 95%;
-    --primary: var(--brand-500);
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 4% 16%;
-    --secondary-foreground: 0 0% 95%;
-    --muted: 240 4% 16%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 4% 16%;
-    --accent-foreground: 0 0% 95%;
-    --destructive: 0 62.8% 30.6%;
+    --background: 159 79% 6%;   /* #031A12 Pine Obsidian */
+    --foreground: 45 24% 94%;
+    --card: 159 74% 9%;         /* #06291D Deep Pine Panel */
+    --card-foreground: 45 24% 94%;
+    --popover: 159 74% 9%;
+    --popover-foreground: 45 24% 94%;
+    --primary: var(--doth-chartreuse);
+    --primary-foreground: var(--doth-chartreuse-ink);
+    --secondary: 158 55% 14%;
+    --secondary-foreground: 45 24% 94%;
+    --muted: 158 55% 14%;
+    --muted-foreground: 156 24% 68%;
+    --accent: 158 55% 16%;
+    --accent-foreground: var(--doth-chartreuse);
+    --destructive: 0 62% 42%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 4% 16%;
-    --input: 240 4% 16%;
-    --ring: var(--brand-500);
+    --border: 158 55% 17%;      /* #144533 Pine Hairline */
+    --input: 158 55% 17%;
+    --ring: var(--doth-chartreuse);
   }
 
   /* ─── Light-mode neutral palette remap ──────────────────
@@ -327,6 +275,11 @@
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
   }
 
   /* ─── Custom scrollbars ─────────────────────────────── */

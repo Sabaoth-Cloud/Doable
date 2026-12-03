@@ -63,7 +63,6 @@ baremetal-fix-r*.md
 docker-audit-r*.md
 docker-fix-r*.md
 .omc/
-CLAUDE.md
 
 # Internal dev utility scripts (contain local paths / credentials)
 services/api/_setup_supabase.cjs
