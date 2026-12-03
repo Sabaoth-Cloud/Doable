@@ -3,14 +3,19 @@
 # ==============================================================================
 # Triggers and what gets built:
 #   - push to `main`          → only the images whose code changed (path filter),
-#                               tagged :sha-<7-char sha> and :main   (dev environment)
-#   - push of tag `v1.2.3`    → all four images, tagged :v1.2.3 and :latest
-#                               (integration environment)
+#                               tagged :sha-<7-char sha>             (dev environment)
+#   - Release workflow done   → if semantic-release tagged the commit v1.2.3,
+#                               all four images tagged :v1.2.3 and :latest
+#                               (integration environment; see release.yml).
+#                               An image already built for that commit
+#                               (:sha-<7>) is re-tagged, not rebuilt, so the
+#                               release is the exact image dev ran.
 #   - manual workflow_dispatch → the images typed in the "targets" input,
 #                               tagged :sha-<7-char sha>             (one-off rebuilds)
 #
-# Deployments pin the immutable tags (sha-*, v*); :main and :latest are only
-# convenience pointers and must not be used in manifests.
+# Version tags come only from semantic-release; don't push v* tags by hand.
+# Deployments pin the immutable tags (sha-*, v*); :latest is only a
+# convenience pointer and must not be used in manifests.
 #
 # Images published (owner lower-cased, as GHCR requires):
 #   - ghcr.io/<owner>/doable-api:<tag>
@@ -29,8 +34,11 @@ on:
   push:
     branches:
       - main
-    tags:
-      - 'v*.*.*'
+  # Tags created by semantic-release (GITHUB_TOKEN) don't fire `push`, so
+  # build releases when the Release workflow finishes instead.
+  workflow_run:
+    workflows: ["Release"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       targets:
@@ -53,7 +61,8 @@ env:
 jobs:
   # Decide which images to build.
   #   - push to main: only the images whose code (or shared code) changed
-  #   - version tag: all four, so a release is one matching set
+  #   - release (tag created by the Release workflow): all four, so a
+  #     release is one matching set
   #   - manual run: exactly the images listed in the "targets" input
   changes:
     runs-on: ubuntu-latest
@@ -61,9 +70,29 @@ jobs:
       contents: read
     outputs:
       targets: ${{ steps.pick.outputs.targets }}
+      version: ${{ steps.release.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # workflow_run runs on the default branch; use the released commit.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # After a Release run: did semantic-release tag this commit?
+      - name: Find release tag
+        id: release
+        if: github.event_name == 'workflow_run'
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          VERSION=""
+          if [[ "${CONCLUSION}" == "success" ]]; then
+            git fetch --tags --force --quiet origin
+            VERSION="$(git tag --points-at "${HEAD_SHA}" --list 'v*.*.*' | sort -V | tail -n 1)"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Release tag: ${VERSION:-none}"
 
       - name: Detect changed paths
         id: filter
@@ -110,12 +139,17 @@ jobs:
           API: ${{ steps.filter.outputs.api }}
           WS: ${{ steps.filter.outputs.ws }}
           REQUESTED: ${{ inputs.targets }}
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF_TYPE}" == "branch" ]]; then
             T=()
             [[ "${API}" == "true" ]] && T+=(api migrate)   # migrations live with the API code
             [[ "${WS}"  == "true" ]] && T+=(ws)
             [[ "${WEB}" == "true" ]] && T+=(web)
+          elif [[ "${GITHUB_EVENT_NAME}" == "workflow_run" ]]; then
+            # Release finished: build all four only if it created a tag.
+            T=()
+            [[ -n "${VERSION}" ]] && T=(api ws web migrate)
           elif [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
             # Manual run: build exactly the images typed in, e.g. "web" or "api, migrate".
             T=()
@@ -150,6 +184,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -165,22 +201,47 @@ jobs:
         id: tags
         env:
           TARGET: ${{ matrix.target }}
+          VERSION: ${{ needs.changes.outputs.version }}
+          # On workflow_run, GITHUB_SHA is main's tip, not the released commit.
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
           # GHCR image names must be lower-case; the org is "Sabaoth-Cloud".
           OWNER="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
           IMAGE="${REGISTRY}/${OWNER}/doable-${TARGET}"
-          SHA_TAG="sha-${GITHUB_SHA::7}"
-          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            TAGS="${IMAGE}:${GITHUB_REF_NAME},${IMAGE}:latest"
-          elif [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF_NAME}" == "main" ]]; then
-            TAGS="${IMAGE}:${SHA_TAG},${IMAGE}:main"
+          SHA_IMAGE="${IMAGE}:sha-${COMMIT::7}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_run" ]]; then
+            TAGS="${IMAGE}:${VERSION},${IMAGE}:latest"
           else
-            TAGS="${IMAGE}:${SHA_TAG}"
+            TAGS="${SHA_IMAGE}"
           fi
+          echo "sha_image=${SHA_IMAGE}" >> "$GITHUB_OUTPUT"
           echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
-          echo "Building ${TAGS}"
+          echo "Tags: ${TAGS}"
+
+      # Release: if the push to main already built this image for this commit,
+      # add the version tags to it instead of building the same code again.
+      # Otherwise (image unchanged in this commit, or its push build hasn't
+      # finished yet) fall through to a normal build.
+      - name: Re-tag the existing image
+        id: retag
+        if: github.event_name == 'workflow_run'
+        env:
+          SHA_IMAGE: ${{ steps.tags.outputs.sha_image }}
+          TAGS: ${{ steps.tags.outputs.tags }}
+        run: |
+          if docker buildx imagetools inspect "${SHA_IMAGE}" >/dev/null 2>&1; then
+            ARGS=()
+            for t in $(printf '%s' "${TAGS}" | tr ',' ' '); do ARGS+=(-t "$t"); done
+            docker buildx imagetools create "${ARGS[@]}" "${SHA_IMAGE}"
+            echo "done=true" >> "$GITHUB_OUTPUT"
+            echo "Re-tagged ${SHA_IMAGE} as ${TAGS}"
+          else
+            echo "done=false" >> "$GITHUB_OUTPUT"
+            echo "${SHA_IMAGE} not found; building"
+          fi
 
       - name: Build and push ${{ matrix.target }}
+        if: steps.retag.outputs.done != 'true'
         uses: docker/build-push-action@v6
         with:
           context: .
