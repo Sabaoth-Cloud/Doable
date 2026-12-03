@@ -66,8 +66,10 @@ jobs:
   #   - manual run: exactly the images listed in the "targets" input
   changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
+      actions: read   # to find and wait for this commit's push build
     outputs:
       targets: ${{ steps.pick.outputs.targets }}
       version: ${{ steps.release.outputs.version }}
@@ -93,6 +95,24 @@ jobs:
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "Release tag: ${VERSION:-none}"
+
+      # CI (and so the release) usually finishes before the push to main has
+      # built this commit's images. Wait for that build, so the publish jobs
+      # can re-tag its :sha-<7> images instead of building the same code again.
+      - name: Wait for this commit's push build
+        if: steps.release.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          RUN_ID="$(gh run list --repo "${GITHUB_REPOSITORY}" --workflow publish-docker-images.yml \
+            --event push --commit "${HEAD_SHA}" --json databaseId --jq '.[0].databaseId')"
+          if [[ -n "${RUN_ID}" ]]; then
+            echo "Waiting for push build run ${RUN_ID}"
+            gh run watch "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" --interval 30 > /dev/null || true
+          else
+            echo "No push build for ${HEAD_SHA}; images will be built"
+          fi
 
       - name: Detect changed paths
         id: filter
@@ -251,7 +271,8 @@ jobs:
           tags: ${{ steps.tags.outputs.tags }}
           # Cache layers between matrix runs + across workflow invocations
           cache-from: type=gha,scope=${{ matrix.target }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+          # Runs started by workflow_run (releases) get a read-only cache.
+          cache-to: ${{ github.event_name != 'workflow_run' && format('type=gha,mode=max,scope={0}', matrix.target) || '' }}
           # Intentionally NOT passing NEXT_PUBLIC_* build args for the web
           # target — we want placeholders baked into the bundle so the
           # runtime entrypoint can rewrite them per-deployment.
