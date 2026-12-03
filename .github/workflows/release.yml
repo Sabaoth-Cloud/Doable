@@ -1,0 +1,73 @@
+# ==============================================================================
+# Semantic release: version tags from conventional commit messages
+# ==============================================================================
+# Runs after CI passes on a push to `main`. semantic-release reads the commits
+# since the last vX.Y.Z tag and, if any of them warrant a release, creates the
+# next tag and a GitHub Release with generated notes:
+#   fix: ...                       → patch  (v1.2.3 → v1.2.4)
+#   feat: ...                      → minor  (v1.2.3 → v1.3.0)
+#   feat!: ... / BREAKING CHANGE:  → major  (v1.2.3 → v2.0.0)
+#   chore:, docs:, ci:, merges ... → no release
+# Config: .releaserc.json. The first release is v1.0.0.
+#
+# A tag created with GITHUB_TOKEN does not trigger other workflows, so
+# "Publish Docker images" listens for this workflow finishing (workflow_run)
+# and builds the vX.Y.Z images when the commit got a tag.
+#
+# If a newer commit has already landed on main, semantic-release sees that the
+# checked-out commit is behind and skips; the newer commit's run releases it.
+# ==============================================================================
+
+name: Release
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+# One release at a time, in order; never cancel a release mid-way.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Only successful CI runs for pushes to this repository's main
+    # (not PRs from a fork whose branch happens to be called main).
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the commit CI tested
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Semantic release
+        id: semantic
+        uses: cycjimmy/semantic-release-action@v6
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          extra_plugins: |
+            conventional-changelog-conventionalcommits@8
+            @semantic-release/commit-analyzer@13
+            @semantic-release/release-notes-generator@12
+            @semantic-release/github@10
+
+      - name: Summary
+        env:
+          PUBLISHED: ${{ steps.semantic.outputs.new_release_published }}
+          TAG: ${{ steps.semantic.outputs.new_release_git_tag }}
+        run: |
+          if [[ "${PUBLISHED}" == "true" ]]; then
+            echo "Released ${TAG}" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No release: no feat/fix/breaking commits since the last tag" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
