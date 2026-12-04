@@ -58,9 +58,9 @@ export function TemplateCard({ template, onClick }: TemplateCardProps) {
 
         {/* Official badge */}
         {template.isOfficial && (
-          <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-foreground/45 backdrop-blur-sm border border-brand-500/30 px-2 py-0.5">
-            <Shield className="h-3 w-3 text-brand-400" />
-            <span className="text-[10px] font-medium text-brand-300">
+          <div className="absolute right-2 top-2 flex items-center gap-1 rounded-full border border-border bg-card/95 px-2 py-0.5 text-foreground">
+            <Shield className="h-3 w-3" />
+            <span className="text-[11px] font-medium">
               Official
             </span>
           </div>

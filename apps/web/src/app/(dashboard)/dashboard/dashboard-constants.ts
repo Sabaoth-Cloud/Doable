@@ -11,36 +11,6 @@ export type SortDir = "asc" | "desc";
 
 export const VIEW_MODE_KEY = "doable_dashboard_view";
 
-export const GREETINGS = [
-  "Let's make it Doable",
-  "What's Doable today",
-  "Ready to get it done",
-  "Dream it. Do it",
-  "What will you ship",
-];
-
-export const PROJECT_GRADIENTS = [
-  "from-brand-500/20 to-brand-600/20",
-  "from-blue-500/20 to-cyan-600/20",
-  "from-emerald-500/20 to-teal-600/20",
-  "from-orange-500/20 to-amber-600/20",
-  "from-pink-500/20 to-rose-600/20",
-  "from-indigo-500/20 to-blue-600/20",
-  "from-fuchsia-500/20 to-pink-600/20",
-  "from-cyan-500/20 to-sky-600/20",
-];
-
-export const PROJECT_ACCENT_COLORS = [
-  "bg-brand-500/30",
-  "bg-blue-500/30",
-  "bg-emerald-500/30",
-  "bg-orange-500/30",
-  "bg-pink-500/30",
-  "bg-indigo-500/30",
-  "bg-fuchsia-500/30",
-  "bg-cyan-500/30",
-];
-
 export const TEMPLATE_CATEGORY_COLORS: Record<string, { bg: string; accent: string; highlight: string }> = {
   dashboard: { bg: "bg-blue-50", accent: "bg-blue-100", highlight: "bg-blue-200" },
   marketing: { bg: "bg-amber-50", accent: "bg-amber-100", highlight: "bg-amber-200" },
@@ -53,21 +23,12 @@ export const TEMPLATE_CATEGORY_COLORS: Record<string, { bg: string; accent: stri
 
 export const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   published: {
-    label: "Published",
-    className: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+    label: "Live",
+    className: "border-emerald-600/20 bg-emerald-50 text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-300",
   },
-  draft: {
-    label: "Draft",
-    className: "bg-zinc-500/10 text-zinc-400 border-zinc-500/20",
-  },
-  creating: {
-    label: "Creating",
-    className: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-  },
-  error: {
-    label: "Error",
-    className: "bg-red-500/10 text-red-400 border-red-500/20",
-  },
+  draft: { label: "Draft", className: "border-border bg-muted text-muted-foreground" },
+  creating: { label: "Building", className: "border-border bg-accent text-accent-foreground" },
+  error: { label: "Error", className: "border-destructive/30 bg-destructive/10 text-destructive dark:text-red-300" },
 };
 
 export const DASHBOARD_SUGGESTIONS = [
@@ -84,14 +45,6 @@ export const DASHBOARD_SUGGESTIONS = [
 ];
 
 // ─── Helper Functions ───────────────────────────────────────
-
-export function getProjectColorIndex(name: string): number {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return Math.abs(hash) % PROJECT_GRADIENTS.length;
-}
 
 export function getTemplateCategoryColors(category: string) {
   return TEMPLATE_CATEGORY_COLORS[category] ?? { bg: "bg-gray-50", accent: "bg-gray-100", highlight: "bg-gray-200" };

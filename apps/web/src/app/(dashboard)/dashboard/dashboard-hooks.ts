@@ -1,22 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { GREETINGS, DASHBOARD_SUGGESTIONS } from "./dashboard-constants";
-
-// ─── Rotating Greeting Hook ─────────────────────────────────
-
-export function useRotatingGreeting(name: string) {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % GREETINGS.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, []);
-
-  return `${GREETINGS[index]}, ${name}?`;
-}
+import { DASHBOARD_SUGGESTIONS } from "./dashboard-constants";
 
 // ─── Typing Placeholder Hook ────────────────────────────────
 
