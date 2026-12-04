@@ -109,7 +109,7 @@ export function WorkspaceKnowledgePanel({ workspaceId }: WorkspaceKnowledgePanel
     return (
       <div className="flex items-center justify-center py-12 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin mr-2" />
-        Loading knowledge base...
+        Loading knowledge
       </div>
     );
   }
@@ -117,11 +117,11 @@ export function WorkspaceKnowledgePanel({ workspaceId }: WorkspaceKnowledgePanel
   if (error) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <AlertCircle className="h-6 w-6 text-red-400/60" />
+        <AlertCircle className="h-6 w-6 text-danger" />
         <p className="mt-2 text-sm text-muted-foreground">{error}</p>
         <button
           onClick={fetchFiles}
-          className="mt-3 rounded-md bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500"
+          className="mt-3 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
         >
           Retry
         </button>
@@ -159,7 +159,7 @@ export function WorkspaceKnowledgePanel({ workspaceId }: WorkspaceKnowledgePanel
               <FileText
                 className={cn(
                   "h-4 w-4 flex-none mt-0.5",
-                  hasContent ? "text-brand-400/70" : "text-muted-foreground"
+                  hasContent ? "text-primary" : "text-muted-foreground"
                 )}
               />
               <div className="flex-1 min-w-0">
@@ -187,7 +187,7 @@ export function WorkspaceKnowledgePanel({ workspaceId }: WorkspaceKnowledgePanel
       <div className="mt-4">
         <button
           onClick={() => setShowAddDialog(true)}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-border py-2.5 text-xs text-muted-foreground hover:border-brand-500/50 hover:text-brand-400 transition-colors"
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-border py-2.5 text-xs text-muted-foreground hover:border-primary/50 hover:text-primary transition-colors"
         >
           <Plus className="h-3 w-3" />
           Add Knowledge File
@@ -233,10 +233,10 @@ function AddFileDialog({
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="e.g. style-guide, api-docs"
-        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-brand-500"
+        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
         spellCheck={false}
       />
-      {isDuplicate && <p className="mt-1 text-xs text-red-400">File already exists.</p>}
+      {isDuplicate && <p className="mt-1 text-xs text-danger">A file with that name already exists.</p>}
       {filename && !isDuplicate && (
         <p className="mt-1 text-xs text-muted-foreground font-mono">{fullFilename}</p>
       )}
@@ -244,7 +244,7 @@ function AddFileDialog({
         <button
           type="submit"
           disabled={!isValid}
-          className="rounded-md bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Create
         </button>

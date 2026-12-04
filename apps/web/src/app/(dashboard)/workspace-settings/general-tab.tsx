@@ -85,8 +85,8 @@ function DefaultFrameworkSection({ workspaceId, isAdmin }: { workspaceId: string
   return (
     <section className="rounded-xl border border-border bg-card p-6 mb-6">
       <div className="flex items-center gap-3 mb-5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-600/20">
-          <Layers className="h-5 w-5 text-violet-400" />
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+          <Layers className="h-5 w-5 text-muted-foreground" />
         </div>
         <div>
           <h2 className="text-lg font-semibold text-foreground">Default framework</h2>
@@ -108,9 +108,9 @@ function DefaultFrameworkSection({ workspaceId, isAdmin }: { workspaceId: string
           ))}
         </select>
         {(loading || saving) && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-        {savedAt && <Check className="h-4 w-4 text-green-400" />}
+        {savedAt && <Check className="h-4 w-4 text-success" />}
         {!isAdmin && (
-          <span className="text-xs text-muted-foreground">Read-only — admin permission required.</span>
+          <span className="text-xs text-muted-foreground">Only admins can change this.</span>
         )}
       </div>
     </section>
@@ -120,8 +120,8 @@ function DefaultFrameworkSection({ workspaceId, isAdmin }: { workspaceId: string
 // ─── Role display helpers ────────────────────────────────
 
 const ROLE_LABELS: Record<string, { label: string; color: string }> = {
-  owner: { label: "Owner", color: "text-amber-400 bg-amber-500/10" },
-  admin: { label: "Admin", color: "text-blue-400 bg-blue-500/10" },
+  owner: { label: "Owner", color: "text-warning bg-warning/10" },
+  admin: { label: "Admin", color: "text-primary bg-primary/10" },
   member: { label: "Member", color: "text-muted-foreground bg-muted" },
   viewer: { label: "Viewer", color: "text-muted-foreground bg-muted" },
 };
@@ -188,8 +188,8 @@ export function GeneralTab({
       {/* General Settings */}
       <section className="rounded-xl border border-border bg-card p-6 mb-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600/20">
-            <Settings className="h-5 w-5 text-brand-400" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+            <Settings className="h-5 w-5 text-muted-foreground" />
           </div>
           <div>
             <h2 className="text-lg font-semibold text-foreground">General</h2>
@@ -214,7 +214,7 @@ export function GeneralTab({
             </div>
           </div>
           {isAdmin && (
-            <Button onClick={handleSave} disabled={saving} className="bg-brand-600 text-white hover:bg-brand-500">
+            <Button onClick={handleSave} disabled={saving}>
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : saveSuccess ? <Check className="mr-2 h-4 w-4" /> : null}
               {saveSuccess ? "Saved" : "Save changes"}
             </Button>
@@ -229,11 +229,11 @@ export function GeneralTab({
       {/* Team Members */}
       <section className="rounded-xl border border-border bg-card p-6 mb-6">
         <div className="flex items-center gap-3 mb-5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600/20">
-            <Users className="h-5 w-5 text-blue-400" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted">
+            <Users className="h-5 w-5 text-muted-foreground" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-foreground">Team Members</h2>
+            <h2 className="text-lg font-semibold text-foreground">Members</h2>
             <p className="text-xs text-muted-foreground">{members.length} member{members.length !== 1 ? "s" : ""}</p>
           </div>
         </div>
@@ -241,18 +241,18 @@ export function GeneralTab({
         {isAdmin && (
           <div className="mb-5 rounded-lg border border-border bg-secondary p-4">
             <p className="mb-3 text-sm font-medium text-foreground">Invite by email</p>
-            <div className="flex gap-2">
-              <Input placeholder="colleague@company.com" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleInvite()} className="flex-1" />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Input aria-label="Email to invite" placeholder="colleague@company.com" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleInvite()} className="flex-1" />
               <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="rounded-md border border-input bg-background px-3 text-sm text-foreground">
                 <option value="member">Member</option>
                 <option value="admin">Admin</option>
                 <option value="viewer">Viewer</option>
               </select>
-              <Button onClick={handleInvite} disabled={inviting || !inviteEmail.trim()} className="bg-brand-600 text-white hover:bg-brand-500">
+              <Button onClick={handleInvite} disabled={inviting || !inviteEmail.trim()} aria-label="Send invite" className="shrink-0">
                 {inviting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
               </Button>
             </div>
-            {inviteError && <p className="mt-2 text-xs text-red-400">{inviteError}</p>}
+            {inviteError && <p role="alert" className="mt-2 text-xs text-danger">{inviteError}</p>}
             <div className="mt-3 flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={handleGenerateLink} disabled={generatingLink}>
                 {generatingLink ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <Link2 className="mr-1.5 h-3.5 w-3.5" />}
@@ -260,7 +260,7 @@ export function GeneralTab({
               </Button>
               {inviteLink && (
                 <button onClick={handleCopyLink} className="flex items-center gap-1 rounded bg-secondary px-2 py-1 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                  {linkCopied ? <Check className="h-3 w-3 text-green-400" /> : <Copy className="h-3 w-3" />}
+                  {linkCopied ? <Check className="h-3 w-3 text-success" /> : <Copy className="h-3 w-3" />}
                   {linkCopied ? "Copied!" : "Copy link"}
                 </button>
               )}
@@ -294,7 +294,7 @@ export function GeneralTab({
                   <RoleBadge role={m.role} />
                 )}
                 {isAdmin && m.role !== "owner" && m.user_id !== user?.id && (
-                  <button onClick={() => handleRemoveMember(m.user_id)} className="rounded p-1 text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors" title="Remove member">
+                  <button onClick={() => handleRemoveMember(m.user_id)} className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger" aria-label="Remove member" title="Remove member">
                     <UserMinus className="h-3.5 w-3.5" />
                   </button>
                 )}
@@ -308,11 +308,11 @@ export function GeneralTab({
       {isAdmin && invites.length > 0 && (
         <section className="rounded-xl border border-border bg-card p-6 mb-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-600/20">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-purple-600/20">
               <Mail className="h-5 w-5 text-purple-400" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-foreground">Pending Invites</h2>
+              <h2 className="text-lg font-semibold text-foreground">Pending invites</h2>
               <p className="text-xs text-muted-foreground">{invites.length} pending</p>
             </div>
           </div>
@@ -327,7 +327,7 @@ export function GeneralTab({
                   <p className="text-[11px] text-muted-foreground">Expires {new Date(inv.expires_at).toLocaleDateString()}</p>
                 </div>
                 <RoleBadge role={inv.role} />
-                <button onClick={() => handleRevokeInvite(inv.id)} className="rounded p-1 text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors" title="Revoke invite">
+                <button onClick={() => handleRevokeInvite(inv.id)} className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger" aria-label="Revoke invite" title="Revoke invite">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -338,20 +338,20 @@ export function GeneralTab({
 
       {/* Danger Zone */}
       {isOwner && (
-        <section className="rounded-xl border border-red-900/50 bg-red-950/20 p-6">
+        <section className="rounded-2xl border border-danger/30 bg-danger/5 p-4 sm:p-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-600/20">
-              <AlertTriangle className="h-5 w-5 text-red-400" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-danger/10">
+              <AlertTriangle className="h-5 w-5 text-danger" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-red-300">Danger Zone</h2>
-              <p className="text-xs text-red-400/60">Irreversible actions</p>
+              <h2 className="text-lg font-semibold text-danger">Danger zone</h2>
+              <p className="text-xs text-muted-foreground">Actions that can't be undone</p>
             </div>
           </div>
           <p className="mb-4 text-sm text-muted-foreground">
             Deleting this workspace will permanently remove all projects, files, and data. This cannot be undone.
           </p>
-          <Button variant="outline" onClick={() => setDeleteOpen(true)} className="border-red-800 text-red-400 hover:bg-red-500/10 hover:text-red-300">
+          <Button variant="outline" onClick={() => setDeleteOpen(true)} className="border-danger/40 text-danger hover:bg-danger/10 hover:text-danger">
             <Trash2 className="mr-2 h-4 w-4" />
             Delete workspace
           </Button>
@@ -362,7 +362,7 @@ export function GeneralTab({
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle className="text-red-400">Delete workspace</DialogTitle>
+            <DialogTitle className="text-danger">Delete workspace</DialogTitle>
             <DialogDescription className="text-muted-foreground">
               This will permanently delete <strong className="text-foreground">{workspace.name}</strong> and all its data. Type the workspace name to confirm.
             </DialogDescription>
@@ -370,7 +370,7 @@ export function GeneralTab({
           <Input placeholder={workspace.name} value={deleteConfirm} onChange={(e) => setDeleteConfirm(e.target.value)} />
           <DialogFooter>
             <Button variant="outline" onClick={() => { setDeleteOpen(false); setDeleteConfirm(""); }}>Cancel</Button>
-            <Button onClick={handleDelete} disabled={deleteConfirm !== workspace.name || deleting} className="bg-red-600 text-white hover:bg-red-500 disabled:opacity-50">
+            <Button onClick={handleDelete} disabled={deleteConfirm !== workspace.name || deleting} variant="destructive">
               {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Delete permanently
             </Button>
