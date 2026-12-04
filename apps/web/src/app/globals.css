@@ -46,6 +46,12 @@
     --input: 120 10% 84%;
     --ring: 160 84% 39%;        /* #10B981 Signal Emerald */
     --radius: 0.625rem;
+
+    /* Status text and tints (DESIGN-SYSTEM.md, semantic status colours). Use as text or with an opacity
+       modifier for soft fills; filled destructive buttons keep --destructive. */
+    --success: 163 94% 24%;     /* #047857 */
+    --warning: 23 83% 31%;      /* #92400E */
+    --danger: 0 70% 35%;        /* #991B1B */
   }
 
   /* ─── Dark theme ───────────────────────────────────── */
@@ -69,6 +75,9 @@
     --border: 158 55% 17%;      /* #144533 Pine Hairline */
     --input: 158 55% 17%;
     --ring: var(--doth-chartreuse);
+    --success: 156 72% 67%;
+    --warning: 46 97% 65%;
+    --danger: 0 94% 82%;
   }
 
   /* ─── Light-mode neutral palette remap ──────────────────

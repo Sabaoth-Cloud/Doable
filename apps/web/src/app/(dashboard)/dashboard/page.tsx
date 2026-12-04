@@ -58,7 +58,7 @@ export default function DashboardPage() {
       {/* Hero: Greeting + Chat Input */}
       {!d.activeFolderId && d.sidebarFilter === "all" && (
         <section className="w-full">
-          <div className="mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-8 lg:pt-24">
+          <div className="mx-auto max-w-7xl px-4 pb-10 pt-10 sm:px-8 lg:pt-24">
             <h1 className="mb-6 text-balance text-center text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               {d.greeting}
             </h1>

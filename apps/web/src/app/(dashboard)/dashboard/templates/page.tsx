@@ -10,7 +10,7 @@ import { Loader2, Search, Sparkles, FileCode, BarChart3, Layout, ShoppingBag, Bo
 import { cn } from "@/lib/utils";
 
 const CATEGORY_CONFIG: Record<string, { label: string; icon: typeof FileCode }> = {
-  all: { label: "All Templates", icon: Sparkles },
+  all: { label: "All templates", icon: Sparkles },
   starter: { label: "Starters", icon: FileCode },
   dashboard: { label: "Dashboards", icon: BarChart3 },
   marketing: { label: "Marketing", icon: Layout },
@@ -60,24 +60,24 @@ export default function TemplatesPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-5xl px-6 py-10">
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         {/* Header */}
-        <div className="mb-8 flex items-start justify-between">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Templates</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">Templates</h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Start from a template to build your next project
+              Start your next app from a working base.
             </p>
           </div>
           {/* Search */}
-          <div className="relative">
+          <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search templates..."
+              placeholder="Search templates"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 w-64 rounded-lg border border-input bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="h-10 w-full rounded-lg border border-input bg-background pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
             />
           </div>
         </div>
@@ -113,13 +113,13 @@ export default function TemplatesPage() {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-24">
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mb-4" />
-            <p className="text-sm text-muted-foreground">Loading templates...</p>
+            <p className="text-sm text-muted-foreground">Loading templates</p>
           </div>
         ) : filteredTemplates.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 text-center">
             <p className="text-sm text-muted-foreground">
               {searchQuery
-                ? `No templates matching "${searchQuery}"`
+                ? `No templates match "${searchQuery}"`
                 : "No templates in this category yet."}
             </p>
           </div>

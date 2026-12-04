@@ -156,7 +156,7 @@ export function ShareDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Compass className="h-5 w-5 text-emerald-400" />
+            <Compass className="h-5 w-5 text-primary" />
             {alreadyShared ? "Update Discover listing" : "Share to Discover"}
           </DialogTitle>
           <DialogDescription>
@@ -238,9 +238,9 @@ export function ShareDialog({
           </div>
 
           {isAdmin && (
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
+            <div className="rounded-lg border border-warning/30 bg-warning/5 p-3">
               <div className="flex items-start gap-2">
-                <Star className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
+                <Star className="h-4 w-4 text-warning mt-0.5 shrink-0" />
                 <div className="flex-1">
                   <Label
                     htmlFor="share-featured"
@@ -253,7 +253,7 @@ export function ShareDialog({
                       checked={featured}
                       onChange={(e) => setFeatured(e.target.checked)}
                       disabled={submitting}
-                      className="h-4 w-4 accent-amber-400"
+                      className="h-4 w-4 accent-primary"
                     />
                   </Label>
                   <p className="text-xs text-muted-foreground mt-1">
@@ -271,7 +271,7 @@ export function ShareDialog({
             </div>
           )}
           {state.kind === "success" && (
-            <div className="flex items-start gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/5 p-3 text-sm text-emerald-400">
+            <div className="flex items-start gap-2 rounded-lg border border-success/40 bg-success/5 p-3 text-sm text-success">
               <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" />
               <span>{state.message}</span>
             </div>

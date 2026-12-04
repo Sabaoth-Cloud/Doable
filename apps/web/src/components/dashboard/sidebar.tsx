@@ -65,6 +65,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
   const [renameValue, setRenameValue] = useState("");
   const [deletingFolder, setDeletingFolder] = useState<Folder | null>(null);
   const [folderSubmitting, setFolderSubmitting] = useState(false);
+  const onDashboard = pathname === "/dashboard";
   const [modKey, setModKey] = useState("Ctrl");
   useEffect(() => { if (/Mac|iPhone|iPad/.test(navigator.platform)) setModKey("Cmd"); }, []);
 
@@ -285,7 +286,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
         <nav aria-label="Dashboard" className="flex-1 overflow-y-auto px-2 pb-3">
           <SectionHeader label="Build" />
           <div className="space-y-0.5">
-            <NavItem icon={Home} label="Home" active={pathname === "/dashboard" && activeFilter === "all" && !activeFolder} onClick={() => handleFilterClick("all")} />
+            <NavItem icon={Home} label="Home" active={onDashboard && activeFilter === "all" && !activeFolder} onClick={() => handleFilterClick("all")} />
             <NavItem icon={Search} label="Search" shortcut={`${modKey} K`} onClick={() => emitDashboardEvent(DASHBOARD_EVENTS.SEARCH_FOCUS)} />
             <NavItem icon={LayoutTemplate} label="Templates" active={pathname === "/dashboard/templates"} onClick={() => { router.push("/dashboard/templates"); onNavigate?.(); }} />
             <NavItem icon={GitHubIcon} label="Import from GitHub" onClick={() => emitDashboardEvent(DASHBOARD_EVENTS.IMPORT_GITHUB)} />
@@ -299,11 +300,11 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
               onDrop={(e) => { e.preventDefault(); setAllProjectsDragOver(false); const pid = e.dataTransfer.getData(PROJECT_DRAG_TYPE); if (pid) emitDashboardEvent(DASHBOARD_EVENTS.MOVE_PROJECT_TO_FOLDER, { projectId: pid, folderId: null }); }}
               className={allProjectsDragOver ? "rounded-lg bg-accent ring-1 ring-ring" : ""}
             >
-              <NavItem icon={FolderOpen} label="All apps" active={activeFilter === "all" && !activeFolder} onClick={() => handleFilterClick("all")} count={totalProjects} />
+              <NavItem icon={FolderOpen} label="All apps" active={onDashboard && activeFilter === "all" && !activeFolder} onClick={() => handleFilterClick("all")} count={totalProjects} />
             </div>
-            <NavItem icon={Star} label="Starred" active={activeFilter === "starred"} onClick={() => handleFilterClick("starred")} count={starredProjects.length} />
-            <NavItem icon={UserCircle} label="Created by me" active={activeFilter === "created-by-me"} onClick={() => handleFilterClick("created-by-me")} />
-            <NavItem icon={Users} label="Shared with me" active={activeFilter === "shared"} onClick={() => handleFilterClick("shared")} />
+            <NavItem icon={Star} label="Starred" active={onDashboard && activeFilter === "starred"} onClick={() => handleFilterClick("starred")} count={starredProjects.length} />
+            <NavItem icon={UserCircle} label="Created by me" active={onDashboard && activeFilter === "created-by-me"} onClick={() => handleFilterClick("created-by-me")} />
+            <NavItem icon={Users} label="Shared with me" active={onDashboard && activeFilter === "shared"} onClick={() => handleFilterClick("shared")} />
           </div>
 
           <SectionHeader

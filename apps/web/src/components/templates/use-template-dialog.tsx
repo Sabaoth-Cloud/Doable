@@ -146,7 +146,7 @@ export function UseTemplateDialog({
               }}
             />
             {error && (
-              <p className="text-sm text-red-400 mt-1">{error}</p>
+              <p className="mt-1 text-sm text-danger">{error}</p>
             )}
           </div>
         </div>
