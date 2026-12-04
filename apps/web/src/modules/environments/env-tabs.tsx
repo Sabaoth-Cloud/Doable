@@ -18,7 +18,7 @@ import {
   type KnowledgeFile,
   type Connector,
 } from "./use-environments";
-import { getColorClass, ScopeBadge, RefPicker } from "./env-shared";
+import { EnvAvatar, ScopeBadge, RefPicker } from "./env-shared";
 import { InstructionsSection } from "./env-forms";
 import { DefaultEnvironmentCard } from "./env-cards";
 
@@ -179,7 +179,7 @@ export function SettingsTab({
               const assigned = (projectEnv && projectEnvId === projectEnv.id) ? projectEnv : allEnvs.find(e => e.id === projectEnvId);
               return assigned ? (
                 <div className="flex items-center gap-3">
-                  <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg text-lg text-white", getColorClass(assigned.color))}>{assigned.icon}</div>
+                  <EnvAvatar icon={assigned.icon} color={assigned.color} />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2"><span className="text-sm font-semibold truncate">{assigned.name}</span><ScopeBadge scope={assigned.scope} /></div>
                     {assigned.description && <p className="text-xs text-muted-foreground truncate">{assigned.description}</p>}
@@ -188,7 +188,7 @@ export function SettingsTab({
               ) : <p className="text-xs text-muted-foreground">Custom environment (loading...)</p>;
             })() : (
               <div className="flex items-center gap-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20 text-lg">🌐</div>
+                <EnvAvatar icon="\u{1F310}" />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-semibold">Workspace Default</span>
@@ -203,14 +203,14 @@ export function SettingsTab({
           <div className="rounded-lg border bg-muted/10 p-2 space-y-1 max-h-64 overflow-y-auto">
             <button onClick={() => void handleAssign(null)} disabled={loadingAssign}
               className={cn("flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors", !projectEnvId ? "bg-primary/10" : "hover:bg-muted/60")}>
-              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/20 text-sm">🌐</div>
+              <EnvAvatar icon="\u{1F310}" size="sm" />
               <div className="flex-1 min-w-0"><span className="text-xs font-medium">Workspace Default</span><p className="text-[10px] text-muted-foreground">Inherit all workspace items</p></div>
               {!projectEnvId && <Check className="h-3.5 w-3.5 text-primary shrink-0" />}
             </button>
             {allEnvs.filter(e => e.scope !== 'project').map((env) => (
               <button key={env.id} onClick={() => void handleAssign(env.id)} disabled={loadingAssign}
                 className={cn("flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors", projectEnvId === env.id ? "bg-primary/10" : "hover:bg-muted/60")}>
-                <div className={cn("flex h-7 w-7 items-center justify-center rounded-md text-sm text-white", getColorClass(env.color))}>{env.icon}</div>
+                <EnvAvatar icon={env.icon} color={env.color} size="sm" />
                 <div className="flex-1 min-w-0"><span className="text-xs font-medium truncate block">{env.name}</span>{env.description && <p className="text-[10px] text-muted-foreground truncate">{env.description}</p>}</div>
                 <ScopeBadge scope={env.scope} />
                 {projectEnvId === env.id && <Check className="h-3.5 w-3.5 text-primary shrink-0" />}

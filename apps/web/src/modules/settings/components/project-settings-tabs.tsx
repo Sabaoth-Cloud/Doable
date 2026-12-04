@@ -2,9 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { Server, Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { apiFetch, type ApiProject } from "@/lib/api";
-import { getColorClass } from "@/modules/environments/env-shared";
+import { EnvAvatar } from "@/modules/environments/env-shared";
 import { SectionCard } from "./project-settings-shared";
 
 // ═══════════════════════════════════════════════════════════════
@@ -89,7 +88,7 @@ export function EnvironmentsTab({
                 <option value="">Workspace default</option>
                 {environments.map((env) => (
                   <option key={env.id} value={env.id}>
-                    {env.icon} {env.name}
+                    {env.name}
                   </option>
                 ))}
               </select>
@@ -129,9 +128,7 @@ export function EnvironmentsTab({
           <div className="space-y-2">
             {environments.map((env) => (
               <div key={env.id} className="flex items-center gap-3 rounded-lg border border-border p-3">
-                <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg", getColorClass(env.color))}>
-                  {env.icon}
-                </div>
+                <EnvAvatar icon={env.icon} color={env.color} />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-foreground">{env.name}</p>
                   {env.description && <p className="text-xs text-muted-foreground truncate">{env.description}</p>}

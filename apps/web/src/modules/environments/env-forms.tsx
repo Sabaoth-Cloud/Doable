@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { Plus, X, Loader2, Save, Check, FileText } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { COLOR_OPTIONS, ICON_OPTIONS, InlineEdit } from "./env-shared";
+import { ColorPicker, DEFAULT_ICON, IconPicker, InlineEdit } from "./env-shared";
 import type { useEnvironments } from "./use-environments";
 
 // ─── Create Environment Form ────────────────────────────────
@@ -16,52 +15,43 @@ export function CreateEnvironmentForm({
 }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [icon, setIcon] = useState("🔧");
+  const [icon, setIcon] = useState(DEFAULT_ICON);
   const [color, setColor] = useState("blue");
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async () => {
     if (!name.trim()) return;
     setSaving(true);
-    try { await onSubmit({ name: name.trim(), description: description.trim() || undefined, icon, color }); } finally { setSaving(false); }
+    try { await onSubmit({ name: name.trim(), description: description.trim() || undefined, icon, color }); } catch { /* the panel shows the error */ } finally { setSaving(false); }
   };
 
   return (
-    <div className="rounded-lg border bg-muted/30">
-      <div className="flex items-center justify-between border-b px-3 py-2">
-        <span className="text-xs font-semibold">New Environment</span>
-        <button onClick={onCancel} className="rounded-md p-1 hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
+    <div className="rounded-lg border border-border bg-muted/30">
+      <div className="flex items-center justify-between border-b border-border px-3 py-2">
+        <span className="text-xs font-semibold text-foreground">New environment</span>
+        <button onClick={onCancel} aria-label="Close" className="rounded-md p-1 hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
       </div>
       <div className="space-y-3 p-3">
-        <div className="flex gap-2">
-          <div className="flex flex-col items-center gap-1">
-            <label className="block text-xs font-medium text-muted-foreground">Icon</label>
-            <select value={icon} onChange={(e) => setIcon(e.target.value)} className="h-9 w-14 rounded-md border bg-background text-center text-lg">
-              {ICON_OPTIONS.map((i) => <option key={i} value={i}>{i}</option>)}
-            </select>
-          </div>
-          <div className="flex-1">
-            <label className="block text-xs font-medium text-muted-foreground mb-1">Name</label>
-            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. React + Supabase" autoFocus
-              className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground" />
-          </div>
+        <div>
+          <label htmlFor="env-new-name" className="mb-1 block text-xs font-medium text-muted-foreground">Name</label>
+          <input id="env-new-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example: Clinic apps" autoFocus
+            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring" />
         </div>
         <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1">Description</label>
-          <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Full-stack environment with React, Tailwind, and Supabase tools"
-            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground" />
+          <label htmlFor="env-new-description" className="mb-1 block text-xs font-medium text-muted-foreground">Description</label>
+          <input id="env-new-description" type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What apps using it have in common"
+            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring" />
         </div>
         <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1">Color</label>
-          <div className="flex gap-1.5">
-            {COLOR_OPTIONS.map((c) => (
-              <button key={c.value} onClick={() => setColor(c.value)}
-                className={cn("h-6 w-6 rounded-full transition-all", c.class, color === c.value ? "ring-2 ring-ring ring-offset-2 ring-offset-background" : "opacity-60 hover:opacity-100")} />
-            ))}
-          </div>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Icon</p>
+          <IconPicker value={icon} onChange={setIcon} />
+        </div>
+        <div>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Colour</p>
+          <ColorPicker value={color} onChange={setColor} />
         </div>
         <div className="flex justify-end gap-2">
-          <button onClick={onCancel} className="rounded-md border px-3 py-1.5 text-xs hover:bg-muted">Cancel</button>
+          <button onClick={onCancel} className="rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted">Cancel</button>
           <button onClick={handleSubmit} disabled={saving || !name.trim()}
             className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
             {saving && <Loader2 className="h-3 w-3 animate-spin" />}
@@ -87,28 +77,19 @@ export function EditMetaForm({ env, onSave, onCancel }: {
   const [saving, setSaving] = useState(false);
 
   return (
-    <div className="rounded-md border bg-muted/20 p-3 space-y-2">
+    <div className="space-y-2 rounded-md border border-border bg-muted/20 p-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold">Edit Environment</span>
-        <button onClick={onCancel} className="rounded p-0.5 hover:bg-muted"><X className="h-3 w-3" /></button>
+        <span className="text-xs font-semibold text-foreground">Edit environment</span>
+        <button onClick={onCancel} aria-label="Close" className="rounded p-0.5 hover:bg-muted"><X className="h-3 w-3" /></button>
       </div>
-      <div className="flex gap-2">
-        <select value={icon} onChange={(e) => setIcon(e.target.value)} className="h-8 w-12 rounded border bg-background text-center text-lg">
-          {ICON_OPTIONS.map((i) => <option key={i} value={i}>{i}</option>)}
-        </select>
-        <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="flex-1 rounded border bg-background px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-ring" />
-      </div>
-      <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description"
-        className="w-full rounded border bg-background px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-ring" />
-      <div className="flex gap-1.5">
-        {COLOR_OPTIONS.map((c) => (
-          <button key={c.value} onClick={() => setColor(c.value)}
-            className={cn("h-5 w-5 rounded-full", c.class, color === c.value ? "ring-2 ring-ring ring-offset-1 ring-offset-background" : "opacity-50 hover:opacity-100")} />
-        ))}
-      </div>
+      <input type="text" aria-label="Name" value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded border border-input bg-background px-2 py-1 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring" />
+      <input type="text" aria-label="Description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description"
+        className="w-full rounded border border-input bg-background px-2 py-1 text-xs text-foreground outline-none placeholder:text-muted-foreground focus:ring-1 focus:ring-ring" />
+      <IconPicker value={icon} onChange={setIcon} />
+      <ColorPicker value={color} onChange={setColor} />
       <div className="flex justify-end gap-1">
-        <button onClick={onCancel} className="rounded border px-2 py-1 text-xs hover:bg-muted">Cancel</button>
-        <button onClick={async () => { setSaving(true); try { await onSave({ name, description, icon, color }); } finally { setSaving(false); } }}
+        <button onClick={onCancel} className="rounded border border-border px-2 py-1 text-xs hover:bg-muted">Cancel</button>
+        <button onClick={async () => { setSaving(true); try { await onSave({ name, description, icon, color }); } catch { /* the panel shows the error */ } finally { setSaving(false); } }}
           disabled={saving} className="flex items-center gap-1 rounded bg-primary px-2 py-1 text-xs text-primary-foreground disabled:opacity-50">
           {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />} Save
         </button>
@@ -135,14 +116,14 @@ export function InstructionsSection({
   const handleAdd = async () => {
     if (!name.trim()) return;
     setSaving(true);
-    try { await hooks.addInstruction(envId, name.trim(), content); await onReload(); setAdding(false); setName(""); setContent(""); } finally { setSaving(false); }
+    try { await hooks.addInstruction(envId, name.trim(), content); await onReload(); setAdding(false); setName(""); setContent(""); } catch { /* the panel shows the error */ } finally { setSaving(false); }
   };
 
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
         <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-          <FileText className="h-3.5 w-3.5" /> Custom Instructions <span className="text-[10px]">({instructions.length})</span>
+          <FileText className="h-3.5 w-3.5" /> Instructions <span className="text-[10px]">({instructions.length})</span>
         </div>
         <button onClick={() => setAdding(!adding)}
           className="flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] text-muted-foreground hover:bg-muted hover:text-foreground">
@@ -151,7 +132,7 @@ export function InstructionsSection({
       </div>
 
       {instructions.length === 0 && !adding && (
-        <p className="text-[11px] text-muted-foreground/60 italic pl-5">No custom instructions</p>
+        <p className="pl-5 text-[11px] italic text-muted-foreground">No instructions yet</p>
       )}
 
       {instructions.map((instr) => (
@@ -161,19 +142,20 @@ export function InstructionsSection({
             onSave={async (val) => { await hooks.updateInstruction(envId, instr.id, { filename: val }); await onReload(); }}
             className="flex-1 text-xs font-medium min-w-0"
           />
-          <button onClick={async () => { await hooks.removeInstruction(envId, instr.id); await onReload(); }}
-            className="shrink-0 rounded p-0.5 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive">
+          <button onClick={() => { hooks.removeInstruction(envId, instr.id).then(onReload).catch(() => {}); }}
+            aria-label={`Remove ${instr.filename}`}
+            className="shrink-0 rounded p-0.5 text-muted-foreground opacity-0 hover:text-danger focus-visible:opacity-100 group-hover:opacity-100">
             <X className="h-3 w-3" />
           </button>
         </div>
       ))}
 
       {adding && (
-        <div className="rounded-md border bg-muted/20 p-2 space-y-2 mt-1">
+        <div className="mt-1 space-y-2 rounded-md border border-border bg-muted/20 p-2">
           <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="coding-standards.md" autoFocus
-            className="w-full rounded border bg-background px-2 py-1 text-xs outline-none focus:ring-1 focus:ring-ring" />
-          <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="# Instructions\n\nAlways..." rows={4}
-            className="w-full rounded border bg-background px-2 py-1 text-xs font-mono outline-none focus:ring-1 focus:ring-ring resize-none" />
+            className="w-full rounded border border-input bg-background px-2 py-1 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring" />
+          <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="For example: always use TypeScript." rows={4}
+            className="w-full resize-none rounded border border-input bg-background px-2 py-1 font-mono text-xs text-foreground outline-none focus:ring-1 focus:ring-ring" />
           <div className="flex justify-end gap-1">
             <button onClick={() => setAdding(false)} className="rounded border px-2 py-1 text-xs hover:bg-muted">Cancel</button>
             <button onClick={handleAdd} disabled={saving || !name.trim()} className="flex items-center gap-1 rounded bg-primary px-2 py-1 text-xs text-primary-foreground disabled:opacity-50">

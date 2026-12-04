@@ -25,6 +25,8 @@ import {
   type OAuthMetadata,
 } from "../hooks/use-mcp-connectors";
 
+const AUTH_LABELS: Record<string, string> = { api_key: "API key", bearer_token: "Bearer token", oauth2: "OAuth" };
+
 export function AddServerForm({
   onSubmit,
   onCancel,
@@ -124,7 +126,7 @@ export function AddServerForm({
           }
         }
       } catch {
-        // Ignore discovery errors — user can still add manually
+        // Discovery is a convenience; the form still works without it.
       } finally {
         setDiscovering(false);
       }
@@ -138,7 +140,7 @@ export function AddServerForm({
     try {
       new URL(serverUrl);
     } catch {
-      setError("Enter a valid URL to discover");
+      setError("Enter a full address, starting with https://.");
       return;
     }
 
@@ -158,7 +160,7 @@ export function AddServerForm({
         }
       }
     } catch {
-      // Ignore
+      setDiscoveryResult({ success: false, method: "none", error: "Couldn't reach this address." });
     } finally {
       setDiscovering(false);
     }
@@ -170,7 +172,7 @@ export function AddServerForm({
 
     const oauthMeta = discoveryResult?.oauthMetadata;
     if (!oauthMeta?.authorizationEndpoint || !oauthMeta?.tokenEndpoint) {
-      setOauthError("OAuth metadata not available. Enter the server URL and run discovery first.");
+      setOauthError("Sign-in details aren't available yet. Enter the server address and select Discover first.");
       return;
     }
 
@@ -199,7 +201,7 @@ export function AddServerForm({
       );
 
       if (!popup) {
-        setOauthError("Popup was blocked. Please allow popups for this site and try again.");
+        setOauthError("Your browser blocked the sign-in window. Allow pop-ups for this site and try again.");
         setOauthConnecting(false);
         return;
       }
@@ -219,7 +221,7 @@ export function AddServerForm({
           // Refresh connectors since the callback created/updated the connector
           void onOAuthComplete?.();
         } else {
-          setOauthError(data.error ?? "OAuth connection failed");
+          setOauthError(data.error ?? "Couldn't sign in to this server. Try again.");
         }
         setOauthConnecting(false);
       };
@@ -236,15 +238,15 @@ export function AddServerForm({
         }
       }, 500);
     } catch (err) {
-      setOauthError(err instanceof Error ? err.message : "Failed to start OAuth flow");
+      setOauthError(err instanceof Error ? err.message : "Couldn't start sign-in. Try again.");
       setOauthConnecting(false);
     }
   }, [onStartOAuth, onOAuthComplete, discoveryResult, serverUrl, name, oauthClientId]);
 
   const handleSubmit = useCallback(async () => {
-    if (!name.trim()) { setError("Name is required"); return; }
-    if (isHttp && !serverUrl.trim()) { setError("Server URL is required for HTTP transports"); return; }
-    if (!isHttp && !serverCommand.trim()) { setError("Command is required for stdio transport"); return; }
+    if (!name.trim()) { setError("Enter a name for this server."); return; }
+    if (isHttp && !serverUrl.trim()) { setError("Enter the server address."); return; }
+    if (!isHttp && !serverCommand.trim()) { setError("Enter the command that starts this server."); return; }
 
     let credentials: Record<string, unknown> | undefined;
     if (authType === "bearer_token" && bearerToken.trim()) {
@@ -281,37 +283,38 @@ export function AddServerForm({
         serverEnv,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to add server");
+      setError(err instanceof Error ? err.message : "Couldn't add this server. Try again.");
     } finally {
       setSaving(false);
     }
   }, [name, description, transportType, serverUrl, serverCommand, serverArgs, authType, bearerToken, apiKeyHeader, apiKeyValue, accessToken, envPairs, isHttp, onSubmit]);
 
   return (
-    <div className="rounded-xl border bg-card">
-      <div className="flex items-center justify-between border-b px-4 py-3">
-        <h3 className="text-sm font-semibold">Add MCP Server</h3>
-        <button onClick={onCancel} className="p-1 rounded-md hover:bg-muted transition-colors">
+    <div className="rounded-xl border border-border bg-card">
+      <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <h3 className="text-sm font-semibold text-foreground">Add MCP server</h3>
+        <button onClick={onCancel} aria-label="Close" className="rounded-md p-1 transition-colors hover:bg-muted">
           <X className="h-4 w-4 text-muted-foreground" />
         </button>
       </div>
 
       <div className="p-4 space-y-4">
-        {/* Transport type first — determines the URL vs command flow */}
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Transport Type</label>
-          <div className="grid grid-cols-2 gap-2">
+        <div role="group" aria-labelledby="mcp-transport-label" className="space-y-1.5">
+          <p id="mcp-transport-label" className="text-xs font-medium text-muted-foreground">Connection type</p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {(["streamable_http", "http_sse"] as const).map((key) => {
               const val = TRANSPORT_LABELS[key];
               return (
               <button
                 key={key}
+                type="button"
+                aria-pressed={transportType === key}
                 onClick={() => { setTransportType(key); setDiscoveryResult(null); }}
-                className={cn("rounded-lg border p-3 text-left transition-colors", transportType === key ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-muted/50")}
+                className={cn("rounded-lg border p-3 text-left transition-colors", transportType === key ? "border-primary bg-primary/5 ring-1 ring-primary" : "border-border hover:bg-muted/50")}
               >
                 <div className="flex items-center gap-1.5 mb-1">
                   {key === "http_sse" ? <Radio className="h-3.5 w-3.5" /> : <Globe className="h-3.5 w-3.5" />}
-                  <span className="text-xs font-medium">{val.label}</span>
+                  <span className="text-xs font-medium text-foreground">{val.label}</span>
                 </div>
                 <p className="text-[10px] text-muted-foreground leading-tight">{val.description}</p>
               </button>
@@ -323,21 +326,22 @@ export function AddServerForm({
         {/* URL with auto-discovery for HTTP transports */}
         {isHttp && (
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Server URL *</label>
+            <label htmlFor="mcp-url" className="text-xs font-medium text-muted-foreground">Server address</label>
             <div className="flex gap-2">
-              <div className="relative flex-1">
+              <div className="relative min-w-0 flex-1">
                 <input
+                  id="mcp-url"
                   type="url"
                   value={serverUrl}
                   onChange={(e) => handleUrlChange(e.target.value)}
                   placeholder="https://mcp.example.com/v1"
-                  className="w-full rounded-md border bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring pr-8"
+                  className="w-full rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring pr-8"
                 />
                 {discovering && (
                   <Loader2 className="absolute right-2.5 top-2.5 h-4 w-4 animate-spin text-muted-foreground" />
                 )}
                 {!discovering && discoveryResult?.success && (
-                  <CheckCircle2 className="absolute right-2.5 top-2.5 h-4 w-4 text-emerald-500" />
+                  <CheckCircle2 aria-label="Server found" className="absolute right-2.5 top-2.5 h-4 w-4 text-success" />
                 )}
               </div>
               {onDiscover && (
@@ -345,8 +349,8 @@ export function AddServerForm({
                   type="button"
                   onClick={() => void handleManualDiscover()}
                   disabled={discovering || !serverUrl.trim()}
-                  className="flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-40"
-                  title="Discover server capabilities"
+                  className="flex shrink-0 items-center gap-1.5 rounded-md border border-border px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-40"
+                  title="Look up what this server offers"
                 >
                   {discovering ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
                   Discover
@@ -365,105 +369,102 @@ export function AddServerForm({
         {!isHttp && (
           <>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">Command *</label>
-              <input type="text" value={serverCommand} onChange={(e) => setServerCommand(e.target.value)} placeholder="npx -y @modelcontextprotocol/server-filesystem" className="w-full rounded-md border bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
+              <label htmlFor="mcp-command" className="text-xs font-medium text-muted-foreground">Command</label>
+              <input id="mcp-command" type="text" value={serverCommand} onChange={(e) => setServerCommand(e.target.value)} placeholder="npx -y @modelcontextprotocol/server-filesystem" className="w-full rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">Arguments (comma-separated)</label>
-              <input type="text" value={serverArgs} onChange={(e) => setServerArgs(e.target.value)} placeholder="/path/to/dir, --verbose" className="w-full rounded-md border bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
+              <label htmlFor="mcp-args" className="text-xs font-medium text-muted-foreground">Arguments, separated by commas</label>
+              <input id="mcp-args" type="text" value={serverArgs} onChange={(e) => setServerArgs(e.target.value)} placeholder="/path/to/dir, --verbose" className="w-full rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
             </div>
           </>
         )}
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Name *</label>
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="My MCP Server" className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <label htmlFor="mcp-name" className="text-xs font-medium text-muted-foreground">Name</label>
+          <input id="mcp-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example: Team docs" className="w-full rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
           {discoveryResult?.success && discoveryResult.name && !name && (
             <p className="text-[10px] text-muted-foreground">
-              Auto-detected: <span className="font-medium">{discoveryResult.name}</span>
+              Found: <span className="font-medium">{discoveryResult.name}</span>
             </p>
           )}
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Description</label>
-          <input type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What does this server provide?" className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
+          <label htmlFor="mcp-description" className="text-xs font-medium text-muted-foreground">Description</label>
+          <input id="mcp-description" type="text" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What does this server provide?" className="w-full rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Authentication</label>
+        <div role="group" aria-labelledby="mcp-auth-label" className="space-y-1.5">
+          <p id="mcp-auth-label" className="text-xs font-medium text-muted-foreground">Sign-in</p>
           <div className="flex flex-wrap gap-2">
-            {([["none", "None"], ["api_key", "API Key"], ["bearer_token", "Bearer Token"], ["oauth2", "OAuth Token"]] as const).map(([key, label]) => (
-              <button key={key} onClick={() => setAuthType(key)} className={cn("rounded-md border px-3 py-1.5 text-xs font-medium transition-colors", authType === key ? "border-primary bg-primary/5 text-foreground" : "text-muted-foreground hover:bg-muted/50")}>
+            {([["none", "None"], ["api_key", "API key"], ["bearer_token", "Bearer token"], ["oauth2", "OAuth"]] as const).map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={authType === key} onClick={() => setAuthType(key)} className={cn("rounded-md border px-3 py-1.5 text-xs font-medium transition-colors", authType === key ? "border-primary bg-primary/5 text-foreground" : "border-border text-muted-foreground hover:bg-muted/50")}>
                 {label}
               </button>
             ))}
           </div>
           {discoveryResult?.success && discoveryResult.authType && discoveryResult.authType !== "none" && (
             <p className="text-[10px] text-muted-foreground">
-              Server requires: <span className="font-medium capitalize">{discoveryResult.authType.replace("_", " ")}</span>
+              This server asks for: <span className="font-medium">{AUTH_LABELS[discoveryResult.authType] ?? discoveryResult.authType}</span>
             </p>
           )}
         </div>
 
         {authType === "bearer_token" && (
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">Bearer Token</label>
-            <input type="password" value={bearerToken} onChange={(e) => setBearerToken(e.target.value)} placeholder="Token sent as Authorization: Bearer ..." autoComplete="off" className="w-full rounded-md border bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
+            <label htmlFor="mcp-bearer" className="text-xs font-medium text-muted-foreground">Bearer token</label>
+            <input id="mcp-bearer" type="password" value={bearerToken} onChange={(e) => setBearerToken(e.target.value)} placeholder="Sent in the Authorization header" autoComplete="off" className="w-full rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
           </div>
         )}
 
         {authType === "api_key" && (
           <>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">Header Name</label>
-              <input type="text" value={apiKeyHeader} onChange={(e) => setApiKeyHeader(e.target.value)} placeholder="X-API-Key (default)" className="w-full rounded-md border bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
+              <label htmlFor="mcp-key-header" className="text-xs font-medium text-muted-foreground">Header name</label>
+              <input id="mcp-key-header" type="text" value={apiKeyHeader} onChange={(e) => setApiKeyHeader(e.target.value)} placeholder="X-API-Key" className="w-full rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">API Key</label>
-              <input type="password" value={apiKeyValue} onChange={(e) => setApiKeyValue(e.target.value)} placeholder="Sent as the header value" autoComplete="off" className="w-full rounded-md border bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
+              <label htmlFor="mcp-key" className="text-xs font-medium text-muted-foreground">API key</label>
+              <input id="mcp-key" type="password" value={apiKeyValue} onChange={(e) => setApiKeyValue(e.target.value)} placeholder="Sent as the header value" autoComplete="off" className="w-full rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
             </div>
           </>
         )}
 
         {authType === "oauth2" && (
           <div className="space-y-3">
-            {/* OAuth Connect Button — shown when discovery found OAuth metadata */}
             {discoveryResult?.oauthMetadata?.authorizationEndpoint && onStartOAuth && (
-              <div className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/20 p-3 space-y-2">
+              <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-3">
                 <div className="flex items-center gap-2 text-xs">
-                  <Globe className="h-3.5 w-3.5 text-blue-600 shrink-0" />
-                  <span className="font-medium text-blue-800 dark:text-blue-300">
-                    OAuth authorization available
-                  </span>
+                  <Globe className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  <span className="font-medium text-foreground">This server supports OAuth sign-in</span>
                 </div>
                 {discoveryResult.oauthMetadata.issuer && (
-                  <p className="text-[10px] text-blue-700 dark:text-blue-400">
-                    Authorization server: <span className="font-mono">{discoveryResult.oauthMetadata.issuer}</span>
+                  <p className="break-all text-[10px] text-muted-foreground">
+                    Sign-in server: <span className="font-mono">{discoveryResult.oauthMetadata.issuer}</span>
                   </p>
                 )}
                 {oauthConnected ? (
-                  <div className="flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400">
+                  <div role="status" className="flex items-center gap-2 text-xs text-success">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span className="font-medium">Connected successfully! You can close this form.</span>
+                    <span className="font-medium">Connected. You can close this form.</span>
                   </div>
                 ) : (
                   <button
                     type="button"
                     onClick={() => void handleOAuthConnect()}
                     disabled={oauthConnecting}
-                    className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
                   >
                     {oauthConnecting ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
                       <ExternalLink className="h-3.5 w-3.5" />
                     )}
-                    {oauthConnecting ? "Waiting for authorization..." : "Connect with OAuth"}
+                    {oauthConnecting ? "Waiting for sign-in" : "Sign in with OAuth"}
                   </button>
                 )}
                 {oauthError && (
-                  <div className="flex items-center gap-1.5 text-[11px] text-red-600 dark:text-red-400">
+                  <div role="alert" className="flex items-center gap-1.5 text-[11px] text-danger">
                     <AlertCircle className="h-3 w-3 shrink-0" />
                     {oauthError}
                   </div>
@@ -471,24 +472,22 @@ export function AddServerForm({
               </div>
             )}
 
-            {/* Manual token input — fallback or when no OAuth metadata */}
             {(!discoveryResult?.oauthMetadata?.authorizationEndpoint || !onStartOAuth) && (
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Access Token</label>
-                <input type="password" value={accessToken} onChange={(e) => setAccessToken(e.target.value)} placeholder="OAuth access token (manual entry)" autoComplete="off" className="w-full rounded-md border bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
+                <label htmlFor="mcp-access-token" className="text-xs font-medium text-muted-foreground">Access token</label>
+                <input id="mcp-access-token" type="password" value={accessToken} onChange={(e) => setAccessToken(e.target.value)} placeholder="Paste an OAuth access token" autoComplete="off" className="w-full rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
                 <p className="text-[10px] text-muted-foreground">
-                  Enter an access token manually, or enter the server URL above and click Discover to find the OAuth flow.
+                  Paste a token, or enter the server address above and select Discover to sign in instead.
                 </p>
               </div>
             )}
 
-            {/* Client ID input — for OAuth servers that need it */}
             {discoveryResult?.oauthMetadata?.authorizationEndpoint && !oauthConnected && (
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Client ID (optional)</label>
-                <input type="text" value={oauthClientId} onChange={(e) => setOauthClientId(e.target.value)} placeholder="Client ID if required by the server" className="w-full rounded-md border bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
+                <label htmlFor="mcp-client-id" className="text-xs font-medium text-muted-foreground">Client ID (optional)</label>
+                <input id="mcp-client-id" type="text" value={oauthClientId} onChange={(e) => setOauthClientId(e.target.value)} placeholder="If required" className="w-full rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
                 <p className="text-[10px] text-muted-foreground">
-                  Some OAuth servers require a client ID. Leave empty if the server supports public clients.
+                  Some servers need a client ID. Leave it empty if yours doesn't.
                 </p>
               </div>
             )}
@@ -498,20 +497,20 @@ export function AddServerForm({
         {!isHttp && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-medium text-muted-foreground">Environment Variables</label>
+              <p className="text-xs font-medium text-muted-foreground">Environment variables</p>
               <button type="button" onClick={addEnvPair} className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
                 <Plus className="h-3 w-3" /> Add
               </button>
             </div>
             {envPairs.length === 0 ? (
-              <p className="text-[11px] text-muted-foreground">Optional. Passed to the stdio process via its environment.</p>
+              <p className="text-[11px] text-muted-foreground">Optional. Passed to the server process when it starts.</p>
             ) : (
               <div className="space-y-2">
                 {envPairs.map((pair, i) => (
                   <div key={i} className="flex gap-2">
-                    <input type="text" value={pair.key} onChange={(e) => updateEnvPair(i, "key", e.target.value)} placeholder="KEY" className="flex-1 rounded-md border bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
-                    <input type="password" value={pair.value} onChange={(e) => updateEnvPair(i, "value", e.target.value)} placeholder="value" autoComplete="off" className="flex-1 rounded-md border bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
-                    <button type="button" onClick={() => removeEnvPair(i)} className="rounded-md px-2 text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors">
+                    <input type="text" value={pair.key} onChange={(e) => updateEnvPair(i, "key", e.target.value)} placeholder="KEY" aria-label={`Variable ${i + 1} name`} className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
+                    <input type="password" value={pair.value} onChange={(e) => updateEnvPair(i, "value", e.target.value)} placeholder="value" aria-label={`Variable ${i + 1} value`} autoComplete="off" className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 text-foreground placeholder:text-muted-foreground py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring" />
+                    <button type="button" onClick={() => removeEnvPair(i)} aria-label={`Remove variable ${i + 1}`} className="rounded-md px-2 text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger">
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
@@ -522,18 +521,18 @@ export function AddServerForm({
         )}
 
         {error && (
-          <div className="flex items-center gap-1.5 text-xs text-red-600">
+          <div role="alert" className="flex items-center gap-1.5 text-xs text-danger">
             <AlertCircle className="h-3.5 w-3.5 shrink-0" />
             {error}
           </div>
         )}
 
         <div className="flex justify-end gap-2 pt-2">
-          <button onClick={onCancel} className="rounded-md border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors">{oauthConnected ? "Done" : "Cancel"}</button>
+          <button onClick={onCancel} className="rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-muted transition-colors">{oauthConnected ? "Done" : "Cancel"}</button>
           {!oauthConnected && (
             <button onClick={() => void handleSubmit()} disabled={saving} className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50">
               {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
-              Add Server
+              Add server
             </button>
           )}
         </div>
@@ -545,27 +544,26 @@ export function AddServerForm({
 // ─── Discovery Banner ───────────────────────────────────────
 
 function DiscoveryBanner({ result }: { result: DiscoveryResult }) {
+  // The server card is remote input: link it only when it is a plain web address.
+  const rawHomepage = result.serverCard?.serverInfo?.homepage;
+  const homepage = rawHomepage && /^https?:\/\//i.test(rawHomepage) ? rawHomepage : undefined;
   if (!result.success) {
     return (
-      <div className="flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 px-3 py-2.5 text-xs">
-        <AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-600 mt-0.5" />
-        <div>
-          <p className="font-medium text-amber-800 dark:text-amber-300">Server not auto-detected</p>
-          <p className="text-amber-700 dark:text-amber-400 mt-0.5">{result.error ?? "You can still add it manually — fill in the details below."}</p>
+      <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2.5 text-xs">
+        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning" />
+        <div className="min-w-0">
+          <p className="font-medium text-foreground">Couldn&apos;t look up this server</p>
+          <p className="mt-0.5 break-words text-muted-foreground">{result.error ?? "You can still add it. Fill in the details below."}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/20 px-3 py-2.5">
+    <div className="rounded-lg border border-success/30 bg-success/10 px-3 py-2.5">
       <div className="flex items-center gap-2 text-xs">
-        <Sparkles className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-        <span className="font-medium text-emerald-800 dark:text-emerald-300">
-          Server discovered
-          {result.method === "server-card" && " via Server Card"}
-          {result.method === "mcp-probe" && " via MCP handshake"}
-        </span>
+        <Sparkles className="h-3.5 w-3.5 shrink-0 text-success" />
+        <span className="font-medium text-foreground">Server found</span>
       </div>
 
       <div className="mt-2 space-y-1.5">
@@ -573,17 +571,17 @@ function DiscoveryBanner({ result }: { result: DiscoveryResult }) {
         {result.serverCard?.serverInfo && (
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
             {result.serverCard.serverInfo.name && (
-              <span className="text-emerald-700 dark:text-emerald-400">
+              <span className="text-foreground">
                 <span className="text-muted-foreground">Name:</span> {result.serverCard.serverInfo.name}
                 {result.serverCard.serverInfo.version && ` v${result.serverCard.serverInfo.version}`}
               </span>
             )}
-            {result.serverCard.serverInfo.homepage && (
+            {homepage && (
               <a
-                href={result.serverCard.serverInfo.homepage}
+                href={homepage}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-0.5 text-emerald-600 hover:underline"
+                className="inline-flex items-center gap-0.5 text-foreground underline-offset-2 hover:underline"
               >
                 Homepage <ExternalLink className="h-2.5 w-2.5" />
               </a>
@@ -595,17 +593,17 @@ function DiscoveryBanner({ result }: { result: DiscoveryResult }) {
         {result.serverCard?.capabilities && (
           <div className="flex flex-wrap gap-1.5">
             {result.serverCard.capabilities.tools && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-background px-1.5 py-0.5 text-[10px] font-medium text-foreground">
                 <Wrench className="h-2.5 w-2.5" /> Tools
               </span>
             )}
             {result.serverCard.capabilities.resources && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-100 dark:bg-blue-900/40 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 dark:text-blue-300">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-background px-1.5 py-0.5 text-[10px] font-medium text-foreground">
                 Resources
               </span>
             )}
             {result.serverCard.capabilities.prompts && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 px-1.5 py-0.5 text-[10px] font-medium text-purple-700 dark:text-purple-300">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-background px-1.5 py-0.5 text-[10px] font-medium text-foreground">
                 Prompts
               </span>
             )}
@@ -615,14 +613,14 @@ function DiscoveryBanner({ result }: { result: DiscoveryResult }) {
         {/* Discovered tools */}
         {result.tools && result.tools.length > 0 && (
           <div className="mt-1.5">
-            <p className="text-[10px] font-medium text-emerald-700 dark:text-emerald-400 mb-1">
-              {result.toolCount ?? result.tools.length} tools available:
+            <p className="mb-1 text-[10px] font-medium text-foreground">
+              {result.toolCount ?? result.tools.length} tools available
             </p>
             <div className="flex flex-wrap gap-1">
               {result.tools.slice(0, 12).map((tool) => (
                 <span
                   key={tool.name}
-                  className="inline-flex items-center rounded bg-white dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-1.5 py-0.5 text-[10px] font-mono text-emerald-800 dark:text-emerald-300"
+                  className="inline-flex max-w-full items-center truncate rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-foreground"
                   title={tool.description ?? tool.name}
                 >
                   {tool.name}
@@ -630,7 +628,7 @@ function DiscoveryBanner({ result }: { result: DiscoveryResult }) {
               ))}
               {result.tools.length > 12 && (
                 <span className="inline-flex items-center px-1.5 py-0.5 text-[10px] text-muted-foreground">
-                  +{result.tools.length - 12} more
+                  and {result.tools.length - 12} more
                 </span>
               )}
             </div>
@@ -640,17 +638,17 @@ function DiscoveryBanner({ result }: { result: DiscoveryResult }) {
         {/* Auth requirement hint */}
         {result.authType && result.authType !== "none" && (
           <div className="mt-1 space-y-0.5">
-            <p className="text-[10px] text-amber-600 dark:text-amber-400">
-              ⚠ This server requires <span className="font-medium capitalize">{result.authType.replace("_", " ")}</span> authentication
+            <p className="text-[10px] text-warning">
+              This server needs sign-in: <span className="font-medium">{AUTH_LABELS[result.authType] ?? result.authType}</span>
             </p>
             {result.oauthMetadata?.authorizationEndpoint && (
-              <p className="text-[10px] text-blue-600 dark:text-blue-400">
-                🔗 OAuth endpoint discovered — use the &quot;Connect with OAuth&quot; button below to authorize
+              <p className="text-[10px] text-muted-foreground">
+                Choose OAuth below, then select Sign in with OAuth.
               </p>
             )}
             {result.authType === "oauth2" && !result.oauthMetadata?.authorizationEndpoint && !result.tools?.length && (
               <p className="text-[10px] text-muted-foreground">
-                OAuth metadata could not be auto-discovered. You can enter an access token manually below.
+                Couldn&apos;t find this server&apos;s sign-in details. You can paste an access token below.
               </p>
             )}
           </div>

@@ -131,60 +131,71 @@ export function useEnvironments(workspaceId: string, opts?: { scope?: 'workspace
 
   useEffect(() => { void refresh(); }, [refresh]);
 
+  // Failures land in `error`, which the panels show; callers still get the rejection.
+  const send = useCallback(async <T,>(path: string, init?: RequestInit): Promise<T> => {
+    if (init?.method) setError(null);
+    try {
+      return await apiFetch<T>(path, init);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Try again.");
+      throw err;
+    }
+  }, []);
+
   // ── Environment CRUD ──
 
   const createEnvironment = useCallback(
     async (data: { name: string; description?: string; icon?: string; color?: string }) => {
-      const res = await apiFetch<{ data: Environment }>(
+      const res = await send<{ data: Environment }>(
         `/workspaces/${workspaceId}/environments`,
         { method: "POST", body: JSON.stringify(data) },
       );
       await refresh();
       return res.data;
     },
-    [workspaceId, refresh],
+    [send, workspaceId, refresh],
   );
 
   const updateEnvironment = useCallback(
     async (envId: string, data: { name?: string; description?: string; icon?: string; color?: string }) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}`, {
         method: "PUT", body: JSON.stringify(data),
       });
       await refresh();
     },
-    [workspaceId, refresh],
+    [send, workspaceId, refresh],
   );
 
   const deleteEnvironment = useCallback(
     async (envId: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}`, { method: "DELETE" });
+      await send(`/workspaces/${workspaceId}/environments/${envId}`, { method: "DELETE" });
       await refresh();
     },
-    [workspaceId, refresh],
+    [send, workspaceId, refresh],
   );
 
   const cloneEnvironment = useCallback(
     async (envId: string, newName?: string) => {
-      const res = await apiFetch<{ data: Environment }>(
+      const res = await send<{ data: Environment }>(
         `/workspaces/${workspaceId}/environments/${envId}/clone`,
         { method: "POST", body: JSON.stringify({ newName }) },
       );
       await refresh();
       return res.data;
     },
-    [workspaceId, refresh],
+    [send, workspaceId, refresh],
   );
 
   // ── Get full environment detail ──
 
   const getEnvironment = useCallback(
     async (envId: string): Promise<EnvironmentWithItems> => {
-      const res = await apiFetch<{ data: EnvironmentWithItems }>(
+      const res = await send<{ data: EnvironmentWithItems }>(
         `/workspaces/${workspaceId}/environments/${envId}`,
       );
       return res.data;
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   // ── Default environment ──
@@ -194,127 +205,127 @@ export function useEnvironments(workspaceId: string, opts?: { scope?: 'workspace
     isCustom: boolean;
     items?: DefaultItems;
   }> => {
-    return apiFetch(`/workspaces/${workspaceId}/environments-default`);
-  }, [workspaceId]);
+    return send(`/workspaces/${workspaceId}/environments-default`);
+  }, [send, workspaceId]);
 
   const setDefault = useCallback(
     async (envId: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/default`, { method: "POST" });
+      await send(`/workspaces/${workspaceId}/environments/${envId}/default`, { method: "POST" });
       await refresh();
     },
-    [workspaceId, refresh],
+    [send, workspaceId, refresh],
   );
 
   // ── Ref-based item management (add/remove by ID) ──
 
   const addSkillRef = useCallback(
     async (envId: string, skillId: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/skills`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/skills`, {
         method: "POST", body: JSON.stringify({ id: skillId }),
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   const removeSkillRef = useCallback(
     async (envId: string, skillId: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/skills/${skillId}`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/skills/${skillId}`, {
         method: "DELETE",
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   const addRuleRef = useCallback(
     async (envId: string, ruleId: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/rules`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/rules`, {
         method: "POST", body: JSON.stringify({ id: ruleId }),
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   const removeRuleRef = useCallback(
     async (envId: string, ruleId: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/rules/${ruleId}`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/rules/${ruleId}`, {
         method: "DELETE",
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   const addKnowledge = useCallback(
     async (envId: string, filename: string, content: string = "") => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/knowledge`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/knowledge`, {
         method: "POST", body: JSON.stringify({ filename, content }),
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   const updateKnowledge = useCallback(
     async (envId: string, filename: string, content: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/knowledge/${filename}`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/knowledge/${filename}`, {
         method: "PUT", body: JSON.stringify({ content }),
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   const removeKnowledge = useCallback(
     async (envId: string, filename: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/knowledge/${filename}`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/knowledge/${filename}`, {
         method: "DELETE",
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   const addConnectorRef = useCallback(
     async (envId: string, connectorId: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/connectors`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/connectors`, {
         method: "POST", body: JSON.stringify({ id: connectorId }),
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   const removeConnectorRef = useCallback(
     async (envId: string, connectorId: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/connectors/${connectorId}`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/connectors/${connectorId}`, {
         method: "DELETE",
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   // ── Instructions CRUD (environment-specific, not refs) ──
 
   const addInstruction = useCallback(
     async (envId: string, filename: string, content: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/instructions`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/instructions`, {
         method: "POST", body: JSON.stringify({ filename, content }),
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   const updateInstruction = useCallback(
     async (envId: string, instrId: string, data: { filename?: string; content?: string }) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/instructions/${instrId}`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/instructions/${instrId}`, {
         method: "PUT", body: JSON.stringify(data),
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   const removeInstruction = useCallback(
     async (envId: string, instrId: string) => {
-      await apiFetch(`/workspaces/${workspaceId}/environments/${envId}/instructions/${instrId}`, {
+      await send(`/workspaces/${workspaceId}/environments/${envId}/instructions/${instrId}`, {
         method: "DELETE",
       });
     },
-    [workspaceId],
+    [send, workspaceId],
   );
 
   return {

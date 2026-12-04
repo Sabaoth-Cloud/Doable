@@ -118,7 +118,7 @@ export function VariablesTab({ workspaceId, projectId }: { workspaceId: string; 
           <div className="flex items-center justify-between">
             <label className="flex items-center gap-1.5 text-xs text-muted-foreground cursor-pointer">
               <button type="button" onClick={() => setNewSecret(!newSecret)} className="text-muted-foreground hover:text-foreground">
-                {newSecret ? <Shield className="h-3.5 w-3.5 text-amber-500" /> : <Globe className="h-3.5 w-3.5" />}
+                {newSecret ? <Shield className="h-3.5 w-3.5 text-warning" /> : <Globe className="h-3.5 w-3.5" />}
               </button>
               {newSecret ? "Secret (masked after save)" : "Plaintext"}
             </label>
@@ -167,7 +167,7 @@ export function VariablesTab({ workspaceId, projectId }: { workspaceId: string; 
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs font-medium truncate">{v.key}</span>
-                  {v.is_secret && <Shield className="h-3 w-3 text-amber-500 shrink-0" />}
+                  {v.is_secret && <Shield className="h-3 w-3 text-warning shrink-0" />}
                   <Badge variant="outline" className="text-[10px] px-1 py-0">{v.target}</Badge>
                 </div>
                 <div className="text-[10px] text-muted-foreground mt-0.5 font-mono">{revealedValues[v.id] ?? "••••••••"}</div>
@@ -197,7 +197,7 @@ export function VariablesTab({ workspaceId, projectId }: { workspaceId: string; 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs text-muted-foreground truncate">{v.key}</span>
-                    {v.is_secret && <Shield className="h-3 w-3 text-amber-500/60 shrink-0" />}
+                    {v.is_secret && <Shield className="h-3 w-3 text-warning/60 shrink-0" />}
                     <Badge variant="outline" className="text-[10px] px-1 py-0 opacity-60">{v.target}</Badge>
                     <Badge variant="secondary" className="text-[10px] px-1 py-0">inherited</Badge>
                   </div>

@@ -1,30 +1,11 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import {
-  Plus,
-  Trash2,
-  Loader2,
-  RefreshCw,
-  Check,
-  X,
-  AlertCircle,
-  ChevronDown,
-  ChevronRight,
-  Wrench,
-  Globe,
-  Terminal,
-  Radio,
-  Power,
-  PowerOff,
-  Zap,
-} from "lucide-react";
+import { Plus, Loader2, RefreshCw, AlertCircle, Terminal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   useMcpConnectors,
-  TRANSPORT_LABELS,
   type McpConnector,
-  type McpTool,
   type CreateConnectorPayload,
 } from "../hooks/use-mcp-connectors";
 import { ConnectorCard } from "./mcp-connector-card";
@@ -54,6 +35,7 @@ export function McpPanel({ workspaceId }: McpPanelProps) {
 
   const [showForm, setShowForm] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [reconnectError, setReconnectError] = useState<string | null>(null);
 
   const handleCreated = useCallback(
     async (payload: CreateConnectorPayload) => {
@@ -71,13 +53,14 @@ export function McpPanel({ workspaceId }: McpPanelProps) {
   const handleReconnect = useCallback(
     async (connector: McpConnector) => {
       if (connector.auth_type !== "oauth2" || !connector.server_url) return;
+      setReconnectError(null);
       const disc = await discoverServer(connector.server_url);
       const meta = disc.oauthMetadata;
       if (!meta?.authorizationEndpoint || !meta?.tokenEndpoint) {
-        window.alert(
+        setReconnectError(
           disc.error
-            ? `Could not start re-authentication: ${disc.error}`
-            : "Could not discover this server's OAuth endpoints. Check the server URL is still reachable.",
+            ? `Couldn't reconnect ${connector.name}: ${disc.error}`
+            : `Couldn't find the sign-in details for ${connector.name}. Check that its server address still works.`,
         );
         return;
       }
@@ -93,7 +76,7 @@ export function McpPanel({ workspaceId }: McpPanelProps) {
           connectorName: connector.name,
         });
       } catch (err) {
-        window.alert(err instanceof Error ? err.message : "Failed to start re-authentication");
+        setReconnectError(err instanceof Error ? err.message : `Couldn't reconnect ${connector.name}. Try again.`);
         return;
       }
       const width = 600, height = 700;
@@ -105,7 +88,7 @@ export function McpPanel({ workspaceId }: McpPanelProps) {
         `width=${width},height=${height},left=${left},top=${top},popup=1`,
       );
       if (!popup) {
-        window.alert("Popup was blocked. Please allow popups for this site and try again.");
+        setReconnectError("Your browser blocked the sign-in window. Allow pop-ups for this site and try again.");
         return;
       }
       let pollTimer: ReturnType<typeof setInterval> | undefined;
@@ -133,48 +116,33 @@ export function McpPanel({ workspaceId }: McpPanelProps) {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold">MCP Servers</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Connect Model Context Protocol servers to give your AI assistant access to external tools and data.
-          </p>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted-foreground">
+          {connectors.length} {connectors.length === 1 ? "server" : "servers"}, {activeCount} active
+        </p>
+        <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={() => void refresh()}
-            className="p-2 rounded-md hover:bg-muted transition-colors"
-            title="Refresh"
+            aria-label="Refresh servers"
+            className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
           </button>
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+            className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             <Plus className="h-3.5 w-3.5" />
-            Add MCP Server
+            Add server
           </button>
         </div>
       </div>
 
-      {/* Stats */}
-      {connectors.length > 0 && (
-        <div className="flex items-center gap-4 text-xs text-muted-foreground">
-          <span>{connectors.length} server{connectors.length !== 1 ? "s" : ""} configured</span>
-          <span className="text-muted-foreground/40">&middot;</span>
-          <span className="flex items-center gap-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            {activeCount} active
-          </span>
-        </div>
-      )}
-
       {/* Error */}
-      {error && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-800 dark:bg-red-950/30">
+      {(error || reconnectError) && (
+        <div role="alert" className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
           <AlertCircle className="h-4 w-4 shrink-0" />
-          {error}
+          {reconnectError ?? error}
         </div>
       )}
 
@@ -194,27 +162,27 @@ export function McpPanel({ workspaceId }: McpPanelProps) {
         <div className="flex items-center justify-center py-12">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Loading MCP servers...
+            Loading servers
           </div>
         </div>
       )}
 
       {/* Empty state */}
       {!loading && connectors.length === 0 && !showForm && (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted mb-4">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-4 py-12 text-center">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
             <Terminal className="h-6 w-6 text-muted-foreground" />
           </div>
-          <p className="text-sm font-medium">No MCP servers configured</p>
-          <p className="mt-1 text-sm text-muted-foreground max-w-sm">
-            MCP servers let your AI assistant use external tools like databases, APIs, file systems, and more.
+          <p className="text-sm font-medium text-foreground">No MCP servers yet</p>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+            A server lets the AI use outside tools, such as a database, an API or a file store.
           </p>
           <button
             onClick={() => setShowForm(true)}
             className="mt-4 flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             <Plus className="h-4 w-4" />
-            Add Your First Server
+            Add a server
           </button>
         </div>
       )}
@@ -230,13 +198,13 @@ export function McpPanel({ workspaceId }: McpPanelProps) {
               onToggle={() =>
                 setExpandedId(expandedId === connector.id ? null : connector.id)
               }
-              onTest={() => void testConnector(connector.id)}
+              onTest={() => testConnector(connector.id)}
               onToggleActive={() =>
-                void updateConnector(connector.id, {
-                  status: connector.status === "active" ? "inactive" : "active",
+                updateConnector(connector.id, {
+                  status: connector.status === "active" || connector.status === "connecting" ? "inactive" : "active",
                 })
               }
-              onDelete={() => void deleteConnector(connector.id)}
+              onDelete={() => deleteConnector(connector.id)}
               onReconnect={
                 connector.auth_type === "oauth2"
                   ? () => void handleReconnect(connector)

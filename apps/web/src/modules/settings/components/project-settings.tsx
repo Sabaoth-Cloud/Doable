@@ -117,9 +117,9 @@ export function ProjectSettings({ projectId }: ProjectSettingsProps) {
         <IntegrationsPanelWrapper projectId={projectId} workspaceId={project.workspace_id} />
       )}
       {activeTab === "mcp" && project.workspace_id && (
-        <McpPanel
-          workspaceId={project.workspace_id}
-        />
+        <SectionCard title="MCP servers" description="Connect Model Context Protocol servers to give the AI more tools. Every app in this workspace can use them.">
+          <McpPanel workspaceId={project.workspace_id} />
+        </SectionCard>
       )}
       {activeTab === "skills" && project.workspace_id && (
         <SectionCard title="Skills and rules" description="Reusable instructions that shape how the AI builds. They apply to every app in this workspace.">

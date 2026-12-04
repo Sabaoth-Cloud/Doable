@@ -112,11 +112,11 @@ export const TRANSPORT_LABELS: Record<
   McpConnector["transport_type"],
   { label: string; description: string }
 > = {
-  streamable_http: { label: "HTTP (Streamable)", description: "Connect to an HTTP-based MCP server with streaming support" },
-  http_sse: { label: "Server-Sent Events (SSE)", description: "Connect via HTTP with Server-Sent Events" },
+  streamable_http: { label: "HTTP (streamable)", description: "Streams responses over HTTP. Most servers use this." },
+  http_sse: { label: "Server-sent events (SSE)", description: "For older servers that use server-sent events." },
   // stdio kept for display of existing builtin connectors but hidden from the
   // "add" form — user-created stdio connectors are blocked server-side.
-  stdio: { label: "Built-in App", description: "Server-managed local process" },
+  stdio: { label: "Built-in", description: "Runs on the Doth server" },
 };
 
 /** Transport types available for user-created connectors (excludes stdio). */
