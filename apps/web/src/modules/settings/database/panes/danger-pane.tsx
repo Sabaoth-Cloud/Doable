@@ -27,7 +27,7 @@ export function DangerPane({ projectId, tokenState }: DangerPaneProps) {
     client
       .schema()
       .then((s) => { setTables(s.tables); setError(null); })
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load schema"))
+      .catch((err) => setError(err instanceof Error ? err.message : "Couldn't load the schema."))
       .finally(() => setLoading(false));
   }, [client]);
 
@@ -47,7 +47,7 @@ export function DangerPane({ projectId, tokenState }: DangerPaneProps) {
       setConfirmFor(null);
       refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to drop table");
+      setError(err instanceof Error ? err.message : "Couldn't delete the table.");
     } finally {
       setBusy(null);
     }
@@ -61,7 +61,7 @@ export function DangerPane({ projectId, tokenState }: DangerPaneProps) {
       setConfirmFor(null);
       refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to reset database");
+      setError(err instanceof Error ? err.message : "Couldn't reset the database.");
     } finally {
       setBusy(null);
     }
@@ -76,16 +76,16 @@ export function DangerPane({ projectId, tokenState }: DangerPaneProps) {
   }
   if (tokenError) {
     return (
-      <SectionCard title="Danger Zone">
-        <p className="text-sm text-destructive">{tokenError}</p>
+      <SectionCard title="Danger zone">
+        <p role="alert" className="text-sm text-danger">{tokenError}</p>
       </SectionCard>
     );
   }
 
   return (
     <div className="space-y-6">
-      <SectionCard title="Drop tables" description="Permanently delete a table and all its data. This cannot be undone.">
-        {error && <p className="mb-3 text-sm text-destructive">{error}</p>}
+      <SectionCard title="Drop tables" description="Delete a table and all its data. This can't be undone.">
+        {error && <p role="alert" className="mb-3 text-sm text-danger">{error}</p>}
         {tables.length === 0 ? (
           <p className="text-sm text-muted-foreground">No tables to drop.</p>
         ) : (
@@ -94,14 +94,14 @@ export function DangerPane({ projectId, tokenState }: DangerPaneProps) {
               const key = `drop:${t.name}`;
               const arming = confirmFor === key;
               return (
-                <li key={t.name} className="rounded-md border p-3">
-                  <div className="flex items-center gap-3">
-                    <span className="font-mono text-sm">{t.name}</span>
+                <li key={t.name} className="rounded-md border border-border p-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <span className="break-all font-mono text-sm text-foreground">{t.name}</span>
                     <span className="text-xs text-muted-foreground">{t.rowCount} rows</span>
                     {!arming && (
                       <button
                         onClick={() => arm(key)}
-                        className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-destructive/40 px-3 py-1 text-xs font-medium text-destructive transition-colors hover:bg-destructive/10"
+                        className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-danger/40 px-3 py-1 text-xs font-medium text-danger transition-colors hover:bg-danger/10"
                       >
                         <Trash2 className="h-3.5 w-3.5" /> Drop
                       </button>
@@ -110,14 +110,15 @@ export function DangerPane({ projectId, tokenState }: DangerPaneProps) {
                   {arming && (
                     <div className="mt-3 space-y-2">
                       <p className="text-xs text-muted-foreground">
-                        Type <span className="font-mono font-semibold text-foreground">{t.name}</span> to confirm:
+                        Type <span className="font-mono font-semibold text-foreground">{t.name}</span> to confirm.
                       </p>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <input
                           autoFocus
+                          aria-label={`Type ${t.name} to confirm`}
                           value={confirmText}
                           onChange={(e) => setConfirmText(e.target.value)}
-                          className="rounded-md border bg-background px-2 py-1 font-mono text-xs"
+                          className="min-w-0 rounded-md border border-input bg-background px-2 py-1 font-mono text-xs text-foreground"
                         />
                         <button
                           onClick={() => void doDrop(t.name)}
@@ -127,7 +128,7 @@ export function DangerPane({ projectId, tokenState }: DangerPaneProps) {
                           {busy === t.name && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                           Drop table
                         </button>
-                        <button onClick={() => setConfirmFor(null)} className="rounded-md border px-3 py-1 text-xs hover:bg-muted">
+                        <button onClick={() => setConfirmFor(null)} className="rounded-md border border-border px-3 py-1 text-xs hover:bg-muted">
                           Cancel
                         </button>
                       </div>
@@ -140,18 +141,19 @@ export function DangerPane({ projectId, tokenState }: DangerPaneProps) {
         )}
       </SectionCard>
 
-      <SectionCard title="Reset database" description="Drop ALL tables and start from an empty database. This cannot be undone.">
+      <SectionCard title="Reset database" description="Delete every table and start from an empty database. This can't be undone.">
         {confirmFor === "reset" ? (
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground">
-              Type <span className="font-mono font-semibold text-foreground">reset</span> to drop every table:
+              Type <span className="font-mono font-semibold text-foreground">reset</span> to delete every table.
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 autoFocus
+                aria-label="Type reset to confirm"
                 value={confirmText}
                 onChange={(e) => setConfirmText(e.target.value)}
-                className="rounded-md border bg-background px-2 py-1 font-mono text-xs"
+                className="min-w-0 rounded-md border border-input bg-background px-2 py-1 font-mono text-xs text-foreground"
               />
               <button
                 onClick={() => void doReset()}
@@ -161,7 +163,7 @@ export function DangerPane({ projectId, tokenState }: DangerPaneProps) {
                 {busy === "__reset__" && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Reset database
               </button>
-              <button onClick={() => setConfirmFor(null)} className="rounded-md border px-3 py-1 text-xs hover:bg-muted">
+              <button onClick={() => setConfirmFor(null)} className="rounded-md border border-border px-3 py-1 text-xs hover:bg-muted">
                 Cancel
               </button>
             </div>
@@ -169,7 +171,7 @@ export function DangerPane({ projectId, tokenState }: DangerPaneProps) {
         ) : (
           <button
             onClick={() => arm("reset")}
-            className="inline-flex items-center gap-1.5 rounded-md border border-destructive/40 px-4 py-2 text-sm font-medium text-destructive transition-colors hover:bg-destructive/10"
+            className="inline-flex items-center gap-1.5 rounded-md border border-danger/40 px-4 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger/10"
           >
             <AlertTriangle className="h-4 w-4" /> Reset database
           </button>

@@ -94,7 +94,7 @@ export function RowsPane({ tokenState }: RowsPaneProps) {
         setRows(result);
         setPage(pageNum);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Query failed");
+        setError(err instanceof Error ? err.message : "Couldn't load rows.");
       } finally {
         setLoadingRows(false);
       }
@@ -137,7 +137,7 @@ export function RowsPane({ tokenState }: RowsPaneProps) {
       setEditingPk(null);
       await fetchRows(selectedTable, page);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Update failed");
+      setError(err instanceof Error ? err.message : "Couldn't save the row.");
     } finally {
       setBusy(false);
     }
@@ -152,7 +152,7 @@ export function RowsPane({ tokenState }: RowsPaneProps) {
       setConfirmDeletePk(null);
       await fetchRows(selectedTable, page);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Delete failed");
+      setError(err instanceof Error ? err.message : "Couldn't delete the row.");
     } finally {
       setBusy(false);
     }
@@ -170,7 +170,7 @@ export function RowsPane({ tokenState }: RowsPaneProps) {
         downloadBlob(`${selectedTable}.csv`, "text/csv", toCsv(all.columns, all.rows));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Export failed");
+      setError(err instanceof Error ? err.message : "Couldn't export the data.");
     } finally {
       setBusy(false);
     }
@@ -220,7 +220,7 @@ export function RowsPane({ tokenState }: RowsPaneProps) {
       setAddDraft({});
       await fetchRows(selectedTable, page);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Insert failed");
+      setError(err instanceof Error ? err.message : "Couldn't add the row.");
     } finally {
       setBusy(false);
     }
@@ -236,7 +236,7 @@ export function RowsPane({ tokenState }: RowsPaneProps) {
   if (tokenError) {
     return (
       <SectionCard title="Rows">
-        <p className="text-sm text-destructive">{tokenError}</p>
+        <p role="alert" className="text-sm text-danger">{tokenError}</p>
       </SectionCard>
     );
   }
@@ -249,7 +249,8 @@ export function RowsPane({ tokenState }: RowsPaneProps) {
           <select
             value={selectedTable}
             onChange={(e) => setSelectedTable(e.target.value)}
-            className="rounded-md border bg-background px-3 py-1.5 text-sm"
+            aria-label="Table"
+            className="max-w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground"
           >
             {tables.map((t) => (
               <option key={t.name} value={t.name}>{t.name} ({t.rowCount} rows)</option>
@@ -285,17 +286,17 @@ export function RowsPane({ tokenState }: RowsPaneProps) {
           </button>
           {totalRows > 0 && (
             <span className="ml-auto text-xs text-muted-foreground">
-              Page {page + 1} of {totalPages} &middot; {totalRows.toLocaleString()} rows total
+              Page {page + 1} of {totalPages}, {totalRows.toLocaleString()} rows in all
             </span>
           )}
         </div>
 
         {!canMutate && columns.length > 0 && (
           <p className="text-xs text-muted-foreground">
-            Editing and deleting are disabled — this table has no single-column primary key to target rows by.
+            You can&apos;t edit or delete rows here because this table has no single-column primary key.
           </p>
         )}
-        {error && <p className="text-sm text-destructive whitespace-pre-wrap">{error}</p>}
+        {error && <p role="alert" className="whitespace-pre-wrap break-words text-sm text-danger">{error}</p>}
 
         {/* Add-row form */}
         {adding && currentTable && (
@@ -374,25 +375,25 @@ export function RowsPane({ tokenState }: RowsPaneProps) {
                         <td className="whitespace-nowrap px-3 py-1.5 text-right">
                           {isEditing ? (
                             <span className="inline-flex gap-1">
-                              <button onClick={() => void saveEdit()} disabled={busy} title="Save"
-                                className="rounded p-1 text-green-600 hover:bg-muted disabled:opacity-50"><Check className="h-3.5 w-3.5" /></button>
-                              <button onClick={() => setEditingPk(null)} title="Cancel"
+                              <button onClick={() => void saveEdit()} disabled={busy} title="Save" aria-label="Save row"
+                                className="rounded p-1 text-success hover:bg-muted disabled:opacity-50"><Check className="h-3.5 w-3.5" /></button>
+                              <button onClick={() => setEditingPk(null)} title="Cancel" aria-label="Cancel editing"
                                 className="rounded p-1 text-muted-foreground hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
                             </span>
                           ) : isConfirming ? (
                             <span className="inline-flex items-center gap-1">
                               <span className="text-[11px] text-muted-foreground">Delete?</span>
-                              <button onClick={() => void deleteRow(row[pk!])} disabled={busy} title="Confirm delete"
-                                className="rounded p-1 text-destructive hover:bg-destructive/10 disabled:opacity-50"><Check className="h-3.5 w-3.5" /></button>
-                              <button onClick={() => setConfirmDeletePk(null)} title="Cancel"
+                              <button onClick={() => void deleteRow(row[pk!])} disabled={busy} title="Confirm delete" aria-label="Confirm delete"
+                                className="rounded p-1 text-danger hover:bg-danger/10 disabled:opacity-50"><Check className="h-3.5 w-3.5" /></button>
+                              <button onClick={() => setConfirmDeletePk(null)} title="Cancel" aria-label="Cancel delete"
                                 className="rounded p-1 text-muted-foreground hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
                             </span>
                           ) : (
                             <span className="inline-flex gap-1">
-                              <button onClick={() => startEdit(row)} title="Edit"
+                              <button onClick={() => startEdit(row)} title="Edit" aria-label="Edit row"
                                 className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"><Pencil className="h-3.5 w-3.5" /></button>
-                              <button onClick={() => setConfirmDeletePk(row[pk!])} title="Delete"
-                                className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"><Trash2 className="h-3.5 w-3.5" /></button>
+                              <button onClick={() => setConfirmDeletePk(row[pk!])} title="Delete" aria-label="Delete row"
+                                className="rounded p-1 text-muted-foreground hover:bg-danger/10 hover:text-danger"><Trash2 className="h-3.5 w-3.5" /></button>
                             </span>
                           )}
                         </td>
@@ -409,7 +410,7 @@ export function RowsPane({ tokenState }: RowsPaneProps) {
         {totalPages > 1 && (
           <div className="flex items-center gap-2">
             <button onClick={() => void fetchRows(selectedTable, page - 1)} disabled={page === 0 || loadingRows}
-              className="rounded-md border px-3 py-1.5 text-sm transition-colors hover:bg-muted disabled:opacity-50">Prev</button>
+              className="rounded-md border px-3 py-1.5 text-sm transition-colors hover:bg-muted disabled:opacity-50">Previous</button>
             <button onClick={() => void fetchRows(selectedTable, page + 1)} disabled={page >= totalPages - 1 || loadingRows}
               className="rounded-md border px-3 py-1.5 text-sm transition-colors hover:bg-muted disabled:opacity-50">Next</button>
           </div>

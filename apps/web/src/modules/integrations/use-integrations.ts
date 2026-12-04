@@ -16,6 +16,7 @@ export interface CustomIntegration {
   name: string;
   transport_type: "streamable_http" | "http_sse" | "stdio";
   scope: "workspace" | "project" | "user";
+  project_id?: string | null;
   status: "active" | "error" | "inactive";
   error_message?: string;
   server_url?: string;
@@ -26,14 +27,6 @@ export interface CustomIntegration {
   updated_at: string;
 }
 
-export interface GitHubStatus {
-  connected: boolean;
-  status: string;
-  repoUrl: string | null;
-  branch: string;
-  lastSyncedAt: string | null;
-}
-
 export interface CreateIntegrationPayload {
   name: string;
   transportType: "streamable_http" | "http_sse" | "stdio";
@@ -41,6 +34,8 @@ export interface CreateIntegrationPayload {
   serverUrl?: string;
   serverCommand?: string;
   authType: "none" | "api_key" | "bearer_token";
+  projectId?: string;
+  credentials?: Record<string, string>;
 }
 
 // ─── Transport Labels ───────────────────────────────────────
@@ -49,25 +44,17 @@ export const TRANSPORT_LABELS: Record<CustomIntegration["transport_type"], { fri
   streamable_http: { friendly: "Web service", technical: "HTTP streaming" },
   http_sse: { friendly: "Web service", technical: "HTTP SSE" },
   // stdio kept for display of existing builtin connectors but hidden from the
-  // "add" form — user-created stdio connectors are blocked server-side.
-  stdio: { friendly: "Built-in app", technical: "managed" },
-};
-
-export const SCOPE_LABELS: Record<CustomIntegration["scope"], string> = {
-  workspace: "Everyone in this workspace",
-  project: "Everyone on this project",
-  user: "Only me (personal)",
+  // "add" form: user-created stdio connectors are blocked server-side.
+  stdio: { friendly: "Built-in", technical: "managed" },
 };
 
 export type { WorkspaceRole } from "@doable/shared";
 
 // ─── Hook ───────────────────────────────────────────────────
 
-export function useIntegrations(workspaceId: string, projectId?: string) {
+export function useIntegrations(workspaceId: string) {
   const [integrations, setIntegrations] = useState<CustomIntegration[]>([]);
-  const [githubStatus, setGithubStatus] = useState<GitHubStatus | null>(null);
   const [loading, setLoading] = useState(true);
-  const [githubLoading, setGithubLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [role, setRole] = useState<WorkspaceRole | null>(null);
 
@@ -85,37 +72,15 @@ export function useIntegrations(workspaceId: string, projectId?: string) {
       setIntegrations(json.data);
       if (json.role) setRole(json.role);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load integrations");
+      setError(err instanceof Error ? err.message : "Couldn't load connectors.");
     } finally {
       setLoading(false);
     }
   }, [workspaceId]);
 
-  const refreshGithub = useCallback(async () => {
-    if (!projectId) {
-      setGithubLoading(false);
-      return;
-    }
-    setGithubLoading(true);
-    try {
-      const res = await apiFetch<{ data: GitHubStatus }>(
-        `/projects/${projectId}/github/status`
-      );
-      setGithubStatus(res.data);
-    } catch {
-      setGithubStatus(null);
-    } finally {
-      setGithubLoading(false);
-    }
-  }, [projectId]);
-
   useEffect(() => {
     void refresh();
   }, [refresh]);
-
-  useEffect(() => {
-    void refreshGithub();
-  }, [refreshGithub]);
 
   const createIntegration = useCallback(
     async (payload: CreateIntegrationPayload) => {
@@ -148,24 +113,12 @@ export function useIntegrations(workspaceId: string, projectId?: string) {
         await refresh();
         return json.data;
       } catch (err) {
-        return { success: false, error: err instanceof Error ? err.message : "Test failed" };
+        return { success: false, error: err instanceof Error ? err.message : "Couldn't run the test. Try again." };
       }
     },
     [workspaceId, refresh]
   );
 
-  const disconnectGithub = useCallback(
-    async () => {
-      if (!projectId) return;
-      await apiFetch(`/projects/${projectId}/github/connect`, {
-        method: "DELETE",
-      });
-      setGithubStatus(null);
-    },
-    [projectId]
-  );
-
-  // Group integrations by scope
   const workspaceIntegrations = integrations.filter((i) => i.scope === "workspace");
   const projectIntegrations = integrations.filter((i) => i.scope === "project");
   const userIntegrations = integrations.filter((i) => i.scope === "user");
@@ -177,17 +130,13 @@ export function useIntegrations(workspaceId: string, projectId?: string) {
     workspaceIntegrations,
     projectIntegrations,
     userIntegrations,
-    githubStatus,
     loading,
-    githubLoading,
     error,
     role,
     isAdmin,
     refresh,
-    refreshGithub,
     createIntegration,
     deleteIntegration,
     testIntegration,
-    disconnectGithub,
   };
 }

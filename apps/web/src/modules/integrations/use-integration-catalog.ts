@@ -76,6 +76,8 @@ export const CATEGORY_LABELS: Record<string, string> = {
   other: "Other",
 };
 
+export const categoryLabel = (c: string) => CATEGORY_LABELS[c] ?? c.charAt(0).toUpperCase() + c.slice(1);
+
 // Auth type labels
 export const AUTH_LABELS: Record<string, string> = {
   oauth2: "Sign in",

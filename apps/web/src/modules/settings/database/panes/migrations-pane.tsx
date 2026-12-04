@@ -17,7 +17,7 @@ export function MigrationsPane({ projectId }: MigrationsPaneProps) {
     let alive = true;
     fetchMigrations(projectId)
       .then((m) => { if (alive) { setMigrations(m); setError(null); } })
-      .catch((err) => { if (alive) setError(err instanceof Error ? err.message : "Failed to load migrations"); });
+      .catch((err) => { if (alive) setError(err instanceof Error ? err.message : "Couldn't load migrations."); });
     return () => { alive = false; };
   }, [projectId]);
 
@@ -32,7 +32,7 @@ export function MigrationsPane({ projectId }: MigrationsPaneProps) {
   if (error) {
     return (
       <SectionCard title="Migrations">
-        <p className="text-sm text-destructive">{error}</p>
+        <p role="alert" className="text-sm text-danger">{error}</p>
       </SectionCard>
     );
   }
@@ -40,17 +40,17 @@ export function MigrationsPane({ projectId }: MigrationsPaneProps) {
   const rows = migrations ?? [];
 
   return (
-    <SectionCard title="Migrations" description="Applied migration history for your database.">
+    <SectionCard title="Migrations" description="Schema changes applied to this app's database.">
       {rows.length === 0 ? (
-        <div className="rounded-lg border-2 border-dashed p-8 text-center">
+        <div className="rounded-lg border-2 border-dashed border-border p-8 text-center">
           <FileStack className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-          <p className="text-sm font-medium">No migrations yet</p>
+          <p className="text-sm font-medium text-foreground">No migrations yet</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Migrations appear here once the AI applies schema changes via the built-in database.
+            Migrations appear here once the AI changes the schema.
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-md border">
+        <div className="overflow-x-auto rounded-md border border-border">
           <table className="w-full text-xs">
             <thead className="bg-muted/50">
               <tr className="text-muted-foreground">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import {
   Eye,
   EyeOff,
@@ -19,8 +19,6 @@ import {
 } from "@/lib/api";
 import { IntegrationsPanel } from "@/modules/integrations/integrations-panel";
 import { GitHubSettings } from "@/modules/settings/components/github-settings";
-import { useAuth } from "@/hooks/use-auth";
-import { getGitHubConnectUrl } from "@/lib/api";
 import { SectionCard, InfoItem, publishedUrl } from "./project-settings-shared";
 
 // ═══════════════════════════════════════════════════════════════
@@ -219,14 +217,6 @@ export function GeneralTab({
 // ═══════════════════════════════════════════════════════════════
 
 export function IntegrationsPanelWrapper({ projectId, workspaceId }: { projectId: string; workspaceId: string }) {
-  const { user } = useAuth();
-
-  const handleGitHubConnect = useCallback(() => {
-    if (!user?.id) return;
-    const returnUrl = `${window.location.origin}/projects/${projectId}/settings?tab=integrations`;
-    window.location.href = getGitHubConnectUrl(user.id, returnUrl);
-  }, [user, projectId]);
-
   return (
     <div className="space-y-4">
       <SectionCard
@@ -237,7 +227,6 @@ export function IntegrationsPanelWrapper({ projectId, workspaceId }: { projectId
           workspaceId={workspaceId}
           projectId={projectId}
           variant="settings"
-          onGitHubConnect={handleGitHubConnect}
         />
       </SectionCard>
 

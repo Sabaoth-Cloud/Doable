@@ -36,7 +36,7 @@ export function useDataToken(projectId: string): DataTokenState {
       timerRef.current = setTimeout(() => { void mint(); }, refreshAfterMs);
     } catch (err) {
       if (!mountedRef.current) return;
-      setError(err instanceof Error ? err.message : "Failed to get data token");
+      setError(err instanceof Error ? err.message : "Couldn't open this database. Try again.");
       setLoading(false);
     }
   }, [projectId]);
