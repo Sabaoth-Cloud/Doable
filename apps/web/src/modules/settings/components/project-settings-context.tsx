@@ -38,7 +38,7 @@ export function ContextFilesTab({
       setFiles(res.data.files);
       setStats(res.data.stats);
     } catch (err) {
-      addToast("error", err instanceof Error ? err.message : "Failed to load context files");
+      addToast("error", err instanceof Error ? err.message : "Couldn't load knowledge files.");
     } finally {
       setLoading(false);
     }
@@ -63,7 +63,7 @@ export function ContextFilesTab({
       );
       addToast("success", `Saved ${filename}`);
     } catch (err) {
-      addToast("error", err instanceof Error ? err.message : "Failed to save");
+      addToast("error", err instanceof Error ? err.message : "Couldn't save. Try again.");
       throw err;
     }
   };
@@ -83,10 +83,10 @@ export function ContextFilesTab({
 
   if (loading) {
     return (
-      <SectionCard title="Knowledge (.doable/)">
+      <SectionCard title="Knowledge">
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 rounded-lg border p-3">
+            <div key={i} className="flex items-center gap-3 rounded-lg border border-border p-3">
               <div className="h-8 w-8 animate-pulse rounded bg-muted" />
               <div className="flex-1 space-y-1.5">
                 <div className="h-4 w-32 animate-pulse rounded bg-muted" />
@@ -102,13 +102,13 @@ export function ContextFilesTab({
   return (
     <div className="space-y-4">
       <SectionCard
-        title="Knowledge (.doable/)"
-        description="Knowledge files guide the AI's behavior when editing your project. Each file serves a different purpose."
+        title="Knowledge"
+        description="Notes the AI reads before it changes this app. Each file covers one topic."
       >
         {/* Token budget */}
         {stats && (
           <div className="mb-5 rounded-lg bg-muted/30 p-3">
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
               <span className="text-muted-foreground">
                 {stats.totalFiles} files, {stats.estimatedTokens.toLocaleString()} tokens
               </span>
@@ -116,11 +116,11 @@ export function ContextFilesTab({
                 className={cn(
                   "text-xs font-medium",
                   stats.budgetUsedPercent > 80
-                    ? "text-amber-600"
+                    ? "text-warning"
                     : "text-muted-foreground"
                 )}
               >
-                {stats.budgetUsedPercent}% of budget used
+                {stats.budgetUsedPercent}% of the AI's reading limit
               </span>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
@@ -128,9 +128,9 @@ export function ContextFilesTab({
                 className={cn(
                   "h-full rounded-full transition-all",
                   stats.budgetUsedPercent > 95
-                    ? "bg-red-500"
+                    ? "bg-danger"
                     : stats.budgetUsedPercent > 80
-                      ? "bg-amber-500"
+                      ? "bg-warning"
                       : "bg-primary"
                 )}
                 style={{
@@ -151,11 +151,11 @@ export function ContextFilesTab({
               <button
                 key={file.filename}
                 onClick={() => setEditingFile(file.filename)}
-                className="flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50 group"
+                className="group flex w-full items-center gap-3 rounded-lg border border-border p-3 text-left transition-colors hover:bg-muted/50"
               >
                 <div
                   className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-lg",
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
                     hasContent ? "bg-primary/10" : "bg-muted"
                   )}
                 >
@@ -167,20 +167,14 @@ export function ContextFilesTab({
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">{file.filename}</p>
+                  <p className="text-sm font-medium text-foreground">{file.filename}</p>
                   <p className="text-xs text-muted-foreground truncate">
                     {hasContent
-                      ? `${file.content.length} characters`
-                      : "Empty -- click to edit"}
+                      ? `${file.content.length.toLocaleString()} characters`
+                      : "Empty"}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div
-                    className={cn(
-                      "h-2 w-2 rounded-full",
-                      hasContent ? "bg-emerald-500" : "bg-muted-foreground/30"
-                    )}
-                  />
                   <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                 </div>
               </button>
@@ -251,28 +245,29 @@ function ContextFileEditor({
   const Icon = FILE_ICONS[file.filename] ?? FileText;
 
   return (
-    <div className="rounded-xl border" onKeyDown={handleKeyDown}>
+    <div className="rounded-xl border border-border bg-card" onKeyDown={handleKeyDown}>
       {/* Toolbar */}
-      <div className="flex items-center justify-between border-b px-4 py-3">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-3 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             onClick={onBack}
-            className="rounded-md p-1.5 transition-colors hover:bg-muted"
+            aria-label="Back to knowledge files"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md transition-colors hover:bg-muted"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
-          <Icon className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm font-semibold">{file.filename}</span>
+          <Icon className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block" />
+          <span className="truncate text-sm font-semibold text-foreground">{file.filename}</span>
           {dirty && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-900 dark:text-amber-300">
+            <span className="shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning">
               Unsaved
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">
-            {content.length} chars
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="hidden text-xs text-muted-foreground sm:inline">
+            {content.length.toLocaleString()} characters
           </span>
           <button
             onClick={() => void handleSave()}
@@ -289,7 +284,7 @@ function ContextFileEditor({
             ) : (
               <Save className="h-3.5 w-3.5" />
             )}
-            {saving ? "Saving..." : "Save"}
+            {saving ? "Saving" : "Save"}
           </button>
         </div>
       </div>
@@ -299,16 +294,16 @@ function ContextFileEditor({
         ref={textareaRef}
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        className="w-full bg-background p-4 text-sm font-mono leading-relaxed focus:outline-none resize-none"
+        className="w-full resize-none bg-background p-4 font-mono text-sm leading-relaxed text-foreground focus:outline-none"
         rows={20}
-        placeholder="Start writing..."
+        placeholder="Start writing"
         spellCheck={false}
       />
 
       {/* Footer */}
-      <div className="flex items-center justify-between border-t px-4 py-2 text-xs text-muted-foreground">
+      <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-2 text-xs text-muted-foreground">
         <span>
-          Last updated:{" "}
+          Updated{" "}
           {new Date(file.updatedAt).toLocaleDateString("en-US", {
             year: "numeric",
             month: "short",
@@ -317,7 +312,7 @@ function ContextFileEditor({
             minute: "2-digit",
           })}
         </span>
-        <span className="text-muted-foreground">Ctrl+S to save</span>
+        <span className="hidden sm:inline">Ctrl+S or Cmd+S to save</span>
       </div>
     </div>
   );

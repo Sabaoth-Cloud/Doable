@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { AlertTriangle, Brain } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { apiGetProject, type ApiProject } from "@/lib/api";
 import { McpPanel } from "@/modules/settings/components/mcp-panel";
@@ -18,7 +18,6 @@ import { GeneralTab, IntegrationsPanelWrapper } from "./project-settings-general
 import { ContextFilesTab } from "./project-settings-context";
 import { DomainTab } from "./project-settings-domain";
 import { EnvironmentsTab, DangerTab } from "./project-settings-tabs";
-import { RateLimitingTab } from "./project-settings-ratelimit";
 import { SecurityTab } from "./project-settings-security";
 import { DatabaseTab } from "@/modules/settings/database/database-tab";
 import { DoableAiTab } from "./project-settings-doable-ai";
@@ -53,7 +52,7 @@ export function ProjectSettings({ projectId }: ProjectSettingsProps) {
       })
       .catch((err) => {
         if (!cancelled) {
-          addToast("error", err instanceof Error ? err.message : "Failed to load project");
+          addToast("error", err instanceof Error ? err.message : "Couldn't load this app.");
         }
       })
       .finally(() => {
@@ -73,9 +72,9 @@ export function ProjectSettings({ projectId }: ProjectSettingsProps) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
         <AlertTriangle className="mb-3 h-10 w-10 text-muted-foreground" />
-        <p className="text-lg font-medium">Project not found</p>
+        <p className="text-lg font-medium text-foreground">App not found</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          The project may have been deleted or you don't have access.
+          It may have been deleted, or you don&apos;t have access to it.
         </p>
       </div>
     );
@@ -86,21 +85,20 @@ export function ProjectSettings({ projectId }: ProjectSettingsProps) {
       <ToastContainer toasts={toasts} onDismiss={dismissToast} />
 
       {/* Tab Navigation */}
-      <nav className="flex gap-1 overflow-x-auto rounded-lg border bg-muted/50 p-1">
+      <nav aria-label="App settings sections" className="flex overflow-x-auto border-b border-border">
         {TABS.map((tab) => {
-          const Icon = tab.icon;
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
+              aria-current={activeTab === tab.id ? "page" : undefined}
               className={cn(
-                "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap",
+                "-mb-px shrink-0 whitespace-nowrap border-b-2 px-2 py-2.5 text-sm font-medium transition-colors",
                 activeTab === tab.id
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
               )}
             >
-              <Icon className="h-4 w-4" />
               {tab.label}
             </button>
           );
@@ -116,7 +114,7 @@ export function ProjectSettings({ projectId }: ProjectSettingsProps) {
         />
       )}
       {activeTab === "integrations" && (
-        <IntegrationsPanelWrapper projectId={projectId} />
+        <IntegrationsPanelWrapper projectId={projectId} workspaceId={project.workspace_id} />
       )}
       {activeTab === "mcp" && project.workspace_id && (
         <McpPanel
@@ -124,7 +122,7 @@ export function ProjectSettings({ projectId }: ProjectSettingsProps) {
         />
       )}
       {activeTab === "skills" && project.workspace_id && (
-        <SectionCard title="Skills & Rules" description="Manage reusable skills and rules that shape how the AI works across your workspace.">
+        <SectionCard title="Skills and rules" description="Reusable instructions that shape how the AI builds. They apply to every app in this workspace.">
           <SkillsRulesPanel workspaceId={project.workspace_id} />
         </SectionCard>
       )}
@@ -145,7 +143,7 @@ export function ProjectSettings({ projectId }: ProjectSettingsProps) {
         <DomainTab project={project} addToast={addToast} />
       )}
       {activeTab === "environments" && (
-        <EnvironmentsTab project={project} />
+        <EnvironmentsTab project={project} addToast={addToast} />
       )}
       {activeTab === "database" && (
         <DatabaseTab projectId={projectId} />

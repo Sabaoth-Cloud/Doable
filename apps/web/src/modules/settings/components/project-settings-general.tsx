@@ -20,8 +20,8 @@ import {
 import { IntegrationsPanel } from "@/modules/integrations/integrations-panel";
 import { GitHubSettings } from "@/modules/settings/components/github-settings";
 import { useAuth } from "@/hooks/use-auth";
-import { getGitHubConnectUrl, getStoredTokens } from "@/lib/api";
-import { SectionCard, InfoItem } from "./project-settings-shared";
+import { getGitHubConnectUrl } from "@/lib/api";
+import { SectionCard, InfoItem, publishedUrl } from "./project-settings-shared";
 
 // ═══════════════════════════════════════════════════════════════
 // GENERAL TAB
@@ -55,9 +55,9 @@ export function GeneralTab({
         visibility,
       });
       onUpdate(data);
-      addToast("success", "Project settings saved");
+      addToast("success", "Saved.");
     } catch (err) {
-      addToast("error", err instanceof Error ? err.message : "Failed to save");
+      addToast("error", err instanceof Error ? err.message : "Couldn't save. Try again.");
     } finally {
       setSaving(false);
     }
@@ -66,24 +66,24 @@ export function GeneralTab({
   return (
     <div className="space-y-6">
       {/* Project Details */}
-      <SectionCard title="Project Details">
+      <SectionCard title="Details">
         <div className="space-y-4">
           <div className="space-y-2">
-            <label htmlFor="settings-name" className="text-sm font-medium">
-              Project Name
+            <label htmlFor="settings-name" className="text-sm font-medium text-foreground">
+              Name
             </label>
             <input
               id="settings-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="My Project"
+              placeholder="My app"
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
 
           <div className="space-y-2">
-            <label htmlFor="settings-description" className="text-sm font-medium">
+            <label htmlFor="settings-description" className="text-sm font-medium text-foreground">
               Description
             </label>
             <textarea
@@ -91,15 +91,17 @@ export function GeneralTab({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
-              placeholder="A brief description of your project"
+              placeholder="What this app does, in a sentence"
               className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium">Visibility</label>
-            <div className="flex gap-3">
+            <p className="text-sm font-medium text-foreground">Who can open it</p>
+            <div className="flex flex-col gap-3 sm:flex-row">
               <button
+                type="button"
+                aria-pressed={visibility === "public"}
                 onClick={() => setVisibility("public")}
                 className={cn(
                   "flex items-center gap-2 rounded-lg border px-4 py-3 text-sm transition-colors flex-1",
@@ -108,13 +110,15 @@ export function GeneralTab({
                     : "border-input text-muted-foreground hover:text-foreground"
                 )}
               >
-                <Eye className="h-4 w-4" />
+                <Eye className="h-4 w-4 shrink-0" />
                 <div className="text-left">
-                  <div className="font-medium">Public</div>
-                  <div className="text-xs text-muted-foreground">Anyone can view</div>
+                  <div className="font-medium">Anyone with the link</div>
+                  <div className="text-xs text-muted-foreground">Anyone signed in to Doth who has the link can open and edit it</div>
                 </div>
               </button>
               <button
+                type="button"
+                aria-pressed={visibility === "private"}
                 onClick={() => setVisibility("private")}
                 className={cn(
                   "flex items-center gap-2 rounded-lg border px-4 py-3 text-sm transition-colors flex-1",
@@ -123,16 +127,16 @@ export function GeneralTab({
                     : "border-input text-muted-foreground hover:text-foreground"
                 )}
               >
-                <EyeOff className="h-4 w-4" />
+                <EyeOff className="h-4 w-4 shrink-0" />
                 <div className="text-left">
                   <div className="font-medium">Private</div>
-                  <div className="text-xs text-muted-foreground">Only you can access</div>
+                  <div className="text-xs text-muted-foreground">Only workspace members and people you invite</div>
                 </div>
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex items-center justify-between gap-3 pt-2">
             <div className="text-sm text-muted-foreground">
               {hasChanges && "You have unsaved changes"}
             </div>
@@ -151,18 +155,18 @@ export function GeneralTab({
               ) : (
                 <Save className="h-4 w-4" />
               )}
-              {saving ? "Saving..." : "Save Changes"}
+              {saving ? "Saving" : "Save changes"}
             </button>
           </div>
         </div>
       </SectionCard>
 
       {/* Project Info */}
-      <SectionCard title="Project Information" description="Read-only metadata about your project.">
+      <SectionCard title="About this app">
         <div className="grid gap-4 sm:grid-cols-2">
           <InfoItem
             icon={Hash}
-            label="Project ID"
+            label="App ID"
             value={project.id}
             mono
           />
@@ -177,7 +181,7 @@ export function GeneralTab({
           />
           <InfoItem
             icon={Clock}
-            label="Last Updated"
+            label="Last updated"
             value={new Date(project.updated_at).toLocaleDateString("en-US", {
               year: "numeric",
               month: "long",
@@ -188,9 +192,9 @@ export function GeneralTab({
           />
           <InfoItem
             icon={Link2}
-            label="Project URL"
-            value={`${project.slug}.doable.me`}
-            mono
+            label="Web address"
+            value={publishedUrl(project) ?? "Not published yet"}
+            mono={!!publishedUrl(project)}
           />
           <InfoItem
             icon={Shield}
@@ -214,13 +218,8 @@ export function GeneralTab({
 // INTEGRATIONS TAB
 // ═══════════════════════════════════════════════════════════════
 
-export function IntegrationsPanelWrapper({ projectId }: { projectId: string }) {
+export function IntegrationsPanelWrapper({ projectId, workspaceId }: { projectId: string; workspaceId: string }) {
   const { user } = useAuth();
-  const { accessToken } = getStoredTokens();
-  const workspaceId =
-    typeof window !== "undefined"
-      ? localStorage.getItem("doable_active_workspace_id") ?? ""
-      : "";
 
   const handleGitHubConnect = useCallback(() => {
     if (!user?.id) return;
@@ -232,7 +231,7 @@ export function IntegrationsPanelWrapper({ projectId }: { projectId: string }) {
     <div className="space-y-4">
       <SectionCard
         title="Integrations"
-        description="Connect third-party services and AI tools to extend your project."
+        description="Services and tools this app can use."
       >
         <IntegrationsPanel
           workspaceId={workspaceId}
@@ -242,18 +241,12 @@ export function IntegrationsPanelWrapper({ projectId }: { projectId: string }) {
         />
       </SectionCard>
 
-      {/* Full GitHub push/pull controls when connected */}
-      {accessToken && (
-        <SectionCard
-          title="GitHub Sync"
-          description="Push and pull code changes to keep your project in sync."
-        >
-          <GitHubSettings
-            projectId={projectId}
-            accessToken={accessToken}
-          />
-        </SectionCard>
-      )}
+      <SectionCard
+        title="GitHub"
+        description="Push this app's code to GitHub, or pull changes back in."
+      >
+        <GitHubSettings projectId={projectId} />
+      </SectionCard>
     </div>
   );
 }

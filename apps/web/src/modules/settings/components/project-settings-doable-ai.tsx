@@ -3,8 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
-  Brain,
-  Download,
   Loader2,
   RefreshCw,
   Save,
@@ -12,6 +10,15 @@ import {
 } from "lucide-react";
 
 import { apiFetch } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { SectionCard } from "./project-settings-shared";
 import { ProjectChatModelPicker } from "./project-chat-model-picker";
 
@@ -50,6 +57,34 @@ interface EmbeddingsStats {
 
 const SYSTEM_PROMPT_MAX = 4_096;
 
+export function fmtTokens(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
+  return String(n);
+}
+
+export function modeLabel(m: string): string {
+  switch (m) {
+    case "runtime-chat":  return "Chat inside apps";
+    case "runtime-embed": return "Search inside apps";
+    case "agent":         return "Building in the editor";
+    default:              return m;
+  }
+}
+
+const PERIODS = [
+  { id: "today", label: "Today" },
+  { id: "7d", label: "7 days" },
+  { id: "30d", label: "30 days" },
+  { id: "all", label: "All time" },
+] as const;
+
+const THINKING_OPTIONS = [
+  { id: "auto", title: "Auto", body: "Shown in a collapsed Thinking section." },
+  { id: "always-show", title: "Always show", body: "Shown above the answer, expanded." },
+  { id: "hide", title: "Hide", body: "Removed before the app receives the answer." },
+] as const;
+
 interface Props {
   projectId: string;
   workspaceId: string;
@@ -87,7 +122,7 @@ export function DoableAiTab({ projectId, workspaceId, addToast }: Props) {
         setPendingVisibility(data.thinkingVisibility ?? "auto");
         setPendingEnabled(data.enabled);
       })
-      .catch((err) => addToast("error", err instanceof Error ? err.message : "Failed to load AI settings"))
+      .catch((err) => addToast("error", err instanceof Error ? err.message : "Couldn't load AI settings."))
       .finally(() => setLoading(false));
   }, [projectId, addToast]);
 
@@ -124,10 +159,10 @@ export function DoableAiTab({ projectId, workspaceId, addToast }: Props) {
           chatModelOverride: pendingChatModel,
         }),
       });
-      addToast("success", "Doable AI settings saved.");
+      addToast("success", "AI settings saved.");
       refreshSettings();
     } catch (err) {
-      addToast("error", err instanceof Error ? err.message : "Save failed.");
+      addToast("error", err instanceof Error ? err.message : "Couldn't save. Try again.");
     } finally {
       setSaving(false);
     }
@@ -147,7 +182,7 @@ export function DoableAiTab({ projectId, workspaceId, addToast }: Props) {
 
   const eraseEmbeddings = useCallback(async () => {
     if (embedConfirm !== "ERASE") {
-      addToast("error", 'Type "ERASE" exactly to confirm.');
+      addToast("error", "Type ERASE to confirm.");
       return;
     }
     setEmbedBusy(true);
@@ -171,12 +206,12 @@ export function DoableAiTab({ projectId, workspaceId, addToast }: Props) {
         });
       }
       const deleted = r.tables.reduce((acc, t) => acc + t.deleted, 0);
-      addToast("success", `Erased ${deleted} rows across ${r.tables.length} table(s). Mode: ${r.mode}.`);
+      addToast("success", `Erased ${deleted.toLocaleString()} saved search entries.`);
       setEmbedModalOpen(false);
       setEmbedConfirm("");
       refreshSettings();
     } catch (err) {
-      addToast("error", err instanceof Error ? err.message : "Erase failed.");
+      addToast("error", err instanceof Error ? err.message : "Couldn't erase. Nothing was changed.");
     } finally {
       setEmbedBusy(false);
     }
@@ -190,105 +225,94 @@ export function DoableAiTab({ projectId, workspaceId, addToast }: Props) {
     );
   }
 
-  const effectivePrompt = (pendingPrompt ?? "").length;
-  const promptPct = Math.min(100, Math.round((effectivePrompt / SYSTEM_PROMPT_MAX) * 100));
+  const promptLength = pendingPrompt.length;
+  const currentEmbedModel = settings.embeddingModelOverride ?? settings.embeddingModel;
 
   return (
     <div className="space-y-6" data-doable-ai-tab>
-      {/* ── Master toggle ── */}
       <SectionCard
-        title="Doable AI for this project"
-        description="When disabled, /__doable/ai/* returns 503 AI_DISABLED_FOR_PROJECT. Useful for paused projects or quota lockouts."
+        title="AI inside this app"
+        description="Turn this off to stop the app's AI features from answering, for example while the app is paused."
       >
-        <div className="flex items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2">
-            <input
-              type="checkbox"
-              checked={pendingEnabled}
-              onChange={(e) => setPendingEnabled(e.target.checked)}
-              className="h-4 w-4"
-              data-testid="ai-enabled-toggle"
-            />
-            <span className="text-sm font-medium">
-              {pendingEnabled ? "Enabled" : "Disabled"}
-            </span>
-          </label>
-        </div>
+        <label className="inline-flex cursor-pointer items-center gap-2">
+          <input
+            type="checkbox"
+            checked={pendingEnabled}
+            onChange={(e) => setPendingEnabled(e.target.checked)}
+            className="h-4 w-4 accent-primary"
+            data-testid="ai-enabled-toggle"
+          />
+          <span className="text-sm font-medium text-foreground">
+            {pendingEnabled ? "On" : "Off"}
+          </span>
+        </label>
       </SectionCard>
 
-      {/* ── Thinking visibility ── */}
       <SectionCard
-        title="Thinking content visibility"
-        description="How reasoning blocks (<think>, <reasoning>, <plan>…) are rendered in the generated chatbot UI."
+        title="Show the AI's reasoning"
+        description="How the AI's reasoning appears in this app's chat."
       >
         <div className="grid gap-3 sm:grid-cols-3">
-          {(["auto", "always-show", "hide"] as const).map((v) => (
-            <label
-              key={v}
-              className={`cursor-pointer rounded-lg border p-3 transition-colors ${
-                pendingVisibility === v
-                  ? "border-primary bg-primary/5"
-                  : "border-border hover:bg-muted/30"
-              }`}
-            >
-              <input
-                type="radio"
-                name="thinking-visibility"
-                value={v}
-                checked={pendingVisibility === v}
-                onChange={() => setPendingVisibility(v)}
-                className="sr-only"
-                data-testid={`thinking-visibility-${v}`}
-              />
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <Brain className="h-4 w-4" />
-                {v === "auto" && "Auto (collapsed)"}
-                {v === "always-show" && "Always show"}
-                {v === "hide" && "Hide entirely"}
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {v === "auto" && "Render inside a 💭 Thinking disclosure, collapsed by default."}
-                {v === "always-show" && "Render reasoning inline above the answer."}
-                {v === "hide" && "Strip <think> blocks server-side. The app never sees them."}
-              </p>
-            </label>
-          ))}
+          {THINKING_OPTIONS.map((opt) => {
+            const active = pendingVisibility === opt.id;
+            return (
+              <label
+                key={opt.id}
+                className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+                  active ? "border-primary bg-primary/10" : "border-border hover:border-primary/40"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="thinking-visibility"
+                  value={opt.id}
+                  checked={active}
+                  onChange={() => setPendingVisibility(opt.id)}
+                  className="mt-1 accent-primary"
+                  data-testid={`thinking-visibility-${opt.id}`}
+                />
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-foreground">{opt.title}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{opt.body}</p>
+                </div>
+              </label>
+            );
+          })}
         </div>
       </SectionCard>
 
-      {/* ── System prompt override ── */}
       <SectionCard
-        title="System prompt override"
-        description="Prepended to every runtime chat call. Visible to the model only — never echoed to the client. Up to 4 KB."
+        title="System prompt"
+        description="Added to every AI request from this app. Only the AI sees it. Leave it empty to use the workspace default."
       >
         <div className="space-y-2">
           <textarea
             value={pendingPrompt}
             onChange={(e) => setPendingPrompt(e.target.value.slice(0, SYSTEM_PROMPT_MAX))}
             rows={6}
-            placeholder="e.g. You always answer in haiku."
-            className="w-full rounded-md border bg-background px-3 py-2 font-mono text-sm"
+            aria-label="System prompt"
+            placeholder="For example: answer in short bullet points, and say so when you don't know."
+            className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground"
             data-testid="system-prompt-override"
           />
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
             <span>
-              {effectivePrompt} / {SYSTEM_PROMPT_MAX} chars ({promptPct}%) — extra content beyond the cap is truncated client-side.
+              {promptLength.toLocaleString()} of {SYSTEM_PROMPT_MAX.toLocaleString()} characters
             </span>
             <button
               type="button"
               onClick={() => setPendingPrompt("")}
-              className="text-xs underline-offset-2 hover:underline"
+              className="shrink-0 underline-offset-2 hover:text-foreground hover:underline"
             >
-              Reset to default
+              Clear
             </button>
           </div>
         </div>
       </SectionCard>
 
-      {/* ── Chat model override ── */}
       <SectionCard
-        title="Chat model override"
-        description="Overrides the workspace-resolved chat model for runtime chat in this project's generated app."
+        title="Chat model"
+        description="The model this app's chat uses. Keep the workspace default unless the app needs a specific one."
       >
         <ProjectChatModelPicker
           workspaceId={workspaceId}
@@ -298,128 +322,100 @@ export function DoableAiTab({ projectId, workspaceId, addToast }: Props) {
         />
       </SectionCard>
 
-      {/* ── Embedding model override (destructive) ── */}
       <SectionCard
-        title="Embedding model override (destructive)"
-        description="Changing the embedding model permanently erases all existing embeddings for this project because pgvector column dimensions are fixed per model."
+        title="Search model"
+        description="The model that turns this app's content into searchable data. Changing it erases that data, because each model stores it differently."
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm">
-              Current: <span className="font-mono">{settings.embeddingModelOverride ?? settings.embeddingModel ?? "(workspace/platform default)"}</span>
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Click below to walk through the destructive confirmation.
-            </p>
-          </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="min-w-0 text-sm text-foreground">
+            Current:{" "}
+            <span className="break-all font-mono">{currentEmbedModel ?? "Workspace default"}</span>
+          </p>
           <button
             type="button"
             onClick={openEmbedModal}
-            className="inline-flex items-center gap-2 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300 dark:hover:bg-red-950"
+            className="inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-md border border-danger/40 px-3 py-2 text-sm font-medium text-danger hover:bg-danger/10"
             data-testid="open-embed-modal"
           >
             <Trash2 className="h-4 w-4" />
-            Change embedding model…
+            Change model
           </button>
         </div>
       </SectionCard>
 
-      {/* ── Token usage ── */}
       <SectionCard
-        title="Runtime token usage"
-        description="Aggregates of ai_usage_log rows for this project, grouped by mode."
+        title="AI usage"
+        description="Requests and tokens used by this app's AI features."
       >
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="flex gap-1 rounded-lg border bg-muted/40 p-1">
-            {(["today", "7d", "30d", "all"] as const).map((p) => (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-2">
+            {PERIODS.map((p) => (
               <button
-                key={p}
-                onClick={() => setPeriod(p)}
-                className={`rounded px-3 py-1 text-sm transition-colors ${
-                  period === p ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                key={p.id}
+                onClick={() => setPeriod(p.id)}
+                aria-pressed={period === p.id}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  period === p.id ? "bg-primary text-primary-foreground" : "bg-muted/40 text-muted-foreground hover:text-foreground"
                 }`}
-                data-testid={`usage-period-${p}`}
+                data-testid={`usage-period-${p.id}`}
               >
-                {p === "today" ? "Today" : p === "all" ? "All time" : p}
+                {p.label}
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={refreshUsage}
-              className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${usageLoading ? "animate-spin" : ""}`} />
-              Refresh
-            </button>
-            <a
-              href={`/api/projects/${projectId}/ai-usage.csv?period=${period}`}
-              className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
-              data-testid="usage-csv-link"
-            >
-              <Download className="h-3.5 w-3.5" />
-              CSV
-            </a>
-          </div>
+          <button
+            onClick={refreshUsage}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${usageLoading ? "animate-spin" : ""}`} />
+            Refresh
+          </button>
         </div>
 
         {usage ? (
           <>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="usage-totals">
-              <div className="rounded-lg border bg-muted/20 p-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" data-testid="usage-totals">
+              <div className="rounded-md border border-border bg-muted/30 p-3">
                 <p className="text-xs text-muted-foreground">Total tokens</p>
-                <p className="mt-1 text-2xl font-semibold">{usage.totals.tokens.toLocaleString()}</p>
+                <p className="mt-1 text-xl font-semibold text-foreground">{fmtTokens(usage.totals.tokens)}</p>
               </div>
-              <div className="rounded-lg border bg-muted/20 p-3">
+              <div className="rounded-md border border-border bg-muted/30 p-3">
                 <p className="text-xs text-muted-foreground">Requests</p>
-                <p className="mt-1 text-2xl font-semibold">{usage.totals.requests.toLocaleString()}</p>
-              </div>
-              <div className="rounded-lg border bg-muted/20 p-3">
-                <p className="text-xs text-muted-foreground">Estimated cost</p>
-                <p className="mt-1 text-2xl font-semibold">
-                  {usage.totals.costUsd > 0 ? `$${usage.totals.costUsd.toFixed(4)}` : (
-                    <span className="text-sm font-normal text-muted-foreground">Pricing not configured</span>
-                  )}
-                </p>
+                <p className="mt-1 text-xl font-semibold text-foreground">{usage.totals.requests.toLocaleString()}</p>
               </div>
             </div>
 
-            <div className="mt-4 overflow-x-auto rounded-lg border">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2 text-left">Mode</th>
-                    <th className="px-3 py-2 text-right">Prompt</th>
-                    <th className="px-3 py-2 text-right">Completion</th>
-                    <th className="px-3 py-2 text-right">Total</th>
-                    <th className="px-3 py-2 text-right">Requests</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {Object.entries(usage.byMode).length === 0 && (
-                    <tr><td colSpan={5} className="px-3 py-4 text-center text-muted-foreground">No usage yet.</td></tr>
-                  )}
-                  {Object.entries(usage.byMode).map(([mode, row]) => (
-                    <tr key={mode} className="border-t">
-                      <td className="px-3 py-2 font-mono">{mode}</td>
-                      <td className="px-3 py-2 text-right">{row.promptTokens.toLocaleString()}</td>
-                      <td className="px-3 py-2 text-right">{row.completionTokens.toLocaleString()}</td>
-                      <td className="px-3 py-2 text-right">{row.totalTokens.toLocaleString()}</td>
-                      <td className="px-3 py-2 text-right">{row.requestCount.toLocaleString()}</td>
+            {Object.keys(usage.byMode).length > 0 && (
+              <div className="mt-4 overflow-x-auto rounded-md border border-border">
+                <table className="w-full text-sm text-foreground">
+                  <thead className="bg-muted/30 text-xs text-muted-foreground">
+                    <tr>
+                      <th className="px-3 py-2 text-left font-medium">Use</th>
+                      <th className="px-3 py-2 text-right font-medium">Requests</th>
+                      <th className="px-3 py-2 text-right font-medium">Total tokens</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {Object.entries(usage.byMode).map(([mode, row]) => (
+                      <tr key={mode} className="border-t border-border">
+                        <td className="px-3 py-2">{modeLabel(mode)}</td>
+                        <td className="px-3 py-2 text-right">{row.requestCount.toLocaleString()}</td>
+                        <td className="px-3 py-2 text-right">{fmtTokens(row.totalTokens)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
 
             {usage.topModels.length > 0 && (
               <div className="mt-4">
-                <p className="mb-2 text-sm font-medium">Top models</p>
+                <p className="mb-2 text-xs font-medium text-muted-foreground">Top models</p>
                 <ul className="space-y-1 text-sm">
                   {usage.topModels.map((m) => (
-                    <li key={m.model} className="flex justify-between gap-2 text-muted-foreground">
-                      <span className="font-mono truncate">{m.model}</span>
-                      <span>{m.requestCount} req · {m.totalTokens.toLocaleString()} tok</span>
+                    <li key={m.model} className="flex justify-between gap-3 text-muted-foreground">
+                      <span className="min-w-0 truncate font-mono">{m.model}</span>
+                      <span className="shrink-0">{m.requestCount.toLocaleString()} requests</span>
                     </li>
                   ))}
                 </ul>
@@ -427,25 +423,24 @@ export function DoableAiTab({ projectId, workspaceId, addToast }: Props) {
             )}
           </>
         ) : (
-          <p className="text-sm text-muted-foreground">No usage data.</p>
+          <p className="text-sm text-muted-foreground">
+            {usageLoading ? "Loading usage" : "No usage yet."}
+          </p>
         )}
       </SectionCard>
 
-      {/* ── Sticky save bar ── */}
-      <div className="flex items-center justify-end gap-3 rounded-xl border bg-card p-3">
+      <div className="flex flex-wrap items-center justify-end gap-3 rounded-xl border border-border bg-card p-3">
         {dirty && (
-          <p className="mr-auto text-xs text-amber-700 dark:text-amber-400">
-            <AlertTriangle className="mr-1 inline h-3 w-3" />
+          <p className="mr-auto flex items-center gap-1 text-xs text-warning">
+            <AlertTriangle className="h-3 w-3" />
             Unsaved changes
           </p>
         )}
         <button
           type="button"
           disabled={!dirty || saving}
-          onClick={() => {
-            refreshSettings();
-          }}
-          className="rounded-md border px-3 py-2 text-sm text-muted-foreground hover:bg-accent disabled:opacity-50"
+          onClick={refreshSettings}
+          className="rounded-md border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-50"
         >
           Discard
         </button>
@@ -461,76 +456,63 @@ export function DoableAiTab({ projectId, workspaceId, addToast }: Props) {
         </button>
       </div>
 
-      {/* ── Embedding erase modal ── */}
-      {embedModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" data-testid="embed-erase-modal">
-          <div className="w-full max-w-lg rounded-xl border bg-background p-6 shadow-xl">
-            <h2 className="flex items-center gap-2 text-lg font-semibold text-red-600 dark:text-red-400">
-              <AlertTriangle className="h-5 w-5" /> Erase embeddings for this project?
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Changing the embedding model will permanently <strong>DELETE</strong> all existing
-              embedding rows for this project (current model:{" "}
-              <span className="font-mono">
-                {settings.embeddingModelOverride ?? settings.embeddingModel ?? "(default)"}
-              </span>
-              , {embedStats?.totalRows.toLocaleString() ?? "?"} rows across{" "}
-              {embedStats?.tables.length ?? 0} table(s)).
-            </p>
-            {embedStats && embedStats.tables.length > 0 && (
-              <ul className="mt-2 max-h-32 overflow-auto rounded border bg-muted/30 p-2 text-xs font-mono">
-                {embedStats.tables.map((t) => (
-                  <li key={t.table}>
-                    {t.table} — {t.rows.toLocaleString()} rows
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="mt-4 space-y-2">
-              <label className="block text-sm font-medium">New embedding model</label>
+      <Dialog open={embedModalOpen} onOpenChange={(open) => { if (!embedBusy) setEmbedModalOpen(open); }}>
+        <DialogContent data-testid="embed-erase-modal">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-danger">
+              <AlertTriangle className="h-5 w-5" />
+              Erase this app&apos;s search data?
+            </DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              {embedStats
+                ? `This deletes ${embedStats.totalRows.toLocaleString()} saved search entries. This can't be undone.`
+                : "This deletes the app's saved search entries. This can't be undone."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div className="space-y-1.5">
+              <label htmlFor="embed-new-model" className="block text-sm font-medium text-foreground">New search model</label>
               <input
+                id="embed-new-model"
                 type="text"
                 value={embedNewModel}
                 onChange={(e) => setEmbedNewModel(e.target.value)}
-                placeholder="e.g. text-embedding-3-small or gemini-embedding-001"
-                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+                placeholder="For example: text-embedding-3-small"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground"
                 data-testid="embed-new-model"
               />
-              <label className="block text-sm font-medium">
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="embed-confirm" className="block text-sm font-medium text-foreground">
                 Type <code className="font-mono">ERASE</code> to confirm
               </label>
               <input
+                id="embed-confirm"
                 type="text"
                 value={embedConfirm}
                 onChange={(e) => setEmbedConfirm(e.target.value)}
-                className="w-full rounded-md border bg-background px-3 py-2 font-mono text-sm"
-                placeholder="ERASE"
+                autoComplete="off"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-sm text-foreground"
                 data-testid="embed-confirm-input"
               />
             </div>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEmbedModalOpen(false)}
-                disabled={embedBusy}
-                className="rounded-md border px-3 py-2 text-sm"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={eraseEmbeddings}
-                disabled={embedConfirm !== "ERASE" || embedBusy}
-                className="inline-flex items-center gap-2 rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
-                data-testid="embed-erase-confirm"
-              >
-                {embedBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                Erase embeddings & switch model
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setEmbedModalOpen(false)} disabled={embedBusy}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={eraseEmbeddings}
+              disabled={embedConfirm !== "ERASE" || embedBusy}
+              data-testid="embed-erase-confirm"
+            >
+              {embedBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+              Erase and switch
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

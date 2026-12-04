@@ -2,13 +2,7 @@
 
 import type React from "react";
 import {
-  Settings,
-  Globe,
-  Server,
-  AlertTriangle,
-  Plug,
   Brain,
-  Terminal,
   FileText,
   BookOpen,
   Lightbulb,
@@ -16,9 +10,6 @@ import {
   Clock,
   User,
   Map,
-  Shield,
-  Database,
-  Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -56,18 +47,18 @@ export interface ContextStats {
 
 // ─── Constants ──────────────────────────────────────────────
 
-export const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
-  { id: "general", label: "General", icon: Settings },
-  { id: "database", label: "Database", icon: Database },
-  { id: "integrations", label: "Integrations", icon: Plug },
-  { id: "mcp", label: "MCP Servers", icon: Terminal },
-  { id: "skills", label: "Skills & Rules", icon: Brain },
-  { id: "context", label: "Knowledge", icon: Brain },
-  { id: "doable-ai", label: "Doable AI", icon: Sparkles },
-  { id: "security", label: "Security", icon: Shield },
-  { id: "domain", label: "Custom Domain", icon: Globe },
-  { id: "environments", label: "Environments", icon: Server },
-  { id: "danger", label: "Danger Zone", icon: AlertTriangle },
+export const TABS: { id: Tab; label: string }[] = [
+  { id: "general", label: "General" },
+  { id: "database", label: "Database" },
+  { id: "integrations", label: "Integrations" },
+  { id: "mcp", label: "MCP servers" },
+  { id: "skills", label: "Skills and rules" },
+  { id: "context", label: "Knowledge" },
+  { id: "doable-ai", label: "AI" },
+  { id: "security", label: "Security" },
+  { id: "domain", label: "Domain" },
+  { id: "environments", label: "Environments" },
+  { id: "danger", label: "Danger zone" },
 ];
 
 export const FILE_ICONS: Record<string, typeof FileText> = {
@@ -79,6 +70,12 @@ export const FILE_ICONS: Record<string, typeof FileText> = {
   "user.md": User,
   "plan.md": Map,
 };
+
+/** The published address, only when it is a web URL we can safely link to. */
+export function publishedUrl(project: { published_url: string | null }): string | null {
+  const url = project.published_url;
+  return url && /^https?:\/\//i.test(url) ? url : null;
+}
 
 // ─── Section Card ───────────────────────────────────────────
 
@@ -94,9 +91,9 @@ export function SectionCard({
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-xl border bg-card p-6", className)}>
+    <div className={cn("rounded-xl border border-border bg-card p-4 sm:p-6", className)}>
       <div className="mb-5">
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-lg font-semibold text-foreground">{title}</h2>
         {description && (
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         )}
@@ -133,7 +130,7 @@ export function InfoItem({
         ) : (
           <p
             className={cn(
-              "mt-0.5 text-sm truncate",
+              "mt-0.5 truncate text-sm text-foreground",
               mono && "font-mono text-xs"
             )}
             title={value}
@@ -151,12 +148,12 @@ export function InfoItem({
 export function SettingsLoadingSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="flex gap-1 rounded-lg border bg-muted/50 p-1">
+      <div className="flex gap-1 overflow-hidden border-b border-border pb-2">
         {Array.from({ length: 7 }).map((_, i) => (
-          <div key={i} className="h-9 w-28 animate-pulse rounded-md bg-muted" />
+          <div key={i} className="h-8 w-24 shrink-0 animate-pulse rounded-md bg-muted" />
         ))}
       </div>
-      <div className="space-y-4 rounded-xl border p-6">
+      <div className="space-y-4 rounded-xl border border-border p-4 sm:p-6">
         <div className="h-6 w-40 animate-pulse rounded bg-muted" />
         <div className="space-y-3">
           <div className="h-10 animate-pulse rounded-md bg-muted" />

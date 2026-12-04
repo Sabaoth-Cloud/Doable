@@ -18,6 +18,7 @@ import Link from "next/link";
 import { AlertTriangle, Loader2, Save, Sparkles } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { fmtTokens, modeLabel } from "@/modules/settings/components/project-settings-doable-ai";
 
 type ThinkingVisibility = "auto" | "always-show" | "hide";
 type Period = "today" | "7d" | "30d" | "all";
@@ -43,20 +44,6 @@ interface WorkspaceUsage {
     }
   >;
   perProject: { projectId: string | null; requestCount: number; totalTokens: number }[];
-}
-
-function fmtTokens(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
-  return String(n);
-}
-function modeLabel(m: string): string {
-  switch (m) {
-    case "runtime-chat":  return "Chat inside apps";
-    case "runtime-embed": return "Search inside apps";
-    case "agent":         return "Building in the editor";
-    default:              return m;
-  }
 }
 
 interface Props {

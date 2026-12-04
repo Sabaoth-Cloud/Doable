@@ -9,13 +9,11 @@ import {
   Check,
   Copy,
   Plus,
-  Crown,
   AlertCircle,
   ShieldCheck,
   Clock,
   RefreshCw,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import {
   apiListCustomDomains,
   apiAddCustomDomain,
@@ -24,7 +22,7 @@ import {
   type ApiProject,
   type ApiCustomDomain,
 } from "@/lib/api";
-import { SectionCard } from "./project-settings-shared";
+import { SectionCard, publishedUrl } from "./project-settings-shared";
 
 // ═══════════════════════════════════════════════════════════════
 // CUSTOM DOMAIN TAB
@@ -44,8 +42,7 @@ export function DomainTab({
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
-
-  const isPro = true;
+  const liveUrl = publishedUrl(project);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,15 +50,15 @@ export function DomainTab({
       try {
         const res = await apiListCustomDomains(project.id);
         if (!cancelled) setCustomDomains(res.data);
-      } catch {
-        // Silently fail
+      } catch (err) {
+        if (!cancelled) addToast("error", err instanceof Error ? err.message : "Couldn't load your domains.");
       } finally {
         if (!cancelled) setLoading(false);
       }
     }
     load();
     return () => { cancelled = true; };
-  }, [project.id]);
+  }, [project.id, addToast]);
 
   useEffect(() => {
     const hasPending = customDomains.some(
@@ -90,9 +87,9 @@ export function DomainTab({
       const res = await apiAddCustomDomain(project.id, domain);
       setCustomDomains((prev) => [res.data, ...prev]);
       setNewDomain("");
-      addToast("success", `Domain ${domain} added. Configure your DNS records below.`);
+      addToast("success", `Added ${domain}. Add the DNS record below to finish.`);
     } catch (err: any) {
-      addToast("error", err?.body?.error ?? "Failed to add domain");
+      addToast("error", err?.body?.error ?? "Couldn't add that domain.");
     } finally {
       setAdding(false);
     }
@@ -106,67 +103,72 @@ export function DomainTab({
         prev.map((d) => (d.id === domainId ? res.data : d))
       );
       if (res.data.status === "active") {
-        addToast("success", `${res.data.domain} is now active!`);
+        addToast("success", `${res.data.domain} is live.`);
       } else if (res.data.status === "failed") {
-        addToast("error", res.data.verification_errors ?? "Verification failed");
+        addToast("error", res.data.verification_errors ?? "We couldn't verify that domain yet.");
       }
     } catch (err: any) {
-      addToast("error", err?.body?.error ?? "Verification check failed");
+      addToast("error", err?.body?.error ?? "Couldn't check the domain. Try again.");
     } finally {
       setVerifyingId(null);
     }
   };
 
-  const handleRemove = async (domainId: string) => {
+  const handleRemove = async (domainId: string, domain: string) => {
+    if (!window.confirm(`Remove ${domain}? The app stops loading there.`)) return;
     setRemovingId(domainId);
     try {
       await apiRemoveCustomDomain(domainId);
       setCustomDomains((prev) => prev.filter((d) => d.id !== domainId));
-      addToast("success", "Domain removed");
+      addToast("success", "Domain removed.");
     } catch (err: any) {
-      addToast("error", err?.body?.error ?? "Failed to remove domain");
+      addToast("error", err?.body?.error ?? "Couldn't remove the domain.");
     } finally {
       setRemovingId(null);
     }
   };
 
-  const copyToClipboard = (text: string, field: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedField(field);
-    setTimeout(() => setCopiedField(null), 2000);
+  const copyToClipboard = async (text: string, field: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(field);
+      setTimeout(() => setCopiedField(null), 2000);
+    } catch {
+      addToast("error", "Couldn't copy. Select the text and copy it instead.");
+    }
   };
 
   type StatusInfo = { label: string; color: string; icon: React.ReactNode };
   const defaultStatus: StatusInfo = {
     label: "Waiting for DNS",
-    color: "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300",
+    color: "bg-warning/10 text-warning",
     icon: <Clock className="h-3 w-3" />,
   };
   const statusConfig: Record<string, StatusInfo> = {
     pending: defaultStatus,
     verifying: {
       label: "Verifying",
-      color: "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
+      color: "bg-primary/10 text-primary",
       icon: <Loader2 className="h-3 w-3 animate-spin" />,
     },
     ssl_pending: {
-      label: "SSL Provisioning",
-      color: "bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300",
+      label: "Setting up HTTPS",
+      color: "bg-primary/10 text-primary",
       icon: <Loader2 className="h-3 w-3 animate-spin" />,
     },
     active: {
       label: "Active",
-      color: "bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300",
+      color: "bg-success/10 text-success",
       icon: <ShieldCheck className="h-3 w-3" />,
     },
     failed: {
       label: "Failed",
-      color: "bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300",
+      color: "bg-danger/10 text-danger",
       icon: <AlertCircle className="h-3 w-3" />,
     },
     removing: {
       label: "Removing",
-      color: "bg-gray-100 text-gray-700 dark:bg-gray-900/50 dark:text-gray-300",
+      color: "bg-muted text-muted-foreground",
       icon: <Loader2 className="h-3 w-3 animate-spin" />,
     },
   };
@@ -174,66 +176,56 @@ export function DomainTab({
   return (
     <div className="space-y-6">
       {/* Default Domain */}
-      <SectionCard title="Default Domain" description="Your project is always accessible at its .doable.me subdomain.">
-        <div className="flex items-center justify-between rounded-lg bg-muted/30 p-4">
-          <div>
-            <p className="text-sm font-medium">Default URL</p>
-            <p className="mt-0.5 font-mono text-sm text-muted-foreground">
-              {project.slug}.doable.me
+      <SectionCard title="Doth address" description="Every published app gets one. It keeps working after you add your own domain.">
+        {liveUrl ? (
+          <div className="flex flex-col gap-3 rounded-lg bg-muted/30 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="min-w-0 break-all font-mono text-sm text-foreground">
+              {liveUrl.replace(/^https?:\/\//i, "")}
             </p>
+            <a
+              href={liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-md border border-border px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              Visit
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
           </div>
-          <a
-            href={`https://${project.slug}.doable.me`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          >
-            Visit
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
-        </div>
+        ) : (
+          <p className="rounded-lg bg-muted/30 p-4 text-sm text-muted-foreground">
+            Not published yet. Publish from the editor to get your address.
+          </p>
+        )}
       </SectionCard>
 
       {/* Custom Domain */}
-      <SectionCard title="Custom Domain" description="Serve your published site from your own domain name.">
-        {!isPro ? (
-          <div className="flex flex-col items-center rounded-lg border-2 border-dashed p-8 text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900">
-              <Crown className="h-6 w-6 text-amber-600 dark:text-amber-300" />
-            </div>
-            <h3 className="mt-4 text-sm font-semibold">Pro+ Feature</h3>
-            <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-              Custom domains are available on the Pro plan and above. Upgrade
-              your workspace to connect your own domain.
-            </p>
-            <button className="mt-4 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
-              <Crown className="h-4 w-4" />
-              Upgrade to Pro
-            </button>
-          </div>
-        ) : (
+      <SectionCard title="Your own domain" description="Serve the published app from a domain you own.">
           <div className="space-y-5">
             {/* Add domain form */}
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 type="text"
+                aria-label="Domain"
+                autoCapitalize="none"
+                spellCheck={false}
                 value={newDomain}
                 onChange={(e) => setNewDomain(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && !adding && handleAddDomain()}
                 placeholder="app.example.com"
-                className="flex h-10 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm font-mono placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-10 min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
               <button
                 onClick={handleAddDomain}
                 disabled={!newDomain.trim() || adding}
-                className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
               >
                 {adding ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Plus className="h-4 w-4" />
                 )}
-                Add Domain
+                Add domain
               </button>
             </div>
 
@@ -244,10 +236,10 @@ export function DomainTab({
             )}
 
             {!loading && customDomains.length === 0 && (
-              <div className="rounded-lg border-2 border-dashed p-6 text-center">
+              <div className="rounded-lg border-2 border-dashed border-border p-6 text-center">
                 <Globe className="mx-auto h-8 w-8 text-muted-foreground/50" />
                 <p className="mt-2 text-sm text-muted-foreground">
-                  No custom domains configured. Add one above to get started.
+                  No domains yet. Add one above.
                 </p>
               </div>
             )}
@@ -259,10 +251,10 @@ export function DomainTab({
                 const isRemoving = removingId === d.id;
 
                 return (
-                  <div key={d.id} className="rounded-lg border p-4 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <p className="font-mono text-sm font-medium">{d.domain}</p>
+                  <div key={d.id} className="space-y-4 rounded-lg border border-border p-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
+                        <p className="break-all font-mono text-sm font-medium text-foreground">{d.domain}</p>
                         <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${status.color}`}>
                           {status.icon}
                           {status.label}
@@ -274,7 +266,7 @@ export function DomainTab({
                             href={`https://${d.domain}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                           >
                             Visit
                             <ExternalLink className="h-3 w-3" />
@@ -284,7 +276,7 @@ export function DomainTab({
                           <button
                             onClick={() => handleVerify(d.id)}
                             disabled={isVerifying}
-                            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+                            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
                           >
                             {isVerifying ? (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -295,9 +287,10 @@ export function DomainTab({
                           </button>
                         )}
                         <button
-                          onClick={() => handleRemove(d.id)}
+                          onClick={() => handleRemove(d.id, d.domain)}
                           disabled={isRemoving}
-                          className="inline-flex items-center gap-1 rounded-md border border-transparent px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+                          aria-label={`Remove ${d.domain}`}
+                          className="inline-flex h-8 items-center gap-1 rounded-md border border-transparent px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-danger/30 hover:bg-danger/10 hover:text-danger disabled:opacity-50"
                         >
                           {isRemoving ? (
                             <Loader2 className="h-3 w-3 animate-spin" />
@@ -311,75 +304,64 @@ export function DomainTab({
                     {d.status !== "active" && d.status !== "removing" && (
                       <div className="rounded-lg bg-muted/30 p-4 space-y-3">
                         <div>
-                          <h4 className="text-sm font-medium">Configure DNS</h4>
+                          <h4 className="text-sm font-medium text-foreground">Add this DNS record</h4>
                           <p className="mt-0.5 text-xs text-muted-foreground">
-                            Add this CNAME record in your Cloudflare DNS dashboard with the proxy (orange cloud) enabled.
+                            In your Cloudflare DNS settings, add this CNAME record with the proxy turned on.
                           </p>
                         </div>
-                        <div className="overflow-hidden rounded-md border">
-                          <table className="w-full text-xs">
-                            <thead>
-                              <tr className="border-b bg-muted/50">
-                                <th className="px-3 py-2 text-left font-medium">Type</th>
-                                <th className="px-3 py-2 text-left font-medium">Name</th>
-                                <th className="px-3 py-2 text-left font-medium">Target</th>
-                                <th className="w-10 px-2 py-2" />
-                              </tr>
-                            </thead>
-                            <tbody>
-                              <tr>
-                                <td className="px-3 py-2 font-mono">CNAME</td>
-                                <td className="px-3 py-2 font-mono">{d.domain}</td>
-                                <td className="px-3 py-2 font-mono text-xs break-all">{d.cname_target}</td>
-                                <td className="px-2 py-2">
-                                  <button
-                                    onClick={() => copyToClipboard(d.cname_target, `cname-${d.id}`)}
-                                    className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-                                    title="Copy target"
-                                  >
-                                    {copiedField === `cname-${d.id}` ? (
-                                      <Check className="h-3 w-3 text-green-500" />
-                                    ) : (
-                                      <Copy className="h-3 w-3" />
-                                    )}
-                                  </button>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </div>
+                        <dl className="divide-y divide-border rounded-md border border-border bg-background text-xs">
+                          <div className="grid gap-1 px-3 py-2 sm:grid-cols-[4.5rem_1fr]">
+                            <dt className="text-muted-foreground">Type</dt>
+                            <dd className="font-mono text-foreground">CNAME</dd>
+                          </div>
+                          <div className="grid gap-1 px-3 py-2 sm:grid-cols-[4.5rem_1fr]">
+                            <dt className="text-muted-foreground">Name</dt>
+                            <dd className="break-all font-mono text-foreground">{d.domain}</dd>
+                          </div>
+                          <div className="grid gap-1 px-3 py-2 sm:grid-cols-[4.5rem_1fr]">
+                            <dt className="text-muted-foreground">Target</dt>
+                            <dd className="flex items-start justify-between gap-2">
+                              <span className="min-w-0 break-all font-mono text-foreground">{d.cname_target}</span>
+                              <button
+                                onClick={() => void copyToClipboard(d.cname_target, `cname-${d.id}`)}
+                                className="-my-1 shrink-0 rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                                aria-label="Copy target"
+                                title="Copy target"
+                              >
+                                {copiedField === `cname-${d.id}` ? (
+                                  <Check className="h-3 w-3 text-success" />
+                                ) : (
+                                  <Copy className="h-3 w-3" />
+                                )}
+                              </button>
+                            </dd>
+                          </div>
+                        </dl>
                         <p className="text-xs text-muted-foreground">
-                          Your domain must be on Cloudflare DNS (free). The CNAME must be proxied (orange cloud ON).
-                          After adding the record, click Verify above.
+                          The domain must use Cloudflare DNS, and the record must be proxied. Once it is added, select Verify. We also check again every 15 seconds while this page is open.
                         </p>
                       </div>
                     )}
 
                     {d.verification_errors && d.status === "failed" && (
-                      <div className="flex items-start gap-2 rounded-lg bg-destructive/10 p-3">
-                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-                        <p className="text-xs text-destructive">{d.verification_errors}</p>
+                      <div className="flex items-start gap-2 rounded-lg bg-danger/10 p-3">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+                        <p className="text-xs text-danger">{d.verification_errors}</p>
                       </div>
                     )}
 
                     {d.status === "active" && (
-                      <div className="flex items-center gap-2 rounded-lg bg-green-50 dark:bg-green-900/20 p-3">
-                        <ShieldCheck className="h-4 w-4 text-green-600 dark:text-green-400" />
-                        <div>
-                          <p className="text-xs font-medium text-green-700 dark:text-green-300">
-                            Domain Active — SSL and routing configured via Cloudflare
-                          </p>
-                          <p className="text-xs text-green-600/70 dark:text-green-400/70">
-                            HTTPS certificate managed by Cloudflare. Auto-renews.
-                          </p>
-                        </div>
+                      <div className="flex items-start gap-2 rounded-lg bg-success/10 p-3">
+                        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                        <p className="text-xs text-success">
+                          Live. Cloudflare handles the HTTPS certificate for this domain.
+                        </p>
                       </div>
                     )}
                   </div>
                 );
               })}
           </div>
-        )}
       </SectionCard>
     </div>
   );
