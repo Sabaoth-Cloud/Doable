@@ -23,7 +23,9 @@
   }
 
   /* ─── Light theme ──────────────────────────────────── */
-  :root {
+  /* `.light` lets a subtree (marketing, legal) stay light inside a dark app. */
+  :root,
+  .light {
     --background: 45 24% 94%;   /* #F4F2EC Warm Alabaster */
     --foreground: 160 80% 10%;  /* #052E20 Deep Pine Ink */
     --card: 0 0% 100%;
@@ -750,28 +752,29 @@
 
 /* ─── Legal pages typography ─────────────────────────────── */
 .legal-article {
-  color: rgb(209, 213, 219); /* gray-300 */
+  color: hsl(var(--foreground) / 0.85);
   font-size: 0.95rem;
   line-height: 1.7;
 }
 .legal-article h1 {
-  color: #fff;
-  font-size: 2rem;
-  font-weight: 700;
+  color: hsl(var(--foreground));
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 500;
   letter-spacing: -0.025em;
+  line-height: 1.1;
   margin-bottom: 0.5rem;
 }
 .legal-article h2 {
-  color: #fff;
-  font-size: 1.25rem;
-  font-weight: 600;
+  color: hsl(var(--foreground));
+  font-size: 1.35rem;
+  font-weight: 500;
   margin-top: 2.25rem;
   margin-bottom: 0.75rem;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 .legal-article h3 {
-  color: #fff;
-  font-size: 1rem;
+  color: hsl(var(--foreground));
+  font-size: 1.05rem;
   font-weight: 600;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
@@ -784,19 +787,73 @@
 .legal-article ul { list-style: disc; }
 .legal-article ol { list-style: decimal; }
 .legal-article li { margin: 0.35rem 0; }
-.legal-article li::marker { color: rgb(107, 114, 128); }
-.legal-article strong { color: #fff; font-weight: 600; }
+.legal-article li::marker { color: hsl(var(--muted-foreground)); }
+.legal-article strong { color: hsl(var(--foreground)); font-weight: 600; }
 .legal-article a {
-  color: hsl(var(--brand-400));
-  text-decoration: none;
-  transition: color 0.15s ease;
+  color: hsl(var(--brand-600));
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
-.legal-article a:hover { text-decoration: underline; }
+.legal-article a:hover { color: hsl(var(--foreground)); }
 .legal-article code {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: hsl(var(--muted));
+  border: 1px solid hsl(var(--border));
   border-radius: 0.25rem;
   padding: 0.1rem 0.35rem;
   font-size: 0.85em;
-  color: rgb(229, 231, 235);
+  color: hsl(var(--foreground));
 }
+/* Hero figures wait for GSAP to set their first frame; the page's <noscript> style lifts this. */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-pending { visibility: hidden; }
+}
+
+/* ─── Isometric figures (scripts/art/build-landing.mjs) ─── */
+.iso-svg {
+  --iso-paper: 48 33% 98%;
+  --iso-lit: 0 0% 100%;
+  --iso-shade-0: 128 9% 80%;
+  --iso-shade-1: 113 9% 85%;
+  --iso-shade-2: 87 12% 89%;
+  --iso-shade-3: 69 11% 92%;
+  --iso-hi: 160 80% 10%;
+  --iso-mid: 153 14% 34%;
+  --iso-lo: 144 9% 58%;
+  --iso-faint: 128 9% 80%;
+  --iso-pine: 160 87% 12%;
+  --iso-pine-top: 160 74% 17%;
+  --iso-chartreuse: var(--doth-chartreuse);
+  --iso-chartreuse-shade: 75 64% 51%;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.iso-svg path { vector-effect: non-scaling-stroke; }
+.iso-fill, .iso-top { fill: hsl(var(--iso-paper)); stroke: none; }
+.iso-solid[data-lit] > .iso-fill, .iso-solid[data-lit] > .iso-top { fill: hsl(var(--iso-lit)); }
+.iso-shade { stroke: none; }
+.iso-shade[data-shade="0"] { fill: hsl(var(--iso-shade-0)); }
+.iso-shade[data-shade="1"] { fill: hsl(var(--iso-shade-1)); }
+.iso-shade[data-shade="2"] { fill: hsl(var(--iso-shade-2)); }
+.iso-shade[data-shade="3"] { fill: hsl(var(--iso-shade-3)); }
+/* Lit solids are screens: the face turned to the viewer reads white, the thin edge keeps a shade. */
+.iso-solid[data-lit] > .iso-shade { fill: hsl(var(--iso-lit)); }
+.iso-solid[data-lit] > .iso-shade[data-shade="0"] { fill: hsl(var(--iso-shade-2)); }
+.iso-pine .iso-fill, .iso-pine .iso-shade { fill: hsl(var(--iso-pine)); }
+.iso-pine .iso-top { fill: hsl(var(--iso-pine-top)); }
+.iso-accent .iso-fill, .iso-accent .iso-top { fill: hsl(var(--iso-chartreuse)); }
+.iso-accent .iso-shade { fill: hsl(var(--iso-chartreuse-shade)); }
+.iso-halo { fill: hsl(var(--iso-mid)); opacity: 0.2; filter: blur(9px); transform: translateY(3px); }
+.iso-line { fill: none; stroke: hsl(var(--iso-lo)); stroke-width: 1px; stroke-linecap: round; stroke-linejoin: round; }
+.iso-line[data-tone="hi"] { stroke: hsl(var(--iso-hi)); }
+.iso-line[data-tone="mid"] { stroke: hsl(var(--iso-mid)); }
+.iso-line[data-tone="faint"] { stroke: hsl(var(--iso-faint)); }
+.iso-line[data-dashed] { stroke-dasharray: 4 4; }
+.iso-line[data-flow] { stroke-dasharray: 2 6; }
+.iso-dots circle { fill: hsl(var(--iso-hi)); }
+.iso-dots-accent circle { fill: hsl(var(--iso-chartreuse)); }
+.iso-face-text { fill: hsl(var(--iso-mid)); font-family: var(--font-sans), system-ui, sans-serif; font-weight: 500; }
+.iso-face-text[data-tone="hi"] { fill: hsl(var(--iso-hi)); }
+.iso-text-accent { fill: hsl(var(--iso-chartreuse)) !important; }
+.iso-text-light { fill: hsl(var(--iso-paper)) !important; }

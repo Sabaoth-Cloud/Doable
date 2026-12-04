@@ -217,7 +217,7 @@ function LoginPageInner() {
           onClick={() => { setPendingMessage(null); setError(null); }}
           className="mt-6 block w-full text-center text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
         >
-          Back to sign in
+          Back to log in
         </button>
       </>
     );
@@ -280,7 +280,7 @@ function LoginPageInner() {
             onClick={() => { setMfaToken(null); setMfaCode(""); setError(null); }}
             className="block w-full text-center text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
           >
-            Back to sign in
+            Back to log in
           </button>
         </form>
       </>
@@ -290,7 +290,7 @@ function LoginPageInner() {
   return (
     <>
       <h2 className="mb-6 text-center text-xl font-semibold text-[hsl(var(--foreground))]">
-        Sign in to your account
+        Log in to Doth
       </h2>
 
       {/* OAuth Buttons */}
@@ -330,7 +330,7 @@ function LoginPageInner() {
         </div>
         <div className="relative flex justify-center text-xs uppercase">
           <span className="bg-[hsl(var(--card))] px-2 text-[hsl(var(--muted-foreground))]">
-            Or continue with email
+            or use your email
           </span>
         </div>
       </div>
@@ -410,7 +410,7 @@ function LoginPageInner() {
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
-            className="h-4 w-4 rounded border-[hsl(var(--border))] bg-transparent text-brand-700 focus:ring-brand-700 focus:ring-offset-0"
+            className="h-4 w-4 rounded border-[hsl(var(--border))] bg-transparent text-brand-700 dark:text-brand-300 focus:ring-brand-700 focus:ring-offset-0"
           />
           <label
             htmlFor="remember"
@@ -428,21 +428,21 @@ function LoginPageInner() {
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Signing in...
+              Logging in...
             </>
           ) : (
-            "Sign in"
+            "Log in"
           )}
         </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-[hsl(var(--muted-foreground))]">
-        Don&apos;t have an account?{" "}
+        New to Doth?{" "}
         <Link
           href="/signup"
-          className="font-medium text-brand-700 hover:underline"
+          className="font-medium text-brand-700 dark:text-brand-300 hover:underline"
         >
-          Sign up
+          Create an account
         </Link>
       </p>
     </>

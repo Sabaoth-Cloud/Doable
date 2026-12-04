@@ -55,7 +55,7 @@ export default function ForgotPasswordPage() {
         </h2>
         <p className="mb-6 text-sm text-[hsl(var(--muted-foreground))]">
           If an account exists for <strong className="text-[hsl(var(--foreground))]">{email}</strong>,
-          we&apos;ve sent password reset instructions to your inbox.
+          a reset link is on its way.
         </p>
         <p className="mb-6 text-xs text-[hsl(var(--muted-foreground))]">
           Didn&apos;t receive the email? Check your spam folder or{" "}
@@ -65,17 +65,17 @@ export default function ForgotPasswordPage() {
               setIsSubmitted(false);
               setEmail("");
             }}
-            className="font-medium text-brand-700 hover:underline"
+            className="font-medium text-brand-700 dark:text-brand-300 hover:underline"
           >
             try again
           </button>
         </p>
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 dark:text-brand-300 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to sign in
+          Back to log in
         </Link>
       </div>
     );
@@ -85,13 +85,13 @@ export default function ForgotPasswordPage() {
     <>
       <div className="mb-6 text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-700/10">
-          <Mail className="h-6 w-6 text-brand-700" />
+          <Mail className="h-6 w-6 text-brand-700 dark:text-brand-300" />
         </div>
         <h2 className="text-xl font-semibold text-[hsl(var(--foreground))]">
-          Forgot your password?
+          Reset your password
         </h2>
         <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
-          No worries. Enter your email and we&apos;ll send you reset instructions.
+          Enter your email and we&apos;ll send you a reset link.
         </p>
       </div>
 
@@ -135,7 +135,7 @@ export default function ForgotPasswordPage() {
               Sending...
             </>
           ) : (
-            "Send reset instructions"
+            "Send reset link"
           )}
         </Button>
       </form>
@@ -146,7 +146,7 @@ export default function ForgotPasswordPage() {
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to sign in
+          Back to log in
         </Link>
       </p>
     </>

@@ -76,7 +76,7 @@ function ResetPasswordForm() {
         </p>
         <Link
           href="/forgot-password"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 dark:text-brand-300 hover:underline"
         >
           Request new reset link
         </Link>
@@ -91,16 +91,16 @@ function ResetPasswordForm() {
           <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
         </div>
         <h2 className="mb-2 text-xl font-semibold text-[hsl(var(--foreground))]">
-          Password reset successful
+          Password saved
         </h2>
         <p className="mb-6 text-sm text-[hsl(var(--muted-foreground))]">
-          Your password has been updated. You can now sign in with your new password.
+          Your password is updated. Log in with your new password.
         </p>
         <Button
           className="w-full rounded-xl bg-brand-700 text-white hover:bg-brand-800"
           onClick={() => router.push("/login")}
         >
-          Sign in
+          Log in
         </Button>
       </div>
     );
@@ -152,10 +152,10 @@ function ResetPasswordForm() {
     <>
       <div className="mb-6 text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-700/10">
-          <Lock className="h-6 w-6 text-brand-700" />
+          <Lock className="h-6 w-6 text-brand-700 dark:text-brand-300" />
         </div>
         <h2 className="text-xl font-semibold text-[hsl(var(--foreground))]">
-          Set new password
+          Choose a new password
         </h2>
         <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
           Your new password must be different from your previous password.
@@ -302,10 +302,10 @@ function ResetPasswordForm() {
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Resetting password...
+              Saving...
             </>
           ) : (
-            "Reset password"
+            "Save password"
           )}
         </Button>
       </form>
@@ -316,7 +316,7 @@ function ResetPasswordForm() {
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to sign in
+          Back to log in
         </Link>
       </p>
     </>
@@ -329,10 +329,10 @@ export default function ResetPasswordPage() {
       fallback={
         <div className="text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-700/10">
-            <Lock className="h-6 w-6 text-brand-700" />
+            <Lock className="h-6 w-6 text-brand-700 dark:text-brand-300" />
           </div>
           <h2 className="text-xl font-semibold text-[hsl(var(--foreground))]">
-            Set new password
+            Choose a new password
           </h2>
           <div className="mt-6 flex justify-center">
             <Loader2 className="h-6 w-6 animate-spin text-[hsl(var(--muted-foreground))]" />
