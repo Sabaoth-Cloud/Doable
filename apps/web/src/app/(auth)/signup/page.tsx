@@ -147,8 +147,8 @@ export default function SignupPage() {
         </div>
         <p className="mt-6 text-center text-sm text-[hsl(var(--muted-foreground))]">
           Already approved?{" "}
-          <Link href="/login" className="font-medium text-brand-700 hover:underline">
-            Sign in
+          <Link href="/login" className="font-medium text-brand-700 dark:text-brand-300 hover:underline">
+            Log in
           </Link>
         </p>
       </>
@@ -158,7 +158,7 @@ export default function SignupPage() {
   return (
     <>
       <h2 className="mb-6 text-center text-xl font-semibold text-[hsl(var(--foreground))]">
-        Create your account
+        Create your Doth account
       </h2>
 
       {/* OAuth Buttons */}
@@ -198,7 +198,7 @@ export default function SignupPage() {
         </div>
         <div className="relative flex justify-center text-xs uppercase">
           <span className="bg-[hsl(var(--card))] px-2 text-[hsl(var(--muted-foreground))]">
-            Or sign up with email
+            or use your email
           </span>
         </div>
       </div>
@@ -335,7 +335,7 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="confirmPassword">Confirm Password</Label>
+          <Label htmlFor="confirmPassword">Confirm password</Label>
           <div className="relative">
             <Input
               id="confirmPassword"
@@ -384,7 +384,7 @@ export default function SignupPage() {
             type="checkbox"
             checked={agreedToTerms}
             onChange={(e) => setAgreedToTerms(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded border-[hsl(var(--border))] bg-transparent text-brand-700 focus:ring-brand-700 focus:ring-offset-0"
+            className="mt-0.5 h-4 w-4 rounded border-[hsl(var(--border))] bg-transparent text-brand-700 dark:text-brand-300 focus:ring-brand-700 focus:ring-offset-0"
           />
           <label
             htmlFor="terms"
@@ -393,7 +393,7 @@ export default function SignupPage() {
             I agree to the{" "}
             <a
               href="/terms"
-              className="font-medium text-brand-700 hover:underline"
+              className="font-medium text-brand-700 dark:text-brand-300 hover:underline"
               target="_blank"
             >
               Terms of Service
@@ -401,7 +401,7 @@ export default function SignupPage() {
             and{" "}
             <a
               href="/privacy"
-              className="font-medium text-brand-700 hover:underline"
+              className="font-medium text-brand-700 dark:text-brand-300 hover:underline"
               target="_blank"
             >
               Privacy Policy
@@ -429,9 +429,9 @@ export default function SignupPage() {
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-medium text-brand-700 hover:underline"
+          className="font-medium text-brand-700 dark:text-brand-300 hover:underline"
         >
-          Sign in
+          Log in
         </Link>
       </p>
     </>

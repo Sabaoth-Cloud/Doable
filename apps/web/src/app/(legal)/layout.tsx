@@ -1,5 +1,16 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { MarketingNav } from "@/components/marketing/marketing-nav";
+import { MarketingFooter } from "@/components/marketing/marketing-footer";
+import { marketingFonts } from "@/components/marketing/fonts";
+
+const PAGES = [
+  { label: "Terms", href: "/terms" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Cookies", href: "/cookies" },
+  { label: "Acceptable use", href: "/acceptable-use" },
+  { label: "Content takedown", href: "/dmca" },
+  { label: "Contact", href: "/contact" },
+];
 
 export default function LegalLayout({
   children,
@@ -7,85 +18,27 @@ export default function LegalLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-gray-200">
-      {/* Top nav */}
-      <nav className="sticky top-0 z-50 border-b border-gray-800/50 bg-[#0a0a0a]/80 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-300">
-              <span className="text-sm font-bold text-white self-end mb-1">D</span>
-              <span className="h-2 w-2 rounded-full bg-violet-700 self-end mb-2 ml-0.5 shrink-0" />
-            </div>
-            <span className="text-lg font-semibold tracking-tight text-white">
-              Doable
-            </span>
-          </Link>
-          <Link
-            href="/"
-            className="flex items-center gap-1 text-sm text-gray-400 transition-colors hover:text-white"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to home
-          </Link>
-        </div>
-      </nav>
-
-      {/* Sub-nav: legal pages */}
-      <div className="border-b border-gray-800/50">
-        <div className="mx-auto flex max-w-5xl gap-6 overflow-x-auto px-4 py-3 text-sm sm:px-6 lg:px-8">
-          <Link
-            href="/terms"
-            className="whitespace-nowrap text-gray-400 transition-colors hover:text-white"
-          >
-            Terms of Service
-          </Link>
-          <Link
-            href="/privacy"
-            className="whitespace-nowrap text-gray-400 transition-colors hover:text-white"
-          >
-            Privacy Policy
-          </Link>
-          <Link
-            href="/cookies"
-            className="whitespace-nowrap text-gray-400 transition-colors hover:text-white"
-          >
-            Cookie Policy
-          </Link>
-          <Link
-            href="/acceptable-use"
-            className="whitespace-nowrap text-gray-400 transition-colors hover:text-white"
-          >
-            Acceptable Use
-          </Link>
-          <Link
-            href="/dmca"
-            className="whitespace-nowrap text-gray-400 transition-colors hover:text-white"
-          >
-            DMCA
-          </Link>
-          <Link
-            href="/contact"
-            className="whitespace-nowrap text-gray-400 transition-colors hover:text-white"
-          >
-            Contact
-          </Link>
-        </div>
+    <div className={`light ${marketingFonts} flex min-h-screen flex-col bg-background text-foreground [color-scheme:light]`}>
+      <MarketingNav />
+      <div className="border-y border-border">
+        <nav aria-label="Legal" className="mx-auto flex max-w-[1220px] gap-6 overflow-x-auto px-4 py-1 sm:px-7">
+          {PAGES.map((p) => (
+            <Link
+              key={p.href}
+              href={p.href}
+              className="inline-flex min-h-11 items-center whitespace-nowrap text-[15px] font-medium text-doth-moss transition-colors hover:text-doth-ink"
+            >
+              {p.label}
+            </Link>
+          ))}
+        </nav>
       </div>
-
-      {/* Article body */}
-      <main className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-        <article className="legal-article">{children}</article>
+      <main className="mx-auto w-full max-w-[1220px] flex-1 px-4 py-10 sm:px-7 sm:py-14">
+        <article className="legal-article mx-auto max-w-3xl rounded-2xl border border-border bg-card px-5 py-8 sm:px-12 sm:py-12">
+          {children}
+        </article>
       </main>
-
-      {/* Footer */}
-      <footer className="border-t border-gray-800/50">
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-          <p className="text-xs text-gray-600">
-            &copy; {new Date().getFullYear()} Doable Works LLC. All rights reserved.
-            Doable is a registered service of Doable Works LLC.
-          </p>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

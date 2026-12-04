@@ -1,343 +1,187 @@
-"use client";
-
-import { useState, useEffect, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import {
-  ArrowUp,
-  Plus,
-  Mic,
-  MonitorSmartphone,
-  Gauge,
-  Lock,
-  Earth,
-  Braces,
-  Lightbulb,
-  Wand2,
-  Send,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { HomeFooter } from "./home-footer";
+import { ArrowDown } from "lucide-react";
+import { HorizonRibbon } from "@/components/brand/brand";
+import { marketingFonts } from "@/components/marketing/fonts";
+import { HowItWorks } from "@/components/marketing/how-it-works";
+import { IsoArt, IsoFigure } from "@/components/marketing/iso-figure";
+import { MarketingFooter } from "@/components/marketing/marketing-footer";
+import { MarketingNav } from "@/components/marketing/marketing-nav";
+import { PromptLauncher, SignedInRedirect } from "@/components/marketing/prompt-launcher";
+import { UseCases, type Persona } from "@/components/marketing/use-cases";
+
+const STEPS = [
+  { title: "Describe it", body: "Say what the app is for and who uses it. Doth turns that into a short plan you can approve or change." },
+  { title: "Watch it build", body: "Doth writes the app, sets up its database and runs it next to the chat. You see real screens, not mockups." },
+  { title: "Refine it", body: "Ask for changes in plain words, or click anything in the preview. Every change is saved, so any of them can be undone." },
+  { title: "Publish it", body: "One click puts your app on a Doth web address you can share. Use your own domain when you're ready." },
+];
+
+const PERSONAS: Persona[] = [
+  {
+    id: "founders",
+    tab: "Founders",
+    title: "Test your idea with a real product.",
+    body: "Put a working app in front of customers before you hire anyone, and change it the same day they give feedback.",
+    features: ["Sign-up and log-in for your users", "Data saved for you", "A web address to share", "Your own domain"],
+    figure: <IsoArt name="founders" />,
+  },
+  {
+    id: "freelancers",
+    tab: "Freelancers",
+    title: "Start client projects from a working app.",
+    body: "Get to a first version in one sitting, then open the code and finish it your way. Hand it over through GitHub or a download.",
+    features: ["Full code editor", "Send to GitHub", "A workspace per client", "Edit live with your team"],
+    figure: <IsoArt name="freelancers" />,
+  },
+  {
+    id: "teams",
+    tab: "Operations teams",
+    title: "Build the tool your team needs this week.",
+    body: "Dashboards, trackers and internal tools without a ticket in the engineering queue. Connect the services you already use.",
+    features: ["Owner, admin, member and viewer roles", "Two-factor login and audit logs", "Slack, Notion and Google Workspace", "Each app runs in isolation"],
+    figure: <IsoArt name="teams" />,
+  },
+];
+
+const INCLUDED = [
+  { title: "AI, database and hosting", body: "All on your plan. Nothing to sign up for elsewhere and no keys to paste in." },
+  { title: "Every change can be undone", body: "Doth keeps a version at each step. Go back to any of them in one click." },
+  { title: "Your code is yours", body: "See every file, edit it directly, and export it to GitHub or as a download." },
+  { title: "Safe by default", body: "Each app runs apart from the others and from Doth itself." },
+];
+
+const ALSO = [
+  "Real-time collaboration",
+  "Click-to-edit in the preview",
+  "Custom domains",
+  "Integrations with the tools you use",
+  "Presentations, spreadsheets and documents from chat",
+  "Apps that install on a phone",
+  "Visitor analytics",
+];
+
+const FAQ = [
+  { q: "Do I need my own AI account or keys?", a: "No. Doth includes the AI. You pick a model in the builder and your usage counts against your plan's credits." },
+  { q: "Do I need to know how to code?", a: "No. You can build entirely by describing what you want. If you do code, the full editor is there." },
+  { q: "Who owns what I build?", a: "You do. You can export your app's code to GitHub or download it at any time." },
+  {
+    q: "What is a credit, and what if I run out?",
+    a: "Credits measure AI usage: each request to build or change your app uses some. If you run out, your apps stay live and your work is safe. You can add credits or upgrade to keep building.",
+  },
+  { q: "Where is my app hosted?", a: "On SabaothCloud, at a Doth web address. You can connect your own domain." },
+];
+
+const container = "mx-auto w-full max-w-[1220px] px-4 sm:px-7";
+const h2 = "font-display text-[clamp(2.25rem,4.4vw,3.75rem)] font-medium leading-[1.02] tracking-[-0.03em]";
+// The hero figure is 640x720: its database base drops 30% of its height through the ribbon.
+const heroFigure = "w-[min(76vw,340px)] lg:w-[min(40vw,560px)]";
 
 export default function HomePage() {
-  const [prompt, setPrompt] = useState("");
-  const router = useRouter();
-
-  // Redirect to dashboard if already authenticated
-  // Redirect to dashboard if already authenticated
-  useEffect(() => {
-    const token = localStorage.getItem("doable_access_token");
-    if (token) {
-      router.replace("/dashboard");
-    }
-  }, [router]);
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (!prompt.trim()) return;
-    const encoded = encodeURIComponent(prompt.trim());
-    // Already logged in → go directly to dashboard with prompt
-    const token = localStorage.getItem("doable_access_token");
-    if (token) {
-      router.push(`/dashboard?prompt=${encoded}`);
-    } else {
-      router.push(`/signup?prompt=${encoded}`);
-    }
-  }
-
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
-      {/* ─── Nav Bar ─────────────────────────────────────────── */}
-      <nav className="relative z-50">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-500 to-brand-300">
-              <span className="text-sm font-bold text-white self-end mb-1">D</span>
-              <span className="h-2 w-2 rounded-full bg-violet-700 self-end mb-2 ml-0.5 shrink-0" />
-            </div>
-            <span className="text-lg font-semibold tracking-tight text-white">
-              Doable
-            </span>
-          </Link>
+    <div className={`light ${marketingFonts} min-h-screen bg-background text-foreground [color-scheme:light]`}>
+      <SignedInRedirect />
+      <noscript>
+        <style>{".motion-pending{visibility:visible}"}</style>
+      </noscript>
 
-          {/* Center Links */}
-          <div className="hidden items-center gap-6 md:flex">
-            <Link
-              href="#features"
-              className="text-sm text-gray-400 transition-colors hover:text-white"
-            >
-              Solutions
-            </Link>
+      <section className="relative flex min-h-[100svh] flex-col">
+        <MarketingNav />
+        <div className={`${container} flex flex-1 flex-col justify-center pb-[calc(min(76vw,340px)*0.82)] pt-4 lg:pb-12`}>
+          <h1 className="max-w-[17ch] font-display text-[clamp(2.5rem,5vw,4.5rem)] font-medium leading-[1] tracking-[-0.035em]">
+            Built for ideas that can&apos;t wait on a development team.
+          </h1>
+          <p className="mt-5 max-w-[34rem] text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
+            Describe your app in plain English. Doth plans it, builds it, shows it running beside the chat, and puts it on the web
+            when you&apos;re ready.
+          </p>
+          <PromptLauncher id="hero-prompt" className="mt-7 max-w-[40rem]" />
+          <p className="mt-3 text-sm text-muted-foreground">Free to start. No AI keys or hosting to set up.</p>
+        </div>
+
+        <div className="relative z-20">
+          <IsoFigure
+            name="hero"
+            play="load"
+            className={`pointer-events-none absolute bottom-full right-3 translate-y-[30%] lg:right-[max(1.75rem,calc((100vw-1220px)/2+1.75rem))] ${heroFigure}`}
+          />
+          <HorizonRibbon notches />
+        </div>
+        <div className="bg-doth-obsidian text-doth-alabaster">
+          <div className={`${container} flex items-end justify-between gap-6 pb-8 pt-[calc(min(76vw,340px)*0.38)] lg:min-h-[9.5rem] lg:pt-8`}>
+            <p className="max-w-[26rem] text-[16px] leading-relaxed text-doth-alabaster/80">
+              Doth is an AI app builder from SabaothCloud. The AI, the database and the hosting are included, so the only thing you
+              bring is the idea.
+            </p>
             <Link
               href="#how-it-works"
-              className="text-sm text-gray-400 transition-colors hover:text-white"
+              aria-label="How it works"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-doth-hairline text-doth-alabaster transition-colors hover:border-doth-chartreuse hover:text-doth-chartreuse"
             >
-              Resources
+              <ArrowDown aria-hidden className="h-5 w-5" />
             </Link>
-            <Link
-              href="#pricing"
-              className="text-sm text-gray-400 transition-colors hover:text-white"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="#community"
-              className="text-sm text-gray-400 transition-colors hover:text-white"
-            >
-              Community
-            </Link>
-          </div>
-
-          {/* Right Actions */}
-          <div className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="hidden rounded-full border border-gray-700 px-4 py-1.5 text-sm text-gray-300 transition-colors hover:border-gray-500 hover:text-white sm:inline-block"
-            >
-              Log in
-            </Link>
-            <Button
-              asChild
-              className="rounded-full bg-white px-5 text-sm font-medium text-black hover:bg-gray-200"
-            >
-              <Link href="/signup">Get started</Link>
-            </Button>
           </div>
         </div>
-      </nav>
+      </section>
 
-      {/* ─── Hero Section ────────────────────────────────────── */}
-      <section className="relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center overflow-hidden px-4">
-        {/* Gradient background */}
-        <div className="pointer-events-none absolute inset-0">
-          {/* Top: deep brand glow */}
-          <div className="absolute inset-0 bg-gradient-to-b from-brand-950 via-[#0a0a0a] to-transparent opacity-80" />
-          {/* Center: brand glow */}
-          <div className="absolute left-1/2 top-1/3 h-[600px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-600/15 blur-[120px]" />
-          {/* Bottom: warm gradient */}
-          <div className="absolute bottom-0 left-0 right-0 h-[50vh]">
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-400/20 via-brand-300/10 to-transparent" />
-            <div className="absolute bottom-0 left-1/4 h-[300px] w-[400px] rounded-full bg-brand-500/15 blur-[100px]" />
-            <div className="absolute bottom-0 right-1/4 h-[300px] w-[400px] rounded-full bg-brand-400/15 blur-[100px]" />
-          </div>
-        </div>
+      <main>
+        <HowItWorks steps={STEPS} figure={<IsoArt name="studio" />} />
 
-        {/* Content */}
-        <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
-          <h1 className="mb-4 text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-            Dream it. Do it. Done.
-          </h1>
-          <p className="mb-12 text-base text-gray-400 sm:text-lg">
-            Say it. Doable does it.
-          </p>
+        <UseCases personas={PERSONAS} />
 
-          {/* Prompt Input Box */}
-          <form onSubmit={handleSubmit} className="mx-auto w-full max-w-2xl">
-            <div className="rounded-2xl border border-gray-800 bg-[#1a1a1a] p-3 shadow-2xl shadow-black/50 transition-colors focus-within:border-gray-600">
-              <textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                placeholder="What do you want Doable to do?"
-                rows={3}
-                className="w-full resize-none bg-transparent px-2 pt-1 text-sm text-white placeholder:text-gray-500 focus:outline-none sm:text-base"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSubmit(e);
-                  }
-                }}
-              />
-              {/* Bottom toolbar */}
-              <div className="flex items-center justify-between pt-1">
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-800 hover:text-gray-300"
-                    title="Attach file"
-                  >
-                    <Plus className="h-5 w-5" />
-                  </button>
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-800 hover:text-gray-300"
-                    title="Screenshot"
-                  >
-                    <MonitorSmartphone className="h-5 w-5" />
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded-lg p-2 text-gray-500 transition-colors hover:bg-gray-800 hover:text-gray-300"
-                    title="Voice input"
-                  >
-                    <Mic className="h-5 w-5" />
-                  </button>
-                  <button
-                    type="submit"
-                    className="ml-1 rounded-full bg-gray-700 p-2 text-white transition-colors hover:bg-gray-600 disabled:opacity-40"
-                    disabled={!prompt.trim()}
-                  >
-                    <ArrowUp className="h-5 w-5" />
-                  </button>
-                </div>
-              </div>
+        <section className="border-y border-border bg-doth-stone/60">
+          <div className={`${container} grid gap-12 py-20 md:py-28 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]`}>
+            <h2 className={h2}>Everything a live app needs comes with it.</h2>
+            <div>
+              <dl className="grid gap-x-10 sm:grid-cols-2">
+                {INCLUDED.map((d) => (
+                  <div key={d.title} className="border-t border-doth-blueprint py-6">
+                    <dt className="font-display text-xl font-medium tracking-[-0.015em]">{d.title}</dt>
+                    <dd className="mt-2 text-[16px] leading-relaxed text-muted-foreground">{d.body}</dd>
+                  </div>
+                ))}
+              </dl>
+              <h3 className="mt-6 text-[15px] font-semibold">Also in every workspace</h3>
+              <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-muted-foreground">
+                {ALSO.map((a) => (
+                  <li key={a}>{a}</li>
+                ))}
+              </ul>
             </div>
-          </form>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      {/* ─── Social Proof Bar ────────────────────────────────── */}
-      <section className="relative z-10 border-t border-gray-800/50 bg-[#0a0a0a] py-16">
-        <p className="mb-8 text-center text-sm text-gray-500">
-          Teams who do more, do it with Doable
-        </p>
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-12 gap-y-6 px-4 opacity-40">
-          {["Zendesk", "Uber", "Microsoft", "ElevenLabs", "HubSpot"].map(
-            (name) => (
-              <span
-                key={name}
-                className="text-lg font-semibold tracking-wide text-gray-300"
-              >
-                {name}
-              </span>
-            )
-          )}
-        </div>
-      </section>
-
-      {/* ─── How It Works ────────────────────────────────────── */}
-      <section id="how-it-works" className="relative z-10 py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-4 text-center text-3xl font-bold sm:text-4xl">
-            How you Do it with Doable
-          </h2>
-          <div className="mt-16 grid gap-12 md:grid-cols-3">
-            {[
-              {
-                icon: Lightbulb,
-                title: "Say what you want to do",
-                description:
-                  "Describe your app, drop in screenshots, or share docs. Doable gets it.",
-              },
-              {
-                icon: Wand2,
-                title: "Watch Doable doing it",
-                description:
-                  "AI writes the code, builds the UI, and sets up the backend while you watch.",
-              },
-              {
-                icon: Send,
-                title: "Done. Ship it.",
-                description:
-                  "One click deploy. Custom domains, SSL, and global CDN all done for you.",
-              },
-            ].map((step) => (
-              <div key={step.title} className="text-center">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-800">
-                  <step.icon className="h-7 w-7 text-brand-400" />
-                </div>
-                <h3 className="mb-2 text-xl font-semibold">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-gray-400">
-                  {step.description}
-                </p>
-              </div>
+        <section id="faq" className={`${container} scroll-mt-6 grid gap-10 py-20 md:grid-cols-[0.8fr_1.2fr] md:py-28`}>
+          <h2 className={h2}>Questions</h2>
+          <div className="divide-y divide-border border-y border-border">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span
+                    aria-hidden
+                    className="relative h-4 w-4 shrink-0 before:absolute before:left-0 before:top-1/2 before:h-px before:w-4 before:bg-current after:absolute after:left-1/2 after:top-0 after:h-4 after:w-px after:bg-current after:transition-transform group-open:after:scale-y-0"
+                  />
+                </summary>
+                <p className="max-w-xl pb-5 text-[16px] leading-relaxed text-muted-foreground">{f.a}</p>
+              </details>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ─── Features Grid ───────────────────────────────────── */}
-      <section id="features" className="relative z-10 border-t border-gray-800/50 py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-4 text-center text-3xl font-bold sm:text-4xl">
-            Everything you need to get it done
-          </h2>
-          <p className="mx-auto mb-16 max-w-xl text-center text-gray-400">
-            All the tools built in so you keep doing, not configuring. Doable handles the rest.
-          </p>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                icon: Gauge,
-                title: "Lightning fast",
-                desc: "Optimized builds and edge deployment for sub-second load times.",
-              },
-              {
-                icon: Lock,
-                title: "Secure by default",
-                desc: "Enterprise-grade security with automatic SSL and DDoS protection.",
-              },
-              {
-                icon: Earth,
-                title: "Global CDN",
-                desc: "Your app served from 200+ edge locations worldwide.",
-              },
-              {
-                icon: Braces,
-                title: "Full code access",
-                desc: "Export your code anytime. No lock-in, ever.",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-gray-800 bg-[#111] p-6 transition-colors hover:border-gray-700"
-              >
-                <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-gray-800">
-                  <item.icon className="h-5 w-5 text-brand-400" />
-                </div>
-                <h3 className="mb-1 font-semibold">{item.title}</h3>
-                <p className="text-sm leading-relaxed text-gray-400">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── CTA Section ─────────────────────────────────────── */}
-      <section id="pricing" className="relative z-10 py-24">
-        <div className="relative mx-auto max-w-3xl px-4 text-center">
-          {/* Background glow */}
-          <div className="pointer-events-none absolute inset-0">
-            <div className="absolute left-1/2 top-1/2 h-[300px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-600/10 blur-[100px]" />
-          </div>
-
-          <div className="relative">
-            <h2 className="mb-4 text-3xl font-bold sm:text-4xl lg:text-5xl">
-              Ready to do this? Doable is.
-            </h2>
-            <p className="mx-auto mb-8 max-w-xl text-gray-400">
-              Thousands of makers are already doing it with Doable.
-              Start for free. No credit card required.
-            </p>
-            <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Button
-                asChild
-                className="h-12 rounded-full bg-white px-8 text-sm font-semibold text-black hover:bg-gray-200"
-              >
-                <Link href="/signup">Start doing for free</Link>
-              </Button>
-              <Button
-                asChild
-                variant="ghost"
-                className="h-12 rounded-full px-8 text-sm text-gray-400 hover:text-white"
-              >
-                <Link href="#how-it-works">Learn more</Link>
-              </Button>
+        <section className="bg-doth-obsidian text-doth-alabaster">
+          <HorizonRibbon />
+          <div className={`${container} grid gap-10 py-20 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:items-center md:py-24`}>
+            <div>
+              <h2 className={h2}>Your idea, live on the web.</h2>
+              <p className="mt-4 text-[17px] text-doth-alabaster/80">Describe it once. Refine it as much as you like.</p>
+              <PromptLauncher id="cta-prompt" className="mt-8 max-w-[36rem]" />
             </div>
-            <p className="mt-4 text-xs text-gray-600">
-              Free forever for personal projects. Just do it with Doable.
-            </p>
+            <IsoFigure name="live" className="mx-auto w-full max-w-md" />
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* ─── Footer ──────────────────────────────────────────── */}
-      <HomeFooter />
+      <MarketingFooter />
     </div>
   );
 }
