@@ -34,8 +34,8 @@ const STEPS: DriveStep[] = [
   {
     element: '[data-tour="workspace"]',
     popover: {
-      title: "Workspace and credits",
-      description: "Keep clients or teams in separate workspaces and invite people to them. Credits show how much AI you have left today.",
+      title: "Workspaces",
+      description: "Keep clients or teams in separate workspaces and invite people to them.",
       side: "right",
       align: "start",
     },
@@ -43,8 +43,8 @@ const STEPS: DriveStep[] = [
   {
     element: '[data-tour="account"]',
     popover: {
-      title: "Settings and help",
-      description: "Your account settings live here. You can take this tour again from this menu at any time.",
+      title: "Credits, settings and help",
+      description: "Credits show how much AI you have left today. Your account menu is here too, and you can take this tour again from it.",
       side: "right",
       align: "end",
     },

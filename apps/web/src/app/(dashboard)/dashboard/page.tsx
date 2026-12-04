@@ -5,6 +5,7 @@ import { Loader2, Search, Plus, GitBranch, AlertCircle, ArrowUpDown, ChevronUp, 
 import { ToastContainer } from "@/components/ui/toast-container";
 import { TemplateCard as NewTemplateCard } from "@/components/templates/template-card";
 import { DASHBOARD_EVENTS, emitDashboardEvent } from "@/components/dashboard/sidebar";
+import { NEW_APP_KEY } from "@/components/dashboard/sidebar-events";
 import type { SortKey } from "./dashboard-constants";
 import { ChatInput } from "./dashboard-chat-input";
 import { ProjectCard } from "./dashboard-project-card";
@@ -29,13 +30,21 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const userId = user?.id;
 
+  // The sidebar's "New app": an event when already here, a session flag when it navigated here.
+  useEffect(() => {
+    const open = () => setCreateOpen(true);
+    if (sessionStorage.getItem(NEW_APP_KEY)) { sessionStorage.removeItem(NEW_APP_KEY); open(); }
+    window.addEventListener(DASHBOARD_EVENTS.NEW_APP, open);
+    return () => window.removeEventListener(DASHBOARD_EVENTS.NEW_APP, open);
+  }, []);
+
   // First dashboard visit, or "Take the tour" from another page, once projects have loaded. A prompt carried
   // in from the landing or signup is being built instead, so the tour waits for the next visit.
   useEffect(() => {
-    if (!userId || d.isLoading || d.prompt.trim() || !shouldShowTour(userId)) return;
+    if (!userId || d.isLoading || createOpen || d.prompt.trim() || !shouldShowTour(userId)) return;
     const timer = setTimeout(() => startDashboardTour(userId), 400);
     return () => clearTimeout(timer);
-  }, [userId, d.isLoading]);
+  }, [userId, d.isLoading, createOpen]);
 
   const SortIcon = ({ col }: { col: SortKey }) => {
     if (d.sortKey !== col) return <ArrowUpDown className="ml-1 h-3 w-3 opacity-30" />;
@@ -130,19 +139,6 @@ export default function DashboardPage() {
             <button onClick={() => { d.setError(null); d.fetchProjects(); }} className="ml-auto underline hover:text-red-300">Retry</button>
           </div>
         )}
-
-        {/* New Project button — opens the dialog with all 8 frameworks
-            + template picker. Quick prompt entry above remains the
-            fastest path; this is for users who want explicit control. */}
-        <div className="mb-4 flex justify-end">
-          <button
-            onClick={() => setCreateOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-500 transition-colors"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            New project
-          </button>
-        </div>
 
         {/* Toolbar */}
         <DashboardToolbar

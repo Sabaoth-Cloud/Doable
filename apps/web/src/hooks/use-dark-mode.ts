@@ -15,13 +15,11 @@ function resolveTheme(): "dark" | "light" {
   const t = localStorage.getItem(THEME_KEY);
   if (t === "light") return "light";
   if (t === "dark") return "dark";
-  if (t === "system") {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-  // Legacy fallback
-  const legacy = localStorage.getItem("doable_dark_mode");
+  const legacy = t === "system" ? null : localStorage.getItem("doable_dark_mode");
   if (legacy === "false") return "light";
-  return "dark";
+  if (legacy === "true") return "dark";
+  // "system", or no choice yet: follow the OS.
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function apply(theme: "dark" | "light") {

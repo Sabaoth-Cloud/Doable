@@ -34,7 +34,7 @@ export default function SettingsPage() {
   const [theme, setTheme] = useState<"dark" | "light" | "system">(() => {
     if (typeof window === "undefined") return "dark";
     const stored = localStorage.getItem("doable_theme") as "dark" | "light" | "system" | null;
-    return stored ?? "dark";
+    return stored ?? "system";
   });
 
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);

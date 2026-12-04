@@ -22,8 +22,9 @@ export default function DashboardLayout({
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileSidebarOpen(true)}
-            className="fixed top-3 left-3 z-50 flex h-9 w-9 items-center justify-center rounded-lg bg-card border border-border text-foreground md:hidden"
+            className="fixed top-3 left-3 z-30 flex h-11 w-11 items-center justify-center rounded-lg bg-card border border-border text-foreground lg:hidden"
             aria-label="Open menu"
+            aria-expanded={mobileSidebarOpen}
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -31,15 +32,15 @@ export default function DashboardLayout({
           {/* Mobile overlay */}
           {mobileSidebarOpen && (
             <div
-              className="fixed inset-0 z-40 bg-foreground/45 md:hidden"
+              className="fixed inset-0 z-40 bg-foreground/45 lg:hidden"
               onClick={closeSidebar}
             />
           )}
 
-          {/* Sidebar: always visible on md+, slide-over on mobile */}
+          {/* Sidebar: always visible from lg, a slide-over sheet below */}
           <div
             className={`
-              fixed inset-y-0 left-0 z-40 w-[260px] transform transition-transform duration-200 ease-in-out md:relative md:translate-x-0 md:transition-none
+              fixed inset-y-0 left-0 z-50 w-[264px] transform transition-transform duration-200 ease-in-out lg:relative lg:translate-x-0 lg:transition-none
               ${mobileSidebarOpen ? "translate-x-0" : "-translate-x-full"}
             `}
           >
