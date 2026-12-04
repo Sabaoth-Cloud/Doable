@@ -63,7 +63,7 @@ export function ProfileSection({
             {user?.avatarUrl ? (
               <AvatarImage src={user.avatarUrl} alt={user?.displayName} />
             ) : null}
-            <AvatarFallback className="bg-gradient-to-br from-brand-500 to-brand-600 text-lg font-medium text-white">
+            <AvatarFallback className="bg-primary text-lg font-medium text-primary-foreground">
               {initials}
             </AvatarFallback>
           </Avatar>
@@ -95,7 +95,7 @@ export function ProfileSection({
           <p className="text-xs text-muted-foreground">Contact support to change your email address.</p>
         </div>
         {profileError && (
-          <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+          <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger">
             {profileError}
           </p>
         )}
@@ -105,10 +105,10 @@ export function ProfileSection({
             type="submit"
             size="sm"
             disabled={profileSaving || displayName.trim() === ""}
-            className="rounded-lg bg-brand-700 text-white hover:bg-brand-800"
+            className="rounded-lg"
           >
             {profileSaving ? (
-              <><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />Saving...</>
+              <><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />Saving</>
             ) : profileSuccess ? (
               <><Check className="mr-2 h-3.5 w-3.5" />Saved</>
             ) : (
@@ -162,13 +162,13 @@ export function SecuritySection({
         <form onSubmit={onPasswordChange} className="space-y-4">
           <h4 className="text-sm font-medium text-foreground">Change password</h4>
           {passwordError && (
-            <div className="flex items-start gap-2 rounded-lg bg-red-950/50 px-3 py-2.5 text-sm text-red-400">
+            <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-danger">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /><span>{passwordError}</span>
             </div>
           )}
           {passwordSuccess && (
-            <div className="flex items-center gap-2 rounded-lg bg-green-950/50 px-3 py-2.5 text-sm text-green-400">
-              <Check className="h-4 w-4 shrink-0" /><span>Password updated successfully.</span>
+            <div role="status" className="flex items-center gap-2 rounded-lg border border-success/30 bg-success/10 px-3 py-2.5 text-sm text-success">
+              <Check className="h-4 w-4 shrink-0" /><span>Password updated.</span>
             </div>
           )}
           <div className="space-y-2">
@@ -203,7 +203,7 @@ export function SecuritySection({
             <Label htmlFor="confirmNewPassword" className="text-foreground">Confirm new password</Label>
             <Input id="confirmNewPassword" type="password" placeholder="Re-enter new password" autoComplete="new-password" required className="rounded-xl" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
             {confirmPassword.length > 0 && confirmPassword !== newPassword && (
-              <p className="text-xs text-red-400">Passwords do not match</p>
+              <p className="text-xs text-danger">Passwords don't match</p>
             )}
           </div>
           {/* BUG-007: disable Update password when fields empty or new/confirm mismatch */}
@@ -217,9 +217,9 @@ export function SecuritySection({
               !confirmPassword ||
               newPassword !== confirmPassword
             }
-            className="rounded-lg bg-brand-700 text-white hover:bg-brand-800"
+            className="rounded-lg"
           >
-            {passwordSaving ? (<><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />Updating...</>) : ("Update password")}
+            {passwordSaving ? (<><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />Updating</>) : ("Update password")}
           </Button>
         </form>
         <div className="border-t border-border" />
@@ -255,16 +255,17 @@ export function AppearanceSection({
                   key={option.value}
                   type="button"
                   onClick={() => onThemeChange(option.value)}
+                  aria-pressed={isActive}
                   className={`relative flex flex-col items-center gap-2 rounded-xl border p-4 transition-colors ${
                     isActive
-                      ? "border-brand-600 bg-brand-600/10 text-foreground"
+                      ? "border-primary bg-primary/10 text-foreground"
                       : "border-border bg-secondary text-muted-foreground hover:border-border hover:text-foreground"
                   }`}
                 >
                   <option.icon className="h-5 w-5" />
                   <span className="text-xs font-medium">{option.label}</span>
                   {/* BUG-010: always render Check in same position; toggle visibility for layout consistency */}
-                  <Check className={`h-3.5 w-3.5 ${isActive ? "text-brand-600" : "invisible"}`} aria-hidden={!isActive} />
+                  <Check className={`h-3.5 w-3.5 ${isActive ? "text-primary" : "invisible"}`} aria-hidden={!isActive} />
                 </button>
               );
             })}
@@ -283,12 +284,12 @@ export function DangerZoneSection({
   onShowDeleteDialog: () => void;
 }) {
   return (
-    <SettingsSection icon={Trash2} title="Danger Zone" description="Irreversible and destructive actions">
-      <div className="flex items-center justify-between rounded-lg border border-red-900/50 bg-red-950/20 px-4 py-3">
+    <SettingsSection icon={Trash2} title="Danger zone" description="Actions that can't be undone">
+      <div className="flex flex-col gap-3 rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-red-400">Delete account</p>
+          <p className="text-sm font-medium text-danger">Delete account</p>
           <p className="text-xs text-muted-foreground">
-            Permanently delete your account and all associated data. This cannot be undone.
+            Removes your account, your apps and their data.
           </p>
         </div>
         <Button variant="destructive" size="sm" className="shrink-0 rounded-lg" onClick={onShowDeleteDialog}>
@@ -305,6 +306,8 @@ export function DeleteAccountDialog({
   deleteConfirmation,
   setDeleteConfirmation,
   isDeleting,
+  deleteError,
+  email,
   onDelete,
 }: {
   open: boolean;
@@ -312,27 +315,30 @@ export function DeleteAccountDialog({
   deleteConfirmation: string;
   setDeleteConfirmation: (v: string) => void;
   isDeleting: boolean;
+  deleteError: string | null;
+  email: string;
   onDelete: () => void;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-red-400">
-            <AlertTriangle className="h-5 w-5" />Delete Account
+          <DialogTitle className="flex items-center gap-2 text-danger">
+            <AlertTriangle className="h-5 w-5" />Delete your account?
           </DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            This action is permanent and cannot be undone. All of your projects, data, and settings will be permanently deleted.
+            This permanently removes your account, your apps and their data. This can&apos;t be undone.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
-          <p className="text-sm text-foreground">Type <strong className="text-foreground">DELETE</strong> to confirm:</p>
-          <Input placeholder="Type DELETE to confirm" className="rounded-xl" value={deleteConfirmation} onChange={(e) => setDeleteConfirmation(e.target.value)} />
+          <Label htmlFor="delete-confirm" className="text-sm font-normal text-foreground">Type <strong>{email}</strong> to confirm</Label>
+          <Input id="delete-confirm" autoComplete="off" className="rounded-xl" value={deleteConfirmation} onChange={(e) => setDeleteConfirmation(e.target.value)} />
+          {deleteError && <p role="alert" className="text-sm text-danger">{deleteError}</p>}
         </div>
         <DialogFooter>
           <Button variant="ghost" onClick={() => { onOpenChange(false); setDeleteConfirmation(""); }}>Cancel</Button>
-          <Button variant="destructive" disabled={deleteConfirmation !== "DELETE" || isDeleting} onClick={onDelete} className="rounded-lg">
-            {isDeleting ? (<><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />Deleting...</>) : ("Delete my account")}
+          <Button variant="destructive" disabled={!email || deleteConfirmation.trim() !== email || isDeleting} onClick={onDelete} className="rounded-lg">
+            {isDeleting ? (<><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />Deleting</>) : ("Delete account")}
           </Button>
         </DialogFooter>
       </DialogContent>
