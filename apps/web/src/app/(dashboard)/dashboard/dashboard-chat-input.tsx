@@ -97,7 +97,7 @@ export function ChatInput({
   const hasContent = value.trim() || attachments.length > 0;
 
   return (
-    <div className="w-full max-w-2xl mx-auto">
+    <div data-tour="prompt" className="w-full max-w-2xl mx-auto">
       <div className="rounded-2xl border border-border bg-card shadow-lg transition-all focus-within:border-ring">
         <div className="p-4 pb-2">
           <textarea
@@ -147,7 +147,7 @@ export function ChatInput({
               <Plus className="h-4 w-4" />
             </button>
             {/* Strategize / Work mode toggle */}
-            <div className="flex items-center rounded-full border border-border overflow-hidden ml-1">
+            <div data-tour="mode" className="flex items-center rounded-full border border-border overflow-hidden ml-1">
               <button
                 onClick={startMode === "plan" ? undefined : onToggleMode}
                 className={`flex items-center gap-1 px-2.5 h-7 text-[11px] font-medium transition-all ${

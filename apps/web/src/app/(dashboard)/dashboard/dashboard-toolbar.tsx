@@ -49,7 +49,7 @@ export function DashboardToolbar({
   folders, onBulkMoveToFolder, onBulkDeleteConfirm,
 }: DashboardToolbarProps) {
   return (
-    <div className="flex flex-col gap-3 mb-6">
+    <div data-tour="projects" className="flex flex-col gap-3 mb-6">
       {/* Row 1: Tab Bar */}
       <div className="flex items-center gap-1 overflow-x-auto scrollbar-none pl-1 md:pl-0">
         {TABS.map((tab) => (

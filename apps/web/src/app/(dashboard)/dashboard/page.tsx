@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Search, Plus, GitBranch, AlertCircle, ArrowUpDown, ChevronUp, ChevronDown, FolderPlus } from "lucide-react";
 import { ToastContainer } from "@/components/ui/toast-container";
 import { TemplateCard as NewTemplateCard } from "@/components/templates/template-card";
@@ -18,12 +18,24 @@ import { useMyShared } from "@/modules/discover/use-my-shared";
 import { CreateProjectDialog } from "@/modules/dashboard/components/create-project-dialog";
 import { AddProjectsToFolderDialog } from "@/modules/dashboard/components/add-projects-to-folder-dialog";
 import { apiCreateProject } from "@/lib/api";
+import { useAuth } from "@/hooks/use-auth";
+import { shouldShowTour, startDashboardTour } from "@/components/dashboard/tour";
 
 export default function DashboardPage() {
   const d = useDashboard();
   const shared = useMyShared();
   const [createOpen, setCreateOpen] = useState(false);
   const [addExistingOpen, setAddExistingOpen] = useState(false);
+  const { user } = useAuth();
+  const userId = user?.id;
+
+  // First dashboard visit, or "Take the tour" from another page, once projects have loaded. A prompt carried
+  // in from the landing or signup is being built instead, so the tour waits for the next visit.
+  useEffect(() => {
+    if (!userId || d.isLoading || d.prompt.trim() || !shouldShowTour(userId)) return;
+    const timer = setTimeout(() => startDashboardTour(userId), 400);
+    return () => clearTimeout(timer);
+  }, [userId, d.isLoading]);
 
   const SortIcon = ({ col }: { col: SortKey }) => {
     if (d.sortKey !== col) return <ArrowUpDown className="ml-1 h-3 w-3 opacity-30" />;

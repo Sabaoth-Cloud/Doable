@@ -26,7 +26,7 @@ import { Input } from "@/components/ui/input";
 import {
   Bot, Home, Search, FolderOpen, FolderPlus, Star, UserCircle, Users,
   ChevronDown, ChevronRight, Zap, Settings, LogOut, CreditCard, Check,
-  ChevronsUpDown, Plus, Loader2, Shield, Compass, LayoutTemplate, Store, BarChart3, Server, Package,
+  ChevronsUpDown, Plus, Loader2, Shield, Compass, LayoutTemplate, Store, BarChart3, Server, Package, Signpost,
 } from "lucide-react";
 import type { Folder } from "@doable/shared";
 
@@ -247,7 +247,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
         </a>
 
         {/* Workspace Selector */}
-        <div className="mb-4 border-b border-border px-3 pb-3">
+        <div data-tour="workspace" className="mb-4 border-b border-border px-3 pb-3">
           <DropdownMenu>
             <DropdownMenuTrigger className="relative block w-full mb-2 outline-none group py-0.5 rounded-md hover:bg-brand-600/8 transition-colors duration-150 text-left pr-7">
               <p className="text-sm font-medium text-foreground break-words group-hover:text-brand-700 dark:group-hover:text-brand-300 transition-colors duration-150">{workspaceName}</p>
@@ -380,13 +380,14 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
             </div>
           )}
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-lg px-2 py-2 hover:bg-accent transition-colors outline-none">
+            <DropdownMenuTrigger data-tour="account" className="flex w-full items-center gap-3 rounded-lg px-2 py-2 hover:bg-accent transition-colors outline-none">
               <Avatar className="h-8 w-8 ring-2 ring-brand-400 dark:ring-transparent"><AvatarFallback className="bg-brand-100 dark:bg-gradient-to-br dark:from-brand-500 dark:to-brand-600 text-xs font-bold text-brand-700 dark:text-white">{initials}</AvatarFallback></Avatar>
               <div className="flex-1 text-left min-w-0"><p className="text-sm font-medium text-foreground truncate">{displayName}</p><p className="text-[11px] text-muted-foreground truncate">{user?.email ?? "user@doable.dev"}</p></div>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-56">
               <DropdownMenuItem className="focus:bg-accent focus:text-accent-foreground" onClick={() => router.push("/settings")}><Settings className="mr-2 h-4 w-4" />Settings</DropdownMenuItem>
               <DropdownMenuItem className="focus:bg-accent focus:text-accent-foreground" onClick={() => router.push("/ai-settings")}><Bot className="mr-2 h-4 w-4" />AI Settings</DropdownMenuItem>
+              <DropdownMenuItem className="focus:bg-accent focus:text-accent-foreground" onClick={() => { if (user) void import("./tour").then((t) => { if (pathname === "/dashboard") t.startDashboardTour(user.id); else { t.requestTourReplay(); router.push("/dashboard"); } }); onNavigate?.(); }}><Signpost className="mr-2 h-4 w-4" />Take the tour</DropdownMenuItem>
               <DropdownMenuItem className="focus:bg-accent focus:text-accent-foreground" onClick={() => router.push("/usage")}><BarChart3 className="mr-2 h-4 w-4" />Usage</DropdownMenuItem>
               <DropdownMenuItem className="focus:bg-accent focus:text-accent-foreground" onClick={() => router.push("/billing")}><CreditCard className="mr-2 h-4 w-4" />Billing</DropdownMenuItem>
               {user?.isPlatformAdmin && <DropdownMenuItem className="text-amber-800 font-bold dark:text-amber-400 dark:font-normal focus:bg-amber-500/10 focus:text-amber-700 dark:focus:text-amber-300" onClick={() => router.push("/admin")}><Shield className="mr-2 h-4 w-4" />System Admin</DropdownMenuItem>}
