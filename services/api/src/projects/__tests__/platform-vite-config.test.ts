@@ -4,7 +4,7 @@ import { generatePlatformViteConfig } from "../vite-plugin-source-annotations.js
 
 // Regression guard for the async-config plugin-stripping bug.
 //
-// @lovable.dev/vite-tanstack-config (TanStack Start) default-exports
+// TanStack Start vite configs can default-export
 // `(env) => Promise<UserConfig>`. The old wrapper did
 // `const base = unwrap(userConfig)` where unwrap only handled SYNC functions,
 // so it spread an unawaited Promise (`{ ...promise }` === `{}`) and dropped

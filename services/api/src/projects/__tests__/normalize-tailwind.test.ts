@@ -40,7 +40,7 @@ test("parseMajor handles common semver ranges", () => {
 });
 
 // ── PostCSS config rewrite ────────────────────────────────
-test("rewrites the standard Lovable v3 ESM postcss config to v4 wholesale", () => {
+test("rewrites the standard v3 ESM postcss config to v4 wholesale", () => {
   const v3 = `export default {\n  plugins: {\n    tailwindcss: {},\n    autoprefixer: {},\n  },\n};\n`;
   const out = rewritePostcssContent(v3);
   assert.match(out, /@tailwindcss\/postcss/);

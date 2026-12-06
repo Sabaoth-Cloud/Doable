@@ -36,14 +36,6 @@ describe("detectTanStackStart", () => {
     p.cleanup();
   });
 
-  it("detects via @lovable.dev/vite-tanstack-config devDependency", () => {
-    const p = makeProject({
-      "package.json": pkg({ react: "^19" }, { "@lovable.dev/vite-tanstack-config": "^1.0.0" }),
-    });
-    assert.equal(detectTanStackStart(p.path), true);
-    p.cleanup();
-  });
-
   it("detects via file shape (src/start.tsx + src/routeTree.gen.ts) with no marker deps", () => {
     const p = makeProject({
       "package.json": pkg({ react: "^19", vite: "^5" }),

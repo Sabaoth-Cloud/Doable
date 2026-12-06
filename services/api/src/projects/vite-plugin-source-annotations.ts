@@ -367,8 +367,8 @@ export function generatePlatformViteConfig(
 import userConfig from "./vite.config.ts";
 
 // Resolve the user's config regardless of its shape: a plain object, a sync
-// function, an ASYNC function, or a Promise. Modern configs (e.g. TanStack
-// Start via @lovable.dev/vite-tanstack-config) default-export
+// function, an ASYNC function, or a Promise. Modern configs (e.g. some
+// TanStack Start configs) default-export
 // \`(env) => Promise<UserConfig>\`. The old sync \`unwrap\` called the function but
 // never awaited the Promise, so \`{ ...promise }\` silently dropped EVERY plugin
 // (tanstackStart, react, tailwind) and the preview rendered blank. Awaiting
@@ -416,8 +416,8 @@ export default async (env) => {
 import userConfig from "./vite.config.ts";
 
 // Resolve the user's config regardless of its shape: a plain object, a sync
-// function, an ASYNC function, or a Promise. Modern configs (e.g. TanStack
-// Start via @lovable.dev/vite-tanstack-config) default-export
+// function, an ASYNC function, or a Promise. Modern configs (e.g. some
+// TanStack Start configs) default-export
 // \`(env) => Promise<UserConfig>\`. The old sync \`unwrap\` called the function but
 // never awaited the Promise, so \`{ ...promise }\` silently dropped EVERY plugin
 // (tanstackStart, react, tailwind) and the preview rendered blank. Awaiting

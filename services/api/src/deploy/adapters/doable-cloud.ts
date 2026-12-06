@@ -311,8 +311,8 @@ export class DoableCloudAdapter implements DeployAdapter {
       // canonical layout is .output/{server,public}. Stage to dist-server/
       // so node-standalone can ExecStart at dist-server/index.mjs.
       //
-      // Guard against TanStack Start: modern @lovable.dev/vite-tanstack-config
-      // (and any Nitro-based framework) ALSO emits .output/server/index.mjs
+      // Guard against TanStack Start: its Nitro build (like any Nitro-based
+      // framework) can ALSO emit .output/server/index.mjs
       // — a Nitro cloudflare-module Workers entry that has NO `.listen()`
       // and only exports `{ fetch }`. Running that under Node binds no port
       // and the process idles/exits silently. If we didn't guard, this
