@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { getGitHubLoginUrl, getGoogleLoginUrl } from "@/lib/api";
+import { rememberPromptFromUrl } from "@/lib/pending-prompt";
 import { Eye, EyeOff, Loader2, Check, X } from "lucide-react";
 
 import { getPasswordStrength, getPasswordCriteria, isValidEmail } from "./signup-utils";
@@ -16,6 +17,8 @@ import { GitHubIcon, GoogleIcon } from "./oauth-icons";
 export default function SignupPage() {
   const router = useRouter();
   const { register, isAuthenticated, isLoading: authLoading } = useAuth();
+
+  useEffect(() => { rememberPromptFromUrl(); }, []);
 
   // Redirect after sign-up (honor returnTo, fall back to dashboard).
   useEffect(() => {

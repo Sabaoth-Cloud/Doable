@@ -13,6 +13,7 @@ import {
   type ApiProject, type ApiTemplate,
 } from "@/lib/api";
 import { startBridge, onBridgeStatus, type BridgeStatus } from "@/lib/prompt-bridge";
+import { takePendingPrompt } from "@/lib/pending-prompt";
 import { useToasts } from "@/hooks/use-toasts";
 import { DASHBOARD_EVENTS, emitDashboardEvent, type DashboardFilter } from "@/components/dashboard/sidebar";
 import type { Folder } from "@doable/shared";
@@ -109,20 +110,19 @@ export function useDashboard() {
 
   useEffect(() => { localStorage.setItem(VIEW_MODE_KEY, viewMode); }, [viewMode]);
 
-  // ── Auto-submit prompt from URL ──
-  const autoSubmitRef = useRef(false);
+  // ── Pre-fill a prompt handed over by the landing page or a link ──
+  // Never start a build from it: a link alone must not spend credits or run instructions
+  // the person didn't write. They review the prompt and press send.
   useEffect(() => {
-    if (autoSubmitRef.current) return;
     const params = new URLSearchParams(window.location.search);
-    const urlPrompt = params.get("prompt");
-    if (!urlPrompt) return;
-    autoSubmitRef.current = true;
+    // Take the stored prompt even when the URL has one, so it can't resurface later.
+    const storedPrompt = takePendingPrompt();
+    const handedOver = params.get("prompt") ?? storedPrompt;
+    if (!handedOver) return;
     const url = new URL(window.location.href);
     url.searchParams.delete("prompt");
     window.history.replaceState({}, "", url.toString());
-    setPrompt(urlPrompt);
-    setTimeout(() => { handleSubmit(urlPrompt); }, 50);
-     
+    setPrompt(handedOver.slice(0, 5000));
   }, []);
 
   useEffect(() => {

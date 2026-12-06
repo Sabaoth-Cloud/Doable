@@ -19,7 +19,8 @@ export function HowItWorks({ steps, figure }: { steps: { title: string; body: st
     () => {
       const el = root.current!;
       const art = el.querySelector("[data-studio]")!;
-      const items = gsap.utils.toArray<HTMLElement>("[data-step]", el);
+      // Only the decorative numerals dim: step text stays at full contrast.
+      const nums = gsap.utils.toArray<HTMLElement>("[data-step-num]", el);
       const mm = gsap.matchMedia();
 
       mm.add(`${MOTION_OK} and (min-width: 1024px)`, () => {
@@ -27,9 +28,9 @@ export function HowItWorks({ steps, figure }: { steps: { title: string; body: st
           defaults: { ease: "expo.out", duration: 0.8 },
           scrollTrigger: { trigger: el, start: "top top", end: () => `+=${innerHeight * 2.2}`, pin: true, scrub: 0.6, anticipatePin: 1 },
         });
-        gsap.set(items.slice(1), { opacity: 0.32 });
+        gsap.set(nums.slice(1), { opacity: 0.32 });
         STEP_PARTS.forEach((ids, i) => {
-          if (i > 0) tl.to(items[i - 1]!, { opacity: 0.32, duration: 0.3 }, i).to(items[i]!, { opacity: 1, duration: 0.3 }, i);
+          if (i > 0) tl.to(nums[i - 1]!, { opacity: 0.32, duration: 0.3 }, i).to(nums[i]!, { opacity: 1, duration: 0.3 }, i);
           ids.forEach((id, j) => {
             const part = art.querySelector<SVGGElement>(`[data-part="${id}"]`)!;
             const [x, y] = (part.dataset.enter ?? "0 24").split(" ").map(Number);
@@ -57,8 +58,8 @@ export function HowItWorks({ steps, figure }: { steps: { title: string; body: st
           </h2>
           <ol className="mt-10 space-y-7">
             {steps.map((s, i) => (
-              <li key={s.title} data-step="" className="grid grid-cols-[2.5rem_1fr] gap-x-3">
-                <span aria-hidden className="pt-1 font-display text-xl font-medium tabular-nums text-doth-moss">
+              <li key={s.title} className="grid grid-cols-[2.5rem_1fr] gap-x-3">
+                <span aria-hidden data-step-num="" className="pt-1 font-display text-xl font-medium tabular-nums text-doth-moss">
                   {i + 1}
                 </span>
                 <div>

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/use-auth";
 import { getGitHubLoginUrl, getGoogleLoginUrl } from "@/lib/api";
+import { rememberPromptFromUrl } from "@/lib/pending-prompt";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -23,6 +24,8 @@ function LoginPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login, completeMfaLogin, isAuthenticated, isLoading: authLoading } = useAuth();
+
+  useEffect(() => { rememberPromptFromUrl(); }, []);
 
   // Redirect after sign-in (honor returnTo, fall back to dashboard).
   useEffect(() => {

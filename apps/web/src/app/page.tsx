@@ -38,7 +38,7 @@ const PERSONAS: Persona[] = [
     tab: "Operations teams",
     title: "Build the tool your team needs this week.",
     body: "Dashboards, trackers and internal tools without a ticket in the engineering queue. Connect the services you already use.",
-    features: ["Owner, admin, member and viewer roles", "Two-factor login and audit logs", "Slack, Notion and Google Workspace", "Each app runs in isolation"],
+    features: ["Owner, admin, member and viewer roles", "Two-factor login and audit logs", "Slack, Notion and Google Workspace", "Version history for every change"],
     figure: <IsoArt name="teams" />,
   },
 ];
@@ -95,7 +95,7 @@ export default function HomePage() {
             when you&apos;re ready.
           </p>
           <PromptLauncher id="hero-prompt" className="mt-7 max-w-[40rem]" />
-          <p className="mt-3 text-sm text-muted-foreground">Free to start. No AI keys or hosting to set up.</p>
+          <p className="mt-3 text-sm text-muted-foreground">No AI keys or hosting to set up.</p>
         </div>
 
         <div className="relative z-20">
