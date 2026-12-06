@@ -6994,7 +6994,7 @@ function EditorPageInner() {
           <DialogHeader>
             <DialogTitle className="text-foreground">Share app</DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Invite people to work on this app, or embed it on a website.
+              Share a view-only link, or embed the app on a website. To let someone edit, invite them to your workspace.
             </DialogDescription>
           </DialogHeader>
 
@@ -7012,7 +7012,7 @@ function EditorPageInner() {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {projectVisibility === "public"
-                      ? "Anyone with the link can join and collaborate"
+                      ? "Anyone with the link can view this app"
                       : "Only invited collaborators can open it"}
                   </p>
                 </div>
@@ -7037,7 +7037,7 @@ function EditorPageInner() {
             {/* Collaborate Link — only shown when link sharing is enabled */}
             {projectVisibility === "public" && (
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Collaboration link</label>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">View-only link</label>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 rounded-md bg-secondary border border-border px-3 py-2 text-sm text-muted-foreground font-mono truncate">
                     {`${typeof window !== "undefined" ? window.location.origin : ""}/editor/${resolvedProjectId}`}
@@ -7051,7 +7051,7 @@ function EditorPageInner() {
                       });
                     }}
                     className="flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-                    title="Copy collaboration link"
+                    title="Copy view-only link"
                   >
                     {shareCopied === "collab" ? <><Check aria-hidden className="h-4 w-4" /> Copied</> : <><Copy aria-hidden className="h-4 w-4" /> Copy link</>}
                   </button>
@@ -7171,8 +7171,8 @@ function EditorPageInner() {
                   <p className="text-sm text-muted-foreground">No collaborators yet</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {projectVisibility === "public"
-                      ? "Share the link above to invite people"
-                      : "Turn on link sharing to let others join"}
+                      ? "People who open the link join as viewers"
+                      : "Turn on link sharing to let others view"}
                   </p>
                 </div>
               )}

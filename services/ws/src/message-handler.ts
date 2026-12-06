@@ -34,7 +34,7 @@ const tracer = getTracer("doable-ws");
 async function checkProjectMembership(
   projectId: string,
   userId: string,
-): Promise<"ok" | "forbidden"> {
+): Promise<"ok" | "view" | "forbidden"> {
   try {
     // Single round-trip. The row exists (project not soft-deleted) AND at
     // least one access grant holds:
@@ -45,8 +45,8 @@ async function checkProjectMembership(
     // soft-deleted projects are treated as nonexistent. Non-members joining
     // a private project they have no collaborator row in select zero rows →
     // "forbidden" (anti-probe preserved).
-    const rows = await sql<{ ok: boolean }[]>`
-      SELECT TRUE AS ok
+    const rows = await sql<{ member: boolean; role: string | null }[]>`
+      SELECT wm.user_id IS NOT NULL AS member, pc.role
       FROM projects p
       LEFT JOIN workspace_members wm
         ON wm.workspace_id = p.workspace_id AND wm.user_id = ${userId}::uuid
@@ -61,7 +61,11 @@ async function checkProjectMembership(
         )
       LIMIT 1
     `;
-    return rows.length > 0 ? "ok" : "forbidden";
+    const row = rows[0];
+    if (!row) return "forbidden";
+    // Viewer collaborators and link-sharing visitors may watch but not edit.
+    if (!row.member && (row.role === null || row.role === "viewer")) return "view";
+    return "ok";
   } catch (err) {
     // Invalid UUID syntax, schema mismatch, DB outage — never silently
     // grant access. Log and treat as forbidden.
@@ -74,6 +78,7 @@ export interface ClientState {
   userId: string;
   displayName: string | null;
   projectId: string | null;
+  readOnly?: boolean;
 }
 
 export function send(ws: WebSocket, msg: WsServerMessage): void {
@@ -126,7 +131,7 @@ export function createMessageHandler(deps: {
       checkProjectMembership(targetProjectId, state.userId)
         .then((result) => {
           span.setAttribute("ws.room.access", result);
-          if (result !== "ok") {
+          if (result === "forbidden") {
             send(ws, {
               type: "error",
               code: "FORBIDDEN_ROOM",
@@ -148,6 +153,7 @@ export function createMessageHandler(deps: {
             }
           }
           state.projectId = targetProjectId;
+          state.readOnly = result === "view";
           const room = rooms.getOrCreate(targetProjectId);
           const members = room.join(ws, state.userId, state.displayName, null);
           // BUG-WSI-001: ack must arrive within ~50ms — `room:joined` carries
@@ -323,6 +329,7 @@ export function createMessageHandler(deps: {
     }
 
     case "yjs:update": {
+      if (state.readOnly) break;
       if (state.projectId) {
         const room = rooms.get(state.projectId);
         if (room) {
@@ -394,6 +401,7 @@ export function createMessageHandler(deps: {
     }
 
     case "visual-edit:style-change": {
+      if (state.readOnly) break;
       if (state.projectId) {
         const room = rooms.get(state.projectId);
         if (room) {
@@ -410,6 +418,7 @@ export function createMessageHandler(deps: {
     }
 
     case "visual-edit:text-change": {
+      if (state.readOnly) break;
       if (state.projectId) {
         const room = rooms.get(state.projectId);
         if (room) {
