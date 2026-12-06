@@ -155,7 +155,7 @@ function CopilotOAuthCallbackInner() {
         }
       })
       .catch((err: unknown) => {
-        const msg = err instanceof Error ? err.message : "Failed to save GitHub account";
+        const msg = err instanceof Error ? err.message : "Couldn't save GitHub account";
         setStatus("error");
         setError(msg);
         if (popup) {
@@ -169,32 +169,32 @@ function CopilotOAuthCallbackInner() {
     <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
       {status === "processing" && (
         <>
-          <Loader2 className="h-8 w-8 animate-spin text-brand-400" />
-          <p className="text-zinc-300">Connecting your GitHub account...</p>
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">Connecting your GitHub account</p>
         </>
       )}
       {status === "success" && (
         <>
-          <CheckCircle className="h-8 w-8 text-green-400" />
-          <p className="text-zinc-300">
+          <CheckCircle className="h-8 w-8 text-success" />
+          <p className="text-muted-foreground">
             {isWizard
-              ? "GitHub Copilot connected! Switch back to the setup wizard tab — it will pick this up automatically."
+              ? "GitHub Copilot is connected. Switch back to the setup wizard tab; it picks this up on its own."
               : isPopup
-              ? "GitHub account connected! You can close this window."
-              : "GitHub account connected! Redirecting..."}
+              ? "GitHub account connected. You can close this window."
+              : "GitHub account connected. Redirecting"}
           </p>
         </>
       )}
       {status === "error" && (
         <>
-          <XCircle className="h-8 w-8 text-red-400" />
-          <p className="text-red-400">{error}</p>
+          <XCircle className="h-8 w-8 text-danger" />
+          <p className="text-danger">{error}</p>
           {!isPopup && (
             <button
               onClick={() => router.push("/ai-settings")}
-              className="mt-2 rounded-lg bg-zinc-800 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-700 transition-colors"
+              className="mt-2 rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-accent transition-colors"
             >
-              Back to AI Settings
+              Back to AI settings
             </button>
           )}
         </>

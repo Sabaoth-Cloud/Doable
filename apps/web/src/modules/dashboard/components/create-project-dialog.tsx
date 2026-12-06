@@ -52,7 +52,7 @@ type CreationMode = "blank" | "prompt" | "template";
 // The actual enabled set is fetched from GET /frameworks at runtime.
 const FRAMEWORK_META: Record<string, { icon: typeof Globe; color: string }> = {
   "vite-react": { icon: Atom, color: "text-cyan-400" },
-  "nextjs-app": { icon: Globe, color: "text-white" },
+  "nextjs-app": { icon: Globe, color: "text-foreground" },
   "sveltekit": { icon: Hexagon, color: "text-orange-400" },
   "nuxt": { icon: Layers, color: "text-green-400" },
   "astro": { icon: Wind, color: "text-purple-400" },
@@ -150,7 +150,7 @@ export function CreateProjectDialog({
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      setError("Project name is required");
+      setError("App name is required");
       return;
     }
     if (!slug.trim() || slug.length < 3) {
@@ -175,7 +175,7 @@ export function CreateProjectDialog({
       reset();
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create project");
+      setError(err instanceof Error ? err.message : "Couldn't create the app. Try again.");
     } finally {
       setSubmitting(false);
     }
@@ -185,7 +185,7 @@ export function CreateProjectDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-xl">Create a new project</DialogTitle>
+          <DialogTitle className="text-xl">Create an app</DialogTitle>
           <DialogDescription>
             Start from scratch, describe what you want, or pick a template.
           </DialogDescription>
@@ -201,16 +201,17 @@ export function CreateProjectDialog({
             <button
               key={key}
               onClick={() => setMode(key)}
+              aria-pressed={mode === key}
               className={`flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-center transition-all ${
                 mode === key
-                  ? "border-blue-500 bg-blue-500/10 text-white shadow-lg shadow-blue-500/10"
-                  : "border-zinc-700/50 text-zinc-400 hover:border-zinc-600 hover:bg-zinc-800/50 hover:text-zinc-200"
+                  ? "border-ring bg-muted/60 text-foreground"
+                  : "border-border text-muted-foreground hover:bg-accent hover:text-foreground"
               }`}
             >
-              <Icon className={`h-6 w-6 ${mode === key ? "text-blue-400" : ""}`} />
+              <Icon className={`h-6 w-6 ${mode === key ? "text-foreground" : ""}`} />
               <div>
                 <div className="text-sm font-semibold">{label}</div>
-                <div className="text-[11px] text-zinc-500">{desc}</div>
+                <div className="text-[11px] text-muted-foreground">{desc}</div>
               </div>
             </button>
           ))}
@@ -219,32 +220,33 @@ export function CreateProjectDialog({
         {/* Framework selector — shown for blank and prompt modes */}
         {(mode === "blank" || mode === "prompt") && (
           <div className="space-y-2">
-            <label className="text-sm font-medium text-zinc-300">Framework</label>
+            <p className="text-sm font-medium text-foreground">Framework</p>
             <div className="grid grid-cols-2 gap-2">
               {frameworks.map((fw) => {
-                const meta = FRAMEWORK_META[fw.id] ?? { icon: Globe, color: "text-white" };
+                const meta = FRAMEWORK_META[fw.id] ?? { icon: Globe, color: "text-foreground" };
                 const Icon = meta.icon;
                 return (
                   <button
                     key={fw.id}
                     type="button"
                     onClick={() => setSelectedFramework(fw.id)}
+                    aria-pressed={selectedFramework === fw.id}
                     className={`flex items-center gap-3 rounded-xl border-2 p-3 text-left transition-all ${
                       selectedFramework === fw.id
-                        ? "border-blue-500 bg-blue-500/10 shadow-md shadow-blue-500/5"
-                        : "border-zinc-700/50 hover:border-zinc-600 hover:bg-zinc-800/50"
+                        ? "border-ring bg-muted/60"
+                        : "border-border hover:bg-accent"
                     }`}
                   >
                     <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                      selectedFramework === fw.id ? "bg-blue-500/20" : "bg-zinc-800"
+                      selectedFramework === fw.id ? "bg-background" : "bg-muted"
                     }`}>
                       <Icon className={`h-4.5 w-4.5 ${meta.color}`} />
                     </div>
                     <div className="min-w-0">
                       <div className={`text-sm font-medium ${
-                        selectedFramework === fw.id ? "text-white" : "text-zinc-200"
+                        selectedFramework === fw.id ? "text-foreground" : "text-foreground/90"
                       }`}>{fw.name}</div>
-                      <div className="text-xs text-zinc-500">{fw.description}</div>
+                      <div className="text-xs text-muted-foreground">{fw.description}</div>
                     </div>
                   </button>
                 );
@@ -258,7 +260,7 @@ export function CreateProjectDialog({
           <div>
             <label className="mb-1 block text-sm font-medium">Name</label>
             <Input
-              placeholder="My Awesome Project"
+              placeholder="Clinic booking"
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               autoFocus
@@ -268,7 +270,7 @@ export function CreateProjectDialog({
           <div>
             <label className="mb-1 block text-sm font-medium">Slug</label>
             <Input
-              placeholder="my-awesome-project"
+              placeholder="clinic-booking"
               value={slug}
               onChange={(e) => {
                 setSlug(e.target.value);
@@ -283,7 +285,7 @@ export function CreateProjectDialog({
               <span className="font-normal text-muted-foreground">(optional)</span>
             </label>
             <Input
-              placeholder="A brief description..."
+              placeholder="A short description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -296,7 +298,7 @@ export function CreateProjectDialog({
               </label>
               <textarea
                 className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                placeholder="Describe your application in detail..."
+                placeholder="Describe the app you want"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 rows={3}
@@ -312,7 +314,7 @@ export function CreateProjectDialog({
               {templatesLoading ? (
                 <div className="flex items-center justify-center py-6 text-xs text-muted-foreground">
                   <Loader2 className="mr-2 h-3 w-3 animate-spin" />
-                  Loading templates…
+                  Loading templates
                 </div>
               ) : templates.length === 0 ? (
                 <div className="py-6 text-center text-xs text-muted-foreground">
@@ -358,7 +360,7 @@ export function CreateProjectDialog({
           </Button>
           <Button onClick={handleSubmit} disabled={submitting}>
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Create project
+            Create app
           </Button>
         </DialogFooter>
       </DialogContent>

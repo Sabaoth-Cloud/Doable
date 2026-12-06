@@ -271,7 +271,7 @@ function LoginPageInner() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Verifying...
+                Verifying
               </>
             ) : (
               "Verify and continue"
@@ -431,7 +431,7 @@ function LoginPageInner() {
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Logging in...
+              Logging in
             </>
           ) : (
             "Log in"

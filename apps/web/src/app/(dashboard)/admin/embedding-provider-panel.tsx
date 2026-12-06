@@ -90,7 +90,7 @@ export function EmbeddingProviderPanel() {
         }
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to load status");
+      setErrorMsg(err instanceof Error ? err.message : "Couldn't load status");
     } finally {
       setLoading(false);
     }
@@ -136,7 +136,7 @@ export function EmbeddingProviderPanel() {
       await loadStatus();
     } catch (err) {
       setSaveState("error");
-      setErrorMsg(err instanceof Error ? err.message : "Failed to save");
+      setErrorMsg(err instanceof Error ? err.message : "Couldn't save");
     }
   }
 

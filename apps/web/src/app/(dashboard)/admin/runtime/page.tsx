@@ -170,7 +170,7 @@ export default function RuntimeAdminPage() {
       setRuntimeSummary(r.data.summary);
       setRuntimeError(null);
     } catch (e) {
-      setRuntimeError(e instanceof Error ? e.message : "Failed to load runtime instances");
+      setRuntimeError(e instanceof Error ? e.message : "Couldn't load runtime instances");
     } finally {
       setRuntimeLoading(false);
     }
@@ -185,7 +185,7 @@ export default function RuntimeAdminPage() {
       setDevSummary(r.data.summary);
       setDevError(null);
     } catch (e) {
-      setDevError(e instanceof Error ? e.message : "Failed to load dev servers");
+      setDevError(e instanceof Error ? e.message : "Couldn't load dev servers");
     } finally {
       setDevLoading(false);
     }
@@ -769,7 +769,7 @@ function EgressDrawer({ instance, onClose }: { instance: Instance; onClose: () =
     setLoading(true);
     apiFetch<{ data: EgressData }>(`/admin/runtime/${instance.projectId}/egress`)
       .then((r) => setData(r.data))
-      .catch((e) => setError(e instanceof Error ? e.message : "Failed to load egress data"))
+      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load egress data"))
       .finally(() => setLoading(false));
   }, [instance.projectId]);
 
@@ -930,7 +930,7 @@ function LogsDrawer({ instance, onClose }: { instance: Instance; onClose: () => 
       setData(r.data);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load logs");
+      setError(e instanceof Error ? e.message : "Couldn't load logs");
     } finally {
       setLoading(false);
     }

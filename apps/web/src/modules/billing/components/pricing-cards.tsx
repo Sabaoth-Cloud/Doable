@@ -30,7 +30,7 @@ export function PricingCards({
             className={cn(
               "rounded-md px-4 py-2 text-sm font-medium transition-all",
               interval === "monthly"
-                ? "bg-brand-600 text-white shadow-sm"
+                ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -41,12 +41,12 @@ export function PricingCards({
             className={cn(
               "rounded-md px-4 py-2 text-sm font-medium transition-all",
               interval === "yearly"
-                ? "bg-brand-600 text-white shadow-sm"
+                ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
             Yearly
-            <span className="ml-1.5 rounded-full bg-green-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-green-400">
+            <span className="ml-1.5 rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-semibold text-success">
               -20%
             </span>
           </button>
@@ -67,14 +67,14 @@ export function PricingCards({
               className={cn(
                 "relative flex flex-col rounded-xl border p-6 transition-all",
                 isPopular
-                  ? "border-brand-500/50 bg-brand-500/5 shadow-lg shadow-brand-500/10"
+                  ? "border-ring/50 bg-muted/60"
                   : "border-border bg-card",
-                isCurrent && "ring-1 ring-brand-500/30"
+                isCurrent && "ring-1 ring-ring/40"
               )}
             >
               {isPopular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <div className="inline-flex items-center gap-1 rounded-full bg-brand-600 px-3 py-1 text-xs font-medium text-white shadow-sm">
+                  <div className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground shadow-sm">
                     <Sparkles className="h-3 w-3" />
                     Most Popular
                   </div>
@@ -110,7 +110,7 @@ export function PricingCards({
               <ul className="mb-6 flex-1 space-y-2.5">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-2.5 text-sm">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <span className="text-foreground">{feature}</span>
                   </li>
                 ))}
@@ -121,10 +121,10 @@ export function PricingCards({
                 disabled={isCurrent || loading || plan.id === "free"}
                 className={cn(
                   "w-full rounded-lg px-4 py-2.5 text-sm font-medium transition-all",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   "disabled:pointer-events-none disabled:opacity-50",
                   isPopular
-                    ? "bg-brand-600 text-white hover:bg-brand-500 shadow-sm"
+                    ? "bg-primary text-primary-foreground hover:opacity-90 shadow-sm"
                     : "border border-border bg-secondary text-foreground hover:bg-accent"
                 )}
               >

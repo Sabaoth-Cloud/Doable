@@ -10,7 +10,7 @@ import {
 const POLL_MS = 8000;
 
 function formatUptime(ms: number | null): string {
-  if (ms === null) return "—";
+  if (ms === null) return "None";
   const s = Math.floor(ms / 1000);
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
@@ -21,7 +21,7 @@ function formatUptime(ms: number | null): string {
 }
 
 function formatBytes(b: number | null): string {
-  if (b === null) return "—";
+  if (b === null) return "None";
   if (b < 1024) return `${b} B`;
   if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
   if (b < 1024 * 1024 * 1024) return `${(b / 1024 / 1024).toFixed(1)} MB`;
@@ -29,17 +29,17 @@ function formatBytes(b: number | null): string {
 }
 
 function formatLastActive(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "None";
   const ms = Date.now() - new Date(iso).getTime();
-  if (ms < 0 || !Number.isFinite(ms)) return "—";
+  if (ms < 0 || !Number.isFinite(ms)) return "None";
   return `${formatUptime(ms)} ago`;
 }
 
 const STATE_STYLES: Record<string, string> = {
-  running: "bg-green-500/10 text-green-400 border-green-500/30",
-  stopped: "bg-zinc-500/10 text-zinc-400 border-zinc-500/30",
-  failed: "bg-red-500/10 text-red-400 border-red-500/30",
-  unknown: "bg-amber-500/10 text-amber-400 border-amber-500/30",
+  running: "bg-success/10 text-success border-success/30",
+  stopped: "bg-muted text-muted-foreground border-border",
+  failed: "bg-danger/10 text-danger border-danger/30",
+  unknown: "bg-warning/10 text-warning border-warning/30",
 };
 
 export default function RuntimeInstancesPage() {
@@ -66,7 +66,7 @@ export default function RuntimeInstancesPage() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load instances");
+          setError(err instanceof Error ? err.message : "Couldn't load instances");
           setLoading(false);
         }
       }
@@ -85,13 +85,13 @@ export default function RuntimeInstancesPage() {
   return (
     <div className="mx-auto max-w-7xl px-3 sm:px-6 py-8">
       <header className="mb-6 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600/20">
-          <Server className="h-5 w-5 text-brand-400" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/60">
+          <Server className="h-5 w-5 text-primary" />
         </div>
         <div>
           <h1 className="text-2xl font-semibold text-foreground">Running instances</h1>
           <p className="text-xs text-muted-foreground">
-            Live runtime state across every published project in this workspace · poll {POLL_MS / 1000}s
+            Live state of every published app in this workspace. Refreshes every {POLL_MS / 1000}s.
           </p>
         </div>
       </header>
@@ -105,12 +105,12 @@ export default function RuntimeInstancesPage() {
       {workspaceId && loading && (
         <div className="flex flex-col items-center justify-center py-20">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mb-4" />
-          <p className="text-sm text-muted-foreground">Loading instances…</p>
+          <p className="text-sm text-muted-foreground">Loading apps</p>
         </div>
       )}
 
       {workspaceId && error && (
-        <div className="mb-6 rounded-lg border border-red-800/50 bg-red-900/20 px-4 py-3 text-sm text-red-400 flex items-center gap-2">
+        <div className="mb-6 rounded-lg border border-danger/50 bg-danger/20 px-4 py-3 text-sm text-danger flex items-center gap-2">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
@@ -120,7 +120,7 @@ export default function RuntimeInstancesPage() {
         <div className="rounded-lg border border-border bg-card p-12 text-center">
           <Server className="h-10 w-10 text-muted-foreground mx-auto mb-3" />
           <p className="text-sm text-muted-foreground">
-            No running instances yet. Publish a project to see it here.
+            No running apps yet. Publish an app to see it here.
           </p>
         </div>
       )}
@@ -128,7 +128,7 @@ export default function RuntimeInstancesPage() {
       {workspaceId && !loading && !error && instances && instances.length > 0 && (
         <>
           {allMetricsUnavailable && (
-            <div className="mb-4 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-xs text-amber-300/90">
+            <div className="mb-4 rounded-lg border border-warning/30 bg-warning/5 px-4 py-3 text-xs text-warning/90">
               Runtime metrics are collected on the production server (systemd + cgroup). In dev they show as
               &quot;unknown&quot; with empty memory/CPU values.
             </div>
@@ -137,7 +137,7 @@ export default function RuntimeInstancesPage() {
             <table className="w-full text-sm">
               <thead className="bg-card">
                 <tr className="border-b border-border text-muted-foreground">
-                  <th className="px-4 py-3 text-left font-medium">Project</th>
+                  <th className="px-4 py-3 text-left font-medium">App</th>
                   <th className="px-4 py-3 text-left font-medium">State</th>
                   <th className="px-4 py-3 text-right font-medium">Uptime</th>
                   <th className="px-4 py-3 text-right font-medium">Memory</th>
@@ -162,7 +162,7 @@ export default function RuntimeInstancesPage() {
                           {inst.state}
                         </span>
                         {inst.failCount > 0 && (
-                          <span className="ml-2 text-[11px] text-red-400">
+                          <span className="ml-2 text-[11px] text-danger">
                             {inst.failCount} fail{inst.failCount === 1 ? "" : "s"}
                           </span>
                         )}
@@ -170,7 +170,7 @@ export default function RuntimeInstancesPage() {
                       <td className="px-4 py-3 text-right text-foreground">{formatUptime(inst.uptimeMs)}</td>
                       <td className="px-4 py-3 text-right text-foreground">{formatBytes(inst.memoryBytes)}</td>
                       <td className="px-4 py-3 text-right text-foreground">
-                        {inst.cpuPct === null ? "—" : `${inst.cpuPct.toFixed(1)}%`}
+                        {inst.cpuPct === null ? "None" : `${inst.cpuPct.toFixed(1)}%`}
                       </td>
                       <td className="px-4 py-3 text-right text-muted-foreground">{formatLastActive(inst.lastActiveAt)}</td>
                     </tr>

@@ -123,7 +123,7 @@ export default function AdminPage() {
       await apiFetch(`/admin/users/${userId}/ai-allocation`, { method: "PUT", body: JSON.stringify(data) });
       await loadAllocations();
       addToast("success", "AI settings saved");
-    } catch { addToast("error", "Failed to save AI settings"); }
+    } catch { addToast("error", "Couldn't save AI settings"); }
   }
 
   async function handleReset(userId: string) {
@@ -131,7 +131,7 @@ export default function AdminPage() {
       await apiFetch(`/admin/users/${userId}/ai-allocation`, { method: "DELETE" });
       await loadAllocations();
       addToast("success", "AI settings reset");
-    } catch { addToast("error", "Failed to reset AI settings"); }
+    } catch { addToast("error", "Couldn't reset AI settings"); }
   }
 
   async function handleBulkApply(userIds: string[], payload: BulkApplyPayload) {
@@ -202,7 +202,7 @@ export default function AdminPage() {
       await setUserRole(userId, role);
       const name = prev.find((u) => u.user_id === userId)?.display_name ?? "User";
       addToast("success", `${name} is now ${ROLE_LABELS[role]}`);
-    } catch { setAllocations(prev); addToast("error", "Failed to update role"); }
+    } catch { setAllocations(prev); addToast("error", "Couldn't update role"); }
   }
 
   async function handleChangePlan(userId: string, plan: string) {
@@ -214,7 +214,7 @@ export default function AdminPage() {
       await setUserPlan(userId, plan);
       const name = prev.find((u) => u.user_id === userId)?.display_name ?? "User";
       addToast("success", `${name} is now on the ${PLAN_LABELS[plan]} plan`);
-    } catch { setAllocations(prev); addToast("error", "Failed to update plan"); }
+    } catch { setAllocations(prev); addToast("error", "Couldn't update plan"); }
   }
 
   // Redirect non-admins

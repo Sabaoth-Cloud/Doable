@@ -105,7 +105,7 @@ function ColorRow({
                   onChange={(e) => setDraft(e.target.value)}
                   onKeyDown={handleKeyDown}
                   autoFocus
-                  className="w-full rounded-md border border-input bg-background px-2 py-1.5 text-[11px] text-foreground outline-none font-mono focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/20 transition-all"
+                  className="w-full rounded-md border border-input bg-background px-2 py-1.5 text-[11px] text-foreground outline-none font-mono focus:border-ring focus:ring-1 focus:ring-ring/20 transition-all"
                   placeholder="#000000 or color name"
                 />
               </div>
@@ -127,7 +127,7 @@ function ColorRow({
               <div className="flex items-center gap-2 pt-1">
                 <button
                   onClick={handleCommit}
-                  className="flex-1 rounded-md bg-brand-500/20 px-2 py-1.5 text-[11px] font-medium text-brand-400 transition-colors hover:bg-brand-500/30"
+                  className="flex-1 rounded-md bg-secondary px-2 py-1.5 text-[11px] font-medium text-secondary-foreground transition-colors hover:bg-accent"
                 >
                   Apply
                 </button>

@@ -133,17 +133,17 @@ export function VersionDiffDialog({
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <span className="text-muted-foreground/30">|</span>
                 {diff.summary.added > 0 && (
-                  <span className="text-green-600">
+                  <span className="text-success">
                     +{diff.summary.added} added
                   </span>
                 )}
                 {diff.summary.modified > 0 && (
-                  <span className="text-amber-600">
+                  <span className="text-warning">
                     ~{diff.summary.modified} modified
                   </span>
                 )}
                 {diff.summary.deleted > 0 && (
-                  <span className="text-red-600">
+                  <span className="text-danger">
                     -{diff.summary.deleted} deleted
                   </span>
                 )}
@@ -221,7 +221,7 @@ export function VersionDiffDialog({
           {loading ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 text-muted-foreground">
               <Loader2 className="h-6 w-6 animate-spin" />
-              <p className="text-sm">Loading diff...</p>
+              <p className="text-sm">Loading diff</p>
             </div>
           ) : !diff ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-2 text-muted-foreground">

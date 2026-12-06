@@ -76,7 +76,7 @@ export function ConnectionsTab({
       await onAddAccount(accountLabel.trim(), accountToken.trim(), showAccountForm);
       setAccountLabel(""); setAccountToken(""); setShowAccountForm(null);
     } catch (err: unknown) {
-      setAccountError(err instanceof Error ? err.message : "Failed to add account");
+      setAccountError(err instanceof Error ? err.message : "Couldn't add account");
     } finally {
       setAccountSubmitting(false);
     }

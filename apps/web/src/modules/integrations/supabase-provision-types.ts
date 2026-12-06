@@ -66,7 +66,7 @@ export function openSupabaseOAuthPopup(
     "width=540,height=720,scrollbars=yes,resizable=yes",
   );
   if (!popup) {
-    return Promise.reject(new Error("Popup blocked — please allow popups for this site and try again."));
+    return Promise.reject(new Error("Popup blocked. Allow popups for this site and try again."));
   }
 
   try {

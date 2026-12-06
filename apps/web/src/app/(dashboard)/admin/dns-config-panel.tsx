@@ -128,7 +128,7 @@ export function DnsConfigPanel() {
           setMode(modeRes.value.mode);
           setDefaulted(modeRes.value.defaulted);
         } else {
-          setError(modeRes.reason instanceof Error ? modeRes.reason.message : "Failed to load DNS config");
+          setError(modeRes.reason instanceof Error ? modeRes.reason.message : "Couldn't load DNS config");
         }
         if (diagRes.status === "fulfilled") {
           setDiagnostics(diagRes.value);
@@ -140,7 +140,7 @@ export function DnsConfigPanel() {
             diagRes.value.configuredWildcard ?? diagRes.value.recommendedWildcard,
           );
         } else {
-          setDiagnosticsError(diagRes.reason instanceof Error ? diagRes.reason.message : "Failed to load DNS diagnostics");
+          setDiagnosticsError(diagRes.reason instanceof Error ? diagRes.reason.message : "Couldn't load DNS diagnostics");
         }
         if (tokenRes.status === "fulfilled") {
           setCfTokenStatus(tokenRes.value);
@@ -178,7 +178,7 @@ export function DnsConfigPanel() {
       setPastedToken("");
       await Promise.all([refreshTokenStatus(), refreshDiagnostics()]);
     } catch (err) {
-      setTokenError(err instanceof Error ? err.message : "Failed to save token");
+      setTokenError(err instanceof Error ? err.message : "Couldn't save token");
     } finally {
       setTokenSaving(false);
     }
@@ -191,7 +191,7 @@ export function DnsConfigPanel() {
       await apiFetch("/admin/dns-mode/cf-token", { method: "DELETE" });
       await Promise.all([refreshTokenStatus(), refreshDiagnostics()]);
     } catch (err) {
-      setTokenError(err instanceof Error ? err.message : "Failed to remove token");
+      setTokenError(err instanceof Error ? err.message : "Couldn't remove token");
     } finally {
       setTokenSaving(false);
     }
@@ -230,7 +230,7 @@ export function DnsConfigPanel() {
       setSavedAt(Date.now());
     } catch (err) {
       setMode(previous);
-      setError(err instanceof Error ? err.message : "Failed to save");
+      setError(err instanceof Error ? err.message : "Couldn't save");
     } finally {
       setSaving(false);
     }
@@ -241,7 +241,7 @@ export function DnsConfigPanel() {
       const fresh = await apiFetch<DnsDiagnostics>("/admin/dns-mode/diagnostics");
       setDiagnostics(fresh);
     } catch (err) {
-      setDiagnosticsError(err instanceof Error ? err.message : "Failed to refresh diagnostics");
+      setDiagnosticsError(err instanceof Error ? err.message : "Couldn't refresh diagnostics");
     }
   }
 
@@ -284,7 +284,7 @@ export function DnsConfigPanel() {
       await refreshDiagnostics();
       setConfirmingDelete(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : `Failed to delete ${hostname}`);
+      setError(err instanceof Error ? err.message : `Couldn't delete ${hostname}`);
     } finally {
       setDeleting(null);
     }

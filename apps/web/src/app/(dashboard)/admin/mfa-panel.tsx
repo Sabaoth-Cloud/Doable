@@ -36,7 +36,7 @@ export function AdminMfaPanel() {
       setError(
         err && typeof err === "object" && "body" in err
           ? (err as { body: { error: string } }).body.error
-          : "Failed to load MFA users",
+          : "Couldn't load MFA users",
       );
     } finally {
       setLoading(false);
@@ -156,7 +156,7 @@ function ResetMfaDialog({
       setError(
         err && typeof err === "object" && "body" in err
           ? (err as { body: { error: string } }).body.error
-          : "Failed to reset MFA",
+          : "Couldn't reset MFA",
       );
     } finally {
       setBusy(false);

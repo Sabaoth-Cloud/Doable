@@ -50,7 +50,7 @@ export function useSkillsRules(workspaceId: string) {
       setSkills(skillsRes.data);
       setRules(rulesRes.data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load skills & rules");
+      setError(err instanceof Error ? err.message : "Couldn't load skills & rules");
     } finally {
       setLoading(false);
     }

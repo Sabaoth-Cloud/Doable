@@ -48,7 +48,7 @@ function SpacingInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         title={label}
-        className="w-full rounded border border-input bg-background px-1 py-1 text-center text-[11px] text-foreground outline-none font-mono focus:border-brand-500/50 transition-colors"
+        className="w-full rounded border border-input bg-background px-1 py-1 text-center text-[11px] text-foreground outline-none font-mono focus:border-ring transition-colors"
       />
     </div>
   );

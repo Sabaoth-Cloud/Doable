@@ -214,7 +214,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
       setActiveWorkspaceId(res.data.id);
       localStorage.setItem("doable_active_workspace_id", res.data.id);
       setNewWsName(""); setCreateWsOpen(false);
-    } catch (err) { setWsError(err instanceof Error ? err.message : "Failed to create workspace"); }
+    } catch (err) { setWsError(err instanceof Error ? err.message : "Couldn't create workspace"); }
     finally { setWsSubmitting(false); }
   };
 

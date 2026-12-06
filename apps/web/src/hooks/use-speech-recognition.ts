@@ -95,7 +95,7 @@ export function useSpeechRecognition(onResult: (transcript: string) => void) {
         });
         if (status.state === "denied") {
           setError(
-            "Microphone permission is blocked for this site. Open the padlock icon → Site settings → Microphone → Allow, then try again."
+            "Microphone permission is blocked for this site. Open the padlock icon, then Site settings, then Microphone, and choose Allow. Then try again."
           );
           return;
         }

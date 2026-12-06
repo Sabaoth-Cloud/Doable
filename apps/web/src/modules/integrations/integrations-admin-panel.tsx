@@ -175,7 +175,7 @@ export function IntegrationsAdminPanel({ workspaceId: propWorkspaceId }: Integra
       setPlatformCredsMap(credsMap);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load integrations");
+      setError(err instanceof Error ? err.message : "Couldn't load integrations");
     } finally {
       setLoading(false);
     }
@@ -215,7 +215,7 @@ export function IntegrationsAdminPanel({ workspaceId: propWorkspaceId }: Integra
       }
       await fetchData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update");
+      setError(err instanceof Error ? err.message : "Couldn't update");
     } finally {
       setSaving(null);
     }
@@ -437,7 +437,7 @@ export function IntegrationsAdminPanel({ workspaceId: propWorkspaceId }: Integra
             {selectedIds.size} integration{selectedIds.size === 1 ? "" : "s"} selected
             {bulkBusy && (
               <span className="ml-2 text-xs text-muted-foreground">
-                · {bulkBusy.kind === "enable" ? "Enabling" : "Disabling"} {bulkBusy.done}/{bulkBusy.total}…
+                {bulkBusy.kind === "enable" ? "Enabling" : "Disabling"} {bulkBusy.done}/{bulkBusy.total}
               </span>
             )}
           </div>
@@ -476,7 +476,7 @@ export function IntegrationsAdminPanel({ workspaceId: propWorkspaceId }: Integra
             name="integration-catalog-search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search integrations..."
+            placeholder="Search integrations"
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"

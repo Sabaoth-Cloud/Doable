@@ -77,7 +77,7 @@ export function GitHubConnectDialog({
       await onSwitchAccount();
     } catch (err) {
       setSwitching(false);
-      setError(err instanceof Error ? err.message : "Failed to switch account");
+      setError(err instanceof Error ? err.message : "Couldn't switch account");
     }
   }, [onSwitchAccount, githubUsername]);
 

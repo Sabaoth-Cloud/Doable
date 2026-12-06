@@ -95,7 +95,7 @@ function AdminAuditPageInner() {
               ? ((e as { status: number }).status)
               : null;
           setErrorStatus(status);
-          setError(e instanceof Error ? e.message : "Failed to load audit data");
+          setError(e instanceof Error ? e.message : "Couldn't load audit data");
           setConversations([]);
           setStats(null);
         }

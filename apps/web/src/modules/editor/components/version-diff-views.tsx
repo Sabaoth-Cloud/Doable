@@ -34,13 +34,13 @@ export function FileHeader({ change }: { change: FileChange }) {
       </div>
       <div className="flex items-center gap-3 text-[11px] text-muted-foreground flex-none">
         {change.oldSize !== undefined && change.newSize !== undefined && (
-          <span>{formatFileSize(change.oldSize)} → {formatFileSize(change.newSize)}</span>
+          <span>{formatFileSize(change.oldSize)} to {formatFileSize(change.newSize)}</span>
         )}
         {change.newSize !== undefined && change.oldSize === undefined && (
-          <span className="text-green-600">+{formatFileSize(change.newSize)}</span>
+          <span className="text-success">+{formatFileSize(change.newSize)}</span>
         )}
         {change.oldSize !== undefined && change.newSize === undefined && (
-          <span className="text-red-600">-{formatFileSize(change.oldSize)}</span>
+          <span className="text-danger">-{formatFileSize(change.oldSize)}</span>
         )}
       </div>
     </div>
@@ -55,14 +55,14 @@ export function NewFileView({ change }: { change: FileChange }) {
   return (
     <div className="font-mono text-xs leading-relaxed">
       {lines.map((line, i) => (
-        <div key={i} className="flex bg-green-50/50 hover:bg-green-50">
-          <span className="inline-flex w-12 shrink-0 items-center justify-end pr-3 text-[10px] text-green-400 select-none border-r border-green-100">
+        <div key={i} className="flex bg-success/10 hover:bg-success/15">
+          <span className="inline-flex w-12 shrink-0 items-center justify-end pr-3 text-[10px] text-success select-none border-r border-success/30">
             {i + 1}
           </span>
-          <span className="inline-flex w-6 shrink-0 items-center justify-center text-green-500 select-none">
+          <span className="inline-flex w-6 shrink-0 items-center justify-center text-success select-none">
             +
           </span>
-          <code className="flex-1 px-2 py-px text-green-900 whitespace-pre">{line}</code>
+          <code className="flex-1 px-2 py-px text-foreground whitespace-pre">{line}</code>
         </div>
       ))}
     </div>
@@ -77,14 +77,14 @@ export function DeletedFileView({ change }: { change: FileChange }) {
   return (
     <div className="font-mono text-xs leading-relaxed">
       {lines.map((line, i) => (
-        <div key={i} className="flex bg-red-50/50 hover:bg-red-50">
-          <span className="inline-flex w-12 shrink-0 items-center justify-end pr-3 text-[10px] text-red-400 select-none border-r border-red-100">
+        <div key={i} className="flex bg-danger/10 hover:bg-danger/15">
+          <span className="inline-flex w-12 shrink-0 items-center justify-end pr-3 text-[10px] text-danger select-none border-r border-danger/30">
             {i + 1}
           </span>
-          <span className="inline-flex w-6 shrink-0 items-center justify-center text-red-500 select-none">
+          <span className="inline-flex w-6 shrink-0 items-center justify-center text-danger select-none">
             -
           </span>
-          <code className="flex-1 px-2 py-px text-red-900 whitespace-pre">{line}</code>
+          <code className="flex-1 px-2 py-px text-foreground whitespace-pre">{line}</code>
         </div>
       ))}
     </div>
@@ -108,16 +108,16 @@ export function DiffStatsBar({
   return (
     <div className="flex items-center gap-3 border-b bg-muted/20 px-4 py-1.5">
       <div className="flex items-center gap-1.5 text-[11px]">
-        <span className="text-green-600 font-medium">+{stats.added}</span>
+        <span className="text-success font-medium">+{stats.added}</span>
         <span className="text-muted-foreground/30">/</span>
-        <span className="text-red-600 font-medium">-{stats.removed}</span>
+        <span className="text-danger font-medium">-{stats.removed}</span>
       </div>
       <div className="flex gap-px">
         {Array.from({ length: addedBlocks }).map((_, i) => (
-          <div key={`a-${i}`} className="h-2 w-1.5 rounded-sm bg-green-500" />
+          <div key={`a-${i}`} className="h-2 w-1.5 rounded-sm bg-success" />
         ))}
         {Array.from({ length: removedBlocks }).map((_, i) => (
-          <div key={`r-${i}`} className="h-2 w-1.5 rounded-sm bg-red-500" />
+          <div key={`r-${i}`} className="h-2 w-1.5 rounded-sm bg-danger" />
         ))}
       </div>
     </div>
@@ -153,17 +153,17 @@ export function SideBySideView({ change }: { change: FileChange }) {
             {oldLines.map((line, i) => (
               <div
                 key={i}
-                className={`flex ${line.type === "removed" ? "bg-red-50/70" : ""} hover:bg-accent/30`}
+                className={`flex ${line.type === "removed" ? "bg-danger/10" : ""} hover:bg-accent/30`}
               >
                 <span className="inline-flex w-10 shrink-0 items-center justify-end pr-2 text-[10px] text-muted-foreground/50 select-none border-r border-border/30">
                   {line.oldLine ?? ""}
                 </span>
                 {line.type === "removed" ? (
-                  <span className="inline-flex w-5 shrink-0 items-center justify-center text-red-500 select-none">-</span>
+                  <span className="inline-flex w-5 shrink-0 items-center justify-center text-danger select-none">-</span>
                 ) : (
                   <span className="inline-flex w-5 shrink-0" />
                 )}
-                <code className={`flex-1 px-2 py-px whitespace-pre ${line.type === "removed" ? "text-red-800" : ""}`}>
+                <code className={`flex-1 px-2 py-px whitespace-pre ${line.type === "removed" ? "text-foreground" : ""}`}>
                   {line.content}
                 </code>
               </div>
@@ -182,17 +182,17 @@ export function SideBySideView({ change }: { change: FileChange }) {
             {newLines.map((line, i) => (
               <div
                 key={i}
-                className={`flex ${line.type === "added" ? "bg-green-50/70" : ""} hover:bg-accent/30`}
+                className={`flex ${line.type === "added" ? "bg-success/10" : ""} hover:bg-accent/30`}
               >
                 <span className="inline-flex w-10 shrink-0 items-center justify-end pr-2 text-[10px] text-muted-foreground/50 select-none border-r border-border/30">
                   {line.newLine ?? ""}
                 </span>
                 {line.type === "added" ? (
-                  <span className="inline-flex w-5 shrink-0 items-center justify-center text-green-500 select-none">+</span>
+                  <span className="inline-flex w-5 shrink-0 items-center justify-center text-success select-none">+</span>
                 ) : (
                   <span className="inline-flex w-5 shrink-0" />
                 )}
-                <code className={`flex-1 px-2 py-px whitespace-pre ${line.type === "added" ? "text-green-800" : ""}`}>
+                <code className={`flex-1 px-2 py-px whitespace-pre ${line.type === "added" ? "text-foreground" : ""}`}>
                   {line.content}
                 </code>
               </div>
@@ -224,9 +224,9 @@ export function UnifiedView({ change }: { change: FileChange }) {
             key={i}
             className={`flex ${
               line.type === "added"
-                ? "bg-green-50/70"
+                ? "bg-success/10"
                 : line.type === "removed"
-                  ? "bg-red-50/70"
+                  ? "bg-danger/10"
                   : ""
             } hover:bg-accent/30`}
           >
@@ -239,9 +239,9 @@ export function UnifiedView({ change }: { change: FileChange }) {
             <span
               className={`inline-flex w-5 shrink-0 items-center justify-center select-none font-bold ${
                 line.type === "added"
-                  ? "text-green-500"
+                  ? "text-success"
                   : line.type === "removed"
-                    ? "text-red-500"
+                    ? "text-danger"
                     : "text-transparent"
               }`}
             >
@@ -250,9 +250,9 @@ export function UnifiedView({ change }: { change: FileChange }) {
             <code
               className={`flex-1 px-2 py-px whitespace-pre ${
                 line.type === "added"
-                  ? "text-green-800"
+                  ? "text-foreground"
                   : line.type === "removed"
-                    ? "text-red-800"
+                    ? "text-foreground"
                     : ""
               }`}
             >

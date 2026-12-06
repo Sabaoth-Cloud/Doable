@@ -79,7 +79,7 @@ export function UseTemplateDialog({
     } catch (err) {
       console.error("Failed to remix project:", err);
       setError(
-        err instanceof Error ? err.message : "Failed to create project. Please try again."
+        err instanceof Error ? err.message : "Couldn't create the app. Try again."
       );
       setIsCreating(false);
     }

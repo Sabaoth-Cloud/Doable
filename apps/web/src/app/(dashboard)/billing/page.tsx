@@ -67,8 +67,8 @@ export default function BillingPageWrapper() {
       fallback={
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-brand-500" />
-            <p className="text-sm text-muted-foreground">Loading billing...</p>
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="text-sm text-muted-foreground">Loading billing</p>
           </div>
         </div>
       }
@@ -98,8 +98,8 @@ function BillingPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-8 w-8 animate-spin text-brand-500" />
-          <p className="text-sm text-muted-foreground">Loading billing...</p>
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground">Loading billing</p>
         </div>
       </div>
     );
@@ -110,13 +110,13 @@ function BillingPage() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="rounded-xl border border-border bg-card p-8 text-center max-w-md">
-          <p className="text-foreground font-medium">Unable to load billing</p>
+          <p className="text-foreground font-medium">Couldn't load billing</p>
           <p className="mt-2 text-sm text-muted-foreground">
             Please sign in to manage your subscription and credits.
           </p>
           <button
             onClick={() => router.push("/login")}
-            className="mt-4 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 transition-colors"
+            className="mt-4 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
           >
             Sign in
           </button>
@@ -144,32 +144,32 @@ function BillingPage() {
 
       {/* Status Messages */}
       {success && (
-        <div className="flex items-center gap-3 rounded-lg border border-green-800 bg-green-950/50 p-4 text-sm text-green-300">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-green-400" />
+        <div className="flex items-center gap-3 rounded-lg border border-success bg-success/50 p-4 text-sm text-success">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
           Subscription updated successfully!
         </div>
       )}
       {canceled && (
-        <div className="flex items-center gap-3 rounded-lg border border-yellow-800 bg-yellow-950/50 p-4 text-sm text-yellow-300">
-          <XCircle className="h-5 w-5 shrink-0 text-yellow-400" />
+        <div className="flex items-center gap-3 rounded-lg border border-warning bg-warning/50 p-4 text-sm text-warning">
+          <XCircle className="h-5 w-5 shrink-0 text-warning" />
           Checkout was canceled. No changes were made.
         </div>
       )}
       {topupSuccess && (
-        <div className="flex items-center gap-3 rounded-lg border border-green-800 bg-green-950/50 p-4 text-sm text-green-300">
-          <CheckCircle2 className="h-5 w-5 shrink-0 text-green-400" />
+        <div className="flex items-center gap-3 rounded-lg border border-success bg-success/50 p-4 text-sm text-success">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-success" />
           Credits added successfully!
         </div>
       )}
       {actionError && (
-        <div className="flex items-center justify-between rounded-lg border border-red-800 bg-red-950/50 p-4 text-sm text-red-300">
+        <div className="flex items-center justify-between rounded-lg border border-danger bg-danger/50 p-4 text-sm text-danger">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-red-400" />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-danger" />
             {actionError}
           </div>
           <button
             onClick={clearError}
-            className="shrink-0 rounded p-1 text-red-400 hover:bg-red-900/50 hover:text-red-300 transition-colors"
+            className="shrink-0 rounded p-1 text-danger hover:bg-danger/50 hover:text-danger transition-colors"
             aria-label="Dismiss error"
           >
             <X className="h-4 w-4" />
@@ -195,15 +195,15 @@ function BillingPage() {
           className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
         >
           {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-          Manage Subscription
+          Manage subscription
         </button>
         <button
           onClick={() => topUp(100)}
           disabled={actionLoading || !WORKSPACE_ID}
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
         >
           {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
-          Buy 100 Credits
+          Buy 100 credits
         </button>
       </div>
 
@@ -218,7 +218,7 @@ function BillingPage() {
           </div>
         ) : plans.length === 0 ? (
           <div className="rounded-xl border border-border bg-card p-8 text-center">
-            <p className="text-muted-foreground">Unable to load plans. Please try again later.</p>
+            <p className="text-muted-foreground">Couldn't load plans. Try again later.</p>
             <button
               onClick={() => window.location.reload()}
               className="mt-3 rounded-lg bg-secondary px-4 py-2 text-sm text-foreground hover:bg-accent transition-colors"
@@ -238,7 +238,7 @@ function BillingPage() {
 
       {/* Usage History */}
       <section>
-        <h2 className="mb-4 text-xl font-semibold text-foreground">Usage History</h2>
+        <h2 className="mb-4 text-xl font-semibold text-foreground">Usage history</h2>
         {usageLoading ? (
           <div className="space-y-2">
             {[1, 2, 3].map((i) => (

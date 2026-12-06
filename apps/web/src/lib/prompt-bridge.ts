@@ -107,7 +107,7 @@ export function startBridge(
     mode,
     attachments,
     status: "connecting",
-    statusMessage: "Connecting to AI…",
+    statusMessage: "Connecting to Doth AI",
     events: [],
     reader: null,
     sseBuffer: "",
@@ -116,7 +116,7 @@ export function startBridge(
     consumed: false,
   };
 
-  notifyStatus("connecting", "Connecting to AI…");
+  notifyStatus("connecting", "Connecting to Doth AI");
 
   // Fire the SSE fetch immediately — don't await
   startSSEFetch(projectId, prompt, mode, token, attachments, abortController);
@@ -267,7 +267,7 @@ async function startSSEFetch(
 
     if (currentBridge && currentBridge.projectId === projectId) {
       currentBridge.reader = reader;
-      notifyStatus("streaming", "AI is responding…");
+      notifyStatus("streaming", "Doth AI is responding");
     }
 
     // We intentionally do NOT pre-read from the reader here. Pre-reading

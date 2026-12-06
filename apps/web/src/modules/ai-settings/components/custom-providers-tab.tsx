@@ -47,7 +47,7 @@ export function CustomProvidersTab({
     try {
       await onPromote(id);
     } catch (err) {
-      setPromoteError(err instanceof Error ? err.message : "Failed to make provider available to workspace");
+      setPromoteError(err instanceof Error ? err.message : "Couldn't make provider available to workspace");
     } finally {
       setPromoting(null);
     }

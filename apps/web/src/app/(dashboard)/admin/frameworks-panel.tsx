@@ -33,7 +33,7 @@ export function FrameworksPanel() {
       setFrameworks(res.frameworks);
       setDefaultFramework(res.defaultFramework);
     } catch (err) {
-      setError("Failed to load framework settings");
+      setError("Couldn't load framework settings");
     } finally {
       setLoading(false);
     }
@@ -79,7 +79,7 @@ export function FrameworksPanel() {
       setSuccess("Framework settings saved");
       setTimeout(() => setSuccess(null), 3000);
     } catch {
-      setError("Failed to save framework settings");
+      setError("Couldn't save framework settings");
     } finally {
       setSaving(false);
     }

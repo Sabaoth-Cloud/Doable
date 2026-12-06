@@ -69,7 +69,7 @@ export function PlanLimitsPanel() {
       setDefaults(res.defaults);
     } catch (e) {
       console.error("Failed to fetch plan limits:", e);
-      setMessage({ type: "error", text: "Failed to load plan limits" });
+      setMessage({ type: "error", text: "Couldn't load plan limits" });
     } finally {
       setLoading(false);
     }
@@ -104,7 +104,7 @@ export function PlanLimitsPanel() {
       setEditPlan(null);
       await fetchLimits();
     } catch (e) {
-      setMessage({ type: "error", text: "Failed to save plan limits" });
+      setMessage({ type: "error", text: "Couldn't save plan limits" });
     } finally {
       setSaving(null);
     }
@@ -119,7 +119,7 @@ export function PlanLimitsPanel() {
       if (editPlan === plan) setEditPlan(null);
       await fetchLimits();
     } catch (e) {
-      setMessage({ type: "error", text: "Failed to reset plan limits" });
+      setMessage({ type: "error", text: "Couldn't reset plan limits" });
     } finally {
       setSaving(null);
     }

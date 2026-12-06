@@ -139,7 +139,7 @@ export function useMcpConnectors(workspaceId: string) {
       );
       setConnectors(json.data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load MCP servers");
+      setError(err instanceof Error ? err.message : "Couldn't load MCP servers");
     } finally {
       setLoading(false);
     }

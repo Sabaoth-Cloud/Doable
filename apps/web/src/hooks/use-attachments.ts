@@ -124,10 +124,10 @@ function resizeImage(file: File): Promise<{ data: string; preview: string }> {
 
         resolve({ data, preview });
       };
-      img.onerror = () => reject(new Error("Failed to load image"));
+      img.onerror = () => reject(new Error("Couldn't load image"));
       img.src = reader.result as string;
     };
-    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.onerror = () => reject(new Error("Couldn't read file"));
     reader.readAsDataURL(file);
   });
 }
@@ -136,7 +136,7 @@ function readAsText(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.onerror = () => reject(new Error("Couldn't read file"));
     reader.readAsText(file);
   });
 }
@@ -145,7 +145,7 @@ function readAsDataURL(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.onerror = () => reject(new Error("Couldn't read file"));
     reader.readAsDataURL(file);
   });
 }

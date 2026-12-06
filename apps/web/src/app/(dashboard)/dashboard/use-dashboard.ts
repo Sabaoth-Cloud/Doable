@@ -261,7 +261,7 @@ export function useDashboard() {
     const inputText = typeof textOverride === "string" ? textOverride : prompt;
     const hasContent = inputText.trim() || imageAttachments.attachments.length > 0;
     if (!hasContent || isCreating) return;
-    setIsCreating(true); setCreatingStatus("Creating project…");
+    setIsCreating(true); setCreatingStatus("Creating your app");
     try {
       const text = inputText.trim() || "See attached file(s)";
       const activeWsId = typeof window !== "undefined" ? localStorage.getItem("doable_active_workspace_id") ?? undefined : undefined;
@@ -276,7 +276,7 @@ export function useDashboard() {
       });
       const projectId = res.data.id;
       sessionStorage.setItem(`doable_initial_prompt_${projectId}`, JSON.stringify({ prompt: text, attachments: imageAttachments.attachments }));
-      setCreatingStatus("Connecting to AI…");
+      setCreatingStatus("Connecting to Doth AI");
       const mode = startMode === "plan" ? "plan" : "agent";
       const { accessToken } = getStoredTokens();
       const bridgeAttachments = imageAttachments.attachments.map((a) => ({ type: a.mimeType, data: a.data, name: a.name }));
@@ -292,8 +292,8 @@ export function useDashboard() {
     } catch (err) {
       console.error("[dashboard] handleSubmit failed", err);
       const message = err instanceof Error
-        ? `Failed to create project: ${err.message}`
-        : "Failed to create project. Please try again.";
+        ? `Couldn't create the app: ${err.message}`
+        : "Couldn't create the app. Try again.";
       setError(message);
       setIsCreating(false);
       setCreatingStatus("");
@@ -312,7 +312,7 @@ export function useDashboard() {
     setSelectedIds((prev) => { const next = new Set(prev); next.delete(id); return next; });
     setDeleteConfirmId(null);
     try { await apiDeleteProject(id); emitDashboardEvent(DASHBOARD_EVENTS.PROJECTS_CHANGED); addToast("success", `"${name}" deleted`); }
-    catch { addToast("error", `Failed to delete "${name}"`); fetchProjects(); fetchRecentlyViewed(); }
+    catch { addToast("error", `Couldn't delete "${name}"`); fetchProjects(); fetchRecentlyViewed(); }
   };
 
   const handleBulkDelete = async () => {
@@ -320,7 +320,7 @@ export function useDashboard() {
     updateBothArrays((prev) => prev.filter((p) => !selectedIds.has(p.id)));
     setSelectedIds(new Set()); setBulkDeleteConfirm(false);
     try { await Promise.all(ids.map((id) => apiDeleteProject(id))); emitDashboardEvent(DASHBOARD_EVENTS.PROJECTS_CHANGED); addToast("success", `${ids.length} project${ids.length === 1 ? "" : "s"} deleted`); }
-    catch { addToast("error", "Failed to delete some projects"); fetchProjects(); fetchRecentlyViewed(); }
+    catch { addToast("error", "Couldn't delete some projects"); fetchProjects(); fetchRecentlyViewed(); }
   };
 
   const handleDuplicate = async (id: string) => {

@@ -186,7 +186,7 @@ export function EmailPanel() {
       setEditing(false);
       await loadConfig();
     } catch (e) {
-      setTestResult({ ok: false, message: e instanceof Error ? e.message : "Failed to save" });
+      setTestResult({ ok: false, message: e instanceof Error ? e.message : "Couldn't save" });
     } finally {
       setSaving(false);
     }
@@ -197,7 +197,7 @@ export function EmailPanel() {
     setTestResult(null);
     try {
       const res = await apiFetch<{ success: boolean }>("/admin/email/test", { method: "POST" });
-      setTestResult({ ok: res.success, message: res.success ? "Test email sent! Check your inbox." : "Failed to send test email." });
+      setTestResult({ ok: res.success, message: res.success ? "Test email sent! Check your inbox." : "Couldn't send test email." });
     } catch (e) {
       setTestResult({ ok: false, message: e instanceof Error ? e.message : "Test failed" });
     } finally {
@@ -233,7 +233,7 @@ export function EmailPanel() {
       setEditing(false);
       setTestResult({ ok: true, message: "Configuration removed. Falling back to environment variables." });
     } catch (e) {
-      setTestResult({ ok: false, message: e instanceof Error ? e.message : "Failed to delete" });
+      setTestResult({ ok: false, message: e instanceof Error ? e.message : "Couldn't delete" });
     } finally {
       setDeleting(false);
     }
@@ -244,7 +244,7 @@ export function EmailPanel() {
       const res = await apiFetch<{ url: string }>("/admin/email/google/auth-url");
       window.location.href = res.url;
     } catch (e) {
-      setTestResult({ ok: false, message: e instanceof Error ? e.message : "Failed to start Gmail OAuth" });
+      setTestResult({ ok: false, message: e instanceof Error ? e.message : "Couldn't start Gmail OAuth" });
     }
   }
 

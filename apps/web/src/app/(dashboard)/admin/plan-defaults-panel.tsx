@@ -322,7 +322,7 @@ export function PlanDefaultsPanel() {
       setAdminWorkspaceId(allocRes.workspaceId ?? null);
     } catch (err) {
       console.error("Failed to load plan defaults:", err);
-      setErrorMsg("Failed to load plan defaults");
+      setErrorMsg("Couldn't load plan defaults");
     } finally {
       setLoading(false);
     }
@@ -373,7 +373,7 @@ export function PlanDefaultsPanel() {
       await load();
     } catch (err) {
       console.error("Failed to save defaults:", err);
-      setErrorMsg("Failed to save defaults");
+      setErrorMsg("Couldn't save defaults");
     } finally {
       setSaving(false);
     }
@@ -396,7 +396,7 @@ export function PlanDefaultsPanel() {
       setTimeout(() => setSuccessMsg(null), 4000);
     } catch (err) {
       console.error("Failed to apply defaults:", err);
-      setErrorMsg("Failed to apply defaults to existing workspaces");
+      setErrorMsg("Couldn't apply defaults to existing workspaces");
     } finally {
       setApplyingPlan(null);
     }

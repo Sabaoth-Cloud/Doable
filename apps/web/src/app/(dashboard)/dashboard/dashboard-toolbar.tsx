@@ -130,11 +130,11 @@ export function DashboardToolbar({
             onClick={() => setStarredFilter(!starredFilter)}
             className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors ${
               starredFilter
-                ? "border-yellow-600/40 bg-yellow-500/15 text-yellow-700 dark:border-yellow-500/30 dark:text-yellow-400"
+                ? "border-warning/40 bg-warning/15 text-warning"
                 : "border-border bg-card text-muted-foreground hover:text-foreground hover:border-border"
             }`}
           >
-            <Star className={`h-3.5 w-3.5 ${starredFilter ? "fill-yellow-400" : ""}`} />
+            <Star className={`h-3.5 w-3.5 ${starredFilter ? "fill-warning" : ""}`} />
             Starred
           </button>
         )}
@@ -166,8 +166,8 @@ export function DashboardToolbar({
 
       {/* Bulk Actions Bar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 rounded-lg border border-brand-500/30 bg-brand-500/5 px-4 py-2">
-          <span className="text-sm text-brand-300 font-medium">
+        <div className="flex items-center gap-3 rounded-lg border border-ring/30 bg-muted/60 px-4 py-2">
+          <span className="text-sm text-primary font-medium">
             {selectedIds.size} selected
           </span>
           <div className="flex items-center gap-1 ml-auto">
@@ -191,7 +191,7 @@ export function DashboardToolbar({
             </DropdownMenu>
             <button
               onClick={onBulkDeleteConfirm}
-              className="flex h-8 items-center gap-1.5 rounded-md px-3 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
+              className="flex h-8 items-center gap-1.5 rounded-md px-3 text-sm text-danger hover:bg-danger/10 transition-colors"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Delete

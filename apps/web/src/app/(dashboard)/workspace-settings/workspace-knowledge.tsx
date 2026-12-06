@@ -72,7 +72,7 @@ export function WorkspaceKnowledgePanel({ workspaceId }: WorkspaceKnowledgePanel
       );
       setFiles(res.data.files);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load knowledge files");
+      setError(err instanceof Error ? err.message : "Couldn't load knowledge files");
     } finally {
       setLoading(false);
     }

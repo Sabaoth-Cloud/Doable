@@ -98,7 +98,7 @@ export function AddProjectsToFolderDialog({
         <div className="max-h-80 overflow-y-auto">
           {isLoading ? (
             <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading projects…
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Loading apps
             </div>
           ) : projects.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
@@ -129,7 +129,7 @@ export function AddProjectsToFolderDialog({
           <Button onClick={handleAdd} disabled={selected.size === 0 || isSaving}>
             {isSaving ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Adding…
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Adding
               </>
             ) : (
               `Add${selected.size > 0 ? ` ${selected.size} project${selected.size === 1 ? "" : "s"}` : ""}`

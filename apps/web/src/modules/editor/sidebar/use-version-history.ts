@@ -106,9 +106,8 @@ export function useVersionHistory(projectId: string | null) {
         setTotalPages(result.pagination.totalPages);
         setTotal(result.pagination.total);
       } catch (err) {
-        const message =
-          err instanceof Error ? err.message : "Failed to load versions";
-        setError(message);
+        console.error("Version history load failed:", err);
+        setError("Couldn't load version history.");
       } finally {
         setLoading(false);
         setLoadingMore(false);

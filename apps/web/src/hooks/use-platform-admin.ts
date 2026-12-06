@@ -68,7 +68,7 @@ export function usePlatformAdmin() {
       const data = await apiFetch("/admin/features");
       setFeatures(asArray<FeatureFlag>(data));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load features");
+      setError(err instanceof Error ? err.message : "Couldn't load features");
     }
   }, [isPlatformAdmin]);
 
@@ -78,7 +78,7 @@ export function usePlatformAdmin() {
       const data = await apiFetch("/admin/users");
       setUsers(asArray<AdminUser>(data));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load users");
+      setError(err instanceof Error ? err.message : "Couldn't load users");
     }
   }, [isPlatformAdmin]);
 

@@ -42,7 +42,7 @@ const PRESETS: readonly EmbeddingPreset[] = [
     defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     defaultModel: "gemini-embedding-001",
     apiKeyHelp: "https://aistudio.google.com/app/apikey",
-    apiKeyPlaceholder: "AIza…",
+    apiKeyPlaceholder: "AIza",
   },
   {
     id: "custom",

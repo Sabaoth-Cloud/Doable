@@ -87,7 +87,7 @@ export function BorderEditor({
           <select
             value={matchedWidth ? borderWidth : ""}
             onChange={(e) => onBorderWidthChange(e.target.value)}
-            className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none focus:border-brand-500/50 transition-colors"
+            className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none focus:border-ring transition-colors"
           >
             {!matchedWidth && (
               <option value="" disabled>
@@ -123,7 +123,7 @@ export function BorderEditor({
                 onBlur={handleColorCommit}
                 onKeyDown={handleColorKeyDown}
                 autoFocus
-                className="flex-1 rounded-md border border-brand-500/50 bg-background px-2 py-1 text-[11px] text-foreground outline-none font-mono focus:ring-1 focus:ring-brand-500/20"
+                className="flex-1 rounded-md border border-ring bg-background px-2 py-1 text-[11px] text-foreground outline-none font-mono focus:ring-1 focus:ring-ring/20"
                 placeholder="#000000"
               />
             ) : (
@@ -143,7 +143,7 @@ export function BorderEditor({
           <select
             value={borderStyle}
             onChange={(e) => onBorderStyleChange(e.target.value)}
-            className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none focus:border-brand-500/50 transition-colors"
+            className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none focus:border-ring transition-colors"
           >
             {!BORDER_STYLE_OPTIONS.find((o) => o.value === borderStyle) && (
               <option value={borderStyle} disabled>
@@ -165,7 +165,7 @@ export function BorderEditor({
             type="text"
             value={borderRadius}
             onChange={(e) => onBorderRadiusChange(e.target.value)}
-            className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none font-mono focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/20 transition-colors"
+            className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none font-mono focus:border-ring focus:ring-1 focus:ring-ring/20 transition-colors"
             placeholder="0px"
           />
         </div>

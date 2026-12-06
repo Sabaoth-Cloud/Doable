@@ -58,13 +58,13 @@ function CreditBar({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-sm">
         <span className="font-medium text-foreground">{label}</span>
-        <span className={cn("tabular-nums text-muted-foreground", isLow && "text-orange-400")}>
+        <span className={cn("tabular-nums text-muted-foreground", isLow && "text-warning")}>
           {unlimited ? "Unlimited" : `${used} / ${total} used`}
         </span>
       </div>
       <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className={cn("h-full rounded-full transition-all duration-500", isLow ? "bg-gradient-to-r from-orange-500 to-red-500" : color)}
+          className={cn("h-full rounded-full transition-all duration-500", isLow ? "bg-warning" : color)}
           style={{ width: `${percentage}%` }}
         />
       </div>
@@ -117,32 +117,32 @@ export function CreditDisplay({ credits, loading, className }: CreditDisplayProp
     <div className={cn("space-y-5 rounded-xl border border-border bg-card p-6", className)}>
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-semibold text-foreground">Credits</h3>
-        <div className="rounded-full bg-brand-500/10 border border-brand-500/20 px-3 py-1 text-sm font-medium text-brand-400">
+        <div className="rounded-full bg-muted/60 border border-ring/20 px-3 py-1 text-sm font-medium text-primary">
           {showUnlimited ? "Unlimited" : `${totalAvailable} available`}
         </div>
       </div>
 
       <div className="space-y-4">
         <CreditBar
-          label="Daily Credits"
+          label="Daily credits"
           remaining={credits.daily_remaining}
           total={dailyTotal}
-          color="bg-blue-500"
+          color="bg-primary"
         />
         {monthlyTotal > 0 && (
           <CreditBar
-            label="Monthly Credits"
+            label="Monthly credits"
             remaining={credits.monthly_remaining}
             total={monthlyTotal}
-            color="bg-brand-500"
+            color="bg-primary/70"
           />
         )}
         {credits.rollover_credits > 0 && (
           <CreditBar
-            label="Rollover Credits"
+            label="Rollover credits"
             remaining={credits.rollover_credits}
             total={credits.rollover_credits}
-            color="bg-green-500"
+            color="bg-success"
           />
         )}
       </div>
@@ -185,7 +185,7 @@ export function CreditToolbarIndicator({
       className={cn(
         "flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors",
         isLow
-          ? "bg-orange-500/15 text-orange-700 dark:text-orange-400 hover:bg-orange-500/25"
+          ? "bg-warning/15 text-warning hover:bg-warning/25"
           : "bg-secondary text-muted-foreground hover:bg-accent"
       )}
       title={unlimited ? "Unlimited credits" : `${total} credits remaining`}

@@ -34,10 +34,10 @@ function resizeImage(file: File): Promise<ImageAttachment> {
         const data = canvas.toDataURL("image/jpeg", JPEG_QUALITY);
         resolve({ type: "image/jpeg", data, name: file.name });
       };
-      img.onerror = () => reject(new Error("Failed to load image"));
+      img.onerror = () => reject(new Error("Couldn't load image"));
       img.src = reader.result as string;
     };
-    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.onerror = () => reject(new Error("Couldn't read file"));
     reader.readAsDataURL(file);
   });
 }

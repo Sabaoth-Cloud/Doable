@@ -55,10 +55,10 @@ export function dispatchSSEEvent(
     ctx.updateMessageFields(ctx.assistantId, {
       agentProgress: {
         phase: "streaming_response",
-        message: "Responding…",
+        message: "Responding",
       },
     });
-    store.setActiveAgentProgress({ phase: "streaming_response", message: "Responding…" });
+    store.setActiveAgentProgress({ phase: "streaming_response", message: "Responding" });
     return { textDelta: text };
   }
 
@@ -192,7 +192,7 @@ export function dispatchSSEEvent(
         ? parsed.data
         : (parsed.data?.message ?? parsed.data?.phase ?? "");
     const phase = (parsed.data?.phase as AgentPhase | undefined) ?? "thinking";
-    const progress = { phase, message: rawStatus || "Working…" };
+    const progress = { phase, message: rawStatus || "Working" };
 
     ctx.updateMessageFields(ctx.assistantId, { agentProgress: progress });
     store.setActiveAgentProgress(progress);
@@ -326,7 +326,7 @@ export function dispatchSSEEvent(
 
         const progress = {
           phase: "writing_files" as AgentPhase,
-          message: message ?? "Executing step…",
+          message: message ?? "Executing step",
           stepIndex: stepIdx,
           stepTotal,
           percent,
@@ -338,7 +338,7 @@ export function dispatchSSEEvent(
         store.pushAgentTimeline({
           id: stepId,
           phase: "writing_files",
-          message: message ?? "Executing step…",
+          message: message ?? "Executing step",
           timestamp: new Date().toISOString(),
           status: "running",
         });

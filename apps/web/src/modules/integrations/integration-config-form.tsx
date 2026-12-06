@@ -9,6 +9,7 @@ import {
   EyeOff,
   AlertTriangle,
   Check,
+  X,
   Copy,
   ShieldCheck,
 } from "lucide-react";
@@ -83,7 +84,7 @@ function TestConnectionButton({ integrationId, disabled }: { integrationId: stri
       </button>
       {result && (
         <span className={cn("text-xs", result.ok ? "text-success" : "text-danger")}>
-          {result.ok ? "✓" : "✗"} {result.message}
+          {result.ok ? <Check className="mr-1 inline h-3 w-3" aria-hidden /> : <X className="mr-1 inline h-3 w-3" aria-hidden />}{result.message}
         </span>
       )}
     </div>
@@ -213,7 +214,7 @@ function OAuthAppForm({
       ).catch(() => { /* already enabled is fine */ });
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save credentials");
+      setError(err instanceof Error ? err.message : "Couldn't save credentials");
     } finally {
       setSaving(false);
     }
@@ -390,7 +391,7 @@ function NonOAuthCredentialForm({
       }).catch(() => { /* already enabled is fine */ });
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save credentials");
+      setError(err instanceof Error ? err.message : "Couldn't save credentials");
     } finally {
       setSaving(false);
     }
@@ -495,7 +496,7 @@ function NonOAuthCredentialForm({
                   onChange={(e) => setCustom({ ...custom, [field.name]: e.target.value })}
                   className={inputClass}
                 >
-                  <option value="">Select…</option>
+                  <option value="">Select</option>
                   {field.options.map((opt) => (
                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                   ))}

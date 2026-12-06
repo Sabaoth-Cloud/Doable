@@ -173,7 +173,7 @@ export const ClarificationCard = memo(function ClarificationCard({
               }}
               onFocus={() => setSelectedAnswer("")}
               onKeyDown={handleFreeTextKeyDown}
-              placeholder="Or type your own..."
+              placeholder="Or type your own"
               disabled={disabled}
               className="w-full rounded-lg border border-dashed border-ring/20 bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-ring/40 focus:outline-none disabled:opacity-50"
             />

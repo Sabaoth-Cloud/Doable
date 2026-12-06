@@ -57,7 +57,7 @@ export const UserInputCard = memo(function UserInputCard({
         });
         if (!res.ok) {
           // 409 = the prompt already expired / was answered elsewhere.
-          const msg = res.status === 409 ? "This prompt is no longer active." : `Failed to submit (${res.status}).`;
+          const msg = res.status === 409 ? "This prompt is no longer active." : `Couldn't submit (${res.status}).`;
           setError(msg);
           setSubmitting(false);
           setPickedLabel(null);
@@ -144,7 +144,7 @@ export const UserInputCard = memo(function UserInputCard({
             onChange={(e) => setFreeText(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleFreeSubmit()}
             disabled={submitting}
-            placeholder={choices.length > 0 ? "Or type a custom answer…" : "Type your answer…"}
+            placeholder={choices.length > 0 ? "Or type a custom answer" : "Type your answer"}
             className="min-w-0 flex-1 rounded-lg border border-border bg-transparent px-2.5 py-1.5 text-xs text-foreground transition-all placeholder:text-muted-foreground/40 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/40 disabled:opacity-40"
           />
           {freeText.trim() && (

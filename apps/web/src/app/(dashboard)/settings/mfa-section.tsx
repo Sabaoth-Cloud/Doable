@@ -81,7 +81,7 @@ export function MfaSection() {
             <p className="text-sm font-medium text-foreground">Two-factor authentication</p>
             <p className="text-xs text-muted-foreground">
               {loading
-                ? "Loading…"
+                ? "Loading"
                 : status?.enabled
                   ? `Enabled, ${status.unusedRecoveryCodes ?? 0} recovery code${status.unusedRecoveryCodes === 1 ? "" : "s"} left`
                   : "Add a code from your authenticator app on top of your password"}
@@ -176,7 +176,7 @@ function EnrollDialog({
         setError(
           err && typeof err === "object" && "body" in err
             ? (err as { body: { error: string } }).body.error
-            : "Failed to start enrollment",
+            : "Couldn't start enrollment",
         );
       })
       .finally(() => setBusy(false));
@@ -401,7 +401,7 @@ function DisableDialog({
       setError(
         err && typeof err === "object" && "body" in err
           ? (err as { body: { error: string } }).body.error
-          : "Failed to disable MFA",
+          : "Couldn't disable MFA",
       );
     } finally {
       setBusy(false);
@@ -497,7 +497,7 @@ function RegenerateDialog({
       setError(
         err && typeof err === "object" && "body" in err
           ? (err as { body: { error: string } }).body.error
-          : "Failed to regenerate recovery codes",
+          : "Couldn't regenerate recovery codes",
       );
     } finally {
       setBusy(false);

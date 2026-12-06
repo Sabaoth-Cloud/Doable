@@ -138,8 +138,8 @@ const MonacoEditorWrapper = dynamic<MonacoEditorWrapperProps>(
     loading: () => (
       <div className="flex h-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-2">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-brand-400" />
-          <span className="text-xs text-muted-foreground">Loading editor...</span>
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary" />
+          <span className="text-xs text-muted-foreground">Loading editor</span>
         </div>
       </div>
     ),
@@ -508,7 +508,7 @@ async function streamChat(
     } catch {
       if (signal?.aborted) return;
       onError(
-        "Connection to AI failed — the server may be restarting. Please try again in a moment."
+        "Couldn't reach Doth AI. The server may be restarting. Try again in a moment."
       );
       return;
     }
@@ -859,7 +859,7 @@ async function streamChat(
 
         if (Date.now() - lastMeaningfulEvent > STALE_STREAM_MS) {
           console.warn("[Chat] Stream stale — exiting");
-          onError("AI seems stuck — please try again.");
+          onError("Doth AI stopped responding. Try again.");
           return;
         }
       }
@@ -867,7 +867,7 @@ async function streamChat(
   } catch (err: unknown) {
     if (signal?.aborted) return;
     onError(
-      "Connection interrupted — the server may have restarted. Please send your message again."
+      "The connection dropped. The server may have restarted. Send your message again."
     );
     return;
   }
@@ -2379,7 +2379,7 @@ function EditorPageInner() {
       } catch (err: unknown) {
         clearInterval(ticker);
         if (cancelled) return;
-        const msg = err instanceof Error ? err.message : "Failed to scaffold project";
+        const msg = err instanceof Error ? err.message : "Couldn't set up the app";
         setScaffoldError(msg);
         setScaffoldStatus("error");
       }
@@ -2418,7 +2418,7 @@ function EditorPageInner() {
         .map((n) => n.path);
       setExpandedFolders((prev) => new Set([...prev, ...topFolders]));
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to load files";
+      const msg = err instanceof Error ? err.message : "Couldn't load files";
       setFileTreeError(msg);
     } finally {
       setFileTreeLoading(false);
@@ -2451,7 +2451,7 @@ function EditorPageInner() {
         setFileContent(content);
         fileContentsCache.current[filePath] = content;
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Failed to load file";
+        const msg = err instanceof Error ? err.message : "Couldn't load file";
         setFileContentError(msg);
       } finally {
         setFileContentLoading(false);
@@ -2710,7 +2710,7 @@ function EditorPageInner() {
         const sameSigCount = autoFixHistoryRef.current.filter((a) => a.signature === sig).length;
         if (sameSigCount >= 3) {
           console.warn(
-            `[Doable] Auto-fix kill-switch: same error fired ${sameSigCount + 1}× in 5min, pausing.`,
+            `[Doth] Auto-fix kill-switch: same error fired ${sameSigCount + 1}× in 5min, pausing.`,
           );
           setAutoFixPausedReason({ kind: "hard", signature: sig, attempts: sameSigCount + 1 });
           setLiveStatus("");
@@ -2723,10 +2723,10 @@ function EditorPageInner() {
         const attempt: AutoFixAttempt = { signature: sig, ts: now, madeToolCall: false };
         autoFixHistoryRef.current.push(attempt);
 
-        console.log("[Doable] Preview error detected, auto-fixing:", errorSummary);
+        console.log("[Doth] Preview error detected, auto-fixing:", errorSummary);
 
         // Show status immediately
-        setLiveStatus("Found a preview issue — fixing it...");
+        setLiveStatus("Found a preview issue. Fixing it");
 
         // Auto-send fix request via the fix-error endpoint
         const { accessToken } = getStoredTokens();
@@ -2743,7 +2743,7 @@ function EditorPageInner() {
         })
           .then(async (res) => {
             if (!res.ok) {
-              console.warn("[Doable] Auto-fix request failed:", res.status);
+              console.warn("[Doth] Auto-fix request failed:", res.status);
               autoFixInFlightRef.current = false;
               setLiveStatus("");
               return;
@@ -2760,7 +2760,7 @@ function EditorPageInner() {
             };
             setMessages((prev) => [...prev, fixMsg]);
             setIsStreaming(true);
-            setLiveStatus("Fixing preview issue...");
+            setLiveStatus("Fixing preview issue");
 
             // Stream the fix response
             const reader = res.body?.getReader();
@@ -2849,7 +2849,7 @@ function EditorPageInner() {
               const until = Date.now() + 2 * 60_000;
               autoFixPausedUntilRef.current = until;
               setAutoFixPausedReason({ kind: "soft", until });
-              console.warn("[Doable] Auto-fix soft-pause: AI made no tool call this turn.");
+              console.warn("[Doth] Auto-fix soft-pause: AI made no tool call this turn.");
             }
 
             // Refresh preview + file tree after fix
@@ -3208,7 +3208,7 @@ function EditorPageInner() {
         // in-flight mcpResources.
         if (!isActive || localStreamActiveRef.current) return;
 
-        setLiveStatus("AI is still working on your project...");
+        setLiveStatus("Doth AI is still working on your app");
         setIsStreaming(true);
 
         // Fix blank-bubble regression: loadFromApi stamped isStreaming:false
@@ -3264,7 +3264,7 @@ function EditorPageInner() {
               );
             if (hasBuildCard) {
               console.log("[Chat] Stream-resume finalizeStream: skipping suggestions — MCP build card present");
-              setLiveStatus("Preparing to build your presentation…");
+              setLiveStatus("Preparing to build your presentation");
               return prev;
             }
             setAiSuggestions(FALLBACK_SUGGESTIONS);
@@ -3338,7 +3338,7 @@ function EditorPageInner() {
         const cb: BridgeCallbacks = {
           onChunk: (chunk: string) => {
             if (!streamingAssistantId) return;
-            setLiveStatus("Writing response...");
+            setLiveStatus("Writing response");
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === streamingAssistantId ? { ...m, content: m.content + chunk } : m,
@@ -3480,7 +3480,7 @@ function EditorPageInner() {
         setMessages([userMsg, assistantMsg]);
         setIsFirstGeneration(true);
         setIsStreaming(true);
-        setLiveStatus(bridge.statusMessage || "Understanding your request...");
+        setLiveStatus(bridge.statusMessage || "Understanding your request");
         setInputValue("");
 
         const controller = bridge.abortController;
@@ -3499,7 +3499,7 @@ function EditorPageInner() {
           {
             onChunk: (chunk: string) => {
               if (!chunkBufferRef.current && rafIdRef.current === null) {
-                setLiveStatus("Writing response...");
+                setLiveStatus("Writing response");
               }
               chunkBufferRef.current += chunk;
               if (rafIdRef.current === null) {
@@ -3571,7 +3571,7 @@ function EditorPageInner() {
                 if (hasBuildCard) {
                   console.log("[Chat] Bridge onDone: skipping suggestions — MCP build card present");
                   setAiSuggestions([]); // undo fallback set above
-                  setLiveStatus("Preparing to build your presentation…");
+                  setLiveStatus("Preparing to build your presentation");
                   return prev;
                 }
                 const bridgeAssistantHasOutput = lastAssistant?.content || lastAssistant?.thinkingContent;
@@ -3695,7 +3695,7 @@ function EditorPageInner() {
       setSupabaseProvisionRequest({
         name: "",
         reason:
-          "This imported app uses Supabase. Connect your Supabase project so it can read and write real data — no manual .env editing needed.",
+          "This imported app uses Supabase. Connect your Supabase project so it can read and write real data, with no manual .env editing.",
       });
     }
 
@@ -3987,7 +3987,7 @@ function EditorPageInner() {
       });
       setInputValue("");
       setIsStreaming(true);
-      setLiveStatus(isBuildDeckTurn ? "Designing your presentation slides…" : "Understanding your request...");
+      setLiveStatus(isBuildDeckTurn ? "Designing your presentation slides" : "Understanding your request");
 
       // Abort any previous stream
       abortRef.current?.abort();
@@ -4006,7 +4006,7 @@ function EditorPageInner() {
         (chunk: string) => {
           // Only set status once when text first starts flowing
           if (!chunkBufferRef.current && rafIdRef.current === null) {
-            setLiveStatus("Writing response...");
+            setLiveStatus("Writing response");
           }
           chunkBufferRef.current += chunk;
           if (rafIdRef.current === null) {
@@ -4111,7 +4111,7 @@ function EditorPageInner() {
               );
             if (hasBuildCard) {
               console.log("[Chat] Skipping suggestions — MCP build card will auto-fire BUILD_DECK");
-              setLiveStatus("Preparing to build your presentation…");
+              setLiveStatus("Preparing to build your presentation");
               return prev;
             }
             setAiSuggestions(FALLBACK_SUGGESTIONS);
@@ -4562,7 +4562,7 @@ function EditorPageInner() {
         }
       } catch (err: unknown) {
         clearInterval(ticker);
-        const msg = err instanceof Error ? err.message : "Failed to scaffold project";
+        const msg = err instanceof Error ? err.message : "Couldn't set up the app";
         setScaffoldError(msg);
         setScaffoldStatus("error");
       }
@@ -4578,7 +4578,7 @@ function EditorPageInner() {
         method: "POST",
         headers: authHeaders(),
       });
-      if (!res.ok) throw new Error("Failed to download project");
+      if (!res.ok) throw new Error("Couldn't download the app");
       const blob = await res.blob();
 
       const url = URL.createObjectURL(blob);
@@ -7594,7 +7594,7 @@ function EditorPageInner() {
           // to the browser's built-in speech API when ElevenLabs isn't connected.
           if (req.integrationId === "elevenlabs") {
             sendMessage(
-              "I don't want to connect ElevenLabs right now. Please continue building the voice feature using the built-in doable.voice helper — it will automatically use the browser's built-in speech API as a fallback.",
+              "I don't want to connect ElevenLabs right now. Please continue building the voice feature using the built-in doable.voice helper. It will automatically use the browser's built-in speech API as a fallback.",
             );
           }
         }}
@@ -7607,7 +7607,7 @@ function EditorPageInner() {
           setTimeout(() => {
             if (req.integrationId === "elevenlabs") {
               sendMessage(
-                "ElevenLabs is now connected. Please continue building the voice feature using the doable.voice helper — it will now use real ElevenLabs voices.",
+                "ElevenLabs is now connected. Please continue building the voice feature using the doable.voice helper. It will now use real ElevenLabs voices.",
               );
             } else {
               sendMessage(
@@ -7641,7 +7641,7 @@ function EditorPageInner() {
             // Nudge the AI to continue building with the new env vars
             setTimeout(() => {
               sendMessage(
-                "Supabase provisioning complete. The Supabase URL and anon key env vars are now available — please continue with the feature you were building, using the env-var conventions for this project's framework (see your env-var rules above).",
+                "Supabase provisioning complete. The Supabase URL and anon key env vars are now available. Please continue with the feature you were building, using the env-var conventions for this project's framework (see your env-var rules above).",
               );
             }, 2000); // 2s delay so dev server has time to restart
           }

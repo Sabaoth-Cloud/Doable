@@ -26,7 +26,7 @@ export function useProviderCatalog() {
       setState((s) => ({
         ...s,
         isLoading: false,
-        error: err instanceof Error ? err.message : "Failed to load provider catalog",
+        error: err instanceof Error ? err.message : "Couldn't load provider catalog",
       }));
     }
   }, []);

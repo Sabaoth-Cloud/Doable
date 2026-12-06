@@ -74,7 +74,7 @@ export function SignupsPanel() {
       setBlocked(blockedRes.blocked);
     } catch (err) {
       console.error("Failed to load signups:", err);
-      addToast("error", "Failed to load signups");
+      addToast("error", "Couldn't load signups");
     } finally {
       setLoading(false);
     }
@@ -94,7 +94,7 @@ export function SignupsPanel() {
       setDraftMessage(next.pending_message);
       addToast("success", next.enabled ? "Signup approvals enabled" : "Signup approvals disabled");
     } catch {
-      addToast("error", "Failed to save settings");
+      addToast("error", "Couldn't save settings");
     } finally {
       setSavingConfig(false);
     }
@@ -116,7 +116,7 @@ export function SignupsPanel() {
       addToast("success", action === "approve" ? `Approved ${email}` : action === "deny" ? `Denied ${email}` : `Blocked ${email}`);
       await load();
     } catch {
-      addToast("error", `Failed to ${action} ${email}`);
+      addToast("error", `Couldn't ${action} ${email}`);
     } finally {
       setBusyUserId(null);
     }
@@ -129,7 +129,7 @@ export function SignupsPanel() {
       addToast("success", `Unblocked ${email}`);
       await load();
     } catch {
-      addToast("error", `Failed to unblock ${email}`);
+      addToast("error", `Couldn't unblock ${email}`);
     }
   }
 

@@ -36,7 +36,7 @@ export function GitHubAccountsTab({ workspaceId, accounts, loading, activeAccoun
       setToken("");
       setShowForm(false);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to add account");
+      setError(err instanceof Error ? err.message : "Couldn't add account");
     } finally {
       setSubmitting(false);
     }

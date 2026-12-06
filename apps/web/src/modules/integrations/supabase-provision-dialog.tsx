@@ -90,7 +90,7 @@ export function SupabaseProvisionDialog({
       if (res.status === 412) { setOauthRequired(true); return false; }
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error ?? `Failed to load orgs (${res.status})`);
+        throw new Error(body.error ?? `Couldn't load orgs (${res.status})`);
       }
       const data = (await res.json()) as { data: SupabaseOrganization[] };
       setOauthRequired(false);
@@ -116,7 +116,7 @@ export function SupabaseProvisionDialog({
       if (res.status === 412) return;
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error ?? `Failed to list projects (${res.status})`);
+        throw new Error(body.error ?? `Couldn't list projects (${res.status})`);
       }
       const data = (await res.json()) as { data: ExistingSupabaseProject[] };
       setExistingProjects(data.data);
@@ -148,7 +148,7 @@ export function SupabaseProvisionDialog({
       );
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error ?? `Failed to start Supabase sign-in (${res.status})`);
+        throw new Error(body.error ?? `Couldn't start Supabase sign-in (${res.status})`);
       }
       const { authorizationUrl } = (await res.json()) as { authorizationUrl: string };
       await openSupabaseOAuthPopup(authorizationUrl, fetchOrgs);
@@ -177,7 +177,7 @@ export function SupabaseProvisionDialog({
         });
         if (!res.ok) {
           const body = (await res.json().catch(() => ({}))) as { error?: string };
-          throw new Error(body.error ?? `Failed to connect (${res.status})`);
+          throw new Error(body.error ?? `Couldn't connect (${res.status})`);
         }
         onClose(true);
       } catch (err) {
