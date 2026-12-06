@@ -84,8 +84,8 @@ function RefreshAndReturn() {
   return (
     <div className="flex min-h-screen items-center justify-center">
       <div className="text-center">
-        <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-brand-600" />
-        <p className="text-sm text-gray-500">Signing you back in…</p>
+        <div className="mx-auto mb-4 h-8 w-8 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin" />
+        <p className="text-sm text-muted-foreground">Signing you back in</p>
       </div>
     </div>
   );

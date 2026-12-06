@@ -43,17 +43,17 @@ export function SpanDetail({ span, logs }: Props) {
         <h3 className="mt-1 break-all font-mono text-sm font-semibold text-foreground">{span.name}</h3>
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span>span_id: <code className="text-foreground">{span.span_id.slice(0, 16)}</code></span>
-          <span>kind: <code className="text-foreground">{span.kind ?? "—"}</code></span>
+          <span>kind: <code className="text-foreground">{span.kind ?? "None"}</code></span>
           <span>
             status:{" "}
-            <code className={span.status_code === "ERROR" ? "text-red-400" : "text-foreground"}>
+            <code className={span.status_code === "ERROR" ? "text-danger" : "text-foreground"}>
               {span.status_code}
             </code>
           </span>
           <span>duration: <code className="text-foreground">{span.duration_ms ?? "?"}ms</code></span>
         </div>
         {span.status_message && (
-          <p className="mt-2 text-xs text-red-400">{span.status_message}</p>
+          <p className="mt-2 text-xs text-danger">{span.status_message}</p>
         )}
       </div>
 
@@ -70,7 +70,7 @@ export function SpanDetail({ span, logs }: Props) {
           >
             {t.label}
             {t.badge ? (
-              <span className="ml-1 rounded-full bg-brand-600 px-1.5 text-[10px] text-white">{t.badge}</span>
+              <span className="ml-1 rounded-full bg-primary px-1.5 text-[10px] text-primary-foreground">{t.badge}</span>
             ) : null}
           </button>
         ))}
@@ -126,11 +126,11 @@ function levelColor(level: string): string {
   switch (level.toLowerCase()) {
     case "error":
     case "fatal":
-      return "text-red-400";
+      return "text-danger";
     case "warn":
-      return "text-amber-400";
+      return "text-warning";
     case "info":
-      return "text-blue-400";
+      return "text-foreground";
     case "debug":
       return "text-muted-foreground";
     default:

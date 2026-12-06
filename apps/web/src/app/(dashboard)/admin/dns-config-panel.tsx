@@ -304,7 +304,7 @@ export function DnsConfigPanel() {
   return (
     <div className="rounded-lg border border-border bg-card">
       <div className="flex items-center gap-3 border-b border-border px-4 py-3">
-        <Globe className="h-4 w-4 text-blue-400" />
+        <Globe className="h-4 w-4 text-foreground" />
         <div className="flex-1">
           <h3 className="text-sm font-semibold text-foreground">DNS for Published Sites</h3>
           <p className="text-[11px] text-muted-foreground">
@@ -313,7 +313,7 @@ export function DnsConfigPanel() {
         </div>
         {saving && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
         {savedAt && !saving && !error && (
-          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
+          <span className="inline-flex items-center gap-1 text-[11px] text-success">
             <CheckCircle2 className="h-3.5 w-3.5" /> Saved
           </span>
         )}
@@ -323,19 +323,19 @@ export function DnsConfigPanel() {
         <div className="border-b border-border bg-secondary/40 px-4 py-2.5">
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             <span className="text-muted-foreground">Zone:</span>
-            <code className="font-mono text-foreground">{diagnostics.zoneName || "—"}</code>
+            <code className="font-mono text-foreground">{diagnostics.zoneName || "None"}</code>
             <span className="rounded bg-secondary px-1.5 py-0.5 text-foreground/80">{planLabel(diagnostics.plan)}</span>
             <span
               className={`rounded px-1.5 py-0.5 ${
                 diagnostics.acmStatus === "enabled"
-                  ? "bg-emerald-500/10 text-emerald-400"
+                  ? "bg-success/10 text-success"
                   : diagnostics.acmStatus === "absent"
                     ? "bg-secondary text-muted-foreground"
-                    : "bg-amber-500/10 text-amber-400"
+                    : "bg-warning/10 text-warning"
               }`}
               title={
                 diagnostics.acmStatus === "undetectable"
-                  ? "The cloudflared OAuth token has DNS:Edit scope but not SSL/Certificates:Read — we can't see ACM packs. If you have ACM, tick the override below to bypass detection."
+                  ? "The cloudflared OAuth token has DNS:Edit scope but not SSL/Certificates:Read. We can't see ACM packs. If you have ACM, tick the override below to bypass detection."
                   : undefined
               }
             >
@@ -346,12 +346,12 @@ export function DnsConfigPanel() {
                   : "ACM status unknown"}
             </span>
             <span className="text-muted-foreground">Publish domain:</span>
-            <code className="font-mono text-foreground">{diagnostics.publishDomain || "—"}</code>
+            <code className="font-mono text-foreground">{diagnostics.publishDomain || "None"}</code>
             {diagnostics.existingWildcard && (
-              <span className="inline-flex items-center gap-1 text-emerald-400">
+              <span className="inline-flex items-center gap-1 text-success">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <code className="font-mono">{diagnostics.existingWildcard.hostname}</code>
-                {" → "}
+                {" points to "}
                 <code className="font-mono">{diagnostics.existingWildcard.target}</code>
               </span>
             )}
@@ -360,7 +360,7 @@ export function DnsConfigPanel() {
       )}
 
       {diagnosticsError && (
-        <div className="border-b border-border px-4 py-2.5 text-[11px] text-amber-400">
+        <div className="border-b border-border px-4 py-2.5 text-[11px] text-warning">
           Could not load Cloudflare zone diagnostics: {diagnosticsError}
         </div>
       )}
@@ -371,12 +371,12 @@ export function DnsConfigPanel() {
           disabled={saving || autoSetupRunning}
           className={`text-left rounded-lg border p-3 transition-colors ${
             mode === "per_publish"
-              ? "border-blue-500 bg-blue-500/5"
+              ? "border-ring bg-muted/60"
               : "border-border bg-secondary hover:border-border/80"
           }`}
         >
           <div className="flex items-center gap-2 mb-1.5">
-            <input type="radio" checked={mode === "per_publish"} readOnly className="h-3.5 w-3.5 text-blue-500" />
+            <input type="radio" checked={mode === "per_publish"} readOnly className="h-3.5 w-3.5 text-foreground" />
             <span className="text-sm font-medium text-foreground">Per-publish CNAME</span>
             <span className="ml-auto text-[10px] uppercase tracking-wider text-muted-foreground">Default</span>
           </div>
@@ -391,16 +391,16 @@ export function DnsConfigPanel() {
         <div
           className={`text-left rounded-lg border p-3 transition-colors ${
             mode === "wildcard"
-              ? "border-blue-500 bg-blue-500/5"
+              ? "border-ring bg-muted/60"
               : "border-border bg-secondary"
           }`}
         >
           <div className="flex items-center gap-2 mb-1.5">
-            <input type="radio" checked={mode === "wildcard"} readOnly className="h-3.5 w-3.5 text-blue-500" />
+            <input type="radio" checked={mode === "wildcard"} readOnly className="h-3.5 w-3.5 text-foreground" />
             <span className="text-sm font-medium text-foreground">Wildcard CNAME (auto-configured)</span>
           </div>
           <p className="text-[11px] text-muted-foreground leading-relaxed mb-2">
-            Skip the per-publish API call — all publishes resolve via one wildcard CNAME pointing to your tunnel.
+            Skip the per-publish API call. All publishes resolve via one wildcard CNAME pointing to your tunnel.
             We&apos;ll create the record on your zone with the Cloudflare token from{" "}
             <code className="font-mono">cloudflared tunnel login</code>.
           </p>
@@ -427,10 +427,10 @@ export function DnsConfigPanel() {
             onChange={(e) => setWildcardHostname(e.target.value.toLowerCase().trim())}
             placeholder={`*.${zoneName}`}
             disabled={autoSetupRunning}
-            className="mb-1 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px] text-foreground focus:border-blue-500 focus:outline-none disabled:opacity-50"
+            className="mb-1 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px] text-foreground focus:border-ring focus:outline-none disabled:opacity-50"
           />
           {hostnameError && (
-            <p className="mb-1 text-[10px] text-amber-400">{hostnameError}</p>
+            <p className="mb-1 text-[10px] text-warning">{hostnameError}</p>
           )}
 
           {isFreePlanMultilevel && (
@@ -454,28 +454,28 @@ export function DnsConfigPanel() {
             type="button"
             onClick={runAutoWildcard}
             disabled={!buttonEnabled}
-            className="inline-flex items-center gap-1.5 rounded-md border border-blue-500 bg-blue-500/10 px-2.5 py-1 text-[11px] font-medium text-blue-300 hover:bg-blue-500/20 disabled:cursor-not-allowed disabled:border-border disabled:bg-secondary disabled:text-muted-foreground"
+            className="inline-flex items-center gap-1.5 rounded-md border border-ring bg-muted/60 px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:border-border disabled:bg-secondary disabled:text-muted-foreground"
           >
             {autoSetupRunning ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
             {autoSetupRunning
-              ? "Configuring…"
+              ? "Configuring"
               : mode === "wildcard" && diagnostics?.existingWildcard
                 ? "Re-verify wildcard"
                 : "Auto-configure wildcard"}
           </button>
 
           {diagnostics && !diagnostics.canAutoSetup && !(isFreePlanMultilevel && acmOverride) && (
-            <p className="mt-2 flex items-start gap-1.5 text-[11px] text-amber-400">
+            <p className="mt-2 flex items-start gap-1.5 text-[11px] text-warning">
               <AlertCircle className="h-3.5 w-3.5 mt-px shrink-0" />
               <span>{diagnostics.message}</span>
             </p>
           )}
           {autoSetupResult && (
-            <p className="mt-2 flex items-start gap-1.5 text-[11px] text-emerald-400">
+            <p className="mt-2 flex items-start gap-1.5 text-[11px] text-success">
               <CheckCircle2 className="h-3.5 w-3.5 mt-px shrink-0" />
               <span>
                 {autoSetupResult.created ? "Created" : autoSetupResult.updated ? "Updated" : "Confirmed"}
-                {" "}<code className="font-mono">{autoSetupResult.wildcardHostname}</code> → <code className="font-mono">{autoSetupResult.target}</code>
+                {" "}<code className="font-mono">{autoSetupResult.wildcardHostname}</code> to <code className="font-mono">{autoSetupResult.target}</code>
                 {autoSetupResult.acmOverrideApplied && " (ACM override applied)"}
               </span>
             </p>
@@ -484,8 +484,8 @@ export function DnsConfigPanel() {
       </div>
 
       {mode === "wildcard" && diagnostics && diagnostics.allWildcards.length === 0 && (
-        <div className="border-t border-border bg-amber-500/10 px-4 py-2.5">
-          <p className="flex items-start gap-1.5 text-[11px] text-amber-400 leading-relaxed">
+        <div className="border-t border-border bg-warning/10 px-4 py-2.5">
+          <p className="flex items-start gap-1.5 text-[11px] text-warning leading-relaxed">
             <AlertCircle className="h-3.5 w-3.5 mt-px shrink-0" />
             <span>
               <span className="font-medium">No wildcard CNAME currently active on this zone.</span>{" "}
@@ -510,18 +510,18 @@ export function DnsConfigPanel() {
                   className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-secondary/30 px-2.5 py-1.5 text-[11px]"
                 >
                   <code className="font-mono text-foreground">{w.hostname}</code>
-                  <span className="text-muted-foreground">→</span>
+                  <span className="text-muted-foreground">to</span>
                   <code className="font-mono text-muted-foreground">{w.target}</code>
                   <span className="text-[10px] text-muted-foreground">{w.modifiedOn.slice(0, 10)}</span>
                   <div className="ml-auto flex items-center gap-1.5">
                     {isConfirming ? (
                       <>
-                        <span className="text-amber-400">Delete {w.hostname}? Publishes pointing to it stop resolving.</span>
+                        <span className="text-warning">Delete {w.hostname}? Publishes pointing to it stop resolving.</span>
                         <button
                           type="button"
                           onClick={() => deleteWildcard(w.hostname)}
                           disabled={isDeleting}
-                          className="inline-flex items-center gap-1 rounded-md border border-red-500 bg-red-500/10 px-2 py-0.5 text-[11px] font-medium text-red-300 hover:bg-red-500/20 disabled:cursor-not-allowed"
+                          className="inline-flex items-center gap-1 rounded-md border border-danger bg-danger/10 px-2 py-0.5 text-[11px] font-medium text-danger hover:bg-danger/20 disabled:cursor-not-allowed"
                         >
                           {isDeleting ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
                           Confirm
@@ -540,7 +540,7 @@ export function DnsConfigPanel() {
                         type="button"
                         onClick={() => setConfirmingDelete(w.hostname)}
                         disabled={deleting !== null}
-                        className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:border-red-500 hover:text-red-300 disabled:cursor-not-allowed"
+                        className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:border-danger hover:text-danger disabled:cursor-not-allowed"
                       >
                         <Trash2 className="h-3 w-3" />
                         Delete
@@ -571,7 +571,7 @@ export function DnsConfigPanel() {
                 : "No CF token configured"}
           </span>
           {cfTokenStatus?.hasSslScope && (
-            <span className="ml-auto inline-flex items-center gap-1 text-emerald-400">
+            <span className="ml-auto inline-flex items-center gap-1 text-success">
               <CheckCircle2 className="h-3.5 w-3.5" /> ACM scope OK
             </span>
           )}
@@ -580,7 +580,7 @@ export function DnsConfigPanel() {
         {tokenSectionOpen && (
           <div className="mt-2 space-y-2">
             {cfTokenStatus?.decryptFailed && (
-              <p className="flex items-start gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-[11px] text-amber-400 leading-relaxed">
+              <p className="flex items-start gap-1.5 rounded-md border border-warning/30 bg-warning/10 px-2 py-1.5 text-[11px] text-warning leading-relaxed">
                 <AlertCircle className="h-3.5 w-3.5 mt-px shrink-0" />
                 <span>
                   <span className="font-medium">KEK mismatch.</span>{" "}
@@ -594,7 +594,7 @@ export function DnsConfigPanel() {
               <span className="font-medium text-foreground">Strictly optional.</span>{" "}
               DNS auto-configure, wildcard create/delete, and per-publish CNAMEs all work fine with the cert.pem token from{" "}
               <code className="font-mono">cloudflared tunnel login</code> alone. Adding a custom token only unlocks accurate ACM detection so the badge above can flip from{" "}
-              <span className="text-amber-400">ACM status unknown</span> to <span className="text-emerald-400">ACM enabled</span> or{" "}
+              <span className="text-warning">ACM status unknown</span> to <span className="text-success">ACM enabled</span> or{" "}
               <span className="text-muted-foreground">No ACM</span>.
             </p>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -602,16 +602,16 @@ export function DnsConfigPanel() {
                 href="https://dash.cloudflare.com/profile/api-tokens"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-300 underline hover:text-blue-200"
+                className="text-foreground underline hover:text-foreground"
               >
                 Open Cloudflare API Tokens
               </a>
-              {" "}→ Create Token → Create Custom Token. Add exactly these zone permissions:
+              {" "}and choose Create Token, then Create Custom Token. Add exactly these zone permissions:
             </p>
             <ul className="ml-4 list-disc text-[11px] text-muted-foreground leading-relaxed">
-              <li>Zone → DNS → <span className="text-foreground">Edit</span></li>
-              <li>Zone → Zone → <span className="text-foreground">Read</span></li>
-              <li>Zone → SSL and Certificates → <span className="text-foreground">Read</span></li>
+              <li>Zone / DNS / <span className="text-foreground">Edit</span></li>
+              <li>Zone / Zone / <span className="text-foreground">Read</span></li>
+              <li>Zone / SSL and Certificates / <span className="text-foreground">Read</span></li>
             </ul>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               Scope to your specific zone (<code className="font-mono">{zoneName}</code>) under "Zone Resources". Then paste the token here.
@@ -622,15 +622,15 @@ export function DnsConfigPanel() {
                 type="password"
                 value={pastedToken}
                 onChange={(e) => setPastedToken(e.target.value)}
-                placeholder="Paste a Cloudflare API token…"
+                placeholder="Paste a Cloudflare API token"
                 disabled={tokenSaving}
-                className="flex-1 rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px] text-foreground focus:border-blue-500 focus:outline-none disabled:opacity-50"
+                className="flex-1 rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px] text-foreground focus:border-ring focus:outline-none disabled:opacity-50"
               />
               <button
                 type="button"
                 onClick={saveCfToken}
                 disabled={!pastedToken.trim() || tokenSaving}
-                className="inline-flex items-center gap-1 rounded-md border border-blue-500 bg-blue-500/10 px-2.5 py-1 text-[11px] font-medium text-blue-300 hover:bg-blue-500/20 disabled:cursor-not-allowed disabled:border-border disabled:bg-secondary disabled:text-muted-foreground"
+                className="inline-flex items-center gap-1 rounded-md border border-ring bg-muted/60 px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-accent disabled:cursor-not-allowed disabled:border-border disabled:bg-secondary disabled:text-muted-foreground"
               >
                 {tokenSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
                 Verify & save
@@ -640,14 +640,14 @@ export function DnsConfigPanel() {
                   type="button"
                   onClick={removeCfToken}
                   disabled={tokenSaving}
-                  className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-red-500 hover:text-red-300 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1 rounded-md border border-border bg-secondary px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:border-danger hover:text-danger disabled:cursor-not-allowed"
                 >
                   Remove override
                 </button>
               )}
             </div>
             {tokenError && (
-              <p className="flex items-start gap-1.5 text-[11px] text-red-400">
+              <p className="flex items-start gap-1.5 text-[11px] text-danger">
                 <AlertCircle className="h-3.5 w-3.5 mt-px shrink-0" />
                 <span>{tokenError}</span>
               </p>
@@ -660,7 +660,7 @@ export function DnsConfigPanel() {
         <div className="border-t border-border bg-secondary/30 px-4 py-2.5">
           <p className="text-[11px] text-muted-foreground leading-relaxed">
             <span className="font-medium text-foreground">Heads up:</span>{" "}
-            A <code className="font-mono">*.{zoneName}</code> CNAME can point to exactly one tunnel — running multiple
+            A <code className="font-mono">*.{zoneName}</code> CNAME can point to exactly one tunnel. Running multiple
             doable servers on the same zone requires Cloudflare Advanced Certificate Manager so each environment can
             have its own multi-level wildcard (e.g. <code className="font-mono">*.staging.{zoneName}</code> and{" "}
             <code className="font-mono">*.prod.{zoneName}</code>).
@@ -672,12 +672,12 @@ export function DnsConfigPanel() {
         <div className="border-t border-border px-4 py-2.5">
           {defaulted && !error && !autoSetupResult && (
             <p className="text-[11px] text-muted-foreground">
-              No setting persisted yet — using the per-publish default.
+              No setting persisted yet. Using the per-publish default.
               {" "}Selecting an option or auto-configuring wildcard will save it for future publishes.
             </p>
           )}
           {error && (
-            <p className="flex items-start gap-1.5 text-[11px] text-red-400">
+            <p className="flex items-start gap-1.5 text-[11px] text-danger">
               <AlertCircle className="h-3.5 w-3.5 mt-px shrink-0" />
               <span>
                 {error}

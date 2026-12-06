@@ -49,7 +49,7 @@ const SPECIAL_TILES: readonly SpecialTile[] = [
   {
     id: "byok-custom",
     name: "Custom OpenAI-compatible URL",
-    description: "Paste any /v1 base URL + key (Llamafile, vLLM, proxies, …)",
+    description: "Paste any /v1 base URL + key (Llamafile, vLLM, proxies and more)",
     icon: "byok",
   },
 ];
@@ -227,7 +227,7 @@ export function Step2AIProvider({ onNext, onBack, onSkip }: StepProps) {
   }, []);
 
   // Polling backup for the postMessage signal above. Empirically the
-  // wizard's "Waiting for GitHub…" button can get stuck on Chrome/Safari
+  // wizard's "Waiting for GitHub" button can get stuck on Chrome/Safari
   // builds where cross-origin trips through github.com clear window.opener
   // (COOP=same-origin-allow-popups still allows the navigation but the
   // browser refuses to expose opener after the redirect chain). When that
@@ -368,7 +368,7 @@ export function Step2AIProvider({ onNext, onBack, onSkip }: StepProps) {
     const popup = window.open(url, "doable-copilot-oauth", "width=600,height=720,popup=yes");
     if (!popup) {
       setCopilotConnecting(false);
-      setCopilotError("Popup blocked — allow popups for this site and try again.");
+      setCopilotError("Popup blocked. Allow popups for this site and try again.");
     }
   }
 
@@ -475,7 +475,7 @@ export function Step2AIProvider({ onNext, onBack, onSkip }: StepProps) {
       // model field, EditableUrlPresetForm). Copilot OAuth has no model picker.
       if (!isCopilot && !resolvedModel) {
         setStatus("error");
-        setErrorMsg("Pick or type a model — chat needs one to know which engine to call.");
+        setErrorMsg("Pick or type a model. Chat needs one to know which engine to call.");
         return;
       }
       if (resolvedModel) body.model = resolvedModel;
@@ -488,7 +488,7 @@ export function Step2AIProvider({ onNext, onBack, onSkip }: StepProps) {
         // model under /admin/ai-settings.
         if (!copilotAccountId) {
           setStatus("error");
-          setErrorMsg("Click \"Connect with GitHub\" first — Copilot needs a connected account before saving.");
+          setErrorMsg("Click \"Connect with GitHub\" first. Copilot needs a connected account before saving.");
           return;
         }
         body.copilotAccountId = copilotAccountId;
@@ -518,7 +518,7 @@ export function Step2AIProvider({ onNext, onBack, onSkip }: StepProps) {
           Connect an AI provider
         </h2>
         <p className="text-sm text-muted-foreground">
-          Pick one to start — you can add more in{" "}
+          Pick one to start. You can add more in{" "}
           <span className="text-foreground font-medium">/admin/ai-providers</span> later.
         </p>
       </div>
@@ -571,24 +571,24 @@ export function Step2AIProvider({ onNext, onBack, onSkip }: StepProps) {
                 className={cn(
                   "flex items-start gap-3 rounded-lg border p-3 text-left transition-all",
                   isSelected
-                    ? "border-brand-500 bg-brand-600/10"
-                    : "border-border bg-card hover:border-brand-500/40 hover:bg-accent/40",
+                    ? "border-ring bg-muted/60"
+                    : "border-border bg-card hover:border-ring/40 hover:bg-accent/40",
                   selected && !isSelected ? "opacity-60" : "",
                 )}
               >
                 <div
                   className={cn(
                     "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
-                    isSelected ? "border-brand-500 bg-brand-500" : "border-muted-foreground/40",
+                    isSelected ? "border-ring bg-primary" : "border-muted-foreground/40",
                   )}
                 >
-                  {isSelected && <Check className="h-2.5 w-2.5 text-white" />}
+                  {isSelected && <Check className="h-2.5 w-2.5 text-primary-foreground" />}
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">
                     {name}
                     {free && (
-                      <span className="ml-1.5 inline-block rounded bg-green-500/15 text-green-400 px-1.5 py-0.5 text-[10px] font-medium align-middle">
+                      <span className="ml-1.5 inline-block rounded bg-success/15 text-success px-1.5 py-0.5 text-[10px] font-medium align-middle">
                         free tier
                       </span>
                     )}
@@ -676,7 +676,7 @@ export function Step2AIProvider({ onNext, onBack, onSkip }: StepProps) {
           <code className="text-foreground">GEMINI_API_KEY</code>,{" "}
           <code className="text-foreground">OPENROUTER_API_KEY</code>,{" "}
           <code className="text-foreground">GROQ_API_KEY</code>,{" "}
-          <code className="text-foreground">DEEPSEEK_API_KEY</code>, …) before running{" "}
+          <code className="text-foreground">DEEPSEEK_API_KEY</code> and others) before running{" "}
           <code className="text-foreground">docker/setup.sh</code> and the matching provider is
           pre-configured here. See <code className="text-foreground">docker/setup.sh</code>{" "}
           banner for the full list.
@@ -685,12 +685,12 @@ export function Step2AIProvider({ onNext, onBack, onSkip }: StepProps) {
           Running a <span className="text-foreground font-medium">local model</span>? Search for{" "}
           <code className="text-foreground">ollama</code>,{" "}
           <code className="text-foreground">lm studio</code>, or{" "}
-          <code className="text-foreground">vllm</code> above — no API key needed, just point
+          <code className="text-foreground">vllm</code> above. No API key is needed; point it
           at <code className="text-foreground">http://localhost:&lt;port&gt;/v1</code>.
         </p>
         <p>
-          Doable does <span className="text-foreground font-medium">not</span> bundle, ship, or
-          proxy any third-party AI keys — every key is BYOK (bring-your-own).
+          Doth does <span className="text-foreground font-medium">not</span> bundle, ship, or
+          proxy any third-party AI keys. Every key is bring-your-own.
         </p>
       </div>
 
@@ -707,7 +707,7 @@ export function Step2AIProvider({ onNext, onBack, onSkip }: StepProps) {
             Skip for now
           </button>
           {selected && status === "success" && (
-            <Button onClick={onNext} className="bg-brand-600 text-white hover:bg-brand-500 gap-2">
+            <Button onClick={onNext} className="bg-primary text-primary-foreground hover:opacity-90 gap-2">
               Continue <ArrowRight className="h-4 w-4" />
             </Button>
           )}
@@ -753,7 +753,7 @@ function PresetForm({
   onSetAsPlanDefaultChange,
 }: PresetFormProps) {
   return (
-    <div className="rounded-b-lg border border-t-0 border-brand-500/40 bg-card px-4 pb-4 pt-3 flex flex-col gap-3">
+    <div className="rounded-b-lg border border-t-0 border-ring/40 bg-card px-4 pb-4 pt-3 flex flex-col gap-3">
       {preset.baseUrlEditable ? (
         <>
           <div className="flex items-center justify-between gap-2">
@@ -770,7 +770,7 @@ function PresetForm({
                 href={preset.apiKeyHelpUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 underline underline-offset-2"
+                className="inline-flex items-center gap-1 text-xs text-foreground hover:text-foreground underline underline-offset-2"
               >
                 Help <ExternalLink className="h-3 w-3" />
               </a>
@@ -795,7 +795,7 @@ function PresetForm({
               href={preset.apiKeyHelpUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 underline underline-offset-2"
+              className="inline-flex items-center gap-1 text-xs text-foreground hover:text-foreground underline underline-offset-2"
             >
               Get key <ExternalLink className="h-3 w-3" />
             </a>
@@ -805,7 +805,7 @@ function PresetForm({
 
       {preset.authMethod === "none" ? (
         <p className="text-xs text-muted-foreground">
-          This provider runs locally on your machine — no API key needed.
+          This provider runs locally on your machine. No API key is needed.
           Make sure the server is running at the URL above
           {preset.warnings && preset.warnings.length > 0 ? "; see warnings below" : ""}.
         </p>
@@ -836,7 +836,7 @@ function PresetForm({
       )}
 
       {preset.warnings && preset.warnings.length > 0 && (
-        <ul className="text-xs text-yellow-500/90 space-y-0.5 list-disc list-inside">
+        <ul className="text-xs text-warning/90 space-y-0.5 list-disc list-inside">
           {preset.warnings.map((w, i) => (
             <li key={i}>{w}</li>
           ))}
@@ -928,12 +928,12 @@ function CopilotForm({
 }: CopilotFormProps) {
   const connected = !!copilotAccountId && !!copilotGithubLogin;
   return (
-    <div className="rounded-b-lg border border-t-0 border-brand-500/40 bg-card px-4 pb-4 pt-3 flex flex-col gap-3">
+    <div className="rounded-b-lg border border-t-0 border-ring/40 bg-card px-4 pb-4 pt-3 flex flex-col gap-3">
       {!connected && (
         <>
           <p className="text-xs text-muted-foreground">
-            GitHub Copilot uses OAuth — no API key is needed. Click below to
-            authorize Doable against your existing Copilot subscription.
+            GitHub Copilot uses OAuth, so no API key is needed. Click below to
+            authorize Doth against your existing Copilot subscription.
             A popup window opens; once you authorize on github.com, it closes
             automatically and we return here to pick the default model.
           </p>
@@ -941,28 +941,28 @@ function CopilotForm({
             onClick={onConnect}
             disabled={copilotConnecting || !workspaceReady}
             size="sm"
-            className="bg-brand-600 text-white hover:bg-brand-500 self-start gap-2"
+            className="bg-primary text-primary-foreground hover:opacity-90 self-start gap-2"
           >
             {copilotConnecting ? (
               <Loader2 className="h-3 w-3 animate-spin" />
             ) : (
               <Github className="h-3.5 w-3.5" />
             )}
-            {copilotConnecting ? "Waiting for GitHub…" : "Connect with GitHub"}
+            {copilotConnecting ? "Waiting for GitHub" : "Connect with GitHub"}
           </Button>
           {copilotError && (
-            <p className="text-xs text-red-400">{copilotError}</p>
+            <p className="text-xs text-danger">{copilotError}</p>
           )}
         </>
       )}
       {connected && (
         <>
           <div className="flex items-start gap-2">
-            <CheckCircle2 className="h-3.5 w-3.5 text-green-500 mt-0.5 shrink-0" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-success mt-0.5 shrink-0" />
             <p className="text-xs text-muted-foreground leading-snug">
               Connected as{" "}
               <span className="text-foreground font-medium">@{copilotGithubLogin}</span>.
-              Pick the default model below — you can change it any time in{" "}
+              Pick the default model below. You can change it any time in{" "}
               <code className="text-foreground">/admin/ai-settings</code>.
             </p>
           </div>
@@ -988,7 +988,7 @@ function CopilotForm({
             </select>
             <p className="text-[11px] text-muted-foreground leading-snug">
               {copilotModelsLoading
-                ? "Fetching the live list of models your Copilot subscription includes…"
+                ? "Fetching the live list of models your Copilot subscription includes"
                 : `${copilotModels.length} models available on your Copilot subscription. Tune further from /admin/ai-settings any time.`}
             </p>
           </div>
@@ -1038,7 +1038,7 @@ function ByokCustomForm({
   onSetAsPlanDefaultChange,
 }: ByokCustomFormProps) {
   return (
-    <div className="rounded-b-lg border border-t-0 border-brand-500/40 bg-card px-4 pb-4 pt-3 flex flex-col gap-3">
+    <div className="rounded-b-lg border border-t-0 border-ring/40 bg-card px-4 pb-4 pt-3 flex flex-col gap-3">
       <label className="text-xs font-medium text-foreground">Base URL</label>
       <input
         type="url"
@@ -1135,9 +1135,9 @@ function SaveControls({
           </span>
         </label>
       )}
-      {status === "error" && <p className="text-xs text-red-400">{errorMsg}</p>}
+      {status === "error" && <p className="text-xs text-danger">{errorMsg}</p>}
       {status === "success" && (
-        <p className="text-xs text-green-500 flex items-center gap-1">
+        <p className="text-xs text-success flex items-center gap-1">
           <Check className="h-3 w-3" /> Saved
         </p>
       )}
@@ -1145,10 +1145,10 @@ function SaveControls({
         onClick={onSave}
         disabled={disabled || status === "saving" || status === "success"}
         size="sm"
-        className="bg-brand-600 text-white hover:bg-brand-500 self-start gap-2"
+        className="bg-primary text-primary-foreground hover:opacity-90 self-start gap-2"
       >
         {status === "saving" && <Loader2 className="h-3 w-3 animate-spin" />}
-        {status === "saving" ? "Validating…" : status === "success" ? "Saved" : "Validate & Save"}
+        {status === "saving" ? "Validating" : status === "success" ? "Saved" : "Validate and save"}
       </Button>
     </>
   );

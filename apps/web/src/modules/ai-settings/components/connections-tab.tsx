@@ -98,7 +98,7 @@ export function ConnectionsTab({
         <Github className="h-4 w-4 text-muted-foreground shrink-0" />
         <span className="text-sm text-foreground truncate">{a.label}</span>
         <span className="text-xs text-muted-foreground truncate">@{a.github_login}</span>
-        {a.is_valid ? <CheckCircle className="h-3.5 w-3.5 text-green-400 shrink-0" /> : <XCircle className="h-3.5 w-3.5 text-red-400 shrink-0" />}
+        {a.is_valid ? <CheckCircle className="h-3.5 w-3.5 text-success shrink-0" /> : <XCircle className="h-3.5 w-3.5 text-danger shrink-0" />}
       </div>
       <div className="flex items-center gap-1 shrink-0">
         <button onClick={() => handleValidateAccount(a.id)} disabled={validating === a.id}
@@ -107,7 +107,7 @@ export function ConnectionsTab({
         </button>
         {canRemove && (
           <button onClick={() => onRemoveAccount(a.id)}
-            className="rounded p-1 text-red-400/70 hover:text-red-300 hover:bg-red-500/10 transition-colors" title="Remove">
+            className="rounded p-1 text-danger/70 hover:text-danger hover:bg-danger/10 transition-colors" title="Remove">
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         )}
@@ -119,16 +119,16 @@ export function ConnectionsTab({
     <div className="rounded-lg border border-border bg-card p-3 space-y-2 mb-3">
       <input type="text" placeholder={scope === "user" ? "Label (e.g. 'My personal account')" : "Label (e.g. 'Team account')"} value={accountLabel}
         onChange={(e) => setAccountLabel(e.target.value)}
-        className="w-full rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500" />
+        className="w-full rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring" />
       <input type="password" placeholder="Paste your GitHub access token here" value={accountToken}
         onChange={(e) => setAccountToken(e.target.value)}
-        className="w-full rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500" />
-      {accountError && <p className="text-xs text-red-400">{accountError}</p>}
+        className="w-full rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring" />
+      {accountError && <p className="text-xs text-danger">{accountError}</p>}
       <div className="flex gap-2 justify-end">
         <button onClick={() => { setShowAccountForm(null); setAccountError(""); }}
           className="px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground">Cancel</button>
         <button onClick={handleAddAccount} disabled={accountSubmitting || !accountLabel.trim() || !accountToken.trim()}
-          className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-brand-500 disabled:opacity-50">
+          className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
           {accountSubmitting && <Loader2 className="h-3 w-3 animate-spin" />} Add
         </button>
       </div>
@@ -168,7 +168,7 @@ export function ConnectionsTab({
                   </a>
                   <button
                     onClick={() => { setShowAccountForm(showAccountForm === "user" ? null : "user"); setAccountError(""); }}
-                    className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-500 transition-colors"
+                    className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity"
                     title="Add a personal account using a GitHub access token"
                   >
                     <Plus className="h-3.5 w-3.5" /> Add personal
@@ -206,7 +206,7 @@ export function ConnectionsTab({
                     </a>
                     <button
                       onClick={() => { setShowAccountForm(showAccountForm === "workspace" ? null : "workspace"); setAccountError(""); }}
-                      className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-500 transition-colors"
+                      className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity"
                       title="Add a workspace-shared account using a token"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add for workspace

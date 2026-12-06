@@ -26,14 +26,14 @@ export function AllocationStatus({ row }: { row: ApiUserAiAllocation }) {
   }
   if (row.source === "custom" && row.provider_id) {
     return (
-      <span className="text-xs text-blue-400">
+      <span className="text-xs text-foreground">
         {row.provider_type ? row.provider_type.charAt(0).toUpperCase() + row.provider_type.slice(1) : "Provider"}: {row.provider_label ?? "Unknown"}
       </span>
     );
   }
   if (row.copilot_account_id) {
     return (
-      <span className="text-xs text-emerald-400">
+      <span className="text-xs text-success">
         Copilot: {row.copilot_account_label ?? "Unknown"}
       </span>
     );
@@ -107,9 +107,9 @@ export function EditAllocationModal({
           <div className="flex rounded-lg border border-border overflow-hidden w-fit">
             <button
               onClick={() => setEditSource("copilot")}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
+              className={`px-4 py-2 text-sm font-medium transition-opacity ${
                 editSource === "copilot"
-                  ? "bg-brand-600 text-white"
+                  ? "bg-primary text-primary-foreground"
                   : "bg-secondary text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -117,9 +117,9 @@ export function EditAllocationModal({
             </button>
             <button
               onClick={() => setEditSource("custom")}
-              className={`px-4 py-2 text-sm font-medium transition-colors ${
+              className={`px-4 py-2 text-sm font-medium transition-opacity ${
                 editSource === "custom"
-                  ? "bg-brand-600 text-white"
+                  ? "bg-primary text-primary-foreground"
                   : "bg-secondary text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -140,7 +140,7 @@ export function EditAllocationModal({
                 <select
                   value={editCopilotAccountId}
                   onChange={(e) => setEditCopilotAccountId(e.target.value)}
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                 >
                   <option value="">Default (gh CLI)</option>
                   {validAccounts.map((a) => (
@@ -155,7 +155,7 @@ export function EditAllocationModal({
                   value={editCopilotModel}
                   onChange={(e) => setEditCopilotModel(e.target.value)}
                   placeholder="e.g. claude-sonnet-4 (leave blank for auto)"
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
                 />
               </div>
             </>
@@ -166,9 +166,9 @@ export function EditAllocationModal({
                 <select
                   value={editProviderId}
                   onChange={(e) => setEditProviderId(e.target.value)}
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                 >
-                  <option value="">Select a provider...</option>
+                  <option value="">Select a provider</option>
                   {validProviders.map((p) => (
                     <option key={p.id} value={p.id}>{p.label} ({p.provider_type})</option>
                   ))}
@@ -181,7 +181,7 @@ export function EditAllocationModal({
                   value={editProviderModel}
                   onChange={(e) => setEditProviderModel(e.target.value)}
                   placeholder="e.g. gpt-4o"
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
                 />
               </div>
             </>
@@ -193,7 +193,7 @@ export function EditAllocationModal({
           <button
             onClick={() => void handleSave()}
             disabled={saving}
-            className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
             Save

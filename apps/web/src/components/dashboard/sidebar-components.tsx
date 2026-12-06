@@ -171,7 +171,7 @@ export function FolderNode({
           }}
           className={`flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors ${
             isDragOver
-              ? "bg-brand-500/20 text-brand-300 ring-1 ring-brand-500/40"
+              ? "bg-muted/60 text-foreground ring-1 ring-ring/40"
               : isActive
                 ? "bg-accent text-accent-foreground"
                 : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
@@ -200,7 +200,7 @@ export function FolderNode({
                 <Pencil className="mr-2 h-3 w-3" /> Rename
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-red-400 focus:bg-red-500/10 focus:text-red-400 text-xs" onClick={() => onDelete(folder)}>
+              <DropdownMenuItem className="text-danger focus:bg-danger/10 focus:text-danger text-xs" onClick={() => onDelete(folder)}>
                 <Trash2 className="mr-2 h-3 w-3" /> Delete
               </DropdownMenuItem>
             </DropdownMenuContent>

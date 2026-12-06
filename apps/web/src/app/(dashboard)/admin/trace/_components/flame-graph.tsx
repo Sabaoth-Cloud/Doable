@@ -150,11 +150,11 @@ export function FlameGraph({
                   fontSize={11}
                   style={{ pointerEvents: "none", fontFamily: "ui-monospace, monospace" }}
                 >
-                  {truncate(`${span.service} · ${span.name}`, Math.floor(widthPx / 7))}
+                  {truncate(`${span.service}, ${span.name}`, Math.floor(widthPx / 7))}
                 </text>
               )}
               <title>
-                {`${span.service} · ${span.name}\n${span.duration_ms ?? "?"}ms · ${span.status_code}${
+                {`${span.service}, ${span.name}\n${span.duration_ms ?? "?"}ms, ${span.status_code}${
                   span.status_message ? `\n${span.status_message}` : ""
                 }`}
               </title>

@@ -334,13 +334,13 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
             </div>
             {!isUnlimited && (
               <div role="meter" aria-label="Credits left today" aria-valuemin={0} aria-valuemax={dailyTotal} aria-valuenow={creditsRemaining} className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                <div className={`h-full rounded-full transition-[width] ${creditsLow ? "bg-destructive dark:bg-red-400" : "bg-primary"}`} style={{ width: `${Math.max(0, 100 - creditsUsedPercent)}%` }} />
+                <div className={`h-full rounded-full transition-[width] ${creditsLow ? "bg-destructive" : "bg-primary"}`} style={{ width: `${Math.max(0, 100 - creditsUsedPercent)}%` }} />
               </div>
             )}
             {/* Shown only after workspaces load: before then the plan default would flash instead of the
                 workspace's own project limit. */}
             {activeWorkspace && maxProjects !== Infinity && (
-              <p className={`mt-2 text-xs tabular-nums ${projectsAtLimit ? "text-destructive dark:text-red-400" : "text-muted-foreground"}`}>
+              <p className={`mt-2 text-xs tabular-nums ${projectsAtLimit ? "text-destructive" : "text-muted-foreground"}`}>
                 {totalProjects} of {maxProjects} apps{projectsAtLimit ? ", at your plan's limit" : ""}
               </p>
             )}
@@ -360,7 +360,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
               <DropdownMenuItem className="focus:bg-accent focus:text-accent-foreground" onClick={() => { if (user) void import("./tour").then((t) => { if (pathname === "/dashboard") t.startDashboardTour(user.id); else { t.requestTourReplay(); router.push("/dashboard"); } }); onNavigate?.(); }}><Signpost className="mr-2 h-4 w-4" />Take the tour</DropdownMenuItem>
               <DropdownMenuItem className="focus:bg-accent focus:text-accent-foreground" onClick={() => router.push("/usage")}><BarChart3 className="mr-2 h-4 w-4" />Usage</DropdownMenuItem>
               <DropdownMenuItem className="focus:bg-accent focus:text-accent-foreground" onClick={() => router.push("/billing")}><CreditCard className="mr-2 h-4 w-4" />Billing</DropdownMenuItem>
-              {user?.isPlatformAdmin && <DropdownMenuItem className="text-amber-800 font-bold dark:text-amber-400 dark:font-normal focus:bg-amber-500/10 focus:text-amber-700 dark:focus:text-amber-300" onClick={() => router.push("/admin")}><Shield className="mr-2 h-4 w-4" />System Admin</DropdownMenuItem>}
+              {user?.isPlatformAdmin && <DropdownMenuItem className="text-warning font-bold dark:font-normal focus:bg-warning/10 focus:text-warning" onClick={() => router.push("/admin")}><Shield className="mr-2 h-4 w-4" />System Admin</DropdownMenuItem>}
               <DropdownMenuSeparator />
               <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive" onClick={async () => { await logout(); router.push("/"); }}><LogOut className="mr-2 h-4 w-4" />Sign out</DropdownMenuItem>
             </DropdownMenuContent>
@@ -374,11 +374,11 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
           <DialogHeader><DialogTitle>Create workspace</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div><label className="mb-1 block text-sm font-medium text-foreground">Name</label><Input placeholder="My Team" value={newWsName} onChange={(e) => setNewWsName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleCreateWorkspace()} autoFocus /></div>
-            {wsError && <p className="text-xs text-red-400">{wsError}</p>}
+            {wsError && <p className="text-xs text-danger">{wsError}</p>}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateWsOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreateWorkspace} disabled={wsSubmitting || !newWsName.trim()} className="bg-brand-600 text-white hover:bg-brand-500">{wsSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create</Button>
+            <Button onClick={handleCreateWorkspace} disabled={wsSubmitting || !newWsName.trim()} className="bg-primary text-primary-foreground hover:opacity-90">{wsSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -390,7 +390,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
           <div><Input placeholder="Folder name" value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleCreateFolder()} autoFocus /></div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateFolderOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreateFolder} disabled={folderSubmitting || !newFolderName.trim()} className="bg-brand-600 text-white hover:bg-brand-500">{folderSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create</Button>
+            <Button onClick={handleCreateFolder} disabled={folderSubmitting || !newFolderName.trim()} className="bg-primary text-primary-foreground hover:opacity-90">{folderSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -402,7 +402,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
           <div><Input placeholder="Folder name" value={renameValue} onChange={(e) => setRenameValue(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleRenameFolder()} autoFocus /></div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRenamingFolder(null)}>Cancel</Button>
-            <Button onClick={handleRenameFolder} disabled={folderSubmitting || !renameValue.trim()} className="bg-brand-600 text-white hover:bg-brand-500">{folderSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Rename</Button>
+            <Button onClick={handleRenameFolder} disabled={folderSubmitting || !renameValue.trim()} className="bg-primary text-primary-foreground hover:opacity-90">{folderSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Rename</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -414,7 +414,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
           <p className="text-sm text-muted-foreground">Are you sure you want to delete &ldquo;{deletingFolder?.name}&rdquo;? Projects inside this folder will be moved to the root level.</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeletingFolder(null)}>Cancel</Button>
-            <Button onClick={handleDeleteFolder} disabled={folderSubmitting} className="bg-red-600 text-white hover:bg-red-500">{folderSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Delete</Button>
+            <Button onClick={handleDeleteFolder} disabled={folderSubmitting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">{folderSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -238,7 +238,7 @@ function LoginPageInner() {
 
         <form onSubmit={handleMfaSubmit} className="space-y-4">
           {error && (
-            <div className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-600 dark:bg-red-950/50 dark:text-red-400">
+            <div className="flex items-start gap-2 rounded-lg bg-danger/10 px-3 py-2.5 text-sm text-danger">
               <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm-.75 4.75a.75.75 0 011.5 0v3a.75.75 0 01-1.5 0v-3zM8 11a1 1 0 110 2 1 1 0 010-2z" />
               </svg>
@@ -265,7 +265,7 @@ function LoginPageInner() {
 
           <Button
             type="submit"
-            className="w-full rounded-xl bg-brand-700 text-white hover:bg-brand-800"
+            className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
             disabled={isLoading || mfaCode.length < 6}
           >
             {isLoading ? (
@@ -341,7 +341,7 @@ function LoginPageInner() {
       {/* Email/Password Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-600 dark:bg-red-950/50 dark:text-red-400">
+          <div className="flex items-start gap-2 rounded-lg bg-danger/10 px-3 py-2.5 text-sm text-danger">
             <svg
               className="mt-0.5 h-4 w-4 shrink-0"
               viewBox="0 0 16 16"
@@ -425,7 +425,7 @@ function LoginPageInner() {
 
         <Button
           type="submit"
-          className="w-full rounded-xl bg-brand-700 text-white hover:bg-brand-800"
+          className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
           disabled={isFormDisabled}
         >
           {isLoading ? (

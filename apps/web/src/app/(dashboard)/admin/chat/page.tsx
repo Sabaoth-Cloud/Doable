@@ -51,7 +51,7 @@ interface ThreadData {
 const PAGE_SIZE = 50;
 
 function fmtAge(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "None";
   const ms = Date.now() - new Date(iso).getTime();
   if (ms < 60_000) return `${Math.floor(ms / 1000)}s ago`;
   if (ms < 3_600_000) return `${Math.floor(ms / 60_000)}m ago`;
@@ -113,7 +113,7 @@ function ChatAdminInner() {
   if (!isPlatformAdmin) {
     return (
       <div className="max-w-2xl mx-auto p-8 text-center">
-        <AlertTriangle className="h-8 w-8 text-amber-400 mx-auto mb-3" />
+        <AlertTriangle className="h-8 w-8 text-warning mx-auto mb-3" />
         <h1 className="text-xl font-semibold mb-2">Platform admin required</h1>
         <Button onClick={() => router.push("/dashboard")}>Back to Dashboard</Button>
       </div>
@@ -126,14 +126,14 @@ function ChatAdminInner() {
         <Link href="/admin" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-3">
           <ArrowLeft className="h-4 w-4" /> Back to Admin
         </Link>
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600/20">
-            <MessageSquare className="h-5 w-5 text-brand-400" />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/60">
+            <MessageSquare className="h-5 w-5 text-primary" />
           </div>
-          <div className="flex-1">
+          <div className="min-w-[12rem] flex-1">
             <h1 className="text-xl font-semibold">Chat Sessions ({total})</h1>
             <p className="text-sm text-muted-foreground">
-              Every AI conversation across the platform — for training, audit, abuse review.
+              Every AI conversation across the platform, for training, audit and abuse review.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={load} disabled={loading} className="gap-1.5">
@@ -142,9 +142,9 @@ function ChatAdminInner() {
           </Button>
         </div>
         {projectIdFilter && (
-          <div className="mt-3 inline-flex items-center gap-2 text-xs px-2 py-1 rounded-md bg-brand-500/10 border border-brand-500/30 text-brand-300">
+          <div className="mt-3 inline-flex items-center gap-2 text-xs px-2 py-1 rounded-md bg-muted/60 border border-ring/30 text-primary">
             Filtered to project {projectIdFilter.slice(0, 8)}…
-            <button onClick={() => router.push("/admin/chat")} className="hover:text-brand-200">
+            <button onClick={() => router.push("/admin/chat")} className="hover:text-foreground">
               <X className="h-3 w-3" />
             </button>
           </div>
@@ -152,7 +152,7 @@ function ChatAdminInner() {
       </div>
 
       {/* Privacy notice */}
-      <div className="mb-4 p-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-[12px] text-emerald-300 flex items-start gap-2">
+      <div className="mb-4 p-3 rounded-md border border-success/30 bg-success/10 text-[12px] text-success flex items-start gap-2">
         <Shield className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
         <div>
           <strong>Read-only audit view.</strong> Message content is auto-redacted (passwords, JWTs, API keys, hex blobs, DB URLs).
@@ -166,7 +166,7 @@ function ChatAdminInner() {
           <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Filter by project name or user email…"
+            placeholder="Filter by project name or user email"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={(e) => {
@@ -193,7 +193,7 @@ function ChatAdminInner() {
       </div>
 
       {error && (
-        <div className="mb-3 p-3 rounded-md border border-red-500/30 bg-red-500/10 text-sm text-red-300">
+        <div className="mb-3 p-3 rounded-md border border-danger/30 bg-danger/10 text-sm text-danger">
           {error}
         </div>
       )}
@@ -214,7 +214,7 @@ function ChatAdminInner() {
           <tbody>
             {loading && sessions.length === 0 ? (
               <tr><td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading…
+                <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading
               </td></tr>
             ) : sessions.length === 0 ? (
               <tr><td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">
@@ -228,7 +228,7 @@ function ChatAdminInner() {
               >
                 <td className="px-3 py-2">{s.userEmail ?? <span className="text-muted-foreground font-mono text-[10px]">{s.userId.slice(0, 12)}…</span>}</td>
                 <td className="px-3 py-2">
-                  {s.projectName ?? <span className="text-muted-foreground">—</span>}
+                  {s.projectName ?? <span className="text-muted-foreground">None</span>}
                   {s.projectSlug && <div className="text-[10px] text-muted-foreground font-mono">{s.projectSlug}</div>}
                 </td>
                 <td className="px-3 py-2">
@@ -293,7 +293,7 @@ function ThreadDrawer({ session, onClose }: { session: Session; onClose: () => v
               {session.projectName ?? "(no project)"}
             </div>
             <div className="text-[11px] text-muted-foreground">
-              {session.userEmail ?? session.userId} · mode={session.mode} · {session.messageCount} messages
+              {session.userEmail ?? session.userId}, mode={session.mode}, {session.messageCount} messages
             </div>
           </div>
           <Button variant="outline" size="sm" onClick={onClose}>
@@ -302,7 +302,7 @@ function ThreadDrawer({ session, onClose }: { session: Session; onClose: () => v
         </div>
 
         {data?.redacted && (
-          <div className="px-5 py-2 bg-emerald-500/10 border-b border-emerald-500/20 text-[11px] text-emerald-300 flex items-center gap-1.5">
+          <div className="px-5 py-2 bg-success/10 border-b border-success/20 text-[11px] text-success flex items-center gap-1.5">
             <Shield className="h-3 w-3" />
             {data.note}
           </div>
@@ -311,11 +311,11 @@ function ThreadDrawer({ session, onClose }: { session: Session; onClose: () => v
         <div className="flex-1 overflow-y-auto bg-muted/10 p-4 space-y-3">
           {loading && (
             <div className="text-center py-8 text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading thread…
+              <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading thread
             </div>
           )}
           {error && (
-            <div className="p-3 rounded-md border border-red-500/30 bg-red-500/10 text-sm text-red-300">
+            <div className="p-3 rounded-md border border-danger/30 bg-danger/10 text-sm text-danger">
               {error}
             </div>
           )}
@@ -334,9 +334,9 @@ function ThreadDrawer({ session, onClose }: { session: Session; onClose: () => v
 function MessageCard({ m }: { m: Message }) {
   const Icon = m.role === "user" ? UserIcon : m.role === "assistant" ? Bot : Wrench;
   const tone =
-    m.role === "user" ? "border-brand-500/30 bg-brand-500/5"
-    : m.role === "assistant" ? "border-zinc-500/20 bg-zinc-500/5"
-    : "border-amber-500/30 bg-amber-500/5";
+    m.role === "user" ? "border-ring/30 bg-muted/60"
+    : m.role === "assistant" ? "border-border bg-muted/30"
+    : "border-warning/30 bg-warning/5";
   const [expanded, setExpanded] = useState(false);
   const content = m.content ?? "";
   const isLong = content.length > 2000;
@@ -348,9 +348,9 @@ function MessageCard({ m }: { m: Message }) {
         <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <Icon className="h-3 w-3" />
           <span className="font-medium uppercase tracking-wide">{m.role}</span>
-          {m.displayName && <span>· {m.displayName}</span>}
+          {m.displayName && <span>{m.displayName}</span>}
           {m.hadToolCalls && (
-            <span className="px-1 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[9px]">tools</span>
+            <span className="px-1 py-0.5 rounded bg-warning/15 text-warning text-[9px]">tools</span>
           )}
         </div>
         <span className="text-[10px] text-muted-foreground">{fmtAbs(m.createdAt)}</span>
@@ -362,7 +362,7 @@ function MessageCard({ m }: { m: Message }) {
           {isLong && (
             <button
               onClick={() => setExpanded((v) => !v)}
-              className="ml-2 text-[11px] text-brand-400 hover:text-brand-300"
+              className="ml-2 text-[11px] text-primary hover:opacity-80"
             >
               {expanded ? "show less" : "show more"}
             </button>
@@ -375,7 +375,7 @@ function MessageCard({ m }: { m: Message }) {
           <summary className="text-[10px] text-muted-foreground cursor-pointer hover:text-foreground">
             thinking
           </summary>
-          <pre className="mt-1 p-2 bg-black/30 rounded text-[10px] font-mono whitespace-pre-wrap">
+          <pre className="mt-1 p-2 bg-muted rounded text-[10px] font-mono whitespace-pre-wrap">
             {m.thinkingContent}
           </pre>
         </details>
@@ -386,7 +386,7 @@ function MessageCard({ m }: { m: Message }) {
           <summary className="text-[10px] text-muted-foreground cursor-pointer hover:text-foreground">
             tool_calls
           </summary>
-          <pre className="mt-1 p-2 bg-black/30 rounded text-[10px] font-mono overflow-x-auto whitespace-pre">
+          <pre className="mt-1 p-2 bg-muted rounded text-[10px] font-mono overflow-x-auto whitespace-pre">
             {JSON.stringify(m.toolCalls, null, 2)}
           </pre>
         </details>

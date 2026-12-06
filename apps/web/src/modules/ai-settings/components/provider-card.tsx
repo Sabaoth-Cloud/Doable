@@ -31,12 +31,12 @@ export function ProviderCard({ preset, onClick }: ProviderCardProps) {
             {preset.name}
           </span>
           {preset.freeTier && (
-            <span className="shrink-0 rounded bg-green-500/15 px-1.5 py-0.5 text-[10px] font-medium text-green-400">
+            <span className="shrink-0 rounded bg-success/15 px-1.5 py-0.5 text-[10px] font-medium text-success">
               Free
             </span>
           )}
           {preset.category === "local" && (
-            <span className="shrink-0 rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-400">
+            <span className="shrink-0 rounded bg-muted/60 px-1.5 py-0.5 text-[10px] font-medium text-foreground">
               Local
             </span>
           )}

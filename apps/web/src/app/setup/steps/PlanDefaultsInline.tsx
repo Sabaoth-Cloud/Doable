@@ -47,7 +47,7 @@ export function PlanDefaultsInline() {
       setEditing(m);
     } catch (err) {
       console.error("Failed to load plan defaults:", err);
-      setError("Could not load plan defaults — you can configure them later in /admin/plans.");
+      setError("Couldn't load plan defaults. You can set them later in /admin/plans.");
     } finally {
       setLoading(false);
     }
@@ -76,7 +76,7 @@ export function PlanDefaultsInline() {
       await load();
     } catch (err) {
       console.error(`Failed to save plan defaults for ${plan}:`, err);
-      setError(`Could not save ${plan} default — verify in /admin/plans after setup.`);
+      setError(`Couldn't save the ${plan} default. Check it in /admin/plans after setup.`);
     } finally {
       setSaving(null);
     }
@@ -85,7 +85,7 @@ export function PlanDefaultsInline() {
   if (loading) {
     return (
       <div className="rounded-lg border border-border bg-card px-4 py-6 flex items-center justify-center text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin mr-2" /> Loading plan defaults…
+        <Loader2 className="h-4 w-4 animate-spin mr-2" /> Loading plan defaults
       </div>
     );
   }
@@ -103,7 +103,7 @@ export function PlanDefaultsInline() {
     <div className="space-y-3">
       <div className="space-y-1">
         <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-          <Cpu className="h-4 w-4 text-brand-400" /> AI model defaults per plan
+          <Cpu className="h-4 w-4 text-foreground" /> AI model defaults per plan
         </h3>
         <p className="text-xs text-muted-foreground">
           The provider+model you chose in Step 3 was applied to all plans automatically.
@@ -113,7 +113,7 @@ export function PlanDefaultsInline() {
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-md border border-amber-800/50 bg-amber-900/20 px-3 py-2 text-xs text-amber-400">
+        <div className="flex items-center gap-2 rounded-md border border-warning/50 bg-warning/20 px-3 py-2 text-xs text-warning">
           <AlertTriangle className="h-3.5 w-3.5" /> {error}
         </div>
       )}
@@ -162,7 +162,7 @@ export function PlanDefaultsInline() {
                       {saving === plan ? (
                         <Loader2 className="h-3 w-3 animate-spin" />
                       ) : recentlySaved ? (
-                        <><Check className="h-3 w-3 text-green-400" /> Saved</>
+                        <><Check className="h-3 w-3 text-success" /> Saved</>
                       ) : (
                         "Save"
                       )}

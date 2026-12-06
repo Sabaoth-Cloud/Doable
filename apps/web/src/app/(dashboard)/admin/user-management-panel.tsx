@@ -60,14 +60,14 @@ function getSourceDetail(row: UserAiAllocation, source: "enforced" | "user" | "w
   if (source === "enforced") return { label: "Enforced", via: "workspace enforcement" };
   if (source === "user") {
     const side = rowActiveSide(row);
-    if (side === "copilot") return { label: "User · Copilot", via: row.copilot_account_label ?? "Copilot" };
-    if (side === "custom") return { label: "User · Custom", via: row.provider_label ?? row.provider_type ?? "Custom provider" };
+    if (side === "copilot") return { label: "User, Copilot", via: row.copilot_account_label ?? "Copilot" };
+    if (side === "custom") return { label: "User, Custom", via: row.provider_label ?? row.provider_type ?? "Custom provider" };
     return { label: "User override", via: "user preference" };
   }
   if (source === "workspace") {
     const wsSrc = row.default_source;
-    if (wsSrc === "copilot") return { label: "WS default · Copilot", via: "workspace Copilot setting" };
-    if (wsSrc === "custom") return { label: "WS default · Custom", via: "workspace custom provider" };
+    if (wsSrc === "copilot") return { label: "WS default, Copilot", via: "workspace Copilot setting" };
+    if (wsSrc === "custom") return { label: "WS default, Custom", via: "workspace custom provider" };
     return { label: "Workspace default", via: "workspace setting" };
   }
   return { label: "Auto", via: "no model configured" };
@@ -80,20 +80,20 @@ function EffectiveModelBadge({ row }: { row: UserAiAllocation }) {
     return (
       <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border bg-secondary text-muted-foreground border-border">
         <span className="font-medium">Auto-select</span>
-        <span className="opacity-50">· no override</span>
+        <span className="opacity-50">no override</span>
       </span>
     );
   }
   const colors = {
-    enforced: "bg-red-600/15 text-red-400 border-red-600/30",
-    user: "bg-emerald-600/15 text-emerald-400 border-emerald-600/30",
-    workspace: "bg-blue-600/15 text-blue-400 border-blue-600/30",
+    enforced: "bg-danger/15 text-danger border-danger/30",
+    user: "bg-success/15 text-success border-success/30",
+    workspace: "bg-muted/60 text-foreground border-ring/30",
     none: "bg-secondary text-muted-foreground border-border",
   };
   return (
     <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border ${colors[source]}`}>
       <span className="font-medium">{label}</span>
-      <span className="opacity-70">·</span>
+      <span className="opacity-70">/</span>
       <span className="truncate max-w-[140px]">{model}</span>
     </span>
   );
@@ -107,7 +107,7 @@ function CreditMiniBar({ row }: { row: UserAiAllocation }) {
     return <span className="text-[10px] text-muted-foreground">No credits</span>;
   }
   const pct = c.dailyTotal > 0 ? Math.round((c.dailyRemaining / c.dailyTotal) * 100) : 0;
-  const color = pct > 50 ? "bg-emerald-500" : pct > 20 ? "bg-amber-500" : "bg-red-500";
+  const color = pct > 50 ? "bg-success" : pct > 20 ? "bg-warning" : "bg-danger";
   return (
     <div className="flex items-center gap-2 min-w-[120px]">
       <div className="flex-1 h-1.5 bg-secondary rounded-full overflow-hidden">
@@ -127,23 +127,23 @@ function SourceBadge({ row }: { row: UserAiAllocation }) {
   if (!rowHasAllocation(row)) {
     // Show what workspace default is, if any
     if (row.default_source === "copilot") {
-      return <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">WS default · Copilot</span>;
+      return <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">WS default, Copilot</span>;
     }
     if (row.default_source === "custom") {
-      return <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">WS default · Custom</span>;
+      return <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">WS default, Custom</span>;
     }
     return <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">No source set</span>;
   }
   if (side === "copilot") {
     return (
-      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-400">
-        Copilot · {row.copilot_account_label ?? "default account"}
+      <span className="text-[10px] px-2 py-0.5 rounded-full bg-success/15 text-success">
+        Copilot, {row.copilot_account_label ?? "default account"}
       </span>
     );
   }
   return (
-    <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-600/15 text-blue-400">
-      Custom · {row.provider_label ?? row.provider_type ?? "provider"}
+    <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted/60 text-foreground">
+      Custom, {row.provider_label ?? row.provider_type ?? "provider"}
     </span>
   );
 }
@@ -277,7 +277,7 @@ function UserDetailModal({
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-semibold text-foreground truncate">{user.display_name ?? user.email.split("@")[0]}</h3>
-              {user.is_platform_admin && <Crown className="h-3.5 w-3.5 text-amber-400" />}
+              {user.is_platform_admin && <Crown className="h-3.5 w-3.5 text-warning" />}
             </div>
             <p className="text-xs text-muted-foreground">{user.email}</p>
           </div>
@@ -293,7 +293,7 @@ function UserDetailModal({
             <select
               value={user.platform_role ?? "member"}
               onChange={e => onChangeRole(user.user_id, e.target.value)}
-              className={`rounded-md bg-background border border-input text-xs font-medium px-2 py-1 outline-none focus:border-brand-500 ${ROLE_COLORS[user.platform_role ?? "member"] ?? "text-foreground"}`}
+              className={`rounded-md bg-background border border-input text-xs font-medium px-2 py-1 outline-none focus:border-ring ${ROLE_COLORS[user.platform_role ?? "member"] ?? "text-foreground"}`}
             >
               {WORKSPACE_ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
             </select>
@@ -303,7 +303,7 @@ function UserDetailModal({
             <select
               value={user.workspace_plan ?? "free"}
               onChange={e => onChangePlan(user.user_id, e.target.value)}
-              className={`rounded-md bg-background border border-input text-xs font-medium px-2 py-1 outline-none focus:border-brand-500 ${PLAN_COLORS[user.workspace_plan ?? "free"] ?? "text-foreground"}`}
+              className={`rounded-md bg-background border border-input text-xs font-medium px-2 py-1 outline-none focus:border-ring ${PLAN_COLORS[user.workspace_plan ?? "free"] ?? "text-foreground"}`}
             >
               {WORKSPACE_PLANS.map(p => <option key={p} value={p}>{PLAN_LABELS[p]}</option>)}
             </select>
@@ -318,10 +318,10 @@ function UserDetailModal({
 
         {/* Tabs */}
         <div className="flex border-b border-border">
-          <button onClick={() => setTab("model")} className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium transition-colors ${tab === "model" ? "text-foreground border-b-2 border-brand-500" : "text-muted-foreground hover:text-foreground"}`}>
+          <button onClick={() => setTab("model")} className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium transition-colors ${tab === "model" ? "text-foreground border-b-2 border-ring" : "text-muted-foreground hover:text-foreground"}`}>
             <Bot className="h-3.5 w-3.5" /> AI Model & Source
           </button>
-          <button onClick={() => setTab("credits")} className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium transition-colors ${tab === "credits" ? "text-foreground border-b-2 border-brand-500" : "text-muted-foreground hover:text-foreground"}`}>
+          <button onClick={() => setTab("credits")} className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-medium transition-colors ${tab === "credits" ? "text-foreground border-b-2 border-ring" : "text-muted-foreground hover:text-foreground"}`}>
             <Zap className="h-3.5 w-3.5" /> Credits
           </button>
         </div>
@@ -338,9 +338,9 @@ function UserDetailModal({
                   <span className="text-foreground font-medium">{eff.model ?? "Auto-select (no model set)"}</span>
                   <span className="text-muted-foreground">Source:</span>
                   <span className={`${
-                    eff.source === "enforced" ? "text-red-400" :
-                    eff.source === "user" ? "text-emerald-400" :
-                    eff.source === "workspace" ? "text-blue-400" : "text-muted-foreground"
+                    eff.source === "enforced" ? "text-danger" :
+                    eff.source === "user" ? "text-success" :
+                    eff.source === "workspace" ? "text-foreground" : "text-muted-foreground"
                   }`}>{getSourceDetail(user, eff.source).via}</span>
                   <span className="text-muted-foreground">Subscription:</span>
                   <span className="text-foreground">{(() => {
@@ -353,12 +353,12 @@ function UserDetailModal({
                   })()}</span>
                 </div>
                 {user.enforce_ai && (
-                  <p className="text-[11px] text-red-400 mt-1">
-                    Workspace enforcement is ON — this user cannot choose their own model.
+                  <p className="text-[11px] text-danger mt-1">
+                    Workspace enforcement is ON. This user cannot choose their own model.
                   </p>
                 )}
                 <p className="text-[10px] text-muted-foreground leading-relaxed">
-                  Resolution: Enforcement → User override → Workspace default → Auto-select
+                  Resolution order: enforcement, user override, workspace default, auto-select
                 </p>
               </div>
 
@@ -366,10 +366,10 @@ function UserDetailModal({
               <div>
                 <label className="block text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">Set Override Source</label>
                 <div className="flex rounded-lg border border-border overflow-hidden w-fit">
-                  <button onClick={() => setSource("copilot")} className={`px-4 py-2 text-sm font-medium transition-colors ${source === "copilot" ? "bg-brand-600 text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+                  <button onClick={() => setSource("copilot")} className={`px-4 py-2 text-sm font-medium transition-opacity ${source === "copilot" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
                     GitHub Copilot
                   </button>
-                  <button onClick={() => setSource("custom")} className={`px-4 py-2 text-sm font-medium transition-colors ${source === "custom" ? "bg-brand-600 text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+                  <button onClick={() => setSource("custom")} className={`px-4 py-2 text-sm font-medium transition-opacity ${source === "custom" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
                     Custom Provider
                   </button>
                 </div>
@@ -382,7 +382,7 @@ function UserDetailModal({
                     <div>
                       <label className="block text-xs font-medium text-muted-foreground mb-1.5">Copilot Account</label>
                       <select value={copilotAccountId} onChange={e => setCopilotAccountId(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500">
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring">
                         <option value="">No specific account (auto)</option>
                         {validAccounts.map(a => <option key={a.id} value={a.id}>{a.label} (@{a.github_login})</option>)}
                       </select>
@@ -394,7 +394,7 @@ function UserDetailModal({
                       <select
                         value={copilotModel}
                         onChange={e => setCopilotModel(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                       >
                         {copilotModels.map(m => (
                           <option key={m.id} value={m.id}>{m.label}</option>
@@ -410,8 +410,8 @@ function UserDetailModal({
                     <div>
                       <label className="block text-xs font-medium text-muted-foreground mb-1.5">Provider</label>
                       <select value={providerId} onChange={e => setProviderId(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500">
-                        <option value="">Select a provider...</option>
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring">
+                        <option value="">Select a provider</option>
                         {validProviders.map(p => <option key={p.id} value={p.id}>{p.label} ({p.provider_type})</option>)}
                       </select>
                     </div>
@@ -423,7 +423,7 @@ function UserDetailModal({
                         <select
                           value={providerModel}
                           onChange={e => setProviderModel(e.target.value)}
-                          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                         >
                           <option value="">Auto (provider default)</option>
                           {providerModelList.map(m => (
@@ -437,7 +437,7 @@ function UserDetailModal({
                         <select
                           value={providerModel}
                           onChange={e => setProviderModel(e.target.value)}
-                          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                           disabled={!providerId}
                         >
                           {FALLBACK_MODELS.map(m => (
@@ -459,12 +459,12 @@ function UserDetailModal({
               {/* Actions */}
               <div className="flex items-center gap-2 pt-2">
                 <button onClick={saveModel} disabled={saving}
-                  className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors">
+                  className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity">
                   {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Save
                 </button>
                 {rowHasAllocation(user) && (
                   <button onClick={() => { onReset(user.user_id); onClose(); }}
-                    className="flex items-center gap-1.5 rounded-lg bg-amber-100 dark:bg-amber-600/20 px-4 py-2 text-sm font-medium text-amber-700 dark:text-amber-400 hover:bg-amber-200 dark:hover:bg-amber-600/30 transition-colors">
+                    className="flex items-center gap-1.5 rounded-lg bg-warning/10 px-4 py-2 text-sm font-medium text-warning hover:bg-warning dark:hover:bg-warning/30 transition-colors">
                     <RotateCcw className="h-3.5 w-3.5" /> Reset to Defaults
                   </button>
                 )}
@@ -500,30 +500,30 @@ function UserDetailModal({
                   <label className="block text-xs font-medium text-muted-foreground mb-1.5">Daily Credits</label>
                   <input type="number" min={0} max={CREDIT_CAPS.daily} step={1} value={creditDaily} onChange={e => setCreditDaily(Number(e.target.value))}
                     aria-invalid={!!creditErrors.dailyCredits}
-                    className={`w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500 ${creditErrors.dailyCredits ? "border-red-500" : "border-border"}`} />
+                    className={`w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring ${creditErrors.dailyCredits ? "border-danger" : "border-border"}`} />
                   <p className="text-[10px] text-muted-foreground mt-1">Max {CREDIT_CAPS.daily.toLocaleString()}</p>
-                  {creditErrors.dailyCredits && <p className="text-[11px] text-red-400 mt-1">{creditErrors.dailyCredits}</p>}
+                  {creditErrors.dailyCredits && <p className="text-[11px] text-danger mt-1">{creditErrors.dailyCredits}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-muted-foreground mb-1.5">Monthly Credits</label>
                   <input type="number" min={0} max={CREDIT_CAPS.monthly} step={1} value={creditMonthly} onChange={e => setCreditMonthly(Number(e.target.value))}
                     aria-invalid={!!creditErrors.monthlyCredits}
-                    className={`w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500 ${creditErrors.monthlyCredits ? "border-red-500" : "border-border"}`} />
+                    className={`w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring ${creditErrors.monthlyCredits ? "border-danger" : "border-border"}`} />
                   <p className="text-[10px] text-muted-foreground mt-1">Max {CREDIT_CAPS.monthly.toLocaleString()}</p>
-                  {creditErrors.monthlyCredits && <p className="text-[11px] text-red-400 mt-1">{creditErrors.monthlyCredits}</p>}
+                  {creditErrors.monthlyCredits && <p className="text-[11px] text-danger mt-1">{creditErrors.monthlyCredits}</p>}
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-muted-foreground mb-1.5">Rollover Credits</label>
                   <input type="number" min={0} max={CREDIT_CAPS.rollover} step={1} value={creditRollover} onChange={e => setCreditRollover(Number(e.target.value))}
                     aria-invalid={!!creditErrors.rolloverCredits}
-                    className={`w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500 ${creditErrors.rolloverCredits ? "border-red-500" : "border-border"}`} />
+                    className={`w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring ${creditErrors.rolloverCredits ? "border-danger" : "border-border"}`} />
                   <p className="text-[10px] text-muted-foreground mt-1">Max {CREDIT_CAPS.rollover.toLocaleString()}</p>
-                  {creditErrors.rolloverCredits && <p className="text-[11px] text-red-400 mt-1">{creditErrors.rolloverCredits}</p>}
+                  {creditErrors.rolloverCredits && <p className="text-[11px] text-danger mt-1">{creditErrors.rolloverCredits}</p>}
                 </div>
               </div>
 
               {creditFormError && (
-                <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+                <div className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
                   {creditFormError}
                 </div>
               )}
@@ -531,12 +531,12 @@ function UserDetailModal({
               {/* Actions */}
               <div className="flex items-center gap-2 pt-2">
                 <button onClick={() => saveCredits(false)} disabled={creditSaving}
-                  className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">
-                  {creditSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Save Credits
+                  className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity">
+                  {creditSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />} Save credits
                 </button>
                 <button onClick={() => saveCredits(true)} disabled={creditSaving}
-                  className="flex items-center gap-1.5 rounded-lg bg-amber-600/80 px-4 py-2 text-sm font-medium text-white hover:bg-amber-500 disabled:opacity-50 transition-colors">
-                  <RotateCcw className="h-3.5 w-3.5" /> Save & Reset Usage
+                  className="flex items-center gap-1.5 rounded-lg border border-warning/50 px-4 py-2 text-sm font-medium text-warning hover:bg-warning/10 disabled:opacity-50 transition-colors">
+                  <RotateCcw className="h-3.5 w-3.5" /> Save and reset usage
                 </button>
                 <button onClick={onClose} className="rounded-lg px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">Cancel</button>
               </div>
@@ -668,7 +668,7 @@ function BulkAllocateModal({
       <div className="w-full max-w-2xl rounded-xl border border-border bg-card shadow-2xl" onClick={e => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center gap-3 px-6 py-4 border-b border-border">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600/20 text-brand-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
             <UsersIcon className="h-5 w-5" />
           </div>
           <div className="flex-1 min-w-0">
@@ -691,7 +691,7 @@ function BulkAllocateModal({
                 type="checkbox"
                 checked={applyModel}
                 onChange={e => setApplyModel(e.target.checked)}
-                className="h-4 w-4 rounded border-input bg-background text-brand-500 focus:ring-brand-500"
+                className="h-4 w-4 rounded border-input bg-background text-primary focus:ring-ring"
               />
               <Bot className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm font-medium text-foreground">Set AI Model & Source</span>
@@ -703,10 +703,10 @@ function BulkAllocateModal({
                 <div>
                   <label className="block text-[10px] font-medium text-muted-foreground mb-1.5 uppercase tracking-wider">Source</label>
                   <div className="flex rounded-lg border border-border overflow-hidden w-fit">
-                    <button onClick={() => setSource("copilot")} className={`px-4 py-2 text-sm font-medium transition-colors ${source === "copilot" ? "bg-brand-600 text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+                    <button onClick={() => setSource("copilot")} className={`px-4 py-2 text-sm font-medium transition-opacity ${source === "copilot" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
                       GitHub Copilot
                     </button>
-                    <button onClick={() => setSource("custom")} className={`px-4 py-2 text-sm font-medium transition-colors ${source === "custom" ? "bg-brand-600 text-white" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
+                    <button onClick={() => setSource("custom")} className={`px-4 py-2 text-sm font-medium transition-opacity ${source === "custom" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
                       Custom Provider
                     </button>
                   </div>
@@ -717,7 +717,7 @@ function BulkAllocateModal({
                     <div>
                       <label className="block text-xs font-medium text-muted-foreground mb-1.5">Copilot Account</label>
                       <select value={copilotAccountId} onChange={e => setCopilotAccountId(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500">
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring">
                         <option value="">No specific account (auto)</option>
                         {validAccounts.map(a => <option key={a.id} value={a.id}>{a.label} (@{a.github_login})</option>)}
                       </select>
@@ -727,8 +727,8 @@ function BulkAllocateModal({
                         Model {loadingCopilot && <Loader2 className="inline h-3 w-3 animate-spin ml-1" />}
                       </label>
                       <select value={copilotModel} onChange={e => setCopilotModel(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500">
-                        <option value="">Select a model...</option>
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring">
+                        <option value="">Select a model</option>
                         {copilotModels.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
                       </select>
                     </div>
@@ -738,8 +738,8 @@ function BulkAllocateModal({
                     <div>
                       <label className="block text-xs font-medium text-muted-foreground mb-1.5">Provider</label>
                       <select value={providerId} onChange={e => setProviderId(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500">
-                        <option value="">Select a provider...</option>
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring">
+                        <option value="">Select a provider</option>
                         {validProviders.map(p => <option key={p.id} value={p.id}>{p.label} ({p.provider_type})</option>)}
                       </select>
                     </div>
@@ -749,13 +749,13 @@ function BulkAllocateModal({
                       </label>
                       {providerId && providerModelList.length > 0 ? (
                         <select value={providerModel} onChange={e => setProviderModel(e.target.value)}
-                          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500">
+                          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring">
                           <option value="">Auto (provider default)</option>
                           {providerModelList.map(m => <option key={m.id} value={m.id}>{m.name ?? m.id}</option>)}
                         </select>
                       ) : (
                         <select value={providerModel} onChange={e => setProviderModel(e.target.value)}
-                          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                           disabled={!providerId}>
                           {FALLBACK_MODELS.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
                         </select>
@@ -774,7 +774,7 @@ function BulkAllocateModal({
                 type="checkbox"
                 checked={applyQuota}
                 onChange={e => setApplyQuota(e.target.checked)}
-                className="h-4 w-4 rounded border-input bg-background text-brand-500 focus:ring-brand-500"
+                className="h-4 w-4 rounded border-input bg-background text-primary focus:ring-ring"
               />
               <Zap className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm font-medium text-foreground">Add Additional Quota</span>
@@ -786,17 +786,17 @@ function BulkAllocateModal({
                   <div>
                     <label className="block text-xs font-medium text-muted-foreground mb-1.5">+ Daily</label>
                     <input type="number" min={0} value={addDaily} onChange={e => setAddDaily(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500" />
+                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring" />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-muted-foreground mb-1.5">+ Monthly</label>
                     <input type="number" min={0} value={addMonthly} onChange={e => setAddMonthly(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500" />
+                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring" />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-muted-foreground mb-1.5">+ Rollover</label>
                     <input type="number" min={0} value={addRollover} onChange={e => setAddRollover(Math.max(0, Number(e.target.value) || 0))}
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500" />
+                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring" />
                   </div>
                 </div>
                 <p className="text-[10px] text-muted-foreground mt-2">
@@ -813,7 +813,7 @@ function BulkAllocateModal({
                 type="checkbox"
                 checked={applyRole}
                 onChange={e => setApplyRole(e.target.checked)}
-                className="h-4 w-4 rounded border-input bg-background text-brand-500 focus:ring-brand-500"
+                className="h-4 w-4 rounded border-input bg-background text-primary focus:ring-ring"
               />
               <Shield className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm font-medium text-foreground">Set Platform Role</span>
@@ -824,13 +824,13 @@ function BulkAllocateModal({
                 <select
                   value={role}
                   onChange={e => setRole(e.target.value)}
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                 >
                   {WORKSPACE_ROLES.map(r => <option key={r} value={r}>{ROLE_LABELS[r]}</option>)}
                 </select>
                 {selfInSelection && (
-                  <p className="text-[11px] text-red-400">
-                    You're in the selection. Deselect yourself before changing roles in bulk — you can't change your own platform role.
+                  <p className="text-[11px] text-danger">
+                    You're in the selection. Deselect yourself before changing roles in bulk. You can't change your own platform role.
                   </p>
                 )}
               </div>
@@ -844,7 +844,7 @@ function BulkAllocateModal({
                 type="checkbox"
                 checked={applyPlan}
                 onChange={e => setApplyPlan(e.target.checked)}
-                className="h-4 w-4 rounded border-input bg-background text-brand-500 focus:ring-brand-500"
+                className="h-4 w-4 rounded border-input bg-background text-primary focus:ring-ring"
               />
               <Crown className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm font-medium text-foreground">Set Workspace Plan</span>
@@ -855,7 +855,7 @@ function BulkAllocateModal({
                 <select
                   value={plan}
                   onChange={e => setPlan(e.target.value)}
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                 >
                   {WORKSPACE_PLANS.map(p => <option key={p} value={p}>{PLAN_LABELS[p]}</option>)}
                 </select>
@@ -867,7 +867,7 @@ function BulkAllocateModal({
             <div className="rounded-lg border border-border bg-muted px-4 py-3">
               <div className="flex items-center gap-2 text-xs text-foreground">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Applying to {progress.done} / {progress.total} users…
+                Applying to {progress.done} / {progress.total} users
               </div>
             </div>
           )}
@@ -880,7 +880,7 @@ function BulkAllocateModal({
             Cancel
           </button>
           <button onClick={handleApply} disabled={!canApply || saving}
-            className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors">
+            className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity">
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
             Apply to {selectedUsers.length} user{selectedUsers.length !== 1 ? "s" : ""}
           </button>
@@ -977,16 +977,16 @@ export function UserManagementPanel({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search users..."
+            placeholder="Search users"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-input bg-background pl-9 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+            className="w-full rounded-lg border border-input bg-background pl-9 pr-3 py-2 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
           />
         </div>
         <select
           value={filterSource}
           onChange={e => setFilterSource(e.target.value as typeof filterSource)}
-          className="rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-brand-500"
+          className="rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-ring"
         >
           <option value="all">All sources</option>
           <option value="copilot">Copilot only</option>
@@ -999,8 +999,8 @@ export function UserManagementPanel({
 
       {/* Bulk action toolbar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 rounded-lg border border-brand-600/40 bg-brand-600/10 px-4 py-2.5">
-          <UsersIcon className="h-4 w-4 text-brand-400" />
+        <div className="flex items-center gap-3 rounded-lg border border-ring/40 bg-muted/60 px-4 py-2.5">
+          <UsersIcon className="h-4 w-4 text-primary" />
           <span className="text-sm text-foreground">
             <span className="font-semibold text-foreground">{selectedIds.size}</span> user{selectedIds.size !== 1 ? "s" : ""} selected
           </span>
@@ -1013,7 +1013,7 @@ export function UserManagementPanel({
           <div className="flex-1" />
           <button
             onClick={() => setBulkOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500 transition-colors"
+            className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity"
           >
             <Plus className="h-3.5 w-3.5" /> Bulk Edit
           </button>
@@ -1034,7 +1034,7 @@ export function UserManagementPanel({
                   }}
                   onChange={toggleAllFiltered}
                   aria-label="Select all"
-                  className="h-4 w-4 rounded border-input bg-background text-brand-500 focus:ring-brand-500 cursor-pointer"
+                  className="h-4 w-4 rounded border-input bg-background text-primary focus:ring-ring cursor-pointer"
                 />
               </th>
               <th className="px-4 py-2.5 text-left text-[10px] font-medium text-muted-foreground uppercase tracking-wider">User</th>
@@ -1052,7 +1052,7 @@ export function UserManagementPanel({
               return (
                 <tr
                   key={u.user_id}
-                  className={`border-b border-border last:border-0 hover:bg-card cursor-pointer transition-colors ${isChecked ? "bg-brand-600/5" : ""}`}
+                  className={`border-b border-border last:border-0 hover:bg-card cursor-pointer transition-colors ${isChecked ? "bg-muted/60" : ""}`}
                   onClick={() => setSelectedUser(u)}
                 >
                   <td className="px-3 py-3" onClick={e => e.stopPropagation()}>
@@ -1061,7 +1061,7 @@ export function UserManagementPanel({
                       checked={isChecked}
                       onChange={() => toggleOne(u.user_id)}
                       aria-label={`Select ${u.email}`}
-                      className="h-4 w-4 rounded border-input bg-background text-brand-500 focus:ring-brand-500 cursor-pointer"
+                      className="h-4 w-4 rounded border-input bg-background text-primary focus:ring-ring cursor-pointer"
                     />
                   </td>
                   <td className="px-4 py-3">
@@ -1072,7 +1072,7 @@ export function UserManagementPanel({
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="text-sm text-foreground truncate">{u.display_name ?? u.email.split("@")[0]}</span>
-                          {u.is_platform_admin && <Crown className="h-3 w-3 text-amber-400 shrink-0" />}
+                          {u.is_platform_admin && <Crown className="h-3 w-3 text-warning shrink-0" />}
                           {isSelf && <span className="text-[9px] px-1 py-0.5 rounded bg-secondary text-muted-foreground">You</span>}
                         </div>
                         <p className="text-[11px] text-muted-foreground truncate">{u.email}</p>
@@ -1101,7 +1101,7 @@ export function UserManagementPanel({
                   <td className="px-3 py-3 text-right">
                     <button
                       onClick={e => { e.stopPropagation(); setSelectedUser(u); }}
-                      className="rounded p-1.5 text-muted-foreground hover:text-brand-400 hover:bg-secondary transition-colors"
+                      className="rounded p-1.5 text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                       title="Manage user"
                     >
                       <ChevronDown className="h-4 w-4 -rotate-90" />
@@ -1123,9 +1123,9 @@ export function UserManagementPanel({
 
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
-        <span className="flex items-center gap-1"><Shield className="h-3 w-3 text-red-400" /> Enforced = admin-locked model</span>
-        <span className="flex items-center gap-1"><Bot className="h-3 w-3 text-emerald-400" /> User · Copilot/Custom = personal override</span>
-        <span className="flex items-center gap-1"><Sparkles className="h-3 w-3 text-blue-400" /> WS default = inheriting workspace setting</span>
+        <span className="flex items-center gap-1"><Shield className="h-3 w-3 text-danger" /> Enforced = admin-locked model</span>
+        <span className="flex items-center gap-1"><Bot className="h-3 w-3 text-success" /> User, Copilot/Custom = personal override</span>
+        <span className="flex items-center gap-1"><Sparkles className="h-3 w-3 text-foreground" /> WS default = inheriting workspace setting</span>
         <span>Auto-select = no model configured anywhere</span>
       </div>
 

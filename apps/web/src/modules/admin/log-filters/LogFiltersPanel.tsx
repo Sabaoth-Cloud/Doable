@@ -75,30 +75,30 @@ export function LogFiltersPanel({
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-neutral-200 bg-white p-4">
+    <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-base font-semibold text-neutral-900">
+        <h2 className="text-base font-semibold text-muted-foreground">
           Log filters
         </h2>
-        <span className="text-xs text-neutral-500">
+        <span className="text-xs text-muted-foreground">
           {filters.length} active
         </span>
       </div>
 
       {error ? (
-        <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div className="rounded border border-danger bg-danger/10 px-3 py-2 text-sm text-danger">
           {error}
         </div>
       ) : null}
 
       {loading ? (
-        <div className="text-sm text-neutral-500">Loading filters...</div>
+        <div className="text-sm text-muted-foreground">Loading filters</div>
       ) : filters.length === 0 ? (
-        <div className="rounded border border-dashed border-neutral-200 px-3 py-6 text-center text-sm text-neutral-500">
+        <div className="rounded border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
           No filters configured.
         </div>
       ) : (
-        <ul className="flex flex-col divide-y divide-neutral-100 rounded border border-neutral-200">
+        <ul className="flex flex-col divide-y divide-neutral-100 rounded border border-border">
           {filters.map((f) => (
             <li
               key={f.id}
@@ -107,33 +107,33 @@ export function LogFiltersPanel({
               <span
                 className={
                   f.filter_id === "deny-pattern"
-                    ? "rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
-                    : "rounded bg-sky-100 px-2 py-0.5 text-xs font-medium text-sky-800"
+                    ? "rounded bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning"
+                    : "rounded bg-muted px-2 py-0.5 text-xs font-medium text-foreground"
                 }
               >
                 {f.filter_id}
               </span>
-              <code className="flex-1 truncate font-mono text-xs text-neutral-700">
+              <code className="flex-1 truncate font-mono text-xs text-muted-foreground">
                 {truncate(f.config.pattern, 40)}
               </code>
               {f.filter_id === "deny-pattern" && f.config.token ? (
-                <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-xs text-neutral-600">
+                <code className="rounded bg-accent px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
                   {f.config.token}
                 </code>
               ) : null}
-              <label className="flex items-center gap-1.5 text-xs text-neutral-600">
+              <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={f.enabled}
                   onChange={(e) => handleToggle(f, e.target.checked)}
-                  className="h-4 w-4 rounded border-neutral-300"
+                  className="h-4 w-4 rounded border-border"
                 />
                 enabled
               </label>
               <button
                 type="button"
                 onClick={() => handleDelete(f)}
-                className="rounded border border-neutral-200 px-2 py-1 text-xs text-neutral-600 hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+                className="rounded border border-border px-2 py-1 text-xs text-muted-foreground hover:border-danger hover:bg-danger/10 hover:text-danger"
               >
                 Delete
               </button>
@@ -144,11 +144,11 @@ export function LogFiltersPanel({
 
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-3 rounded border border-neutral-200 bg-neutral-50 p-3"
+        className="flex flex-col gap-3 rounded border border-border bg-accent p-3"
       >
-        <div className="text-sm font-medium text-neutral-800">Add filter</div>
+        <div className="text-sm font-medium text-muted-foreground">Add filter</div>
 
-        <div className="flex gap-4 text-sm text-neutral-700">
+        <div className="flex gap-4 text-sm text-muted-foreground">
           <label className="flex items-center gap-1.5">
             <input
               type="radio"
@@ -174,7 +174,7 @@ export function LogFiltersPanel({
         <div className="flex flex-col gap-1">
           <label
             htmlFor="log-filter-pattern"
-            className="text-xs font-medium text-neutral-600"
+            className="text-xs font-medium text-muted-foreground"
           >
             Pattern
           </label>
@@ -185,7 +185,7 @@ export function LogFiltersPanel({
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}
             placeholder="e.g. password=\\S+"
-            className="rounded border border-neutral-300 bg-white px-2 py-1.5 text-sm font-mono text-neutral-900 focus:border-neutral-500 focus:outline-none"
+            className="rounded border border-border bg-background px-2 py-1.5 text-sm font-mono text-muted-foreground focus:border-border focus:outline-none"
           />
         </div>
 
@@ -193,7 +193,7 @@ export function LogFiltersPanel({
           <div className="flex flex-col gap-1">
             <label
               htmlFor="log-filter-token"
-              className="text-xs font-medium text-neutral-600"
+              className="text-xs font-medium text-muted-foreground"
             >
               Replacement token
             </label>
@@ -203,22 +203,22 @@ export function LogFiltersPanel({
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder={DEFAULT_DENY_TOKEN}
-              className="rounded border border-neutral-300 bg-white px-2 py-1.5 text-sm font-mono text-neutral-900 focus:border-neutral-500 focus:outline-none"
+              className="rounded border border-border bg-background px-2 py-1.5 text-sm font-mono text-muted-foreground focus:border-border focus:outline-none"
             />
           </div>
         ) : null}
 
         {formError ? (
-          <div className="text-xs text-red-700">{formError}</div>
+          <div className="text-xs text-danger">{formError}</div>
         ) : null}
 
         <div>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-400"
+            className="rounded bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {submitting ? "Adding..." : "Add filter"}
+            {submitting ? "Adding" : "Add filter"}
           </button>
         </div>
       </form>

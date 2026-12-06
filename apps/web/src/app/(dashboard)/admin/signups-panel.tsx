@@ -44,7 +44,7 @@ function providerBadge(row: PendingSignupRow): string {
   if (row.has_password) parts.push("Email");
   if (row.has_github) parts.push("GitHub");
   if (row.has_google) parts.push("Google");
-  return parts.join(" · ") || "—";
+  return parts.join(", ") || "None";
 }
 
 export function SignupsPanel() {
@@ -138,7 +138,7 @@ export function SignupsPanel() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-brand-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </div>
     );
   }
@@ -159,7 +159,7 @@ export function SignupsPanel() {
             type="checkbox"
             checked={draftEnabled}
             onChange={(e) => setDraftEnabled(e.target.checked)}
-            className="h-4 w-4 rounded border-border bg-transparent text-brand-700 focus:ring-brand-700 focus:ring-offset-0"
+            className="h-4 w-4 rounded border-border bg-transparent text-primary focus:ring-ring focus:ring-offset-0"
           />
           <label htmlFor="approvalsEnabled" className="text-sm text-foreground cursor-pointer select-none">
             Require approval for new signups
@@ -176,8 +176,8 @@ export function SignupsPanel() {
             onChange={(e) => setDraftMessage(e.target.value)}
             rows={4}
             maxLength={2000}
-            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-            placeholder="Doable is invite-only right now..."
+            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            placeholder="Doth is invite-only right now"
           />
           <p className="text-[11px] text-muted-foreground">
             Shown on the signup screen after a new user submits, and on the login screen if they try to sign in while pending.
@@ -194,8 +194,8 @@ export function SignupsPanel() {
               Discard changes
             </button>
           )}
-          <Button onClick={saveConfig} disabled={savingConfig || !configDirty} className="bg-brand-600 text-white hover:bg-brand-500">
-            {savingConfig ? <><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />Saving...</> : "Save settings"}
+          <Button onClick={saveConfig} disabled={savingConfig || !configDirty} className="bg-primary text-primary-foreground hover:opacity-90">
+            {savingConfig ? <><Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />Saving</> : "Save settings"}
           </Button>
         </div>
       </section>
@@ -206,7 +206,7 @@ export function SignupsPanel() {
           <h3 className="text-sm font-semibold text-foreground">
             Pending approvals
             {pending.length > 0 && (
-              <span className="ml-2 inline-flex items-center justify-center rounded-full bg-brand-600/20 px-2 py-0.5 text-xs text-brand-300">
+              <span className="ml-2 inline-flex items-center justify-center rounded-full bg-muted/60 px-2 py-0.5 text-xs text-primary">
                 {pending.length}
               </span>
             )}
@@ -232,17 +232,17 @@ export function SignupsPanel() {
                     </p>
                     <p className="truncate text-xs text-muted-foreground">{row.email}</p>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
-                      {providerBadge(row)} · signed up {formatDate(row.created_at)}
+                      {providerBadge(row)}, signed up {formatDate(row.created_at)}
                     </p>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
-                    <Button size="sm" disabled={busy} onClick={() => decide(row.id, "approve", row.email)} className="bg-green-600 text-white hover:bg-green-500 h-8 px-2.5 text-xs">
+                    <Button size="sm" disabled={busy} onClick={() => decide(row.id, "approve", row.email)} className="bg-primary text-primary-foreground hover:opacity-90 h-8 px-2.5 text-xs">
                       <Check className="h-3.5 w-3.5 mr-1" />Approve
                     </Button>
                     <Button size="sm" variant="outline" disabled={busy} onClick={() => decide(row.id, "deny", row.email)} className="h-8 px-2.5 text-xs">
                       <X className="h-3.5 w-3.5 mr-1" />Deny
                     </Button>
-                    <Button size="sm" variant="outline" disabled={busy} onClick={() => decide(row.id, "block", row.email)} className="h-8 px-2.5 text-xs text-red-500 hover:text-red-400">
+                    <Button size="sm" variant="outline" disabled={busy} onClick={() => decide(row.id, "block", row.email)} className="h-8 px-2.5 text-xs text-danger hover:text-danger">
                       <Ban className="h-3.5 w-3.5 mr-1" />Block
                     </Button>
                   </div>
@@ -283,7 +283,7 @@ export function SignupsPanel() {
           <h3 className="text-sm font-semibold text-foreground">Blocked email addresses</h3>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
-          These emails can never sign up — not even via GitHub or Google. Unblock to allow signup again.
+          These emails can never sign up, even through GitHub or Google. Unblock to allow signup again.
         </p>
 
         {blocked.length === 0 ? (
@@ -297,7 +297,7 @@ export function SignupsPanel() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-foreground">{row.email}</p>
                   <p className="text-[11px] text-muted-foreground">
-                    blocked {formatDate(row.blocked_at)}{row.reason ? ` · ${row.reason}` : ""}
+                    blocked {formatDate(row.blocked_at)}{row.reason ? `: ${row.reason}` : ""}
                   </p>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => unblock(row.email)} className="h-8 px-2.5 text-xs">

@@ -24,10 +24,10 @@ function Skeleton({ className = "" }: { className?: string }) {
 
 // ── Stat Card ─────────────────────────────────────────────────────────
 const ACCENT_CLASSES: Record<string, string> = {
-  blue: "bg-blue-500/10 text-blue-400",
-  emerald: "bg-emerald-500/10 text-emerald-400",
-  violet: "bg-violet-500/10 text-violet-400",
-  amber: "bg-amber-500/10 text-amber-400",
+  blue: "bg-muted/60 text-foreground",
+  emerald: "bg-success/10 text-success",
+  violet: "bg-secondary text-secondary-foreground",
+  amber: "bg-warning/10 text-warning",
 };
 
 function StatCard({
@@ -97,8 +97,8 @@ export function PlatformUsageTab() {
     <div className="space-y-6">
       {/* Description */}
       <p className="text-xs text-muted-foreground bg-card border border-border rounded-lg px-4 py-2">
-        <Globe className="h-3.5 w-3.5 inline mr-1.5 text-violet-400" />
-        Platform-wide view — showing usage across all workspaces and users.
+        <Globe className="h-3.5 w-3.5 inline mr-1.5 text-primary" />
+        Platform-wide view. Showing usage across all workspaces and users.
       </p>
 
       {/* Sub-tab nav */}
@@ -109,7 +109,7 @@ export function PlatformUsageTab() {
             onClick={() => setActive(t.id)}
             className={`px-4 py-2 text-xs font-medium flex items-center gap-1.5 border-b-2 transition-colors whitespace-nowrap ${
               active === t.id
-                ? "border-violet-400 text-foreground"
+                ? "border-primary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -155,7 +155,7 @@ export function PlatformUsageTab() {
 
           <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
             <h3 className="text-sm font-medium text-foreground mb-5 flex items-center gap-2">
-              <Crown className="h-4 w-4 text-amber-400" /> All Users Ranked by Tokens
+              <Crown className="h-4 w-4 text-warning" /> All Users Ranked by Tokens
             </h3>
             {usersLoading ? (
               <div className="space-y-3">
@@ -175,7 +175,7 @@ export function PlatformUsageTab() {
       {active === "copilot" && (
         <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
           <h3 className="text-sm font-medium text-foreground mb-1 flex items-center gap-2">
-            <Github className="h-4 w-4 text-blue-400" /> Copilot Subscriptions
+            <Github className="h-4 w-4 text-foreground" /> Copilot Subscriptions
           </h3>
           <p className="text-xs text-muted-foreground mb-5">
             One row per GitHub Copilot subscription. Expand to see which users are assigned and which models each user called.
@@ -213,7 +213,7 @@ export function PlatformUsageTab() {
       {active === "providers" && (
         <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
           <h3 className="text-sm font-medium text-foreground mb-1 flex items-center gap-2">
-            <Key className="h-4 w-4 text-emerald-400" /> Custom Providers (BYOK)
+            <Key className="h-4 w-4 text-success" /> Custom Providers (BYOK)
           </h3>
           <p className="text-xs text-muted-foreground mb-5">
             Custom providers like OpenAI, Anthropic, Azure. Expand to see users and per-user model usage.
@@ -232,7 +232,7 @@ export function PlatformUsageTab() {
                 id: `prov:${p.providerType}:${p.label}`,
                 title: p.label,
                 subtitle: p.providerType,
-                icon: <Key className="h-3.5 w-3.5 text-emerald-400 shrink-0" />,
+                icon: <Key className="h-3.5 w-3.5 text-success shrink-0" />,
                 workspaceNames: p.workspaceNames,
                 workspaceCount: p.workspaceCount,
                 userCount: p.userCount,
@@ -251,7 +251,7 @@ export function PlatformUsageTab() {
       {active === "models" && (
         <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
           <h3 className="text-sm font-medium text-foreground mb-5 flex items-center gap-2">
-            <Cpu className="h-4 w-4 text-violet-400" /> Model Usage Breakdown
+            <Cpu className="h-4 w-4 text-primary" /> Model Usage Breakdown
           </h3>
           {modelsLoading ? (
             <div className="space-y-3">
@@ -279,7 +279,6 @@ function PlatformUsersList({ users }: { users: PlatformUser[] }) {
       {users.map((u, i) => {
         const pct = (u.totalTokens / maxTokens) * 100;
         const rank = i + 1;
-        const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null;
 
         return (
           <div
@@ -288,11 +287,7 @@ function PlatformUsersList({ users }: { users: PlatformUser[] }) {
           >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 min-w-0">
-                {medal ? (
-                  <span className="text-sm shrink-0">{medal}</span>
-                ) : (
-                  <span className="text-xs text-muted-foreground w-5 shrink-0 tabular-nums">#{rank}</span>
-                )}
+                <span className="text-xs text-muted-foreground w-5 shrink-0 tabular-nums">#{rank}</span>
                 <div className="min-w-0">
                   <div className="text-sm text-foreground font-medium truncate">
                     {u.displayName || u.email}
@@ -307,13 +302,13 @@ function PlatformUsersList({ users }: { users: PlatformUser[] }) {
               </div>
               <div className="flex items-center gap-4 shrink-0">
                 <span className="text-xs text-muted-foreground tabular-nums">{u.requestCount} reqs</span>
-                <span className="text-xs text-blue-400 font-medium tabular-nums">{formatTokenCount(u.totalTokens)}</span>
+                <span className="text-xs text-foreground font-medium tabular-nums">{formatTokenCount(u.totalTokens)}</span>
                 <span className="text-xs text-foreground font-medium tabular-nums">{formatCost(u.totalCostUsd)}</span>
               </div>
             </div>
             <div className="h-1.5 rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-blue-500 to-blue-400 rounded-full transition-all duration-500"
+                className="h-full bg-primary rounded-full transition-all duration-500"
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -323,7 +318,7 @@ function PlatformUsersList({ users }: { users: PlatformUser[] }) {
               <div className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 hidden w-[420px] max-w-[90vw] -translate-x-1/2 group-hover:block">
                 <div className="rounded-xl border border-border bg-popover shadow-2xl p-3 max-h-[400px] overflow-y-auto pointer-events-auto">
                   <div className="text-[10px] uppercase text-muted-foreground mb-2 tracking-wider">
-                    Usage breakdown — {u.displayName || u.email}
+                    Usage breakdown: {u.displayName || u.email}
                   </div>
                   <div className="space-y-2">
                     {u.sources.map((s, idx) => (
@@ -331,9 +326,9 @@ function PlatformUsersList({ users }: { users: PlatformUser[] }) {
                         <div className="flex items-center justify-between gap-2 mb-1.5">
                           <div className="flex items-center gap-1.5 min-w-0">
                             {s.kind === "copilot" ? (
-                              <Github className="h-3 w-3 text-blue-400 shrink-0" />
+                              <Github className="h-3 w-3 text-foreground shrink-0" />
                             ) : s.kind === "provider" ? (
-                              <Key className="h-3 w-3 text-emerald-400 shrink-0" />
+                              <Key className="h-3 w-3 text-success shrink-0" />
                             ) : (
                               <Cpu className="h-3 w-3 text-muted-foreground shrink-0" />
                             )}
@@ -345,7 +340,7 @@ function PlatformUsersList({ users }: { users: PlatformUser[] }) {
                               <span className="text-[10px] text-muted-foreground uppercase">{s.providerType}</span>
                             )}
                           </div>
-                          <span className="text-[10px] text-blue-400 tabular-nums shrink-0">
+                          <span className="text-[10px] text-foreground tabular-nums shrink-0">
                             {formatTokenCount(s.totalTokens)}
                           </span>
                         </div>
@@ -368,7 +363,7 @@ function PlatformUsersList({ users }: { users: PlatformUser[] }) {
                               <span className="text-foreground truncate">{m.model}</span>
                               <div className="flex items-center gap-2 shrink-0">
                                 <span className="text-[10px] text-muted-foreground tabular-nums">{m.requestCount} reqs</span>
-                                <span className="text-violet-400 tabular-nums">{formatTokenCount(m.totalTokens)}</span>
+                                <span className="text-primary tabular-nums">{formatTokenCount(m.totalTokens)}</span>
                               </div>
                             </div>
                           ))}
@@ -496,27 +491,27 @@ function SubscriptionsList({ items }: { items: SubscriptionRow[] }) {
               </div>
               <div className="flex items-center gap-4 shrink-0">
                 <span className="text-xs text-muted-foreground tabular-nums">{row.requestCount} reqs</span>
-                <span className="text-xs text-blue-400 font-medium tabular-nums">{formatTokenCount(row.totalTokens)}</span>
+                <span className="text-xs text-foreground font-medium tabular-nums">{formatTokenCount(row.totalTokens)}</span>
                 <span className="text-xs text-foreground font-medium tabular-nums">{formatCost(row.totalCostUsd)}</span>
               </div>
             </button>
 
             {showCopilotShareWarning && (
-              <div className="mx-3 mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3">
+              <div className="mx-3 mb-3 rounded-lg border border-warning/40 bg-warning/10 p-3">
                 <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
-                  <div className="text-[11px] text-amber-100/90 leading-relaxed space-y-1">
-                    <div className="font-medium text-amber-200">
+                  <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
+                  <div className="text-[11px] text-warning/90 leading-relaxed space-y-1">
+                    <div className="font-medium text-warning">
                       {sharedActiveUsers
                         ? `This Copilot subscription is being used by ${row.userCount} different users.`
                         : `This GitHub account (@${row.title.replace(/'s GitHub$/, "")}) was added by ${row.owners.length} different people.`}
                       {" "}Risk: rate-limiting, abuse-detection flags, or subscription suspension.
                     </div>
-                    <div className="text-amber-100/80">
-                      GitHub&apos;s terms restrict Copilot Individual licenses to a single person — licenses are tied to one GitHub account and are not shareable. Sharing can cause GitHub to throttle or revoke Copilot access for that account.
+                    <div className="text-warning/80">
+                      GitHub&apos;s terms restrict Copilot Individual licenses to a single person. Licenses are tied to one GitHub account and are not shareable. Sharing can cause GitHub to throttle or revoke Copilot access for that account.
                     </div>
-                    <div className="text-amber-100/70">
-                      <span className="font-medium">What to do:</span> use one Copilot subscription per user, or move everyone to a Copilot Business / Enterprise plan with per-seat assignments. Consider adding each user&apos;s own GitHub Copilot account to Doable instead of reusing one.
+                    <div className="text-warning/70">
+                      <span className="font-medium">What to do:</span> use one Copilot subscription per user, or move everyone to a Copilot Business / Enterprise plan with per-seat assignments. Consider adding each user&apos;s own GitHub Copilot account to Doth instead of reusing one.
                     </div>
                   </div>
                 </div>
@@ -571,7 +566,7 @@ function UserModelRow({ user, parentId }: { user: PlatformSubscriptionUser; pare
             {user.models.length} model{user.models.length !== 1 ? "s" : ""}
           </span>
           <span className="text-[10px] text-muted-foreground tabular-nums">{user.requestCount} reqs</span>
-          <span className="text-xs text-blue-400 tabular-nums">{formatTokenCount(user.totalTokens)}</span>
+          <span className="text-xs text-foreground tabular-nums">{formatTokenCount(user.totalTokens)}</span>
         </div>
       </button>
 
@@ -583,12 +578,12 @@ function UserModelRow({ user, parentId }: { user: PlatformSubscriptionUser; pare
               className="flex items-center justify-between text-[11px] py-0.5"
             >
               <div className="flex items-center gap-1.5 min-w-0">
-                <Cpu className="h-3 w-3 text-violet-400 shrink-0" />
+                <Cpu className="h-3 w-3 text-primary shrink-0" />
                 <span className="text-foreground truncate">{m.model}</span>
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <span className="text-[10px] text-muted-foreground tabular-nums">{m.requestCount} reqs</span>
-                <span className="text-violet-400 tabular-nums">{formatTokenCount(m.totalTokens)}</span>
+                <span className="text-primary tabular-nums">{formatTokenCount(m.totalTokens)}</span>
               </div>
             </div>
           ))}
@@ -633,7 +628,7 @@ function PlatformModelsList({ models }: { models: PlatformModelUsage[] }) {
                       {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                     </span>
                   )}
-                  <Cpu className="h-3.5 w-3.5 text-violet-400 shrink-0" />
+                  <Cpu className="h-3.5 w-3.5 text-primary shrink-0" />
                   <div className="min-w-0">
                     <div className="text-sm text-foreground font-medium truncate">{m.model}</div>
                     <div className="text-[10px] text-muted-foreground flex items-center gap-2">
@@ -646,13 +641,13 @@ function PlatformModelsList({ models }: { models: PlatformModelUsage[] }) {
                 </div>
                 <div className="flex items-center gap-4 shrink-0">
                   <span className="text-xs text-muted-foreground tabular-nums">{m.requestCount} reqs</span>
-                  <span className="text-xs text-blue-400 font-medium tabular-nums">{formatTokenCount(m.totalTokens)}</span>
+                  <span className="text-xs text-foreground font-medium tabular-nums">{formatTokenCount(m.totalTokens)}</span>
                   <span className="text-xs text-foreground font-medium tabular-nums">{formatCost(m.totalCostUsd)}</span>
                 </div>
               </div>
               <div className="h-1.5 rounded-full bg-muted overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-violet-500 to-violet-400 rounded-full transition-all duration-500"
+                  className="h-full bg-primary rounded-full transition-all duration-500"
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -676,7 +671,7 @@ function PlatformModelsList({ models }: { models: PlatformModelUsage[] }) {
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
                         <span className="text-[10px] text-muted-foreground tabular-nums">{u.requestCount} reqs</span>
-                        <span className="text-xs text-violet-400 tabular-nums">{formatTokenCount(u.totalTokens)}</span>
+                        <span className="text-xs text-primary tabular-nums">{formatTokenCount(u.totalTokens)}</span>
                       </div>
                     </div>
                   ))}

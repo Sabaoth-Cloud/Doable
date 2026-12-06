@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { apiFetch } from "@/lib/api";
+import { DothLogo } from "@/components/brand/brand";
 import { Step1Welcome } from "./steps/Step1Welcome";
 import { Step2AIProvider } from "./steps/Step2AIProvider";
 import { Step3SignInProviders } from "./steps/Step3SignInProviders";
@@ -94,7 +95,7 @@ export function WizardShell() {
   if (authLoading || statusLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-brand-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-foreground" />
       </div>
     );
   }
@@ -106,17 +107,16 @@ export function WizardShell() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       {/* Top bar with logo + progress */}
-      <header className="flex items-center justify-between px-8 py-5 border-b border-border/60">
+      <header className="flex items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5 border-b border-border/60">
         <div className="flex items-center gap-2.5">
-          {/* Simple wordmark — matches the app's existing brand pattern */}
-          <span className="text-lg font-semibold tracking-tight text-foreground">Doable</span>
-          <span className="text-xs text-muted-foreground font-medium">Setup</span>
+          <DothLogo className="text-foreground [&>span:nth-child(2)]:text-lg" />
+          <span className="text-xs text-muted-foreground font-medium max-sm:hidden">Setup</span>
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs text-muted-foreground">
             Step {step} of {TOTAL_STEPS}
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 max-sm:hidden">
             {STEP_LABELS.map((label, i) => {
               const n = i + 1;
               const done = n < step;
@@ -130,9 +130,9 @@ export function WizardShell() {
                     className={[
                       "h-7 w-7 rounded-full text-xs font-semibold transition-all flex items-center justify-center",
                       done
-                        ? "bg-brand-600 text-white cursor-pointer hover:bg-brand-500"
+                        ? "bg-primary text-primary-foreground cursor-pointer hover:opacity-90"
                         : active
-                        ? "bg-brand-600/20 text-brand-400 border border-brand-500/50"
+                        ? "bg-muted/60 text-foreground border border-ring/50"
                         : "bg-muted text-muted-foreground",
                     ].join(" ")}
                   >
@@ -142,7 +142,7 @@ export function WizardShell() {
                     <div
                       className={[
                         "h-px w-6 transition-colors",
-                        done ? "bg-brand-600" : "bg-border",
+                        done ? "bg-primary" : "bg-border",
                       ].join(" ")}
                     />
                   )}
@@ -184,7 +184,7 @@ export function WizardShell() {
       {/* Bottom progress bar */}
       <div className="h-1 bg-border/40">
         <div
-          className="h-full bg-brand-500 transition-all duration-500"
+          className="h-full bg-primary transition-all duration-500"
           style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
         />
       </div>

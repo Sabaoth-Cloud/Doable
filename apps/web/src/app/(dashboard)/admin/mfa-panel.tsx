@@ -51,7 +51,7 @@ export function AdminMfaPanel() {
     <div className="space-y-4">
       <div className="rounded-lg border border-border bg-card p-4">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="h-4 w-4 mt-0.5 text-brand-400" />
+          <ShieldCheck className="h-4 w-4 mt-0.5 text-primary" />
           <div className="flex-1">
             <p className="text-sm font-medium text-foreground">User MFA status</p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -62,7 +62,7 @@ export function AdminMfaPanel() {
       </div>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-red-800/50 bg-red-900/20 px-3 py-2.5 text-sm text-red-400">
+        <div className="flex items-start gap-2 rounded-lg border border-danger/50 bg-danger/20 px-3 py-2.5 text-sm text-danger">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -97,7 +97,7 @@ export function AdminMfaPanel() {
               <p className="truncate text-xs text-muted-foreground">{r.email}</p>
             </div>
             <span className="text-xs text-muted-foreground whitespace-nowrap">
-              {r.verifiedAt ? new Date(r.verifiedAt).toLocaleDateString() : "—"}
+              {r.verifiedAt ? new Date(r.verifiedAt).toLocaleDateString() : "None"}
             </span>
             <span className="text-xs text-muted-foreground whitespace-nowrap">
               {r.lastUsedAt ? new Date(r.lastUsedAt).toLocaleDateString() : "never"}
@@ -173,7 +173,7 @@ function ResetMfaDialog({
           </DialogDescription>
         </DialogHeader>
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-red-950/50 px-3 py-2.5 text-sm text-red-400">
+          <div className="flex items-start gap-2 rounded-lg bg-danger/50 px-3 py-2.5 text-sm text-danger">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>

@@ -51,7 +51,7 @@ const PRESETS: readonly Preset[] = [
   {
     id: "custom",
     name: "Custom OpenAI-compatible",
-    description: "Any /v1/embeddings endpoint — Ollama, vLLM, Voyage proxy, etc.",
+    description: "Any /v1/embeddings endpoint: Ollama, vLLM, Voyage proxy, etc.",
     defaultBaseUrl: "",
     defaultModel: "",
   },
@@ -143,7 +143,7 @@ export function EmbeddingProviderPanel() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-brand-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </div>
     );
   }
@@ -152,31 +152,31 @@ export function EmbeddingProviderPanel() {
     <div className="space-y-4">
       <div className="rounded-lg border border-border bg-card p-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600/20 shrink-0">
-            <Sparkles className="h-5 w-5 text-brand-400" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted/60 shrink-0">
+            <Sparkles className="h-5 w-5 text-primary" />
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="text-sm font-semibold text-foreground">
               Platform Embedding Model
             </h3>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              Set once — every workspace inherits this for chatbots, semantic
+              Set once. Every workspace inherits this for chatbots, semantic
               search and RAG. End users of generated apps never see this UI;
               they just prompt the AI to build a chatbot.
             </p>
             {status?.configured ? (
               <div className="mt-3 flex items-center gap-2 text-xs">
-                <Check className="h-3.5 w-3.5 text-green-500" />
-                <span className="text-green-500 font-medium">Configured</span>
+                <Check className="h-3.5 w-3.5 text-success" />
+                <span className="text-success font-medium">Configured</span>
                 <span className="text-muted-foreground">
-                  · {status.model} · {status.baseUrl}
+                  {status.model}, {status.baseUrl}
                 </span>
               </div>
             ) : (
               <div className="mt-3 flex items-center gap-2 text-xs">
-                <AlertCircle className="h-3.5 w-3.5 text-yellow-500" />
-                <span className="text-yellow-500">
-                  Not configured — calls to /__doable/ai/embed will return EMBEDDING_NOT_CONFIGURED
+                <AlertCircle className="h-3.5 w-3.5 text-warning" />
+                <span className="text-warning">
+                  Not configured. Calls to /__doable/ai/embed will return EMBEDDING_NOT_CONFIGURED
                 </span>
               </div>
             )}
@@ -195,8 +195,8 @@ export function EmbeddingProviderPanel() {
                 onClick={() => selectPreset(p)}
                 className={`flex flex-col gap-1 rounded-md border p-3 text-left transition-all ${
                   selected?.id === p.id
-                    ? "border-brand-500 bg-brand-600/10"
-                    : "border-border bg-background hover:border-brand-500/40"
+                    ? "border-ring bg-muted/60"
+                    : "border-border bg-background hover:border-ring/40"
                 }`}
               >
                 <p className="text-sm font-medium text-foreground">{p.name}</p>
@@ -227,7 +227,7 @@ export function EmbeddingProviderPanel() {
                     href={selected.apiKeyHelp}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-xs text-brand-400 hover:text-brand-300 underline underline-offset-2"
+                    className="text-xs text-primary hover:opacity-80 underline underline-offset-2"
                   >
                     Get a key
                   </a>
@@ -269,10 +269,10 @@ export function EmbeddingProviderPanel() {
             <div className="flex items-center justify-between gap-2 pt-1">
               <div className="text-xs">
                 {saveState === "error" && errorMsg && (
-                  <span className="text-red-400">{errorMsg}</span>
+                  <span className="text-danger">{errorMsg}</span>
                 )}
                 {saveState === "saved" && (
-                  <span className="text-green-500">
+                  <span className="text-success">
                     Saved {dims ? `(${dims}-dim vectors)` : ""}
                   </span>
                 )}
@@ -286,7 +286,7 @@ export function EmbeddingProviderPanel() {
                 type="button"
                 onClick={handleSave}
                 disabled={saveState === "saving" || !apiKey.trim() || !baseUrl.trim() || !model.trim()}
-                className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saveState === "saving" ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
                 {status?.configured ? "Update" : "Save"}

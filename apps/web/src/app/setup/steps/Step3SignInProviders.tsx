@@ -56,7 +56,7 @@ const OAUTH_PROVIDERS: {
     // Registering a leaf callback (e.g. `/oauth/github/login/callback` only)
     // makes GitHub reject the sibling Copilot + repo redirect URIs with
     // "redirect_uri is not associated with this application".
-    description: "Sign-in + Copilot AI + repo push/pull — ONE OAuth App, register the parent URL below",
+    description: "Sign-in, Copilot AI and repo push and pull share one OAuth app. Register the parent URL below",
     callbackPath: "/oauth/github/",
     consoleUrl: "https://github.com/settings/developers",
     consoleLabel: "Open GitHub Developer Settings",
@@ -65,7 +65,7 @@ const OAUTH_PROVIDERS: {
     id: "supabase",
     label: "Supabase",
     description:
-      "Lets users authorize Doable to provision Supabase projects on their behalf when the AI builds a backend-enabled app. Without this, users see a sign-in prompt mid-build.",
+      "Lets users authorize Doth to provision Supabase projects on their behalf when the AI builds a backend-enabled app. Without this, users see a sign-in prompt mid-build.",
     callbackPath: "/integrations/enhanced-auth/callback",
     consoleUrl: "https://supabase.com/dashboard/account/tokens",
     consoleLabel: "Open Supabase OAuth Apps",
@@ -139,7 +139,7 @@ export function Step3SignInProviders({ onNext, onBack, onSkip }: StepProps) {
               key={p.id}
               className={cn(
                 "rounded-lg border transition-colors",
-                s.expanded ? "border-brand-500/40" : "border-border",
+                s.expanded ? "border-ring/40" : "border-border",
               )}
             >
               {/* Header row */}
@@ -150,8 +150,8 @@ export function Step3SignInProviders({ onNext, onBack, onSkip }: StepProps) {
               >
                 <div className="flex items-center gap-3">
                   {s.status === "success" ? (
-                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-green-600/20">
-                      <Check className="h-3 w-3 text-green-500" />
+                    <div className="flex h-5 w-5 items-center justify-center rounded-full bg-success/20">
+                      <Check className="h-3 w-3 text-success" />
                     </div>
                   ) : (
                     <div className="h-5 w-5 rounded-full border-2 border-border" />
@@ -181,7 +181,7 @@ export function Step3SignInProviders({ onNext, onBack, onSkip }: StepProps) {
                         href={p.consoleUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 underline-offset-2 hover:underline"
+                        className="inline-flex items-center gap-1 text-xs text-foreground hover:text-foreground underline-offset-2 hover:underline"
                       >
                         {p.consoleLabel} <ExternalLink className="h-3 w-3" />
                       </a>
@@ -196,7 +196,7 @@ export function Step3SignInProviders({ onNext, onBack, onSkip }: StepProps) {
                         className="shrink-0 flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                       >
                         {copied[copyKey] ? (
-                          <><Check className="h-3 w-3 text-green-500" /> Copied</>
+                          <><Check className="h-3 w-3 text-success" /> Copied</>
                         ) : (
                           <><Copy className="h-3 w-3" /> Copy</>
                         )}
@@ -242,21 +242,21 @@ export function Step3SignInProviders({ onNext, onBack, onSkip }: StepProps) {
                       </div>
 
                       {s.status === "error" && (
-                        <p className="text-xs text-red-400">{s.errorMsg}</p>
+                        <p className="text-xs text-danger">{s.errorMsg}</p>
                       )}
 
                       <Button
                         size="sm"
                         onClick={() => handleSave(p.id)}
                         disabled={!s.clientId.trim() || !s.clientSecret.trim() || s.status === "saving"}
-                        className="self-start bg-brand-600 text-white hover:bg-brand-500 gap-2"
+                        className="self-start bg-primary text-primary-foreground hover:opacity-90 gap-2"
                       >
                         {s.status === "saving" && <Loader2 className="h-3 w-3 animate-spin" />}
-                        {s.status === "saving" ? "Saving…" : "Save credentials"}
+                        {s.status === "saving" ? "Saving" : "Save credentials"}
                       </Button>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 text-sm text-green-500">
+                    <div className="flex items-center gap-2 text-sm text-success">
                       <Check className="h-4 w-4" />
                       Credentials saved. Value masked for security.
                     </div>
@@ -285,7 +285,7 @@ export function Step3SignInProviders({ onNext, onBack, onSkip }: StepProps) {
           >
             Skip for now
           </button>
-          <Button onClick={onNext} className="bg-brand-600 text-white hover:bg-brand-500 gap-2">
+          <Button onClick={onNext} className="bg-primary text-primary-foreground hover:opacity-90 gap-2">
             Continue <ArrowRight className="h-4 w-4" />
           </Button>
         </div>

@@ -78,7 +78,7 @@ function AcceptInvitePageInner() {
           <div className="flex flex-col items-center text-center">
             <Loader2 className="h-8 w-8 animate-spin text-[hsl(var(--muted-foreground))]" />
             <h1 className="mt-4 text-lg font-semibold">
-              {status === "accepting" ? "Accepting invite…" : "Loading…"}
+              {status === "accepting" ? "Accepting invite" : "Loading"}
             </h1>
           </div>
         )}
@@ -106,10 +106,10 @@ function AcceptInvitePageInner() {
 
         {status === "success" && (
           <div className="flex flex-col items-center text-center">
-            <CheckCircle2 className="h-10 w-10 text-green-500" />
+            <CheckCircle2 className="h-10 w-10 text-success" />
             <h1 className="mt-4 text-xl font-semibold">Invite accepted!</h1>
             <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
-              Redirecting you to your dashboard…
+              Redirecting you to your dashboard
             </p>
             <Button
               className="mt-6"
@@ -122,7 +122,7 @@ function AcceptInvitePageInner() {
 
         {status === "error" && (
           <div className="flex flex-col items-center text-center">
-            <AlertCircle className="h-10 w-10 text-red-500" />
+            <AlertCircle className="h-10 w-10 text-danger" />
             <h1 className="mt-4 text-xl font-semibold">Couldn't accept invite</h1>
             <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
               {errorMessage}

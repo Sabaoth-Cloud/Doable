@@ -146,9 +146,9 @@ export function ToolsConfigPanel() {
       </div>
 
       {successMsg && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-600/30 bg-emerald-600/5 px-4 py-2.5">
-          <Check className="h-4 w-4 text-emerald-400" />
-          <span className="text-sm text-emerald-300">{successMsg}</span>
+        <div className="flex items-center gap-2 rounded-lg border border-success/30 bg-success/5 px-4 py-2.5">
+          <Check className="h-4 w-4 text-success" />
+          <span className="text-sm text-success">{successMsg}</span>
         </div>
       )}
 
@@ -163,9 +163,9 @@ export function ToolsConfigPanel() {
               {/* Mode header */}
               <div className="flex items-center gap-3 px-4 py-3">
                 <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                  mode.mode === "plan" ? "bg-purple-600/20" : "bg-brand-600/20"
+                  mode.mode === "plan" ? "bg-secondary" : "bg-muted/60"
                 }`}>
-                  <Wrench className={`h-4 w-4 ${mode.mode === "plan" ? "text-purple-400" : "text-brand-400"}`} />
+                  <Wrench className={`h-4 w-4 ${mode.mode === "plan" ? "text-secondary-foreground" : "text-primary"}`} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
@@ -184,7 +184,7 @@ export function ToolsConfigPanel() {
                   )}
                   {mode.mode !== "plan" && mode.mode !== "build" && (
                     <button onClick={() => deleteMode(mode.mode)}
-                      className="rounded p-1.5 text-muted-foreground hover:text-red-400 hover:bg-secondary transition-colors" title="Delete mode">
+                      className="rounded p-1.5 text-muted-foreground hover:text-danger hover:bg-secondary transition-colors" title="Delete mode">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   )}
@@ -201,7 +201,7 @@ export function ToolsConfigPanel() {
                       </span>
                     ))}
                     {mode.allowed_tools.length === 0 && (
-                      <span className="text-xs text-muted-foreground italic">No tools configured — will use hardcoded defaults</span>
+                      <span className="text-xs text-muted-foreground italic">No tools configured. Will use hardcoded defaults</span>
                     )}
                   </div>
                 </div>
@@ -214,22 +214,22 @@ export function ToolsConfigPanel() {
                     <label className="block text-xs font-medium text-muted-foreground mb-1.5">Description</label>
                     <input type="text" value={editDescription} onChange={e => setEditDescription(e.target.value)}
                       placeholder="e.g. Read-only planning tools"
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500" />
+                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-ring" />
                   </div>
 
                   {/* Doable tools */}
                   <div>
-                    <h4 className="text-xs font-medium text-foreground mb-2">Doable Tools</h4>
+                    <h4 className="text-xs font-medium text-foreground mb-2">Doth tools</h4>
                     <div className="grid grid-cols-2 gap-1.5">
                       {doableTools.map(tool => (
                         <label key={tool.name}
                           className={`flex items-center gap-2 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
                             editAllowedTools.has(tool.name)
-                              ? "border-brand-600/50 bg-brand-600/10"
+                              ? "border-ring/50 bg-muted/60"
                               : "border-border bg-card hover:bg-muted"
                           }`}>
                           <input type="checkbox" checked={editAllowedTools.has(tool.name)} onChange={() => toggleTool(tool.name)}
-                            className="rounded border-input bg-background text-brand-500 focus:ring-brand-500 focus:ring-offset-0" />
+                            className="rounded border-input bg-background text-primary focus:ring-ring focus:ring-offset-0" />
                           <div className="min-w-0">
                             <span className="text-xs text-foreground font-medium">{tool.name}</span>
                             <p className="text-[10px] text-muted-foreground truncate">{tool.description}</p>
@@ -247,11 +247,11 @@ export function ToolsConfigPanel() {
                         <label key={tool.name}
                           className={`flex items-center gap-2 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
                             editAllowedTools.has(tool.name)
-                              ? "border-brand-600/50 bg-brand-600/10"
+                              ? "border-ring/50 bg-muted/60"
                               : "border-border bg-card hover:bg-muted"
                           }`}>
                           <input type="checkbox" checked={editAllowedTools.has(tool.name)} onChange={() => toggleTool(tool.name)}
-                            className="rounded border-input bg-background text-brand-500 focus:ring-brand-500 focus:ring-offset-0" />
+                            className="rounded border-input bg-background text-primary focus:ring-ring focus:ring-offset-0" />
                           <div className="min-w-0">
                             <span className="text-xs text-foreground font-medium">{tool.name}</span>
                             <p className="text-[10px] text-muted-foreground truncate">{tool.description}</p>
@@ -263,16 +263,16 @@ export function ToolsConfigPanel() {
 
                   {/* Warning for plan mode */}
                   {mode.mode === "plan" && editAllowedTools.has("edit_file") && (
-                    <div className="flex items-center gap-2 rounded-lg border border-amber-600/30 bg-amber-600/5 px-3 py-2">
-                      <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                      <span className="text-xs text-amber-300">Strategize mode with write tools enabled may cause unintended file modifications.</span>
+                    <div className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning/5 px-3 py-2">
+                      <AlertTriangle className="h-3.5 w-3.5 text-warning shrink-0" />
+                      <span className="text-xs text-warning">Strategize mode with write tools enabled may cause unintended file modifications.</span>
                     </div>
                   )}
 
                   {/* Actions */}
                   <div className="flex items-center gap-2 pt-1">
                     <button onClick={saveMode} disabled={saving}
-                      className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-xs font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors">
+                      className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity">
                       {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />} Save Changes
                     </button>
                     <button onClick={() => setEditingMode(null)}
@@ -295,9 +295,9 @@ export function ToolsConfigPanel() {
           <input type="text" value={newModeName} onChange={e => setNewModeName(e.target.value)}
             placeholder="Mode name (e.g. review, debug)"
             onKeyDown={e => e.key === "Enter" && addMode()}
-            className="flex-1 rounded-lg border border-input bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500" />
+            className="flex-1 rounded-lg border border-input bg-background px-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-ring" />
           <button onClick={addMode} disabled={!newModeName.trim() || saving}
-            className="flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors">
+            className="flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity">
             <Check className="h-3 w-3" /> Add
           </button>
           <button onClick={() => { setAddingMode(false); setNewModeName(""); }}

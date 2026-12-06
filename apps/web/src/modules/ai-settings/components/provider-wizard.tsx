@@ -226,7 +226,7 @@ export function ProviderWizard({
               <DialogDescription>
                 {STEP_LABELS[step]}
                 {selectedPreset && step !== "choose" && (
-                  <> — {selectedPreset.name}</>
+                  <>: {selectedPreset.name}</>
                 )}
               </DialogDescription>
             </div>
@@ -254,9 +254,9 @@ export function ProviderWizard({
                 type="button"
                 onClick={() => step === "choose" && setScope("user")}
                 disabled={step !== "choose"}
-                className={`flex items-center gap-1 px-2.5 py-1 transition-colors ${
+                className={`flex items-center gap-1 px-2.5 py-1 transition-opacity ${
                   scope === "user"
-                    ? "bg-brand-600 text-white"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-background text-muted-foreground hover:bg-accent disabled:opacity-50"
                 }`}
                 title={step === "choose" ? "Visible only to you" : "Pick at the start of the wizard"}
@@ -268,9 +268,9 @@ export function ProviderWizard({
                 type="button"
                 onClick={() => step === "choose" && setScope("workspace")}
                 disabled={step !== "choose"}
-                className={`flex items-center gap-1 px-2.5 py-1 transition-colors border-l border-border ${
+                className={`flex items-center gap-1 px-2.5 py-1 transition-opacity border-l border-border ${
                   scope === "workspace"
-                    ? "bg-brand-600 text-white"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-background text-muted-foreground hover:bg-accent disabled:opacity-50"
                 }`}
                 title={step === "choose" ? "Shared with all workspace members" : "Pick at the start of the wizard"}
@@ -286,7 +286,7 @@ export function ProviderWizard({
         ) : (
           <div className="flex items-center gap-1.5 px-1 pt-1 text-xs text-muted-foreground">
             <Lock className="h-3 w-3" />
-            <span>Adding as personal — visible only to you.</span>
+            <span>Adding as personal. Visible only to you.</span>
           </div>
         )}
 
@@ -296,7 +296,7 @@ export function ProviderWizard({
             <div key={s} className="flex items-center gap-1 flex-1">
               <div
                 className={`h-1.5 flex-1 rounded-full transition-colors ${
-                  i <= stepIndex ? "bg-brand-500" : "bg-secondary"
+                  i <= stepIndex ? "bg-primary" : "bg-secondary"
                 }`}
               />
             </div>
@@ -365,7 +365,7 @@ export function ProviderWizard({
                 <button
                   onClick={goNext}
                   disabled={!canProceedToConfigure}
-                  className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
                 >
                   Test Connection
                   <ChevronRight className="h-4 w-4" />
@@ -375,7 +375,7 @@ export function ProviderWizard({
                 <button
                   onClick={() => setStep("models")}
                   disabled={!testResult?.ok}
-                  className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
                 >
                   Select Models
                   <ChevronRight className="h-4 w-4" />
@@ -385,7 +385,7 @@ export function ProviderWizard({
                 <button
                   onClick={handleSave}
                   disabled={saving || selectedModelCount === 0}
-                  className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
                 >
                   {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                   Save Provider

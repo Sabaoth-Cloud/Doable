@@ -52,8 +52,8 @@ export function StepChoose({
   if (catalogError) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
-        <XCircle className="h-8 w-8 text-red-400 mb-2" />
-        <p className="text-sm text-red-400">{catalogError}</p>
+        <XCircle className="h-8 w-8 text-danger mb-2" />
+        <p className="text-sm text-danger">{catalogError}</p>
       </div>
     );
   }
@@ -70,10 +70,10 @@ export function StepChoose({
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
           type="text"
-          placeholder="Search providers..."
+          placeholder="Search providers"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full rounded-lg border border-input bg-background pl-9 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+          className="w-full rounded-lg border border-input bg-background pl-9 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
         />
       </div>
 
@@ -93,15 +93,15 @@ export function StepChoose({
           <button
             type="button"
             onClick={onSelectCustom}
-            className="flex w-full items-center gap-3 rounded-lg border border-brand-500/40 bg-brand-600/5 p-3 text-left transition-colors hover:border-brand-500 hover:bg-brand-600/10"
+            className="flex w-full items-center gap-3 rounded-lg border border-ring/40 bg-muted/60 p-3 text-left transition-colors hover:border-ring hover:bg-accent"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600/15 text-brand-400">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
               <Server className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <p className="text-sm font-medium text-foreground">Custom OpenAI-compatible URL</p>
               <p className="text-xs text-muted-foreground line-clamp-1">
-                Paste any /v1 base URL + key — vLLM, LM Studio, LiteLLM, proxies, …
+                Paste any /v1 base URL and key: vLLM, LM Studio, LiteLLM, proxies and more
               </p>
             </div>
           </button>
@@ -113,9 +113,9 @@ export function StepChoose({
           <button
             key={key}
             onClick={() => setCategoryTab(key)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-opacity ${
               categoryTab === key
-                ? "bg-brand-600 text-white"
+                ? "bg-primary text-primary-foreground"
                 : "bg-secondary text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -186,7 +186,7 @@ export function StepConfigure({
           value={form.label}
           onChange={(e) => updateForm("label", e.target.value)}
           placeholder="My Provider"
-          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
         />
       </div>
 
@@ -198,7 +198,7 @@ export function StepConfigure({
             value={form.azureResourceName}
             onChange={(e) => updateForm("azureResourceName", e.target.value)}
             placeholder="my-resource"
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
           />
           {form.azureResourceName && (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -217,7 +217,7 @@ export function StepConfigure({
             onChange={(e) => updateForm("baseUrl", e.target.value)}
             placeholder={preset.defaultBaseUrl}
             disabled={!preset.baseUrlEditable}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500 disabled:opacity-60"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring disabled:opacity-60"
           />
           {isLocal && (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -235,7 +235,7 @@ export function StepConfigure({
             value={form.azureApiVersion}
             onChange={(e) => updateForm("azureApiVersion", e.target.value)}
             placeholder="2024-02-15-preview"
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
           />
         </div>
       )}
@@ -248,14 +248,14 @@ export function StepConfigure({
             value={form.apiKey}
             onChange={(e) => updateForm("apiKey", e.target.value)}
             placeholder={preset.apiKeyPlaceholder ?? "Enter API key"}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
           />
           {preset.apiKeyHelpUrl && (
             <a
               href={preset.apiKeyHelpUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-1.5 inline-flex items-center gap-1 text-xs text-brand-400 hover:text-brand-300 transition-colors"
+              className="mt-1.5 inline-flex items-center gap-1 text-xs text-primary hover:opacity-80 transition-colors"
             >
               <ExternalLink className="h-3 w-3" />
               Get API Key

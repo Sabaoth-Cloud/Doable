@@ -53,12 +53,12 @@ const DEFAULT_MODELS: ModelOption[] = [
 function HealthDot({ status }: { status?: "healthy" | "degraded" | "down" | "unknown" }) {
   const color =
     status === "healthy"
-      ? "bg-green-500"
+      ? "bg-success"
       : status === "degraded"
-        ? "bg-yellow-500"
+        ? "bg-warning"
         : status === "down"
-          ? "bg-red-500"
-          : "bg-zinc-500";
+          ? "bg-destructive"
+          : "bg-muted-foreground";
 
   return (
     <span className={`inline-block h-1.5 w-1.5 rounded-full ${color}`} />
@@ -209,7 +209,7 @@ export function EditorModelSelector({
               }}
               className={`flex w-full items-center gap-2 px-3 py-1.5 text-sm transition-colors ${
                 selectedModelId === m.id && !selectedProviderId
-                  ? "bg-brand-600/20 text-brand-300"
+                  ? "bg-secondary text-secondary-foreground"
                   : "text-foreground hover:bg-accent"
               }`}
             >
@@ -246,7 +246,7 @@ export function EditorModelSelector({
                       }}
                       className={`flex w-full items-center gap-2 px-3 pl-5 py-1.5 text-sm transition-colors ${
                         selectedModelId === m.id && selectedProviderId === m.providerId
-                          ? "bg-brand-600/20 text-brand-300"
+                          ? "bg-secondary text-secondary-foreground"
                           : "text-foreground hover:bg-accent"
                       }`}
                     >

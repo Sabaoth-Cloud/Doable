@@ -58,28 +58,28 @@ export function WorkspaceUsageTab({ workspaceId }: WorkspaceUsageTabProps) {
       {/* ── Overview Cards ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <StatCard
-          icon={<Zap className="h-3.5 w-3.5 text-blue-400" />}
+          icon={<Zap className="h-3.5 w-3.5 text-foreground" />}
           label="Total Tokens"
           value={summary ? formatTokenCount(summary.totalTokens) : undefined}
           loading={summaryLoading}
           accent="blue"
         />
         <StatCard
-          icon={<DollarSign className="h-3.5 w-3.5 text-emerald-400" />}
+          icon={<DollarSign className="h-3.5 w-3.5 text-success" />}
           label="Total Cost"
           value={summary ? formatCost(summary.totalCostUsd) : undefined}
           loading={summaryLoading}
           accent="emerald"
         />
         <StatCard
-          icon={<Hash className="h-3.5 w-3.5 text-violet-400" />}
+          icon={<Hash className="h-3.5 w-3.5 text-primary" />}
           label="Total Requests"
           value={summary ? summary.requestCount.toLocaleString("en-US") : undefined}
           loading={summaryLoading}
           accent="violet"
         />
         <StatCard
-          icon={<Clock className="h-3.5 w-3.5 text-amber-400" />}
+          icon={<Clock className="h-3.5 w-3.5 text-warning" />}
           label="Avg Response"
           value={summary ? formatDuration(summary.avgDurationMs) : undefined}
           loading={summaryLoading}
@@ -90,7 +90,7 @@ export function WorkspaceUsageTab({ workspaceId }: WorkspaceUsageTabProps) {
       {/* ── Top Token Consumers ── */}
       <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
         <h3 className="text-sm font-medium text-foreground mb-5 flex items-center gap-2">
-          <Trophy className="h-4 w-4 text-amber-400" /> Top Token Consumers
+          <Trophy className="h-4 w-4 text-warning" /> Top Token Consumers
         </h3>
         {topConsumersLoading ? (
           <div className="space-y-3">
@@ -108,7 +108,7 @@ export function WorkspaceUsageTab({ workspaceId }: WorkspaceUsageTabProps) {
       {/* ── Member Usage with Model Breakdown ── */}
       <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
         <h3 className="text-sm font-medium text-foreground mb-5 flex items-center gap-2">
-          <Cpu className="h-4 w-4 text-violet-400" /> Member Usage by Model
+          <Cpu className="h-4 w-4 text-primary" /> Member Usage by Model
         </h3>
         {membersLoading || memberModelsLoading ? (
           <div className="space-y-3">
@@ -127,7 +127,7 @@ export function WorkspaceUsageTab({ workspaceId }: WorkspaceUsageTabProps) {
       {copilotAccounts.length > 0 && (
         <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
           <h3 className="text-sm font-medium text-foreground mb-5 flex items-center gap-2">
-            <Github className="h-4 w-4 text-blue-400" /> Copilot Account Usage
+            <Github className="h-4 w-4 text-foreground" /> Copilot Account Usage
           </h3>
           {copilotAccountsLoading ? (
             <div className="space-y-3">
@@ -144,7 +144,7 @@ export function WorkspaceUsageTab({ workspaceId }: WorkspaceUsageTabProps) {
       {/* ── Provider Distribution (donut + legend) ── */}
       <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
         <h3 className="text-sm font-medium text-foreground mb-5 flex items-center gap-2">
-          <Server className="h-4 w-4 text-violet-400" /> Provider Distribution
+          <Server className="h-4 w-4 text-primary" /> Provider Distribution
         </h3>
         {providersLoading ? (
           <div className="flex items-center justify-center py-8">
@@ -169,7 +169,6 @@ function TopConsumersList({ consumers }: { consumers: TopConsumer[] }) {
       {consumers.map((c, i) => {
         const pct = (c.totalTokens / maxTokens) * 100;
         const rank = i + 1;
-        const medal = rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : null;
         
         return (
           <div
@@ -178,11 +177,7 @@ function TopConsumersList({ consumers }: { consumers: TopConsumer[] }) {
           >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 min-w-0">
-                {medal ? (
-                  <span className="text-sm shrink-0">{medal}</span>
-                ) : (
-                  <span className="text-xs text-muted-foreground w-5 shrink-0 tabular-nums">#{rank}</span>
-                )}
+                <span className="text-xs text-muted-foreground w-5 shrink-0 tabular-nums">#{rank}</span>
                 <div className="min-w-0">
                   <div className="text-sm text-foreground font-medium truncate">
                     {c.displayName || c.email}
@@ -194,13 +189,13 @@ function TopConsumersList({ consumers }: { consumers: TopConsumer[] }) {
               </div>
               <div className="flex items-center gap-4 shrink-0">
                 <span className="text-xs text-muted-foreground tabular-nums">{c.requestCount} reqs</span>
-                <span className="text-xs text-blue-400 font-medium tabular-nums">{formatTokenCount(c.totalTokens)}</span>
+                <span className="text-xs text-foreground font-medium tabular-nums">{formatTokenCount(c.totalTokens)}</span>
                 <span className="text-xs text-foreground font-medium tabular-nums">{formatCost(c.totalCostUsd)}</span>
               </div>
             </div>
             <div className="h-2 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full transition-all duration-700 ease-out bg-gradient-to-r from-blue-500 to-violet-500"
+                className="h-full rounded-full transition-all duration-700 ease-out bg-primary"
                 style={{ width: `${pct}%` }}
               />
             </div>
@@ -267,7 +262,7 @@ function MemberModelBreakdown({
                       <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" /> :
                       <ChevronRight className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
                   )}
-                  {isTop && <Crown className="h-3.5 w-3.5 text-amber-400 shrink-0" />}
+                  {isTop && <Crown className="h-3.5 w-3.5 text-warning shrink-0" />}
                   <div className="min-w-0">
                     <div className="text-sm text-foreground font-medium truncate">
                       {m.displayName || m.email}
@@ -366,7 +361,7 @@ function CopilotAccountsList({ accounts }: { accounts: CopilotAccountUsage[] }) 
           {/* Progress bar */}
           <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-3">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400"
+              className="h-full rounded-full bg-primary"
               style={{ width: `${(account.totalCostUsd / maxCost) * 100}%` }}
             />
           </div>
@@ -481,15 +476,9 @@ function StatCard({
   loading: boolean;
   accent?: string;
 }) {
-  const ring = {
-    blue: "group-hover:shadow-blue-500/10",
-    emerald: "group-hover:shadow-emerald-500/10",
-    violet: "group-hover:shadow-violet-500/10",
-    amber: "group-hover:shadow-amber-500/10",
-  }[accent] ?? "group-hover:shadow-blue-500/10";
 
   return (
-    <div className={`group bg-card backdrop-blur border border-border rounded-2xl p-5 transition-all duration-300 hover:border-border hover:shadow-lg ${ring}`}>
+    <div className={`group bg-card backdrop-blur border border-border rounded-2xl p-5 transition-all duration-300 hover:shadow-lg`}>
       <div className="flex items-center gap-2 mb-3">
         <div className="p-1.5 rounded-lg bg-muted">
           {icon}

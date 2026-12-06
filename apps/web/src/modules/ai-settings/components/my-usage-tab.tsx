@@ -61,24 +61,17 @@ function GlowCard({
   loading: boolean;
   accent?: "blue" | "emerald" | "violet" | "amber" | "rose";
 }) {
-  const ring = {
-    blue: "group-hover:shadow-blue-500/10",
-    emerald: "group-hover:shadow-emerald-500/10",
-    violet: "group-hover:shadow-violet-500/10",
-    amber: "group-hover:shadow-amber-500/10",
-    rose: "group-hover:shadow-rose-500/10",
-  }[accent];
   const iconColor = {
-    blue: "text-blue-400",
-    emerald: "text-emerald-400",
-    violet: "text-violet-400",
-    amber: "text-amber-400",
-    rose: "text-rose-400",
+    blue: "text-foreground",
+    emerald: "text-success",
+    violet: "text-primary",
+    amber: "text-warning",
+    rose: "text-danger",
   }[accent];
 
   return (
     <div
-      className={`group relative bg-card backdrop-blur border border-border rounded-2xl p-5 transition-all duration-300 hover:border-border hover:shadow-lg ${ring}`}
+      className={`group relative bg-card backdrop-blur border border-border rounded-2xl p-5 transition-all duration-300 hover:shadow-lg`}
     >
       <div className="flex items-center gap-2 mb-3">
         <div className={`p-1.5 rounded-lg bg-muted`}>
@@ -110,9 +103,9 @@ function CreditsGauge({
   const dashOffset = circumference * (1 - pct);
 
   const color =
-    pct > 0.9 ? "text-red-400 stroke-red-400" :
-    pct > 0.7 ? "text-amber-400 stroke-amber-400" :
-    "text-emerald-400 stroke-emerald-400";
+    pct > 0.9 ? "text-danger stroke-danger" :
+    pct > 0.7 ? "text-warning stroke-warning" :
+    "text-success stroke-success";
 
   if (loading) {
     return (
@@ -310,7 +303,7 @@ export function MyUsageTab({ workspaceId }: MyUsageTabProps) {
       {(creditsLoading || credits) && (
         <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
           <h3 className="text-sm font-medium text-foreground mb-5 flex items-center gap-2">
-            <CreditCard className="h-4 w-4 text-rose-400" /> Credit Usage
+            <CreditCard className="h-4 w-4 text-danger" /> Credit Usage
             {credits?.planType && (
               <span className="ml-auto text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
                 {credits.planType} plan

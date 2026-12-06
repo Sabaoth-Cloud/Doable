@@ -47,7 +47,7 @@ const PRESETS: readonly EmbeddingPreset[] = [
   {
     id: "custom",
     name: "Custom OpenAI-compatible",
-    description: "Any /v1/embeddings endpoint — Ollama, vLLM, Voyage, Cohere via proxy, etc.",
+    description: "Any /v1/embeddings endpoint: Ollama, vLLM, Voyage, or Cohere through a proxy",
     defaultBaseUrl: "",
     defaultModel: "",
     apiKeyPlaceholder: "Your provider's key",
@@ -142,24 +142,24 @@ export function Step2EmbeddingPanel() {
         className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
       >
         <div className="flex items-center gap-3 min-w-0">
-          <Sparkles className="h-4 w-4 text-brand-400 shrink-0" />
+          <Sparkles className="h-4 w-4 text-foreground shrink-0" />
           <div className="min-w-0">
             <p className="text-sm font-medium text-foreground">
               Embedding model
               <span className="ml-2 text-xs font-normal text-muted-foreground">
-                (optional — for chatbots, semantic search, RAG)
+                (optional, for chatbots, semantic search and RAG)
               </span>
             </p>
             <p className="text-xs text-muted-foreground mt-0.5 truncate">
               {configured
                 ? `Configured: ${savedStatus?.embedding_model} via ${savedStatus?.embedding_base_url}`
-                : "Pick once — every workspace inherits this. Skip if you don't need RAG yet."}
+                : "Pick once. Every workspace inherits this. Skip if you don't need RAG yet."}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {configured && (
-            <span className="inline-flex items-center gap-1 text-xs text-green-500">
+            <span className="inline-flex items-center gap-1 text-xs text-success">
               <Check className="h-3 w-3" /> Saved
             </span>
           )}
@@ -174,7 +174,7 @@ export function Step2EmbeddingPanel() {
       {open && (
         <div className="px-4 pb-4 pt-1 flex flex-col gap-3 border-t border-border">
           <p className="text-xs text-muted-foreground">
-            End-users of apps built on Doable will never see this — they just
+            People using apps built on Doth never see this. They just
             ask the AI to build a chatbot. The runtime calls this embedding
             provider to vectorise their documents. You can change it any time
             from <code className="text-foreground">/admin/ai-settings</code>.
@@ -189,8 +189,8 @@ export function Step2EmbeddingPanel() {
                 className={cn(
                   "flex flex-col gap-1 rounded-md border p-3 text-left transition-all",
                   selected?.id === p.id
-                    ? "border-brand-500 bg-brand-600/10"
-                    : "border-border bg-background hover:border-brand-500/40 hover:bg-accent/40",
+                    ? "border-ring bg-muted/60"
+                    : "border-border bg-background hover:border-ring/40 hover:bg-accent/40",
                 )}
               >
                 <p className="text-sm font-medium text-foreground">{p.name}</p>
@@ -200,7 +200,7 @@ export function Step2EmbeddingPanel() {
           </div>
 
           {selected && (
-            <div className="rounded-md border border-brand-500/40 bg-background p-3 flex flex-col gap-3">
+            <div className="rounded-md border border-ring/40 bg-background p-3 flex flex-col gap-3">
               <div>
                 <label className="text-xs font-medium text-foreground">Base URL</label>
                 <input
@@ -220,7 +220,7 @@ export function Step2EmbeddingPanel() {
                       href={selected.apiKeyHelp}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs text-brand-400 hover:text-brand-300 underline underline-offset-2"
+                      className="text-xs text-foreground hover:text-foreground underline underline-offset-2"
                     >
                       Get a key
                     </a>
@@ -261,10 +261,10 @@ export function Step2EmbeddingPanel() {
 
               <div className="flex items-center justify-between gap-2 pt-1">
                 {status === "error" && errorMsg && (
-                  <p className="text-xs text-red-400">{errorMsg}</p>
+                  <p className="text-xs text-danger">{errorMsg}</p>
                 )}
                 {status === "success" && (
-                  <p className="text-xs text-green-500">
+                  <p className="text-xs text-success">
                     Saved {dims ? `(${dims}-dim vectors)` : ""}
                   </p>
                 )}
@@ -273,7 +273,7 @@ export function Step2EmbeddingPanel() {
                   onClick={handleSave}
                   disabled={status === "saving" || !apiKey.trim() || !baseUrl.trim() || !model.trim()}
                   size="sm"
-                  className="bg-brand-600 text-white hover:bg-brand-500 gap-1.5"
+                  className="bg-primary text-primary-foreground hover:opacity-90 gap-1.5"
                 >
                   {status === "saving" && <Loader2 className="h-3 w-3 animate-spin" />}
                   {status === "success" ? "Update" : "Save"}

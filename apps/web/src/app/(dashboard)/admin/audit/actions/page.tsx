@@ -100,7 +100,7 @@ function AdminAuditActionsPageInner() {
           </Link>
         </div>
         <h1 className="mb-1 flex items-center gap-2 text-2xl font-bold text-foreground">
-          <History className="h-6 w-6 text-brand-400" />
+          <History className="h-6 w-6 text-primary" />
           Admin action log
         </h1>
         <p className="mb-6 text-sm text-muted-foreground">
@@ -113,7 +113,7 @@ function AdminAuditActionsPageInner() {
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+          <div className="mb-4 rounded-lg border border-danger/40 bg-danger/10 px-4 py-2 text-sm text-danger">
             {error}
           </div>
         )}
@@ -249,7 +249,7 @@ function ActionsTable({ rows, loading }: { rows: ActionRow[]; loading: boolean }
                 {r.resource_type && (
                   <div>
                     <span className="text-muted-foreground">{r.resource_type}:</span>{" "}
-                    <span className="font-mono">{r.resource_id ?? "—"}</span>
+                    <span className="font-mono">{r.resource_id ?? "None"}</span>
                   </div>
                 )}
                 {r.target_user_id && (
@@ -268,10 +268,10 @@ function ActionsTable({ rows, loading }: { rows: ActionRow[]; loading: boolean }
                     </pre>
                   </details>
                 ) : (
-                  <span className="text-muted-foreground">—</span>
+                  <span className="text-muted-foreground">None</span>
                 )}
               </td>
-              <td className="px-3 py-2 font-mono text-xs">{r.client_ip ?? "—"}</td>
+              <td className="px-3 py-2 font-mono text-xs">{r.client_ip ?? "None"}</td>
             </tr>
           ))}
         </tbody>

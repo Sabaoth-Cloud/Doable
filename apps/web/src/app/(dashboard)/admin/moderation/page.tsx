@@ -152,7 +152,7 @@ export default function ModerationPage() {
           </Link>
         </div>
         <h1 className="text-2xl font-bold text-foreground mb-1 flex items-center gap-2">
-          <ShieldCheck className="h-6 w-6 text-brand-400" />
+          <ShieldCheck className="h-6 w-6 text-primary" />
           Marketplace moderation
         </h1>
         <p className="text-sm text-muted-foreground mb-6">
@@ -179,7 +179,7 @@ export default function ModerationPage() {
                 <t.Icon className="h-3.5 w-3.5" />
                 {t.label}
                 {t.badge > 0 && (
-                  <span className="ml-1 inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-brand-600 px-1 text-[10px] font-bold text-white">
+                  <span className="ml-1 inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
                     {t.badge}
                   </span>
                 )}
@@ -215,16 +215,16 @@ export default function ModerationPage() {
                         </Link>
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        by {item.publisher_name} · v{item.version} · submitted{" "}
+                        by {item.publisher_name}, v{item.version}, submitted{" "}
                         {new Date(item.submitted_at).toLocaleString()}
                       </p>
                     </div>
-                    <div className="flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-400">
+                    <div className="flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs text-warning">
                       <AlertTriangle className="h-3 w-3" /> Needs review
                     </div>
                   </div>
 
-                  <div className="rounded-md border border-amber-500/20 bg-amber-500/5 p-3 text-sm text-amber-200 mb-3">
+                  <div className="rounded-md border border-warning/20 bg-warning/5 p-3 text-sm text-warning mb-3">
                     {item.reason}
                   </div>
 
@@ -243,7 +243,7 @@ export default function ModerationPage() {
                       <ul className="space-y-1 text-xs text-muted-foreground">
                         {item.manifest_summary.permissions.map((p) => (
                           <li key={p} className="flex items-start gap-1.5">
-                            <span className="text-amber-400">•</span>
+                            <span className="text-warning">•</span>
                             <span>{p}</span>
                           </li>
                         ))}
@@ -253,7 +253,7 @@ export default function ModerationPage() {
 
                   <Textarea
                     rows={2}
-                    placeholder="Optional decision note (sent to publisher on rejection)…"
+                    placeholder="Optional decision note (sent to the publisher on rejection)"
                     value={decisionNotes[item.id] ?? ""}
                     onChange={(e) => setDecisionNotes((s) => ({ ...s, [item.id]: e.target.value }))}
                     className="mb-3 text-xs"
@@ -302,13 +302,13 @@ export default function ModerationPage() {
                     <Link
                       href={`/marketplace/${r.listing_slug}`}
                       target="_blank"
-                      className="font-medium text-foreground hover:text-brand-300 truncate"
+                      className="font-medium text-foreground hover:opacity-80 truncate"
                     >
                       {r.listing_title}
                     </Link>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    by {r.reporter_name} · {new Date(r.created_at).toLocaleString()}
+                    by {r.reporter_name}, {new Date(r.created_at).toLocaleString()}
                   </p>
                   {r.detail && <p className="mt-2 text-sm text-muted-foreground">{r.detail}</p>}
                 </div>

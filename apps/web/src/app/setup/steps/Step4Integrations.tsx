@@ -102,24 +102,24 @@ export function Step4Integrations({ onNext, onBack, onSkip, isFinalStep }: StepP
             disabled={policyStatus === "saving"}
             className={cn(
               "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background",
-              requireApproval ? "bg-brand-600" : "bg-muted",
+              requireApproval ? "bg-primary" : "bg-muted",
             )}
           >
             <span
               className={cn(
-                "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out",
+                "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out",
                 requireApproval ? "translate-x-5" : "translate-x-0",
               )}
             />
           </button>
         </div>
         {policyStatus === "success" && (
-          <p className="text-xs text-green-500 mt-2 flex items-center gap-1">
+          <p className="text-xs text-success mt-2 flex items-center gap-1">
             <Check className="h-3 w-3" /> Saved
           </p>
         )}
         {policyStatus === "error" && (
-          <p className="text-xs text-red-400 mt-2">Could not save — try again or use /admin/signups</p>
+          <p className="text-xs text-danger mt-2">Couldn't save. Try again or use /admin/signups.</p>
         )}
       </div>
 
@@ -135,7 +135,7 @@ export function Step4Integrations({ onNext, onBack, onSkip, isFinalStep }: StepP
             <p className="text-xs text-muted-foreground mt-1">
               {showBilling
                 ? "Paste your Stripe secret + webhook secret to enable Pro and Business plans."
-                : "Optional — enable paid Pro/Business plans via Stripe."}
+                : "Optional. Turn on paid Pro and Business plans through Stripe."}
             </p>
           </div>
           <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", showBilling && "rotate-180")} />
@@ -192,10 +192,10 @@ export function Step4Integrations({ onNext, onBack, onSkip, isFinalStep }: StepP
             </div>
 
             {billingStatus === "error" && (
-              <p className="text-xs text-red-400">{billingError}</p>
+              <p className="text-xs text-danger">{billingError}</p>
             )}
             {billingStatus === "success" && (
-              <p className="text-xs text-green-500 flex items-center gap-1">
+              <p className="text-xs text-success flex items-center gap-1">
                 <Check className="h-3 w-3" /> Saved
               </p>
             )}
@@ -208,10 +208,10 @@ export function Step4Integrations({ onNext, onBack, onSkip, isFinalStep }: StepP
                 onClick={saveBilling}
                 disabled={(!stripeSecret.trim() && !stripeWebhook.trim()) || billingStatus === "saving" || billingStatus === "success"}
                 size="sm"
-                className="bg-brand-600 text-white hover:bg-brand-500 gap-2"
+                className="bg-primary text-primary-foreground hover:opacity-90 gap-2"
               >
                 {billingStatus === "saving" && <Loader2 className="h-3 w-3 animate-spin" />}
-                {billingStatus === "saving" ? "Saving…" : billingStatus === "success" ? "Saved" : "Save Stripe"}
+                {billingStatus === "saving" ? "Saving" : billingStatus === "success" ? "Saved" : "Save Stripe"}
               </Button>
             </div>
           </div>
@@ -224,8 +224,8 @@ export function Step4Integrations({ onNext, onBack, onSkip, isFinalStep }: StepP
         Set projects-per-user, daily credits, file size limits, custom domains, and more in{" "}
         <a href="/admin/plan-limits" className="text-foreground font-medium underline underline-offset-2">
           /admin/plan-limits
-        </a>{" "}
-        — sensible defaults apply automatically until then.
+        </a>
+        . Sensible defaults apply until then.
       </div>
 
       <div className="flex items-center justify-between">
@@ -240,7 +240,7 @@ export function Step4Integrations({ onNext, onBack, onSkip, isFinalStep }: StepP
           >
             Skip for now
           </button>
-          <Button onClick={onNext} className="bg-brand-600 text-white hover:bg-brand-500 gap-2">
+          <Button onClick={onNext} className="bg-primary text-primary-foreground hover:opacity-90 gap-2">
             {isFinalStep ? "Finish setup" : "Continue"} <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
