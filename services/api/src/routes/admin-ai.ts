@@ -6,7 +6,7 @@ import { authMiddleware, type AuthEnv } from "../middleware/auth.js";
 import { platformAdminMiddleware } from "../middleware/platform-admin.js";
 import { ENCRYPTION_KEY } from "../lib/secrets.js";
 import { getConfig } from "../lib/platformConfig.js";
-import { savePlatformEmbeddingProvider } from "./setup.js";
+import { savePlatformEmbeddingProvider } from "../lib/platform-embedding.js";
 import { recordAdminAction } from "../admin/audit-log.js";
 
 const aiSettings = aiSettingsQueries(sql, ENCRYPTION_KEY);

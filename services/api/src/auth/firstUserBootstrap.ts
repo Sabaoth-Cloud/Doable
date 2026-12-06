@@ -1,27 +1,19 @@
 /**
- * First-user bootstrap logic.
+ * Platform-owner bootstrap.
  *
- * After a new user is created, this function determines whether that user
- * should be automatically promoted to platform owner (admin). The check runs
- * three layers of safety in order:
- *
- *   1. If bootstrap_completed_at is already set → hard NO, forever.
- *   2. If the new user is the only non-deleted user in the table → promote.
- *   3. If INSTALL_BOOTSTRAP_TOKEN is set in env AND matches the presented token
- *      AND the token has not passed its TTL → promote.
+ * SabaothCloud creates the first owner by registering with the operator-held
+ * INSTALL_BOOTSTRAP_TOKEN (body `bootstrap_token` or `?bootstrap=`). Signing up
+ * first grants nothing: on a public site that would hand the platform to
+ * whoever registers first. The token must be unexpired, and the path seals
+ * permanently after one promotion.
  *
  * On promotion the function:
  *   - Sets is_platform_admin=true, platform_role='owner', is_verified_publisher=true
- *   - Creates a default workspace (via ensureWorkspace) — skipped if caller already did it
- *   - Bumps credit_balances to enterprise tier
+ *   - Bumps credit_balances and owned workspaces to enterprise tier
  *   - Writes a row to admin_audit_log
  *   - Sets platform_config.bootstrap_completed_at = NOW()
  *
- * SECURITY INVARIANTS:
- *   - Server-side only. Client cannot trigger promotion.
- *   - Once bootstrap_completed_at is set, path is permanently closed.
- *   - Bootstrap token is NEVER logged.
- *   - IP + user agent must be passed in for the audit log row.
+ * The bootstrap token is never logged.
  */
 
 import { timingSafeEqual } from "node:crypto";
@@ -41,6 +33,22 @@ function constantTimeStringEqual(a: string, b: string): boolean {
   return timingSafeEqual(ab, bb);
 }
 
+/**
+ * Constant-time match against the operator's token. Expiry comes from
+ * INSTALL_BOOTSTRAP_TOKEN_EXPIRES_AT, else platform_config; a missing or
+ * unparseable expiry fails closed, never "valid forever".
+ */
+export function isValidBootstrapToken(
+  presented: string | null | undefined,
+  expected: string | undefined,
+  expiresRaw: string | null | undefined,
+  now = Date.now(),
+): boolean {
+  if (!presented || !expected || !constantTimeStringEqual(expected, presented)) return false;
+  const expiresAt = expiresRaw ? new Date(expiresRaw).getTime() : NaN;
+  return !isNaN(expiresAt) && now <= expiresAt;
+}
+
 export interface BootstrapResult {
   promoted: boolean;
   reason: string;
@@ -54,7 +62,7 @@ export interface BootstrapContext {
 }
 
 /**
- * Check whether the newly-created user should be promoted to platform owner.
+ * Promote the newly-created user to platform owner when they present a valid bootstrap token.
  * Call AFTER the user row exists in DB, BEFORE returning the auth response.
  *
  * @param newUserId  UUID of the freshly-created user
@@ -79,51 +87,14 @@ export async function firstUserBootstrap(
     return { promoted: false, reason: "bootstrap_already_completed" };
   }
 
-  // ── Layer 2: Is this the first user? ─────────────────────────────────────
-  // The seal in Layer 1 (bootstrap_completed_at) is what makes this safe — once
-  // the first signup promotes, the path is permanently closed even if rows are
-  // later deleted/recreated. The users table has no deleted_at column today,
-  // so we count all rows. If soft-delete is added later, switch to
-  // `WHERE deleted_at IS NULL` — but the seal already protects the invariant.
-  const [countRow] = await sql<{ cnt: string }[]>`
-    SELECT COUNT(*) AS cnt FROM users
-  `;
-  const userCount = parseInt(countRow?.cnt ?? "0", 10);
-
-  let shouldPromote = userCount <= 1;
-  let promoteReason = "first_user";
-
-  // ── Layer 3: Valid bootstrap token presented ──────────────────────────────
-  // Constant-time compare to prevent timing side-channel; TTL read from env
-  // (INSTALL_BOOTSTRAP_TOKEN_EXPIRES_AT) because that's where setup-server.sh
-  // and docker/setup.sh write it. Falls back to platform_config row if env
-  // unset (lets operators rotate via /admin/regenerate without restart).
-  if (!shouldPromote && presentedToken) {
-    const envToken = process.env.INSTALL_BOOTSTRAP_TOKEN;
-    if (envToken && constantTimeStringEqual(envToken, presentedToken)) {
-      let tokenValid = true;
-      const envExpiry = process.env.INSTALL_BOOTSTRAP_TOKEN_EXPIRES_AT;
-      const dbExpiry = await getConfig("bootstrap_token_expires_at");
-      const expiresRaw =
-        envExpiry ||
-        (dbExpiry && dbExpiry !== "null" ? (dbExpiry as string) : null);
-      if (expiresRaw) {
-        const expiresAt = new Date(expiresRaw);
-        if (!isNaN(expiresAt.getTime()) && Date.now() > expiresAt.getTime()) {
-          tokenValid = false;
-        }
-      } else {
-        // No TTL configured anywhere — refuse the token. Operator must set
-        // INSTALL_BOOTSTRAP_TOKEN_EXPIRES_AT (setup scripts already do this).
-        // This is fail-closed: a missing TTL never means "valid forever".
-        tokenValid = false;
-      }
-      if (tokenValid) {
-        shouldPromote = true;
-        promoteReason = "bootstrap_token";
-      }
-    }
-  }
+  const promoteReason = "bootstrap_token";
+  const dbExpiry = await getConfig("bootstrap_token_expires_at");
+  const shouldPromote = isValidBootstrapToken(
+    presentedToken,
+    process.env.INSTALL_BOOTSTRAP_TOKEN,
+    process.env.INSTALL_BOOTSTRAP_TOKEN_EXPIRES_AT ||
+      (typeof dbExpiry === "string" && dbExpiry !== "null" ? dbExpiry : null),
+  );
 
   if (!shouldPromote) {
     return { promoted: false, reason: "not_eligible" };

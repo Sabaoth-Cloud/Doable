@@ -4,10 +4,9 @@
  * Priority chain (per PRD ChatBotInfra ch04 + user clarification):
  *   1) project_ai_settings.embedding_provider_id (+ embedding_model)
  *   2) workspace_ai_settings.default_embedding_provider_id (+ default_embedding_model)
- *   3) platform default — set via /api/setup/ai-embedding-provider and stored in
- *      platform_config under the `setup.embedding_*` keys. This is the "Doable
- *      admin sets it once at install, every workspace inherits silently" path
- *      the user asked for.
+ *   3) platform default — set in /admin/embedding-provider and stored in
+ *      platform_config under the `setup.embedding_*` keys; every workspace
+ *      inherits it silently.
  *
  * Returns the decrypted, ready-to-call provider config plus the resolved
  * model id. Returns null when nothing is configured anywhere — callers turn
@@ -34,8 +33,7 @@ export interface ResolvedEmbeddingEngine {
 
 /**
  * Read the platform-default embedding provider from `platform_config`.
- * Keys are written by /api/setup/ai-embedding-provider and edited by
- * /admin/embedding-provider. All optional; returns null when the admin has
+ * Keys are written by /admin/embedding-provider. All optional; returns null when the admin has
  * not configured embeddings yet.
  */
 export async function getPlatformEmbeddingDefault(): Promise<

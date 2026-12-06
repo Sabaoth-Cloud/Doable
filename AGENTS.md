@@ -12,6 +12,10 @@ pnpm 9.15.4, Node 22, Turborepo, Postgres 16.
 
 Workspaces: `apps/web` (Next.js 16, React 19, Tailwind v4), `services/api` (Hono), `services/ws` (Yjs), `packages/*`, `mcp-servers/*`.
 
+## Platform owner
+
+There is no setup wizard and signing up first grants nothing. To create the owner (locally or on a fresh environment), set `INSTALL_BOOTSTRAP_TOKEN` (`openssl rand -hex 32`) and `INSTALL_BOOTSTRAP_TOKEN_EXPIRES_AT` (ISO time) on the API, then register with `bootstrap_token` in the `POST /auth/register` body. It works once; later owners are promoted from Admin. Platform AI comes from env (`OPENROUTER_API_KEY`, see `seedAiProviderFromEnv.ts`).
+
 ## Branches, commits, releases
 
 - Never push to `main`. Branch from `main` as `feat/…`, `fix/…`, `chore/…` and open a PR into `main`. One concern per PR.

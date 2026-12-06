@@ -36,9 +36,9 @@ coreAuthRoutes.post("/register", registerRateLimiter, async (c) => {
   }
   const { email, password, displayName } = parsed.data;
   // Accept bootstrap token from request body or ?bootstrap= query param
-  const bootstrapToken: string | undefined =
-    (body as Record<string, unknown>).bootstrap_token as string | undefined ??
-    c.req.query("bootstrap") ?? undefined;
+  const rawBootstrapToken =
+    (body as Record<string, unknown>).bootstrap_token ?? c.req.query("bootstrap");
+  const bootstrapToken = typeof rawBootstrapToken === "string" ? rawBootstrapToken : undefined;
 
   // Sanitize displayName to prevent XSS
   const sanitizedName = displayName ? stripHtmlTags(displayName) : undefined;
