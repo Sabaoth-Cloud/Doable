@@ -417,8 +417,7 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
         const state = createInitialState();
 
         // Register this stream as the channel for blocking "ask the user"
-        // prompts (tools that pause mid-turn for a human decision, e.g. the
-        // NotebookLM duplicate-notebook / infographic-reuse forks). The tool
+        // prompts (tools that pause mid-turn for a human decision). The tool
         // handler awaits requestUserInput(); the emitter below surfaces it as
         // a `user_input_request` SSE event the frontend renders as a choice
         // card. Answered via POST /projects/:id/chat/user-input.

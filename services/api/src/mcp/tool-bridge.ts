@@ -3,7 +3,6 @@ import type { ResolvedMcpTool, McpContent } from "./types.js";
 import type { ConnectorManager } from "./connector-manager.js";
 import type { McpConnectorConfig } from "./types.js";
 import { getActiveTrace } from "../ai/trace-collector.js";
-import { persistInfographicAsset } from "./infographic-persist.js";
 import { xray } from "../integrations/xray.js";
 import { fetchCtx, createTracedFetch, type HttpTraceEntry } from "../integrations/runner.js";
 import { SpanKind, SpanStatusCode } from "@opentelemetry/api";
@@ -217,9 +216,8 @@ export function createMcpTools(
                 if (!marker) break;
                 hops += 1;
                 console.log(`[MCP:${connectorName}] user_input_required for ${tool.name} — pausing turn (hop ${hops})`);
-                // Coalesce identical concurrent asks (e.g. summary + infographic
-                // of the same video both hitting the same "which notebook?"
-                // fork) so one card / one answer resolves them all. Keyed on the
+                // Coalesce identical concurrent asks (two tools hitting the
+                // same disambiguation fork) so one card / one answer resolves them all. Keyed on the
                 // connector + kind + choice set — deliberately NOT the tool name,
                 // since different tools ask the same question. Undefined when
                 // there are no choices (freeform), so those aren't coalesced.
@@ -321,15 +319,7 @@ export function createMcpTools(
           mcpSpan.setAttribute("mcp.result.content_count", result.content?.length ?? 0);
           mcpSpan.setStatus({ code: SpanStatusCode.OK });
           mcpSpan.end();
-          // Persist NotebookLM infographics into the project so they survive
-          // deploy and don't expire — rewrites image_url to a project-relative
-          // /infographics/<jobId>.jpg before the agent sees it. Best-effort;
-          // returns the original content on any failure. Only the agent-facing
-          // text is affected — traces above keep the raw server result.
-          const agentContent = projectId
-            ? await persistInfographicAsset(projectId, tool.name, result.content)
-            : result.content;
-          const textResult = formatMcpContent(agentContent);
+          const textResult = formatMcpContent(result.content);
           // MCP-Apps standard: scan content for `{type:'resource', resource:{uri:'ui://…'}}`
           // and queue them for the SSE emitter. The host renders these in a
           // sandboxed iframe. The text portion of the result still goes to the

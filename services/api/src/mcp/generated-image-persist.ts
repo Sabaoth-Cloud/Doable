@@ -17,10 +17,6 @@ function log(msg: string): void {
 /**
  * Persist a generated image INTO the project that asked for it.
  *
- * This is the sibling of infographic-persist.ts, kept separate on purpose: that
- * module's `public/infographics/<jobId>.jpg` path is a public contract with app
- * code the agent has already written into existing projects, so it must not move.
- *
  * The image-generator MCP server hands back raw bytes plus a promised path,
  * `image_url = /generated/<asset_id>.png`. We write the bytes to exactly that path
  * under the project's `public/` dir. Vite serves `public/` at the web root in
