@@ -58,15 +58,15 @@ test("a charge above the balance takes what is left and logs the amount charged"
   try {
     assert.deepEqual(
       await credits.consumeCredits(user!.id, ws!.id, 3, { actionType: "chat_message" }),
-      { success: true, remaining: 4, charged: 3 },
+      { success: true, remaining: 4, charged: 3, buckets: { daily: 3, monthly: 0, rollover: 0 } },
     );
     assert.deepEqual(
       await credits.consumeCredits(user!.id, ws!.id, 10, { actionType: "chat_message" }),
-      { success: false, remaining: 0, charged: 4 },
+      { success: false, remaining: 0, charged: 4, buckets: { daily: 2, monthly: 0, rollover: 2 } },
     );
     assert.deepEqual(
       await credits.consumeCredits(user!.id, ws!.id, 1, { actionType: "chat_message" }),
-      { success: false, remaining: 0, charged: 0 },
+      { success: false, remaining: 0, charged: 0, buckets: { daily: 0, monthly: 0, rollover: 0 } },
     );
     const logged = await sql<{ credits_consumed: number }[]>`
       SELECT credits_consumed FROM credit_usage_log WHERE workspace_id = ${ws!.id} ORDER BY created_at
