@@ -66,7 +66,7 @@ export default function RuntimeInstancesPage() {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to load instances");
+          setError(err instanceof Error ? err.message : "Couldn't load instances");
           setLoading(false);
         }
       }
@@ -137,7 +137,7 @@ export default function RuntimeInstancesPage() {
             <table className="w-full text-sm">
               <thead className="bg-card">
                 <tr className="border-b border-border text-muted-foreground">
-                  <th className="px-4 py-3 text-left font-medium">Project</th>
+                  <th className="px-4 py-3 text-left font-medium">App</th>
                   <th className="px-4 py-3 text-left font-medium">State</th>
                   <th className="px-4 py-3 text-right font-medium">Uptime</th>
                   <th className="px-4 py-3 text-right font-medium">Memory</th>

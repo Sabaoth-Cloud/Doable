@@ -112,7 +112,7 @@ export function useIntegrationCatalog(workspaceId: string) {
       setCategories(res.categories);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load catalog");
+      setError(err instanceof Error ? err.message : "Couldn't load catalog");
     } finally {
       setLoading(false);
     }

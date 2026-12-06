@@ -155,7 +155,7 @@ function CopilotOAuthCallbackInner() {
         }
       })
       .catch((err: unknown) => {
-        const msg = err instanceof Error ? err.message : "Failed to save GitHub account";
+        const msg = err instanceof Error ? err.message : "Couldn't save GitHub account";
         setStatus("error");
         setError(msg);
         if (popup) {

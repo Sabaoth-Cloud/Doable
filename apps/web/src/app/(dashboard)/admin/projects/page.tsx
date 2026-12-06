@@ -81,7 +81,7 @@ export default function ProjectsAdminPage() {
       setTotal(r.data.total);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load projects");
+      setError(e instanceof Error ? e.message : "Couldn't load projects");
     } finally {
       setLoading(false);
     }

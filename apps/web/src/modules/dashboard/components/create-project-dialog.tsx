@@ -150,7 +150,7 @@ export function CreateProjectDialog({
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      setError("Project name is required");
+      setError("App name is required");
       return;
     }
     if (!slug.trim() || slug.length < 3) {

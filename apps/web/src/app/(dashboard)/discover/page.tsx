@@ -198,7 +198,7 @@ export default function DiscoverPage() {
       router.push(`/editor/${res.data.projectId}`);
     } catch (err) {
       console.error("Failed to remix:", err);
-      const message = err instanceof Error ? err.message : "Failed to remix. Please try again.";
+      const message = err instanceof Error ? err.message : "Couldn't remix. Try again.";
       addToast("error", message);
       setRemixingId(null);
     }

@@ -100,7 +100,7 @@ export function DashboardDialogs({
           </DialogHeader>
           <div>
             <Input
-              placeholder="Project name"
+              placeholder="App name"
               value={renameValue}
               onChange={(e) => setRenameValue(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && onRename()}

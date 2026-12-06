@@ -92,7 +92,7 @@ function ChatAdminInner() {
       setTotal(r.data.total);
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load chat sessions");
+      setError(e instanceof Error ? e.message : "Couldn't load chat sessions");
     } finally {
       setLoading(false);
     }
@@ -278,7 +278,7 @@ function ThreadDrawer({ session, onClose }: { session: Session; onClose: () => v
     setLoading(true);
     apiFetch<{ data: ThreadData }>(`/admin/chat-sessions/${session.sessionId}/messages`)
       .then((r) => setData(r.data))
-      .catch((e) => setError(e instanceof Error ? e.message : "Failed to load thread"))
+      .catch((e) => setError(e instanceof Error ? e.message : "Couldn't load thread"))
       .finally(() => setLoading(false));
   }, [session.sessionId]);
 

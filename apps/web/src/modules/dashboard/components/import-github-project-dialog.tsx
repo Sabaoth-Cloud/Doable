@@ -102,7 +102,7 @@ export function ImportGitHubProjectDialog({
             const reposRes = await apiGitHubListRepos();
             if (!cancelled) setRepos(reposRes.data);
           } catch {
-            if (!cancelled) setError("Failed to load repositories");
+            if (!cancelled) setError("Couldn't load repositories");
           } finally {
             if (!cancelled) setReposLoading(false);
           }
@@ -156,7 +156,7 @@ export function ImportGitHubProjectDialog({
       window.location.href = getGitHubConnectUrl(user.id, returnUrl);
     } catch (err) {
       setSwitching(false);
-      setError(err instanceof Error ? err.message : "Failed to disconnect");
+      setError(err instanceof Error ? err.message : "Couldn't disconnect");
     }
   }, [user, githubUsername]);
 

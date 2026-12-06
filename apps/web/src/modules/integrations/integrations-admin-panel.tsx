@@ -175,7 +175,7 @@ export function IntegrationsAdminPanel({ workspaceId: propWorkspaceId }: Integra
       setPlatformCredsMap(credsMap);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load integrations");
+      setError(err instanceof Error ? err.message : "Couldn't load integrations");
     } finally {
       setLoading(false);
     }
@@ -215,7 +215,7 @@ export function IntegrationsAdminPanel({ workspaceId: propWorkspaceId }: Integra
       }
       await fetchData();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update");
+      setError(err instanceof Error ? err.message : "Couldn't update");
     } finally {
       setSaving(null);
     }

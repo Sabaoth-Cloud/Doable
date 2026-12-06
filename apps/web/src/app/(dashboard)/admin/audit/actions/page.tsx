@@ -56,7 +56,7 @@ function AdminAuditActionsPageInner() {
         if (!cancelled) setRows(res.actions);
       } catch (e) {
         if (!cancelled) {
-          setError(e instanceof Error ? e.message : "Failed to load action log");
+          setError(e instanceof Error ? e.message : "Couldn't load action log");
           setRows([]);
         }
       } finally {

@@ -36,7 +36,7 @@ export async function runOAuthPopup(opts: {
     }, 500);
   } catch (err) {
     try { popup.close(); } catch { /* already closed */ }
-    const msg = err instanceof Error ? err.message : "Failed to start OAuth flow";
+    const msg = err instanceof Error ? err.message : "Couldn't start OAuth flow";
     if (msg.includes("not configured") || msg.includes("CLIENT_ID") || msg.includes("CLIENT_SECRET") || msg.includes("OAuth app")) {
       opts.onError(`OAuth is not set up for ${opts.itemName} yet. Ask your workspace admin to configure the OAuth credentials in Settings.`);
     } else {
@@ -102,7 +102,7 @@ export async function runEnhancedAuthPopup(opts: {
   } catch (err) {
     cleanup();
     try { popup?.close(); } catch { /* popup may already be closed */ }
-    const msg = err instanceof Error ? err.message : "Failed to start enhanced auth";
+    const msg = err instanceof Error ? err.message : "Couldn't start enhanced auth";
     if (msg.includes("not configured") || msg.includes("CLIENT_ID") || msg.includes("OAuth")) {
       opts.onError(`Enhanced auth is not set up for ${opts.itemName} yet. You can still connect manually below.`);
     } else {

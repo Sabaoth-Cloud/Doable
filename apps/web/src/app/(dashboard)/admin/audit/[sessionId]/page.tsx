@@ -70,7 +70,7 @@ export default function AdminAuditConversationPage() {
         }
       } catch (e) {
         if (!cancelled) {
-          setError(e instanceof Error ? e.message : "Failed to load conversation");
+          setError(e instanceof Error ? e.message : "Couldn't load conversation");
         }
       } finally {
         if (!cancelled) setLoading(false);

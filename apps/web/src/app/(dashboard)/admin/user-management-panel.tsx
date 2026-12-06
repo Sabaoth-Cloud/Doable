@@ -262,7 +262,7 @@ function UserDetailModal({
         return;
       }
       // Unknown error — surface as a form-level message instead of crashing the page
-      setCreditFormError(err instanceof Error ? err.message : "Failed to save credits");
+      setCreditFormError(err instanceof Error ? err.message : "Couldn't save credits");
     } finally { setCreditSaving(false); }
   }
 

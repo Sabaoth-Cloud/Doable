@@ -214,7 +214,7 @@ function OAuthAppForm({
       ).catch(() => { /* already enabled is fine */ });
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save credentials");
+      setError(err instanceof Error ? err.message : "Couldn't save credentials");
     } finally {
       setSaving(false);
     }
@@ -391,7 +391,7 @@ function NonOAuthCredentialForm({
       }).catch(() => { /* already enabled is fine */ });
       onSaved();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save credentials");
+      setError(err instanceof Error ? err.message : "Couldn't save credentials");
     } finally {
       setSaving(false);
     }

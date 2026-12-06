@@ -57,7 +57,7 @@ export const UserInputCard = memo(function UserInputCard({
         });
         if (!res.ok) {
           // 409 = the prompt already expired / was answered elsewhere.
-          const msg = res.status === 409 ? "This prompt is no longer active." : `Failed to submit (${res.status}).`;
+          const msg = res.status === 409 ? "This prompt is no longer active." : `Couldn't submit (${res.status}).`;
           setError(msg);
           setSubmitting(false);
           setPickedLabel(null);

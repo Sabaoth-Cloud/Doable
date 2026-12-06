@@ -220,7 +220,7 @@ export function MonacoEditorWrapper({
       loading={
         <div className="flex h-full items-center justify-center bg-card">
           <div className="flex flex-col items-center gap-2">
-            <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted border-t-brand-400" />
+            <div className="h-5 w-5 animate-spin rounded-full border-2 border-muted border-t-primary" />
             <span className="text-xs text-muted-foreground">Loading editor</span>
           </div>
         </div>

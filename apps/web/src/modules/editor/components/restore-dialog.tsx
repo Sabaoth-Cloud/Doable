@@ -74,7 +74,7 @@ export function RestoreDialog({
       onClose();
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Failed to restore version";
+        err instanceof Error ? err.message : "Couldn't restore version";
       setError(message);
     } finally {
       setRestoring(false);

@@ -121,7 +121,7 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
       setStatus(data);
       setError(null);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to get status";
+      const message = err instanceof Error ? err.message : "Couldn't get status";
       setError(message);
     }
   }, [fetchJson, projectId]);
@@ -151,7 +151,7 @@ export function useGitHub(opts: UseGitHubOpts): UseGitHubReturn {
       const data = await fetchJson<GitHubRepo[]>("/github/repos");
       setRepos(data);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Failed to load repos";
+      const message = err instanceof Error ? err.message : "Couldn't load repos";
       setError(message);
     } finally {
       setReposLoading(false);

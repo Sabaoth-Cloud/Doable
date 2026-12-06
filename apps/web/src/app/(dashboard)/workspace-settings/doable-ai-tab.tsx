@@ -80,7 +80,7 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
       });
       setLoadError(null);
     } catch (e) {
-      setLoadError(e instanceof Error ? e.message : "Failed to load workspace AI extras");
+      setLoadError(e instanceof Error ? e.message : "Couldn't load workspace AI extras");
     } finally {
       setLoading(false);
     }
@@ -95,7 +95,7 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
         );
         setUsage(res.data);
       } catch (e) {
-        addToast("error", e instanceof Error ? e.message : "Failed to load workspace usage");
+        addToast("error", e instanceof Error ? e.message : "Couldn't load workspace usage");
       } finally {
         setUsageLoading(false);
       }

@@ -138,7 +138,7 @@ const MonacoEditorWrapper = dynamic<MonacoEditorWrapperProps>(
     loading: () => (
       <div className="flex h-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-2">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-brand-400" />
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-border border-t-primary" />
           <span className="text-xs text-muted-foreground">Loading editor</span>
         </div>
       </div>
@@ -2379,7 +2379,7 @@ function EditorPageInner() {
       } catch (err: unknown) {
         clearInterval(ticker);
         if (cancelled) return;
-        const msg = err instanceof Error ? err.message : "Failed to scaffold project";
+        const msg = err instanceof Error ? err.message : "Couldn't set up the app";
         setScaffoldError(msg);
         setScaffoldStatus("error");
       }
@@ -2418,7 +2418,7 @@ function EditorPageInner() {
         .map((n) => n.path);
       setExpandedFolders((prev) => new Set([...prev, ...topFolders]));
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to load files";
+      const msg = err instanceof Error ? err.message : "Couldn't load files";
       setFileTreeError(msg);
     } finally {
       setFileTreeLoading(false);
@@ -2451,7 +2451,7 @@ function EditorPageInner() {
         setFileContent(content);
         fileContentsCache.current[filePath] = content;
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Failed to load file";
+        const msg = err instanceof Error ? err.message : "Couldn't load file";
         setFileContentError(msg);
       } finally {
         setFileContentLoading(false);
@@ -4562,7 +4562,7 @@ function EditorPageInner() {
         }
       } catch (err: unknown) {
         clearInterval(ticker);
-        const msg = err instanceof Error ? err.message : "Failed to scaffold project";
+        const msg = err instanceof Error ? err.message : "Couldn't set up the app";
         setScaffoldError(msg);
         setScaffoldStatus("error");
       }
@@ -4578,7 +4578,7 @@ function EditorPageInner() {
         method: "POST",
         headers: authHeaders(),
       });
-      if (!res.ok) throw new Error("Failed to download project");
+      if (!res.ok) throw new Error("Couldn't download the app");
       const blob = await res.blob();
 
       const url = URL.createObjectURL(blob);

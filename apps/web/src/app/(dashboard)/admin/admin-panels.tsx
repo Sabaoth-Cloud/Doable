@@ -209,7 +209,7 @@ export function CopilotSessionsPanel() {
       setError(null);
     } catch (e) {
       console.error("Failed to fetch copilot sessions:", e);
-      if (!data) setError(e instanceof Error ? e.message : "Failed to load sessions");
+      if (!data) setError(e instanceof Error ? e.message : "Couldn't load sessions");
     } finally {
       setLoading(false);
     }

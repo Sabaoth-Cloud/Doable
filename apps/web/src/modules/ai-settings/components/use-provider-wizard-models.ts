@@ -139,7 +139,7 @@ export function useProviderWizardModels(
       onProviderAdded();
       handleOpenChange(false);
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : "Failed to save provider");
+      setSaveError(err instanceof Error ? err.message : "Couldn't save provider");
     } finally {
       setSaving(false);
     }
