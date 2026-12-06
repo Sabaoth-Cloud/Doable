@@ -42,6 +42,18 @@ async function isWorkspaceMember(workspaceId: string, userId: string): Promise<b
   return !!row;
 }
 
+/** Plan, subscription and billing-account changes are for owners and admins. */
+async function isWorkspaceBillingManager(workspaceId: string, userId: string): Promise<boolean> {
+  const [row] = await sql<Array<{ id: string }>>`
+    SELECT id FROM workspace_members
+    WHERE workspace_id = ${workspaceId} AND user_id = ${userId} AND role IN ('owner', 'admin')
+    LIMIT 1
+  `;
+  return !!row;
+}
+
+const BILLING_MANAGER_REQUIRED = { error: "Only workspace owners and admins can manage billing" };
+
 // ─── Public: Plans ─────────────────────────────────────────
 billingRoutes.get("/plans", (c) => {
   return c.json({
@@ -447,10 +459,8 @@ billingRoutes.post("/subscribe", async (c) => {
 
   const { workspaceId, planId, interval } = parsed.data;
   const userId = c.get("userId");
-  // BUG-BILLING-002 audit: must be a member to spin up a Stripe checkout
-  // that mutates this workspace's plan/customer/subscription state.
-  if (!(await isWorkspaceMember(workspaceId, userId))) {
-    return c.json({ error: "Not a member of this workspace" }, 403);
+  if (!(await isWorkspaceBillingManager(workspaceId, userId))) {
+    return c.json(BILLING_MANAGER_REQUIRED, 403);
   }
   const plan = getPlanById(planId);
   if (!plan) {
@@ -510,11 +520,10 @@ billingRoutes.post("/portal", async (c) => {
     return c.json({ error: "workspaceId required" }, 400);
   }
 
-  // BUG-BILLING-002 audit: a Stripe portal session lets the holder edit
-  // payment methods, view invoices, cancel — strictly members only.
+  // A portal session can change payment methods and cancel the subscription.
   const userId = c.get("userId");
-  if (!(await isWorkspaceMember(workspaceId, userId))) {
-    return c.json({ error: "Not a member of this workspace" }, 403);
+  if (!(await isWorkspaceBillingManager(workspaceId, userId))) {
+    return c.json(BILLING_MANAGER_REQUIRED, 403);
   }
 
   const subscription = await billing.getSubscription(workspaceId);
@@ -621,11 +630,8 @@ billingRoutes.post("/cancel", authMiddleware, async (c) => {
   const workspaceId = (body as { workspaceId?: string }).workspaceId;
   if (!workspaceId) return c.json({ error: "workspaceId required" }, 400);
   const userId = c.get("userId");
-  // BUG-BILLING-002 audit: cancelling a subscription is workspace-owner
-  // territory. Require workspace membership at minimum; richer role checks
-  // (only owner/admin) can layer on top later.
-  if (!(await isWorkspaceMember(workspaceId, userId))) {
-    return c.json({ error: "Not a member of this workspace" }, 403);
+  if (!(await isWorkspaceBillingManager(workspaceId, userId))) {
+    return c.json(BILLING_MANAGER_REQUIRED, 403);
   }
   if (!process.env.STRIPE_SECRET_KEY) {
     await sql`UPDATE workspaces SET plan = 'free', updated_at = now() WHERE id = ${workspaceId}`;
