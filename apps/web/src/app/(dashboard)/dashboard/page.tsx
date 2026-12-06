@@ -123,7 +123,7 @@ export default function DashboardPage() {
 
         {/* Error */}
         {d.error && (
-          <div role="alert" className="mb-6 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive dark:text-red-300">
+          <div role="alert" className="mb-6 flex items-center gap-2 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {d.error}
             <button onClick={() => { d.setError(null); d.fetchProjects(); }} className="ml-auto font-medium underline underline-offset-2">Retry</button>

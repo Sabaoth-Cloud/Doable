@@ -103,12 +103,12 @@ export function AreaChart({
       >
         <defs>
           <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.3" />
-            <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
+            <stop offset="0%" style={{ stopColor: "hsl(var(--brand-500))" }} stopOpacity="0.3" />
+            <stop offset="100%" style={{ stopColor: "hsl(var(--brand-500))" }} stopOpacity="0" />
           </linearGradient>
           <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#60a5fa" />
-            <stop offset="100%" stopColor="#818cf8" />
+            <stop offset="0%" style={{ stopColor: "hsl(var(--brand-400))" }} />
+            <stop offset="100%" style={{ stopColor: "hsl(var(--brand-600))" }} />
           </linearGradient>
         </defs>
 
@@ -158,7 +158,7 @@ export function AreaChart({
             <line
               x1={points[hoverIdx].x} y1={PY}
               x2={points[hoverIdx].x} y2={H - PY}
-              stroke="#3b82f6" strokeWidth="0.5" strokeDasharray="3,3" opacity="0.5"
+              style={{ stroke: "hsl(var(--brand-500))" }} strokeWidth="0.5" strokeDasharray="3,3" opacity="0.5"
             />
             <rect
               x={Math.min(points[hoverIdx].x - 50, W - PX - 100)}
@@ -198,10 +198,10 @@ export function AreaChart({
 
 // ── Donut Chart ───────────────────────────────────────────────────────
 const DONUT_COLORS = [
-  { stroke: "#3b82f6", label: "Prompt", bg: "bg-primary" },
-  { stroke: "#8b5cf6", label: "Completion", bg: "bg-violet-500" },
-  { stroke: "#f59e0b", label: "Thinking", bg: "bg-warning" },
-  { stroke: "#10b981", label: "Cached", bg: "bg-success" },
+  { stroke: "hsl(var(--brand-700))", label: "Prompt", bg: "bg-brand-700" },
+  { stroke: "hsl(var(--brand-500))", label: "Completion", bg: "bg-brand-500" },
+  { stroke: "hsl(var(--brand-300))", label: "Thinking", bg: "bg-brand-300" },
+  { stroke: "hsl(var(--doth-chartreuse))", label: "Cached", bg: "bg-doth-chartreuse" },
 ];
 
 export function TokenDonut({
@@ -268,13 +268,12 @@ export function TokenDonut({
                   key={i}
                   cx="60" cy="60" r={radius}
                   fill="none"
-                  stroke={seg.color}
                   strokeWidth={strokeW}
                   strokeLinecap="round"
                   strokeDasharray={`${seg.dash} ${seg.gap}`}
                   strokeDashoffset={seg.offset}
                   className="transition-all duration-700 ease-out"
-                  style={{ animationDelay: `${i * 100}ms` }}
+                  style={{ stroke: seg.color, animationDelay: `${i * 100}ms` }}
                 />
               ) : null
             )}
