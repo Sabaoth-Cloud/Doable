@@ -157,7 +157,7 @@ export function AccessControlTab({ defaults, accounts, providers, onUpdate }: Ac
                       <p className="text-[10px] text-muted-foreground mt-1">Uses the server&apos;s built-in GitHub authentication.</p>
                     )}
                     {validAccounts.length === 0 && (
-                      <p className="text-[10px] text-muted-foreground mt-1">No accounts connected yet. Go to the Connections tab to add one.</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">No Copilot accounts are available.</p>
                     )}
                   </div>
                   <div>
@@ -188,7 +188,7 @@ export function AccessControlTab({ defaults, accounts, providers, onUpdate }: Ac
                       ))}
                     </select>
                     {validProviders.length === 0 && (
-                      <p className="text-[10px] text-muted-foreground mt-1">No providers set up yet. Go to the Connections tab to add one.</p>
+                      <p className="text-[10px] text-muted-foreground mt-1">No providers are available yet. Doth AI providers are set up by SabaothCloud.</p>
                     )}
                   </div>
                   <div>

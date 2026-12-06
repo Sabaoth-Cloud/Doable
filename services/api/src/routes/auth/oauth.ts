@@ -5,8 +5,8 @@ import { githubQueries } from "@doable/db/queries/github.js";
 import { mfaQueries } from "@doable/db/queries/mfa.js";
 import { signupApprovalQueries } from "@doable/db/queries/signup-approval.js";
 import {
-  getGitHubAuthUrl, exchangeGitHubCode, getGitHubCopilotAuthUrl,
-  getGitHubRepoAuthUrl, GITHUB_COPILOT_REDIRECT_URI, GITHUB_REPO_REDIRECT_URI,
+  getGitHubAuthUrl, exchangeGitHubCode,
+  getGitHubRepoAuthUrl, GITHUB_REPO_REDIRECT_URI,
   getGoogleAuthUrl, exchangeGoogleCode,
 } from "../../lib/oauth.js";
 import { verifyAccessToken } from "../../lib/jwt.js";
@@ -285,90 +285,6 @@ oauthRoutes.get("/github/repo/start", async (c) => {
   });
   const encodedState = Buffer.from(state).toString("base64url");
   return c.redirect(await getGitHubRepoAuthUrl(encodedState));
-});
-
-// ─── GET /auth/github/copilot ─ Initiate Copilot account connection ─
-// No authMiddleware — this is a browser redirect, not an API call.
-// `scope` query param ("user" personal override | "workspace" shared with the
-// workspace) is captured into the OAuth state so the callback can plumb it
-// through to the apiAddCopilotAccount POST. Default = "user" preserves the
-// pre-wizard /ai-settings behavior; the setup wizard passes scope=workspace
-// because the platform admin's "Set Copilot for all users" save MUST land as
-// a workspace-shared account, not a personal override hidden under their
-// user id (which would invisibly disappear if they ever rotated their admin
-// account).
-oauthRoutes.get("/github/copilot", async (c) => {
-  const workspaceId = c.req.query("workspaceId");
-  const scope = c.req.query("scope") === "workspace" ? "workspace" : "user";
-  // fromWizard=1 lets the callback page detect the setup-wizard flow
-  // independently of `window.opener` — which Chrome/Safari can clear
-  // after the cross-origin trip through github.com (COOP=
-  // same-origin-allow-popups still permits the navigation but refuses
-  // to expose opener). Without this flag the callback can't tell wizard
-  // popups from regular /ai-settings connects and falls through to a
-  // /admin/ai-settings redirect, stranding the wizard.
-  const fromWizard = c.req.query("fromWizard") === "1";
-  const state = JSON.stringify({
-    type: "copilot",
-    workspaceId,
-    scope,
-    fromWizard,
-    nonce: crypto.randomUUID(),
-  });
-  const encodedState = Buffer.from(state).toString("base64url");
-  return c.redirect(await getGitHubCopilotAuthUrl(encodedState));
-});
-
-// ─── GET /auth/github/copilot/callback ─ Handle Copilot account OAuth ─
-oauthRoutes.get("/github/copilot/callback", async (c) => {
-  const code = c.req.query("code");
-  const stateParam = c.req.query("state");
-
-  if (!code) return c.redirect(`${FRONTEND_URL}/ai-settings?error=missing_code`);
-
-  let workspaceId: string | undefined;
-  let scope: "user" | "workspace" = "user";
-  let fromWizard = false;
-  try {
-    const decoded = JSON.parse(Buffer.from(stateParam ?? "", "base64url").toString());
-    // CSRF defense: state was minted by our /github/copilot initiate above
-    // with type="copilot" and a server-side nonce. Without these checks an
-    // attacker who can craft an arbitrary base64-encoded JSON could feed in
-    // a chosen workspaceId + scope=workspace and have the victim's browser
-    // POST the OAuth token to /workspaces/<attackerWs>/ai-settings/copilot-
-    // accounts. requireAdmin on the POST blunts the impact, but missing the
-    // type/nonce check still drops one defense layer — see PR #50 review.
-    if (decoded.type !== "copilot" || !decoded.nonce) {
-      return c.redirect(`${FRONTEND_URL}/ai-settings?error=invalid_state`);
-    }
-    workspaceId = decoded.workspaceId;
-    if (decoded.scope === "workspace") scope = "workspace";
-    fromWizard = decoded.fromWizard === true;
-  } catch {
-    return c.redirect(`${FRONTEND_URL}/ai-settings?error=invalid_state`);
-  }
-
-  try {
-    const { accessToken: githubToken, user: ghUser } = await exchangeGitHubCode(code, GITHUB_COPILOT_REDIRECT_URI);
-
-    // Redirect back to frontend with the token info + the captured scope +
-    // fromWizard flag. The callback page (apps/web/src/app/(dashboard)/ai-
-    // settings/callback/page.tsx) reads fromWizard to decide whether to
-    // hand control back to the setup wizard (postMessage + stay put) or
-    // redirect to /ai-settings as it always has.
-    const params = new URLSearchParams({
-      githubToken,
-      githubLogin: ghUser.login,
-      githubId: String(ghUser.id),
-      scope,
-      ...(fromWizard ? { fromWizard: "1" } : {}),
-      ...(workspaceId ? { workspaceId } : {}),
-    });
-    return c.redirect(`${FRONTEND_URL}/ai-settings/callback?${params.toString()}`);
-  } catch (err) {
-    console.error("[OAuth] GitHub Copilot callback error:", err);
-    return c.redirect(`${FRONTEND_URL}/ai-settings?error=oauth_failed`);
-  }
 });
 
 // ─── GET /auth/github/repo/callback ─ Handle GitHub repo OAuth ─

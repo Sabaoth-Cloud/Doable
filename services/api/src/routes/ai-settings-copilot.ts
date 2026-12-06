@@ -84,87 +84,8 @@ aiSettingsCopilotRoutes.get("/:workspaceId/ai-settings/copilot-accounts", async 
   return c.json({ data: accounts });
 });
 
-const addCopilotAccountSchema = z.object({
-  label: z.string().min(1).max(100),
-  githubToken: z.string().min(1),
-  /**
-   * 'user' (default): personal — only the caller can see/use it.
-   * 'workspace': shared with the whole workspace (admin-only).
-   * Default biases toward privacy so a client that omits scope doesn't
-   * accidentally publish a member's personal token to the workspace.
-   */
-  scope: z.enum(["workspace", "user"]).default("user"),
-});
-
-// POST /workspaces/:workspaceId/ai-settings/copilot-accounts
-aiSettingsCopilotRoutes.post(
-  "/:workspaceId/ai-settings/copilot-accounts",
-  zValidator("json", addCopilotAccountSchema),
-  async (c) => {
-    const workspaceId = c.req.param("workspaceId");
-    const userId = c.get("userId");
-    const { label, githubToken, scope } = c.req.valid("json");
-
-    // Authorization is scope-aware: admins to share with the workspace,
-    // any member to add their own personal account.
-    const authErr = scope === "workspace"
-      ? await requireAdmin(workspaceId, userId)
-      : await requireMember(workspaceId, userId);
-    if (authErr) return c.json({ error: authErr }, 403);
-
-    // Validate the token by fetching the GitHub user
-    let ghUser: { login: string; id: number };
-    try {
-      const res = await fetch("https://api.github.com/user", {
-        headers: { Authorization: `Bearer ${githubToken}` },
-      });
-      if (!res.ok) return c.json({ error: "Invalid GitHub token" }, 400);
-      ghUser = (await res.json()) as { login: string; id: number };
-    } catch {
-      return c.json({ error: "Failed to validate GitHub token" }, 400);
-    }
-
-    // Also verify Copilot API access
-    try {
-      const { models } = await CopilotEngine.validateToken(githubToken);
-      if (models.length === 0) {
-        return c.json({ error: "GitHub token is valid but has no Copilot access. Check your Copilot subscription." }, 400);
-      }
-    } catch (sdkErr) {
-      const msg = sdkErr instanceof Error ? sdkErr.message : String(sdkErr);
-      if (msg.includes("not authorized") || msg.includes("unauthorized")) {
-        return c.json({ error: "GitHub token works but Copilot API access is denied. Re-authorize with Copilot scopes or check your subscription." }, 400);
-      }
-      console.warn("[AI Settings] Copilot access check failed (non-blocking):", msg);
-    }
-
-    try {
-      const account = await aiSettings.addCopilotAccount({
-        workspaceId,
-        label,
-        githubLogin: ghUser.login,
-        githubId: String(ghUser.id),
-        token: githubToken,
-        addedBy: userId,
-        scope,
-        ownerUserId: scope === "user" ? userId : null,
-      });
-
-      const { encrypted_token, ...safe } = account;
-      return c.json({ data: safe }, 201);
-    } catch (dbErr: unknown) {
-      const msg = dbErr instanceof Error ? dbErr.message : "";
-      if (msg.includes("unique") || msg.includes("duplicate")) {
-        return c.json({ error: "This GitHub account is already connected" }, 409);
-      }
-      throw dbErr;
-    }
-  }
-);
-
 const updateCopilotAccountSchema = z.object({
   label: z.string().min(1).max(100).optional(),
-  githubToken: z.string().min(1).optional(),
 });
 
 // PATCH /workspaces/:workspaceId/ai-settings/copilot-accounts/:id
@@ -180,11 +101,7 @@ aiSettingsCopilotRoutes.patch(
     const auth = await authorizeCopilotAccountMutation(workspaceId, accountId, userId);
     if (!auth.ok) return c.json({ error: auth.error }, auth.status);
 
-    const updated = await aiSettings.updateCopilotAccount(accountId, {
-      label: body.label,
-      token: body.githubToken,
-      isValid: body.githubToken ? true : undefined,
-    });
+    const updated = await aiSettings.updateCopilotAccount(accountId, { label: body.label });
 
     if (!updated) return c.json({ error: "Account not found" }, 404);
 

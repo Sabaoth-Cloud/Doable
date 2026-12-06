@@ -1,7 +1,7 @@
 // ─── GitHub OAuth ──────────────────────────────────────────
 //
-// All three first-party GitHub flows (sign-in, Copilot, repo) live under one
-// parent path `/oauth/github/{login,copilot,repo}/callback` so a single GitHub
+// Both first-party GitHub flows (sign-in, repo) live under one
+// parent path `/oauth/github/{login,repo}/callback` so a single GitHub
 // OAuth App registered with callback `https://${host}/oauth/github/` covers
 // every flow via GitHub's subdirectory-match rule. The integrations layer at
 // `services/api/src/integrations/oauth2.ts` is intentionally separate — it has
@@ -116,21 +116,6 @@ export async function exchangeGitHubCode(
   }
 
   return { accessToken: tokenData.access_token, user };
-}
-
-// ─── GitHub OAuth for Copilot Account Connection ──────────
-export const GITHUB_COPILOT_REDIRECT_URI =
-  process.env.GITHUB_COPILOT_REDIRECT_URI ??
-  "http://localhost:4000/oauth/github/copilot/callback";
-
-export async function getGitHubCopilotAuthUrl(state?: string): Promise<string> {
-  const params = new URLSearchParams({
-    client_id: await getGitHubClientId(),
-    redirect_uri: GITHUB_COPILOT_REDIRECT_URI,
-    scope: "read:user user:email",
-    ...(state ? { state } : {}),
-  });
-  return `https://github.com/login/oauth/authorize?${params.toString()}`;
 }
 
 // ─── GitHub OAuth for Repo Connection (needs "repo" scope) ─

@@ -162,42 +162,6 @@ export async function apiListCopilotAccounts(workspaceId: string): Promise<{ dat
   return apiFetch(`/workspaces/${workspaceId}/ai-settings/copilot-accounts`);
 }
 
-export async function apiAddCopilotAccount(
-  workspaceId: string,
-  data: { label: string; githubToken: string; scope?: ApiAiAccountScope }
-): Promise<{ data: ApiGitHubCopilotAccount }> {
-  return apiFetch(`/workspaces/${workspaceId}/ai-settings/copilot-accounts`, {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
-}
-
-export async function apiUpdateCopilotAccount(
-  workspaceId: string,
-  id: string,
-  data: { label?: string; githubToken?: string }
-): Promise<{ data: ApiGitHubCopilotAccount }> {
-  return apiFetch(`/workspaces/${workspaceId}/ai-settings/copilot-accounts/${id}`, {
-    method: "PATCH",
-    body: JSON.stringify(data),
-  });
-}
-
-export async function apiDeleteCopilotAccount(workspaceId: string, id: string): Promise<void> {
-  await apiFetch(`/workspaces/${workspaceId}/ai-settings/copilot-accounts/${id}`, {
-    method: "DELETE",
-  });
-}
-
-export async function apiValidateCopilotAccount(
-  workspaceId: string,
-  id: string
-): Promise<{ data: { valid: boolean } }> {
-  return apiFetch(`/workspaces/${workspaceId}/ai-settings/copilot-accounts/${id}/validate`, {
-    method: "POST",
-  });
-}
-
 export async function apiListAiProviders(
   workspaceId: string,
   projectId?: string
@@ -207,50 +171,6 @@ export async function apiListAiProviders(
   // Workspace members work either way — projectId is optional/ignored for them.
   const query = projectId ? `?projectId=${encodeURIComponent(projectId)}` : "";
   return apiFetch(`/workspaces/${workspaceId}/ai-settings/providers${query}`);
-}
-
-export async function apiAddAiProvider(
-  workspaceId: string,
-  data: {
-    label: string;
-    providerType: "openai" | "azure" | "anthropic";
-    baseUrl: string;
-    apiKey?: string;
-    bearerToken?: string;
-    azureApiVersion?: string;
-    scope?: ApiAiAccountScope;
-  }
-): Promise<{ data: ApiAiProvider }> {
-  return apiFetch(`/workspaces/${workspaceId}/ai-settings/providers`, {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
-}
-
-export async function apiUpdateAiProvider(
-  workspaceId: string,
-  id: string,
-  data: { label?: string; baseUrl?: string; apiKey?: string; scope?: ApiAiAccountScope }
-): Promise<{ data: ApiAiProvider }> {
-  return apiFetch(`/workspaces/${workspaceId}/ai-settings/providers/${id}`, {
-    method: "PATCH",
-    body: JSON.stringify(data),
-  });
-}
-
-export async function apiDeleteAiProvider(workspaceId: string, id: string): Promise<void> {
-  await apiFetch(`/workspaces/${workspaceId}/ai-settings/providers/${id}`, {
-    method: "DELETE",
-  });
-}
-
-export async function apiValidateAiProvider(
-  workspaceId: string,
-  id: string
-): Promise<{ data: { valid: boolean; error?: string } }> {
-  return apiFetch(`/workspaces/${workspaceId}/ai-settings/providers/${id}/validate`, {
-    method: "POST",
-  });
 }
 
 export async function apiGetAiDefaults(workspaceId: string): Promise<{ data: ApiWorkspaceAiDefaults }> {

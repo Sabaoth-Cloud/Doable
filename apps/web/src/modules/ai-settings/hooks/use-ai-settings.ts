@@ -3,14 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import {
   apiListCopilotAccounts,
-  apiAddCopilotAccount,
-  apiDeleteCopilotAccount,
-  apiValidateCopilotAccount,
   apiListAiProviders,
-  apiAddAiProvider,
-  apiUpdateAiProvider,
-  apiDeleteAiProvider,
-  apiValidateAiProvider,
   apiGetAiDefaults,
   apiUpdateAiDefaults,
   apiListAiModels,
@@ -47,36 +40,7 @@ export function useGitHubAccounts(workspaceId: string | null) {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  /**
-   * Add a Copilot account.
-   * @param scope - "user" (default) creates a personal account only the
-   *   caller can see/use. "workspace" shares it across the workspace and
-   *   requires owner/admin role.
-   */
-  const add = async (
-    label: string,
-    githubToken: string,
-    scope: "user" | "workspace" = "user",
-  ) => {
-    if (!workspaceId) return;
-    await apiAddCopilotAccount(workspaceId, { label, githubToken, scope });
-    await refresh();
-  };
-
-  const remove = async (id: string) => {
-    if (!workspaceId) return;
-    await apiDeleteCopilotAccount(workspaceId, id);
-    await refresh();
-  };
-
-  const validate = async (id: string) => {
-    if (!workspaceId) return false;
-    const res = await apiValidateCopilotAccount(workspaceId, id);
-    await refresh();
-    return res.data.valid;
-  };
-
-  return { accounts, loading, refresh, add, remove, validate };
+  return { accounts, loading, refresh };
 }
 
 export function useCustomProviders(workspaceId: string | null) {
@@ -98,49 +62,7 @@ export function useCustomProviders(workspaceId: string | null) {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  const add = async (data: {
-    label: string;
-    providerType: "openai" | "azure" | "anthropic";
-    baseUrl: string;
-    apiKey?: string;
-    bearerToken?: string;
-    azureApiVersion?: string;
-    /**
-     * "user" (default) creates a personal provider only the caller can
-     * see/use. "workspace" shares it across the workspace and requires
-     * owner/admin role.
-     */
-    scope?: "user" | "workspace";
-  }) => {
-    if (!workspaceId) return;
-    await apiAddAiProvider(workspaceId, { scope: "user", ...data });
-    await refresh();
-  };
-
-  const remove = async (id: string) => {
-    if (!workspaceId) return;
-    await apiDeleteAiProvider(workspaceId, id);
-    await refresh();
-  };
-
-  const validate = async (id: string) => {
-    if (!workspaceId) return { valid: false };
-    const res = await apiValidateAiProvider(workspaceId, id);
-    await refresh();
-    return res.data;
-  };
-
-  /**
-   * Promote a personal provider to workspace-shared (admin-only). The API
-   * clears owner_user_id to satisfy the scope/owner CHECK. Migration 072.
-   */
-  const promoteToWorkspace = async (id: string) => {
-    if (!workspaceId) return;
-    await apiUpdateAiProvider(workspaceId, id, { scope: "workspace" });
-    await refresh();
-  };
-
-  return { providers, loading, refresh, add, remove, validate, promoteToWorkspace };
+  return { providers, loading, refresh };
 }
 
 export function useWorkspaceAISettings(workspaceId: string | null) {
