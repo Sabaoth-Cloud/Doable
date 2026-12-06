@@ -22,7 +22,7 @@ day-two operations.
     — keeps every service on `127.0.0.1` and never exposes a public
     port). The installer drives `cloudflared tunnel login` for you.
 - **GitHub repository.** A reachable repo URL (default
-  `doable-me/doable`). The installer uses `gh repo clone`, so you need
+  `Sabaoth-Cloud/Doable`). The installer uses `gh repo clone`, so you need
   GitHub CLI auth — the script offers `gh auth login` if you are not
   already authenticated.
 - **Optional secrets** (Enter to skip at the prompt — you can add them
@@ -38,7 +38,7 @@ day-two operations.
 ## 2. Step 1 — Clone the repo and run the installer
 
 ```bash
-git clone https://github.com/doable-me/doable.git
+git clone https://github.com/Sabaoth-Cloud/Doable.git
 cd doable
 bash setup-server.sh
 ```
@@ -66,7 +66,7 @@ Suggested answers for each prompt:
 | `Domain for Doable`                 | `doable.me`                 | Required. Used to derive `https://${DOMAIN}`, OAuth redirect URIs, and the published-site suffix. |
 | `API subdomain`                     | `api` (default)             | Press Enter for `api.${DOMAIN}`. |
 | `WebSocket subdomain`               | `ws` (default)              | Press Enter for `ws.${DOMAIN}`. |
-| `GitHub repo (owner/repo)`          | `doable-me/doable` (default)| Override only if you forked the repo. |
+| `GitHub repo (owner/repo)`          | `Sabaoth-Cloud/Doable` (default) | Override only to install from another fork. |
 | `Database password`                 | `doable` (default)          | Internal-only — Postgres listens on `localhost` only. Pick something stronger if other Linux users on the host should not be able to connect. |
 | `Google Client ID` / `Secret`       | Enter to skip               | Add later in `/root/doable/.env` and restart `doable.service`. |
 | `GitHub Client ID` / `Secret`       | Enter to skip               | Same. |

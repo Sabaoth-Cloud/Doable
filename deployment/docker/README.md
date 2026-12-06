@@ -19,7 +19,7 @@ nothing host-side except docker itself.
 | **Public VPS, direct ingress** | `DOMAIN=app.example.com EMAIL=you@example.com ./deployment/docker/setup.sh` | `.\deployment\docker\setup.ps1 -Domain app.example.com -Email you@example.com` | Caddy auto-fetches a Let's Encrypt cert. Public 0.0.0.0 bind on :80/:443. |
 | **Behind Cloudflare Tunnel / ngrok / reverse proxy** | `DOMAIN=app.example.com ./deployment/docker/setup.sh --skip-ssl` | `.\deployment\docker\setup.ps1 -Domain app.example.com -SkipSsl` | Caddy binds **127.0.0.1 only** (tunnel is the sole ingress) and uses internal self-signed for the origin↔tunnel hop. |
 | **Private LAN / IP-only install** | `HOST=192.168.1.50 ./deployment/docker/setup.sh` | `.\deployment\docker\setup.ps1 -DoableHost 192.168.1.50 -InstallTrust` | Self-signed cert for the LAN IP. Add `--install-trust` / `-InstallTrust` only when the server is also the browser machine. (`-DoableHost` instead of `-Host` because `$Host` is a reserved PowerShell variable.) |
-| **Pre-built ghcr.io images** (≈30s install) | Add `--prebuilt` to any of the above | Add `-Prebuilt` to any of the above | Pulls `ghcr.io/doable-me/doable-{api,ws,web,migrate}:latest`. Falls back to source build if the pull is denied. |
+| **Pre-built ghcr.io images** (≈30s install) | Add `--prebuilt` to any of the above | Add `-Prebuilt` to any of the above | Pulls `ghcr.io/sabaoth-cloud/doable-{api,ws,web,migrate}:latest`. Falls back to source build if the pull is denied. |
 
 ### Flag / env-var translation
 
@@ -114,7 +114,7 @@ Two options:
 **Linux / macOS / WSL2 / Git Bash:**
 
 ```bash
-git clone https://github.com/doable-me/doable.git
+git clone https://github.com/Sabaoth-Cloud/Doable.git
 cd doable
 
 # Local desktop self-host
@@ -133,7 +133,7 @@ HOST=192.168.1.50 ./deployment/docker/setup.sh
 **Native Windows (PowerShell):**
 
 ```powershell
-git clone https://github.com/doable-me/doable.git
+git clone https://github.com/Sabaoth-Cloud/Doable.git
 cd doable
 
 # Local desktop self-host
@@ -155,11 +155,11 @@ cd doable
 
 ```bash
 mkdir doable && cd doable
-curl -O https://raw.githubusercontent.com/doable-me/doable/main/deployment/docker/docker-compose.prod.yml
-curl -O https://raw.githubusercontent.com/doable-me/doable/main/deployment/docker/setup.sh
-curl -O https://raw.githubusercontent.com/doable-me/doable/main/deployment/docker/init.sql
-curl -O https://raw.githubusercontent.com/doable-me/doable/main/deployment/docker/02-roles.sh
-curl -O https://raw.githubusercontent.com/doable-me/doable/main/deployment/docker/Caddyfile
+curl -O https://raw.githubusercontent.com/Sabaoth-Cloud/Doable/main/deployment/docker/docker-compose.prod.yml
+curl -O https://raw.githubusercontent.com/Sabaoth-Cloud/Doable/main/deployment/docker/setup.sh
+curl -O https://raw.githubusercontent.com/Sabaoth-Cloud/Doable/main/deployment/docker/init.sql
+curl -O https://raw.githubusercontent.com/Sabaoth-Cloud/Doable/main/deployment/docker/02-roles.sh
+curl -O https://raw.githubusercontent.com/Sabaoth-Cloud/Doable/main/deployment/docker/Caddyfile
 chmod +x setup.sh
 
 DOMAIN=app.example.com EMAIL=you@example.com ./setup.sh --prebuilt
@@ -169,7 +169,7 @@ DOMAIN=app.example.com EMAIL=you@example.com ./setup.sh --prebuilt
 
 ```powershell
 mkdir doable ; cd doable
-$base = 'https://raw.githubusercontent.com/doable-me/doable/main/deployment/docker'
+$base = 'https://raw.githubusercontent.com/Sabaoth-Cloud/Doable/main/deployment/docker'
 foreach ($f in 'docker-compose.prod.yml','setup.ps1','init.sql','02-roles.sh','Caddyfile') {
     Invoke-WebRequest -Uri "$base/$f" -OutFile $f -UseBasicParsing
 }
@@ -178,7 +178,7 @@ foreach ($f in 'docker-compose.prod.yml','setup.ps1','init.sql','02-roles.sh','C
 ```
 
 `--prebuilt` (or `DOABLE_PREBUILT=true ./setup.sh` / `$env:DOABLE_PREBUILT='true'`) pulls
-`ghcr.io/doable-me/doable-{api,ws,web,migrate}:latest`. Pin a specific
+`ghcr.io/sabaoth-cloud/doable-{api,ws,web,migrate}:latest`. Pin a specific
 release with `DOABLE_IMAGE_TAG=v1.2.3`. If the ghcr.io images are not
 publicly accessible, both scripts fall back to source build with a
 warning in the log.

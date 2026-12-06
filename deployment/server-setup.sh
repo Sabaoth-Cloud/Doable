@@ -182,7 +182,7 @@ if [ "$CONTAINER_MODE" = "1" ] || [ "$NON_INTERACTIVE" = "1" ] || ! [ -t 0 ]; th
   DOMAIN="${DOMAIN:-localhost}"
   API_SUB="${API_SUB:-api}"
   WS_SUB="${WS_SUB:-ws}"
-  REPO="${REPO:-doable-me/doable}"
+  REPO="${REPO:-Sabaoth-Cloud/Doable}"
   DB_PASS="${DB_PASS:-$(openssl rand -hex 16)}"
   GOOGLE_CLIENT_ID="${GOOGLE_CLIENT_ID:-}"
   GOOGLE_CLIENT_SECRET="${GOOGLE_CLIENT_SECRET:-}"
@@ -232,8 +232,8 @@ else
     WILDCARD_HOSTNAME=""
   fi
 
-  read -rp "GitHub repo (owner/repo) [doable-me/doable]: " REPO
-  REPO="${REPO:-doable-me/doable}"
+  read -rp "GitHub repo (owner/repo) [Sabaoth-Cloud/Doable]: " REPO
+  REPO="${REPO:-Sabaoth-Cloud/Doable}"
 
   read -rp "Database password [auto-generate strong]: " DB_PASS
   DB_PASS="${DB_PASS:-$(openssl rand -hex 16)}"
