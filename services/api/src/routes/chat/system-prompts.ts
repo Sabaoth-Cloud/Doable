@@ -9,8 +9,8 @@ import { renderFrameworkPrompt } from "../../ai/framework-prompts/index.js";
 import { detectTanStackStart } from "../../projects/detect-tanstack-start.js";
 
 /**
- * Guard block injected when the project is a TanStack Start app (e.g. a
- * Lovable export). These rules OVERRIDE the vite-react routing/file-shape
+ * Guard block injected when the project is a TanStack Start app (e.g. an
+ * imported repo). These rules OVERRIDE the vite-react routing/file-shape
  * guidance below, which would otherwise push the AI to replace the native
  * bootstrap with a CSR src/main.tsx + HashRouter — the corruption that blanks
  * the imported preview. See projects/detect-tanstack-start.ts.
@@ -117,7 +117,7 @@ export async function buildSystemPrompt(
   const frameworkId = await resolveFrameworkId(projectId);
   let frameworkPrompt = renderFrameworkPrompt(frameworkId);
 
-  // TanStack Start projects (imported Lovable exports) keep framework_id
+  // TanStack Start projects (imported repos) keep framework_id
   // "vite-react" so the proven vite runtime is untouched — but the default
   // vite-react prompt would push the AI to swap the native bootstrap for a CSR
   // src/main.tsx. Append an OVERRIDE guard so it edits routes/components only.

@@ -1,7 +1,7 @@
 /**
  * Deterministic TanStack Start detection + bootstrap-hijack guard.
  *
- * Lovable exports two flavours of Vite project: classic Vite + React (CSR,
+ * Imported repos come in two flavours of Vite project: classic Vite + React (CSR,
  * `src/main.tsx` + `createRoot`) and TanStack Start (a native bootstrap
  * `src/start.tsx` + file-based routing under `src/routes/`). Doable runs a
  * CLEAN TanStack Start project correctly with NO special handling — it spawns
@@ -23,18 +23,12 @@
  * consumers key off it:
  *   - routes/chat/system-prompts.ts        → prompt guidance (prevention)
  *   - ai/project-files.ts:writeProjectFile → hard block (enforcement)
- *
- * See ~/doableinfo/LOVABLE_IMPORT_FIX_PLAN.md (Stories 1 + 3) and
- * SESSION_LOG_LOVABLE_IMPORT.md §6 for the full root-cause analysis.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-/** Dependency names that uniquely identify a Lovable TanStack Start export. */
-const TANSTACK_DEP_MARKERS = [
-  "@tanstack/react-start",
-  "@lovable.dev/vite-tanstack-config",
-];
+/** Dependency names that identify a TanStack Start project. */
+const TANSTACK_DEP_MARKERS = ["@tanstack/react-start"];
 
 /**
  * Cache keyed by absolute projectPath. A project's framework shape does not

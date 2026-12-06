@@ -271,7 +271,7 @@ export const CONNECTOR_BRIDGE_SNIPPET = `<script data-cfasync="false">
  * preamble into index.html — but some setups never get that HTML transform and
  * the preamble is missing, so EVERY component throws on mount → blank preview.
  *
- * The most common case in Doable: imported Lovable **TanStack Start** projects
+ * The most common case: imported **TanStack Start** projects
  * run as an SPA (entry `/src/main.tsx`, `disableSSR`). Their HTML is produced by
  * the TanStack Start dev middleware, which bypasses `@vitejs/plugin-react`'s
  * `transformIndexHtml`, so the preamble never lands. (Verified: the served HTML
@@ -467,7 +467,7 @@ export const ERROR_CAPTURE_SNIPPET = `<script>
   // model can't touch it — it burns fix attempts (and 1 credit each) and the user
   // sees "Auto-fix paused". Scoped to the literal virtual-module id family so a
   // real application 404 is never matched. This mirrors the HMR_WS / CONNECTOR_AUTH
-  // drops above. See doableinfo/Lovable_import_preview_error_fix.md.
+  // drops above.
   var TANSTACK_DEV_ENTRY_RE = /virtual:tanstack-start-(?:dev-client|server)-entry|tanstack-start-dev-client-entry/i;
   function appMounted() {
     try {

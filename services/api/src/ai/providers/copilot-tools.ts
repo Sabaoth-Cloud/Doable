@@ -342,8 +342,7 @@ export function createDoableTools(projectId: string, userId?: string, workspaceI
         // "works from any machine"). Build it from the PUBLIC API base so the URL
         // is fetchable off-box (e.g. by the model's web_fetch), which the previous
         // hardcoded `https://preview-<uuid>.doable.dev` was not (it doesn't
-        // resolve/serve — verified http=000 on dev). See
-        // doableinfo/Lovable_import_deploy_preview_unreachable_url_fix.md.
+        // resolve/serve — verified http=000 on dev).
         const rel = getDevServerUrl(projectId); // "/preview/<id>/" or null when not running
         if (!rel) {
           return {

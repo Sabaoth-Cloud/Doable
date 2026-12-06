@@ -63,8 +63,7 @@ export function isHmrWsConnectError(text: string): boolean {
  * it to the auto-fix loop is a false positive: the only "fix" lives in the
  * platform-locked build settings.ts / src/start.tsx, so the model burns attempts
  * (and a credit each) and dead-ends. Detect the shape so the caller can re-verify
- * and drop it if it has already cleared. See
- * doableinfo/Lovable_import_preview_error_fix.md.
+ * and drop it if it has already cleared.
  */
 export const TANSTACK_DEV_ENTRY_RE =
   /virtual:tanstack-start-(?:dev-client|server)-entry|tanstack-start-dev-client-entry/i;
@@ -314,7 +313,7 @@ export async function detectPreviewError(projectId: string): Promise<PreviewErro
         // real and is surfaced. A persistent dev-entry 404 is also dropped, which
         // loses nothing — the only remedy is in the platform-locked build settings.ts
         // / src/start.tsx that the auto-fixer cannot edit (same rationale as the
-        // unconditional HMR-ws drop). See doableinfo/Lovable_import_preview_error_fix.md.
+        // unconditional HMR-ws drop).
         if (isTanstackStartWarmupTransient(body) && !(await tanstackDevEntryNowResolves(base))) {
           return null;
         }

@@ -657,8 +657,8 @@ async function doStartDevServer(
       );
     }
 
-    // Reconcile the Tailwind toolchain for imported projects (e.g. Lovable
-    // ships v4 CSS — `@import "tailwindcss"` / `@theme` — on a v3 package.json,
+    // Reconcile the Tailwind toolchain for imported projects (some generators
+    // ship v4 CSS — `@import "tailwindcss"` / `@theme` — on a v3 package.json,
     // which makes postcss-import feed Tailwind's JS entry to the CSS parser and
     // blanks the preview). Idempotent + cheap: no-ops once v4 is installed, so
     // the one-time reinstall happens only on the first start after import.

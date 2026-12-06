@@ -2,7 +2,7 @@
  * Tailwind toolchain normalizer for imported Vite projects.
  *
  * ─── The bug this fixes ──────────────────────────────────────────────────
- * Tools like Lovable now author CSS with Tailwind **v4** syntax:
+ * Some app generators now author CSS with Tailwind **v4** syntax:
  *
  *     @import "tailwindcss";
  *     @theme { --color-primary: hsl(var(--primary)); ... }
@@ -200,7 +200,7 @@ export function canonicalPostcssConfig(esm: boolean): string {
 
 /**
  * Rewrite a PostCSS config to use the v4 plugin. If the existing config is the
- * standard `{ tailwindcss: {}, autoprefixer: {} }` shape (the Lovable/Vite
+ * standard `{ tailwindcss: {}, autoprefixer: {} }` shape (the Vite
  * default) we replace it wholesale with the canonical v4 config. Otherwise we
  * do a targeted swap of the bare `tailwindcss` plugin key so any other plugins
  * the user added are preserved.
@@ -309,7 +309,7 @@ export async function ensureTailwindV4Consistency(
     // and no conflicting bare-tailwindcss PostCSS entry.
     needFix = !tailwindInstalledV4 || postcssHasBareTailwind;
   } else {
-    // PostCSS path (the Lovable default): need v4 + @tailwindcss/postcss wired.
+    // PostCSS path (the common default): need v4 + @tailwindcss/postcss wired.
     needFix =
       !tailwindInstalledV4 ||
       !postcssPkgInstalled ||
