@@ -41,7 +41,7 @@ export function FilesPanel({ projectId, onClose }: FilesPanelProps) {
     const isRenaming = fp.renamingPath === node.path;
     const isDragOver = fp.dropTarget === node.path;
     const Icon = isFolder ? (isExpanded ? FolderOpen : Folder) : getFileIcon(node.name);
-    const iconColor = isFolder ? "text-blue-400" : getFileIconColor(node.name);
+    const iconColor = isFolder ? "text-primary" : getFileIconColor(node.name);
 
     return (
       <div key={node.path}>

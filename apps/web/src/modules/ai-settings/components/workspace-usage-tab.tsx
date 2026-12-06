@@ -29,9 +29,11 @@ function Skeleton({ className = "" }: { className?: string }) {
 }
 
 // ── Colors ───────────────────────────────────────────────────────────
-const PROVIDER_COLORS = ["#3b82f6", "#8b5cf6", "#f59e0b", "#10b981", "#ef4444", "#ec4899"];
-const MEMBER_COLORS = ["#60a5fa", "#a78bfa", "#fbbf24", "#34d399", "#f87171", "#f472b6", "#38bdf8", "#c084fc"];
-const MODEL_COLORS = ["#818cf8", "#fb923c", "#4ade80", "#f472b6", "#22d3ee", "#a3e635"];
+// Neighbouring series alternate dark and light so adjacent donut segments stay distinct.
+const SERIES_COLORS = [
+  "hsl(var(--brand-700))", "hsl(var(--brand-400))", "hsl(var(--doth-chartreuse))", "hsl(var(--brand-900))",
+  "hsl(var(--brand-300))", "hsl(var(--brand-600))", "hsl(var(--brand-200))", "hsl(var(--brand-800))",
+];
 
 export function WorkspaceUsageTab({ workspaceId }: WorkspaceUsageTabProps) {
   const { summary, loading: summaryLoading } = useWorkspaceUsageSummary(workspaceId);
@@ -283,7 +285,7 @@ function MemberModelBreakdown({
                   className="h-full rounded-full transition-all duration-700 ease-out"
                   style={{
                     width: `${pct}%`,
-                    backgroundColor: MEMBER_COLORS[i % MEMBER_COLORS.length],
+                    backgroundColor: SERIES_COLORS[i % SERIES_COLORS.length],
                   }}
                 />
               </div>
@@ -298,7 +300,7 @@ function MemberModelBreakdown({
                     <div key={mm.model} className="flex items-center gap-2">
                       <div
                         className="w-2 h-2 rounded-full shrink-0"
-                        style={{ backgroundColor: MODEL_COLORS[j % MODEL_COLORS.length] }}
+                        style={{ backgroundColor: SERIES_COLORS[j % SERIES_COLORS.length] }}
                       />
                       <span className="text-xs text-foreground flex-1 truncate">{mm.model}</span>
                       <span className="text-[10px] text-muted-foreground tabular-nums">{mm.requestCount} reqs</span>
@@ -400,7 +402,7 @@ function ProviderDonut({
   const segments = providers.map((p, i) => {
     const pct = total > 0 ? p.totalCostUsd / total : 1 / providers.length;
     const dash = circumference * pct;
-    const seg = { dash, gap: circumference - dash, offset, color: PROVIDER_COLORS[i % PROVIDER_COLORS.length], pct };
+    const seg = { dash, gap: circumference - dash, offset, color: SERIES_COLORS[i % SERIES_COLORS.length], pct };
     offset -= dash;
     return seg;
   });
@@ -433,7 +435,7 @@ function ProviderDonut({
           <div key={p.provider} className="flex items-center gap-3">
             <div
               className="w-3 h-3 rounded-full shrink-0"
-              style={{ backgroundColor: PROVIDER_COLORS[i % PROVIDER_COLORS.length] }}
+              style={{ backgroundColor: SERIES_COLORS[i % SERIES_COLORS.length] }}
             />
             <div className="flex-1 min-w-0">
               <div className="flex justify-between items-baseline">

@@ -70,17 +70,12 @@ export interface AuditResults {
 // ─── Helpers ────────────────────────────────────────────────
 
 function scoreColor(score: number): string {
-  if (score >= 90) return "#0cce6b";
-  if (score >= 50) return "#ffa400";
-  return "#ff4e42";
+  return ratingColor(score >= 90 ? "good" : score >= 50 ? "needs-improvement" : "poor");
 }
 
-function ratingColor(rating: Rating): string {
-  switch (rating) {
-    case "good": return "#0cce6b";
-    case "needs-improvement": return "#ffa400";
-    case "poor": return "#ff4e42";
-  }
+function ratingColor(rating: Rating, alpha = 1): string {
+  const token = rating === "good" ? "success" : rating === "needs-improvement" ? "warning" : "danger";
+  return `hsl(var(--${token}) / ${alpha})`;
 }
 
 function ratingLabel(rating: Rating): string {
@@ -222,7 +217,7 @@ export function SpeedPanelResults({
                   <span className="text-xs font-semibold text-foreground">{vital.shortName}</span>
                   <span className="text-[11px] text-muted-foreground">{vital.name}</span>
                 </div>
-                <span className="text-[11px] font-medium rounded-full px-2 py-0.5" style={{ color: ratingColor(vital.rating), backgroundColor: `${ratingColor(vital.rating)}15` }}>
+                <span className="text-[11px] font-medium rounded-full px-2 py-0.5" style={{ color: ratingColor(vital.rating), backgroundColor: ratingColor(vital.rating, 0.08) }}>
                   {ratingLabel(vital.rating)}
                 </span>
               </div>
