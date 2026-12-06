@@ -2,7 +2,7 @@
  * Platform-owner bootstrap.
  *
  * SabaothCloud creates the first owner by registering with the operator-held
- * INSTALL_BOOTSTRAP_TOKEN (body `bootstrap_token` or `?bootstrap=`). Signing up
+ * INSTALL_BOOTSTRAP_TOKEN (`bootstrap_token` in the register body). Signing up
  * first grants nothing: on a public site that would hand the platform to
  * whoever registers first. The token must be unexpired, and the path seals
  * permanently after one promotion.
@@ -66,7 +66,7 @@ export interface BootstrapContext {
  * Call AFTER the user row exists in DB, BEFORE returning the auth response.
  *
  * @param newUserId  UUID of the freshly-created user
- * @param presentedToken  Optional token from ?bootstrap= query or request body
+ * @param presentedToken  Optional token from the register request body
  * @param ctx  Request context for audit logging
  */
 export async function firstUserBootstrap(
