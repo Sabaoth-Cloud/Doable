@@ -8,7 +8,6 @@ import {
   tanStackHijackViolation,
 } from "../projects/detect-tanstack-start.js";
 import { handRolledMcpAgentViolation } from "../projects/detect-mcp-agent-misuse.js";
-import { supabaseDataMisuseViolation, supabaseNotConnectedViolation, supabaseMissingTableViolation } from "../projects/detect-supabase-data-misuse.js";
 
 // ─── Configuration ────────────────────────────────────────
 
@@ -200,55 +199,6 @@ export async function writeProjectFile(
   const mcpAgentViolation = handRolledMcpAgentViolation(filePath, content);
   if (mcpAgentViolation) {
     throw new FileAccessError(mcpAgentViolation);
-  }
-
-  // Supabase-backed data guard. Same single chokepoint: when this project's
-  // database is a connected Supabase project (§0e), reject a source file that
-  // pulls in the inbuilt per-app DB (`@doable/data`) — otherwise the model's
-  // regression silently writes the user's records to a throwaway PGlite DB and
-  // their connected Supabase stays empty. The check is cheap (DB lookup only
-  // runs when the file actually imports @doable/data) and fails open. Generic to
-  // any workspace/project/Supabase ref — see projects/detect-supabase-data-misuse.ts.
-  const supabaseDataViolation = await supabaseDataMisuseViolation(
-    projectId,
-    filePath,
-    content,
-  );
-  if (supabaseDataViolation) {
-    throw new FileAccessError(supabaseDataViolation);
-  }
-
-  // Supabase provision-RACE guard. Same chokepoint: if this file imports the
-  // `@supabase/supabase-js` client but NO supabase connection exists yet for the
-  // project, the model raced ahead of the user-gated Connect-Supabase dialog —
-  // reject the write so the turn stops cleanly. The editor auto-resumes the build
-  // after the user connects (creds live), so the retry succeeds. Cheap (DB lookup
-  // only when the file imports the client package) and fails open. See
-  // projects/detect-supabase-data-misuse.ts: supabaseNotConnectedViolation.
-  const supabaseNotConnected = await supabaseNotConnectedViolation(
-    projectId,
-    filePath,
-    content,
-  );
-  if (supabaseNotConnected) {
-    throw new FileAccessError(supabaseNotConnected);
-  }
-
-  // Supabase SCHEMA-FIRST guard. Same chokepoint: when a Supabase-backed project
-  // writes app code that queries a table via `supabase.from('<table>')` that does
-  // NOT exist in the connected Supabase project, reject the write — otherwise the
-  // app ships querying a non-existent relation, every Supabase REST call 404s, and
-  // no data can be read/stored (the user just sees an app that won't save). Forces
-  // run_supabase_migration to create the table FIRST (§0e). Cheap (live table
-  // listing cached + only checked for files that query a literal table) and fails
-  // open. See projects/detect-supabase-data-misuse.ts: supabaseMissingTableViolation.
-  const supabaseMissingTable = await supabaseMissingTableViolation(
-    projectId,
-    filePath,
-    content,
-  );
-  if (supabaseMissingTable) {
-    throw new FileAccessError(supabaseMissingTable);
   }
 
   // AI scaffolds with Tailwind v4 + shadcn-style raw-HSL CSS variables need

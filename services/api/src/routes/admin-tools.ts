@@ -23,7 +23,6 @@ const KNOWN_TOOLS = [
   { name: "ask_clarification", category: "doable", description: "Ask user clarifying questions" },
   { name: "create_plan", category: "doable", description: "Create step-by-step plan" },
   { name: "mark_step_complete", category: "doable", description: "Mark a plan step as completed" },
-  { name: "provision_supabase", category: "doable", description: "Provision Supabase project" },
   { name: "request_integration", category: "doable", description: "Request third-party integration" },
   { name: "search_files", category: "doable", description: "Search for files by pattern" },
   { name: "view", category: "sdk", description: "SDK: View file contents" },

@@ -20,8 +20,8 @@ export interface SpawnContext {
   /** Host-side sandbox uid; profiles use this for bwrap --uid so inside-uid matches the file owner. */
   hostUid?: number;
   /**
-   * Extra env vars to inject INTO the sandbox (e.g. connector-resolved
-   * VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY + SSR variants). The bwrap
+   * Extra env vars to inject INTO the sandbox (connector-resolved
+   * credentials). The bwrap
    * backend runs `--clearenv` and only re-emits the profile's allowlist +
    * inject, so without threading these here the vault-resolved credentials
    * never reach the sandboxed dev server. Profiles merge this into

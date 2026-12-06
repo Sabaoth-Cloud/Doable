@@ -172,15 +172,14 @@ export async function runBuild(
   }
 
   // ── Inject connector VITE_* vars into the production build via a Vite env
-  // file (deployed-Supabase-app fix).
+  // file.
   //
   // Vite inlines `import.meta.env.VITE_*` at BUILD time. On baremetal the API
   // runs unprivileged, so the build spawn always takes the
   // `sudo -n sandbox-spawn …` path; sudo's env_reset (and the bwrap --clearenv
-  // jail) strip the inherited process env, so the resolved VITE_SUPABASE_URL /
-  // _ANON_KEY never reach `vite build` → the bundle ships with empty values and
-  // `const supabase = url ? createClient(url,key) : null` collapses to null +
-  // dead-code-elimination. (The PREVIEW path survives this because it injects
+  // jail) strip the inherited process env, so the resolved connector VITE_*
+  // vars never reach `vite build` and the bundle ships with empty values.
+  // (The PREVIEW path survives this because it injects
   // the same vars as bwrap `--setenv` argv — see vite-jail.ts.)
   //
   // Writing them to `.env.production.local` is spawn-path-independent: Vite
@@ -189,7 +188,7 @@ export async function runBuild(
   // never reads it. Anon keys / project URLs are public-by-design (they ship in
   // the client bundle regardless), so persisting them here is not a leak. We
   // rewrite it every build so it can't go stale, and drop it when the project
-  // has no connector vars (e.g. Supabase was disconnected).
+  // has no connector vars.
   if (opts?.projectId) {
     const viteEnvFile = path.join(projectDir, ".env.production.local");
     try {

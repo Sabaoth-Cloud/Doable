@@ -14,7 +14,6 @@ import { createDoableTools } from "./copilot-tools.js";
 import { getConnectorManager } from "../../mcp/connector-manager.js";
 import { createMcpTools } from "../../mcp/tool-bridge.js";
 import type { McpConnectorConfig, ResolvedMcpTool } from "../../mcp/types.js";
-import type { DecryptedConnection } from "../../integrations/types.js";
 import { connectorQueries, marketplaceQueries } from "@doable/db";
 
 /**
@@ -26,23 +25,7 @@ export async function createAllTools(
   workspaceId?: string,
   userId?: string,
 ): Promise<Tool[]> {
-  // Quick check: does this workspace have Supabase connected?
-  let hasSupabase = false;
-  if (workspaceId) {
-    try {
-      const { sql } = await import("../../db/index.js");
-      const [row] = await sql`
-        SELECT 1 FROM integration_connections
-        WHERE workspace_id = ${workspaceId}
-          AND integration_id = 'supabase-mgmt'
-          AND status = 'active'
-        LIMIT 1
-      `;
-      hasSupabase = !!row;
-    } catch {}
-  }
-
-  const builtinTools = createDoableTools(projectId, userId, workspaceId, { hasSupabase });
+  const builtinTools = createDoableTools(projectId, userId, workspaceId);
   if (!workspaceId) return builtinTools;
 
   let connectorFilter: string[] | undefined;
@@ -137,43 +120,6 @@ async function loadMcpTools(
         authType: row.auth_type, status: row.status as McpConnectorConfig["status"],
         createdBy: row.created_by, createdAt: row.created_at, updatedAt: row.updated_at,
       });
-    }
-
-    // Virtual MCP connectors from integration connections
-    try {
-      const { credentialVault } = await import("../../integrations/credential-vault.js");
-      const { buildVirtualMcpConnectors } = await import("../../mcp/presets/index.js");
-      const effectiveConns = await credentialVault.getEffective(workspaceId, projectId, userId);
-
-      const seen = new Set<string>();
-      const deduped: typeof effectiveConns = [];
-      for (const c of effectiveConns) {
-        if (seen.has(c.integration_id)) continue;
-        seen.add(c.integration_id);
-        deduped.push(c);
-      }
-
-      const decrypted = await Promise.all(
-        deduped.map(async (c) => {
-          try {
-            const creds = await credentialVault.decrypt(c.id);
-            if (!creds || typeof creds !== "object") return null;
-            const { credentials_encrypted: _ignored, ...rest } = c as typeof c & { credentials_encrypted?: unknown };
-            return { ...rest, credentials: creds } as DecryptedConnection;
-          } catch { return null; }
-        }),
-      );
-
-      const valid = decrypted.filter((c): c is DecryptedConnection => c !== null);
-      const virtualConfigs = buildVirtualMcpConnectors(valid);
-      for (const cfg of virtualConfigs) {
-        if (!configs.has(cfg.id)) configs.set(cfg.id, cfg);
-      }
-      if (virtualConfigs.length > 0) {
-        console.log(`[CopilotEngine] Synthesized ${virtualConfigs.length} virtual MCP connector(s)`);
-      }
-    } catch (err) {
-      console.warn("[CopilotEngine] Virtual MCP connector synthesis failed:", err instanceof Error ? err.message : err);
     }
 
     if (configs.size === 0) return [];

@@ -117,7 +117,7 @@ const PROJECTS: Project[] = [
   {
     title: "TaskFlow",
     description: "Project management tool with kanban boards, timeline views, and real-time collaboration for distributed teams.",
-    tags: ["React", "TypeScript", "Supabase", "Tailwind CSS"],
+    tags: ["React", "TypeScript", "PostgreSQL", "Tailwind CSS"],
     liveUrl: "#",
     githubUrl: "#",
     gradient: "from-violet-500 to-purple-600",

@@ -64,7 +64,6 @@ import {
   PanelLeftClose,
   Palette,
   Paintbrush,
-  Cloud,
   CloudUpload,
   BarChart3,
   Github,
@@ -120,7 +119,6 @@ import { VisualEditToolbar } from "@/modules/editor/visual-edit/visual-edit-tool
 import { DesignCommentsLayer } from "@/modules/editor/visual-edit/sticky-notes/design-comments-layer";
 import type { ClarificationQuestion, Plan } from "@doable/shared/types/ai";
 import { ClarificationFlow, PlanCard, PlanProgress } from "@/modules/editor/chat/plan";
-import { SupabaseProvisionDialog } from "@/modules/integrations/supabase-provision-dialog";
 import { IntegrationConnectDialog } from "@/modules/integrations/integration-connect-dialog";
 import { useEditorStore, type McpUiResource } from "@/modules/editor/hooks/use-editor-store";
 import { McpUiResourceCard } from "@/modules/editor/chat/mcp-ui-resource";
@@ -149,7 +147,6 @@ const MonacoEditorWrapper = dynamic<MonacoEditorWrapperProps>(
 // ─── Dynamic panel imports ──────────────────────────────────
 const DesignPanel = dynamic(() => import("@/modules/editor/panels/design-panel").then(m => ({ default: m.DesignPanel })), { ssr: false });
 const FilesPanel = dynamic(() => import("@/modules/editor/panels/files-panel").then(m => ({ default: m.FilesPanel })), { ssr: false });
-const CloudPanel = dynamic(() => import("@/modules/editor/panels/cloud-panel").then(m => ({ default: m.CloudPanel })), { ssr: false });
 const AnalyticsPanel = dynamic(() => import("@/modules/editor/panels/analytics-panel").then(m => ({ default: m.AnalyticsPanel })), { ssr: false });
 const SecurityPanel = dynamic(() => import("@/modules/editor/panels/security-panel").then(m => ({ default: m.SecurityPanel })), { ssr: false });
 const SpeedPanel = dynamic(() => import("@/modules/editor/panels/speed-panel").then(m => ({ default: m.SpeedPanel })), { ssr: false });
@@ -177,7 +174,7 @@ function extractErrorMessage(data: unknown): string {
 }
 
 // ─── Types ──────────────────────────────────────────────────
-type ActiveTab = "chat" | "code" | "preview" | "history" | "design" | "cloud" | "analytics" | "files" | "security" | "speed" | "team" | "environment" | "skills" | "build";
+type ActiveTab = "chat" | "code" | "preview" | "history" | "design" | "analytics" | "files" | "security" | "speed" | "team" | "environment" | "skills" | "build";
 type ChatMode = "agent" | "plan" | "visual-edit";
 type DeviceMode = "desktop" | "tablet" | "mobile";
 
@@ -259,7 +256,7 @@ function detectLanguage(filename: string): string {
 const AUTOSAVE_DELAY_MS = 1500;
 
 /** Tabs that render a full panel (replacing the preview pane) */
-const PANEL_TABS: ActiveTab[] = ["history", "cloud", "analytics", "files", "security", "speed", "environment", "skills", "build"];
+const PANEL_TABS: ActiveTab[] = ["history", "analytics", "files", "security", "speed", "environment", "skills", "build"];
 
 /** All items available in the triple-dots "More" menu */
 interface MoreMenuItem {
@@ -270,7 +267,6 @@ interface MoreMenuItem {
 
 const MORE_MENU_ITEMS: MoreMenuItem[] = [
   { key: "design", icon: Palette, label: "Design" },
-  { key: "cloud", icon: Cloud, label: "Cloud" },
   { key: "analytics", icon: BarChart3, label: "Analytics" },
   { key: "files", icon: FolderOpen, label: "Files" },
   { key: "security", icon: Shield, label: "Security" },
@@ -440,7 +436,6 @@ async function streamChat(
   onClarification?: (questions: ClarificationQuestion[]) => void,
   onPlan?: (plan: Plan) => void,
   onPlanStepUpdate?: (stepId: string, status: string) => void,
-  onProvisionSupabase?: (req: { name: string; reason: string }) => void,
   onMcpUiResource?: (resource: McpUiResource) => void,
   onArtifactReady?: (artifact: { url: string; fileName: string; mimeType: string; sizeBytes: number; toolName?: string }) => void,
   displayContent?: string,
@@ -701,16 +696,6 @@ async function streamChat(
             }
           }
 
-          // Phase 2A: Supabase provisioning request — fired when the AI
-          // calls `provision_supabase`. Opens the org/region picker dialog
-          // via the page-level `supabaseProvisionRequest` state.
-          if (parsed.type === "provision_supabase_required" && onProvisionSupabase) {
-            const d = parsed.data as Record<string, unknown> | undefined;
-            const name = (d?.name as string | undefined) ?? "";
-            const reason = (d?.reason as string | undefined) ?? "";
-            onProvisionSupabase({ name, reason });
-          }
-
           // Blocking "ask the user" prompt from a paused tool (e.g. NotebookLM
           // duplicate-notebook / infographic-reuse fork). Surfaces a choice card.
           if (parsed.type === "user_input_request" && onUserInputRequest) {
@@ -905,7 +890,6 @@ interface BridgeCallbacks {
   onClarification?: (questions: ClarificationQuestion[]) => void;
   onPlan?: (plan: Plan) => void;
   onPlanStepUpdate?: (stepId: string, status: string) => void;
-  onProvisionSupabase?: (req: { name: string; reason: string }) => void;
   onIntegrationRequired?: (req: { integrationId: string; displayName: string; logoUrl?: string; reason: string }) => void;
   onMcpUiResource?: (resource: McpUiResource) => void;
   onArtifactReady?: (artifact: { url: string; fileName: string; mimeType: string; sizeBytes: number; toolName?: string }) => void;
@@ -1015,13 +999,6 @@ function processOneSSEPayload(
       const stepId = d?.stepId as string | undefined;
       const status = d?.status as string | undefined;
       if (stepId && status) cb.onPlanStepUpdate(stepId, status);
-    }
-
-    if (parsed.type === "provision_supabase_required" && cb.onProvisionSupabase) {
-      const d = parsed.data as Record<string, unknown> | undefined;
-      const name = (d?.name as string | undefined) ?? "";
-      const reason = (d?.reason as string | undefined) ?? "";
-      cb.onProvisionSupabase({ name, reason });
     }
 
     if (parsed.type === "integration_required" && cb.onIntegrationRequired) {
@@ -1843,15 +1820,6 @@ function EditorPageInner() {
   const [activePlan, setActivePlan] = useState<Plan | null>(null);
   const [planPhase, setPlanPhase] = useState<"idle" | "clarifying" | "planning" | "reviewing" | "building">("idle");
   const [pendingQuestions, setPendingQuestions] = useState<ClarificationQuestion[] | null>(null);
-
-  // Phase 2A — Supabase provisioning request state. Set when the AI fires
-  // the `provision_supabase` tool and chat.ts forwards a
-  // `provision_supabase_required` SSE frame; reset when the dialog closes
-  // (either user cancelled or provisioning completed). The dialog itself
-  // is rendered at the bottom of the component tree. See bugs/bug-16.
-  const [supabaseProvisionRequest, setSupabaseProvisionRequest] = useState<
-    { name: string; reason: string } | null
-  >(null);
 
   // Blocking "ask the user" prompt raised by a paused tool (NotebookLM
   // duplicate-notebook / infographic-reuse fork). Rendered as a choice card.
@@ -3379,7 +3347,6 @@ function EditorPageInner() {
               return { ...prev, steps: prev.steps.map((s) => s.id === stepId ? { ...s, status: status as any } : s) };
             });
           },
-          onProvisionSupabase: (req) => { setSupabaseProvisionRequest(req); },
           onIntegrationRequired: (req) => { setPendingIntegrationRequest(req); },
           onMcpUiResource: (resource) => {
             if (!streamingAssistantId) return;
@@ -3650,9 +3617,6 @@ function EditorPageInner() {
                 return { ...prev, steps: prev.steps.map((s) => s.id === stepId ? { ...s, status: status as any } : s) };
               });
             },
-            onProvisionSupabase: (req) => {
-              setSupabaseProvisionRequest(req);
-            },
             onIntegrationRequired: (req) => {
               setPendingIntegrationRequest(req);
             },
@@ -3684,21 +3648,6 @@ function EditorPageInner() {
         );
         return; // bridge consumed — skip fallback path
       }
-    }
-
-    // Gap #7: a just-imported project that uses Supabase but has no Supabase
-    // connection yet. Open the connect-Supabase dialog automatically so the
-    // user is prompted (and Doable then injects the creds into the sandbox)
-    // instead of the app silently rendering "Supabase is not configured".
-    // One-shot: consume the flag so it never re-opens on later mounts.
-    const supabaseSetupKey = `doable_supabase_setup_required_${resolvedProjectId}`;
-    if (sessionStorage.getItem(supabaseSetupKey) === "1") {
-      sessionStorage.removeItem(supabaseSetupKey);
-      setSupabaseProvisionRequest({
-        name: "",
-        reason:
-          "This imported app uses Supabase. Connect your Supabase project so it can read and write real data, with no manual .env editing.",
-      });
     }
 
     // ── Strategy 2: fallback — read from sessionStorage / URL param ──
@@ -4234,10 +4183,6 @@ function EditorPageInner() {
               steps: prev.steps.map(s => s.id === stepId ? { ...s, status: status as any } : s),
             };
           });
-        },
-        // onProvisionSupabase — Phase 2A: AI called provision_supabase tool
-        (req) => {
-          setSupabaseProvisionRequest(req);
         },
         // onMcpUiResource — MCP-Apps UI resource (sandboxed iframe)
         (resource) => {
@@ -6963,14 +6908,11 @@ function EditorPageInner() {
           </div>
         )}
 
-        {/* ─── Full Panel Views (Cloud, Analytics, Files, Security, Speed) ── */}
+        {/* ─── Full Panel Views (Analytics, Files, Security, Speed) ── */}
         {isPanelView && (
           <div className={cn("flex flex-1 flex-col overflow-hidden bg-card", mobilePane === "chat" && showChat && "max-lg:hidden")}>
             {activeTab === "history" && (
               <HistoryPanel projectId={resolvedProjectId} onClose={handlePanelClose} />
-            )}
-            {activeTab === "cloud" && (
-              <CloudPanel projectId={resolvedProjectId} onClose={handlePanelClose} />
             )}
             {activeTab === "analytics" && (
               <AnalyticsPanel projectId={resolvedProjectId} onClose={handlePanelClose} />
@@ -7624,36 +7566,6 @@ function EditorPageInner() {
               );
             }
           }, 2000);
-        }}
-      />
-    )}
-    {supabaseProvisionRequest && resolvedProjectId && workspaceId && (
-      <SupabaseProvisionDialog
-        open={!!supabaseProvisionRequest}
-        workspaceId={workspaceId}
-        projectId={resolvedProjectId}
-        defaultName={supabaseProvisionRequest.name}
-        reason={supabaseProvisionRequest.reason}
-        onClose={(done) => {
-          setSupabaseProvisionRequest(null);
-          if (done && resolvedProjectId) {
-            // Restart the dev server so the vault-bridge re-resolves
-            // env vars (e.g. VITE_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_URL)
-            // from the newly-stored credential. Without this, the running
-            // dev server has the OLD .env and the env vars are undefined.
-            const token = getStoredTokens().accessToken;
-            fetch(`${API_URL}/projects/${resolvedProjectId}/dev-server/restart`, {
-              method: "POST",
-              headers: token ? { Authorization: `Bearer ${token}` } : {},
-            }).catch(() => { /* non-critical */ });
-
-            // Nudge the AI to continue building with the new env vars
-            setTimeout(() => {
-              sendMessage(
-                "Supabase provisioning complete. The Supabase URL and anon key env vars are now available. Please continue with the feature you were building, using the env-var conventions for this project's framework (see your env-var rules above).",
-              );
-            }, 2000); // 2s delay so dev server has time to restart
-          }
         }}
       />
     )}

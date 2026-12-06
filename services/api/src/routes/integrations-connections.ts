@@ -261,28 +261,6 @@ integrationConnectionRoutes.post("/integrations/connections/:id/test", authMiddl
           message = `Gmail API returned ${res.status}`;
         }
       }
-    } else if (def.authType === "custom_auth" && row.integration_id === "supabase") {
-      const url = credentials.url as string;
-      const apiKey = credentials.apiKey as string;
-      if (!url || !apiKey) {
-        valid = false;
-        message = "Missing project URL or API key.";
-      } else {
-        try {
-          const res = await fetch(`${url}/rest/v1/`, {
-            headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
-          });
-          if (res.ok) {
-            message = `Connected to ${url.replace("https://", "").replace(".supabase.co", "")}`;
-          } else {
-            valid = false;
-            message = `Supabase API returned ${res.status}: ${res.statusText}`;
-          }
-        } catch (e) {
-          valid = false;
-          message = `Cannot reach Supabase: ${e instanceof Error ? e.message : String(e)}`;
-        }
-      }
     } else if (def.authType === "secret_text" && row.integration_id === "google_gemini") {
       // Explicit validation for Google Gemini API keys
       const apiKey = (credentials.apiKey ?? credentials.auth ?? credentials.token) as string | undefined;

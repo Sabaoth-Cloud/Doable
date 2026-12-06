@@ -193,7 +193,7 @@ export function createMcpTools(
           const tracedFetch = createTracedFetch(mcpHttpTraces, projectId ?? undefined, xr);
 
           const { client, result } = await fetchCtx.run(
-            { tracedFetch, xrayHandle: xr, supabaseApiKey: null },
+            { tracedFetch, xrayHandle: xr },
             async () => {
               xr.phase("get_client");
               const client = await connectorManager.getClient(config);

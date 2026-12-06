@@ -20,41 +20,34 @@ DB passwords), it MUST NOT start with `NEXT_PUBLIC_`. Anything with that
 prefix ends up in the public JavaScript bundle that ships to every
 visitor.
 
-## Worked example — Supabase
+## Worked example — Stripe
 
 `.env.local`:
 
 ```bash
-# Browser-safe — public anon key, project URL
-NEXT_PUBLIC_SUPABASE_URL=https://xyz.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+# Browser-safe — publishable key
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
 
-# SERVER ONLY — admin key that bypasses RLS
-SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOi...
+# SERVER ONLY — secret key
+STRIPE_SECRET_KEY=sk_test_...
 ```
 
-Client component (browser) — uses the anon key, RLS still applies:
+Client component (browser) — only the publishable key:
 
 ```tsx
 'use client';
-import { createClient } from '@supabase/supabase-js';
+import { loadStripe } from '@stripe/stripe-js';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-);
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 ```
 
-Server action — uses service-role to bypass RLS for trusted writes:
+Server action — the secret key never leaves the server:
 
 ```ts
 'use server';
-import { createClient } from '@supabase/supabase-js';
+import Stripe from 'stripe';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!, // never expose with NEXT_PUBLIC_
-);
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!); // never expose with NEXT_PUBLIC_
 ```
 
 ## Common mistakes
