@@ -52,7 +52,6 @@ import { planRoutes } from "./routes/plan.js";
 import { directSaveRoutes } from "./direct-save/index.js";
 import artifactsRoutes from "./routes/artifacts.js";
 import { publicFrameworkRoutes } from "./routes/admin-frameworks.js";
-import { setupRoutes } from "./routes/setup.js";
 // Per-app database (PRD per-app-db). Mounted only when the feature flag is on.
 import { appDataRoutes } from "./routes/app-data.js";
 import { appAuthRoutes } from "./routes/app-auth.js";
@@ -198,7 +197,6 @@ app.route("/admin", adminAuditRoutes);
 app.route("/admin/tracing", tracingControlRouter);
 app.route("/admin/mfa", adminMfaRoutes);
 app.route("/admin", adminSignupRoutes);
-app.route("/setup", setupRoutes);
 app.route("/projects", securityRoutes);
 app.route("/community", communityRoutes);
 app.route("/workspaces", connectorRoutes);

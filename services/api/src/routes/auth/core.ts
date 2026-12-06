@@ -35,10 +35,9 @@ coreAuthRoutes.post("/register", registerRateLimiter, async (c) => {
     return c.json({ error: "Validation failed", details: parsed.error.flatten().fieldErrors }, 400);
   }
   const { email, password, displayName } = parsed.data;
-  // Accept bootstrap token from request body or ?bootstrap= query param
-  const bootstrapToken: string | undefined =
-    (body as Record<string, unknown>).bootstrap_token as string | undefined ??
-    c.req.query("bootstrap") ?? undefined;
+  // Body only: proxies and CDNs log URLs, so the token never rides in a query string.
+  const rawBootstrapToken = (body as Record<string, unknown>).bootstrap_token;
+  const bootstrapToken = typeof rawBootstrapToken === "string" ? rawBootstrapToken : undefined;
 
   // Sanitize displayName to prevent XSS
   const sanitizedName = displayName ? stripHtmlTags(displayName) : undefined;

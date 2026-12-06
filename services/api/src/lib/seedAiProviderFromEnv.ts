@@ -1,11 +1,9 @@
 /**
  * Seed the platform_config setup.* keys from environment variables at boot.
  *
- * Purpose: an admin who exports e.g. MINIMAX_API_KEY before running
- * docker/setup.sh shouldn't have to type the key again in the wizard. On first
+ * Purpose: this is how the platform AI provider gets configured. On first
  * boot we copy the key into platform_config (encrypted via setEncryptedConfig)
- * and pre-fill the matching provider / baseUrl / model so /setup/status reports
- * AI as already configured.
+ * and pre-fill the matching provider / baseUrl / model.
  *
  * Invariants:
  *   - Never overwrites a key that's already set. If setup.ai_provider_key has a
@@ -17,8 +15,7 @@
  *
  * Provider precedence: the SOURCES array order. The first non-empty env
  * match wins. Operators set only the env var(s) for the providers whose
- * keys they actually hold — the wizard at /setup supports 50+ providers
- * regardless (PROVIDER_CATALOG in @doable/shared).
+ * keys they actually hold.
  *
  * NOTE: Doable does NOT bundle, ship, or proxy any third-party API keys.
  * Every key in this file is a BYOK (bring-your-own-key) seed — the
@@ -27,7 +24,7 @@
  * To add a new env-seedable provider: append to SOURCES below. baseUrl is
  * required for "custom" provider type (every OpenAI-compatible endpoint).
  * Match the provider id (anthropic/openai/custom) and baseUrl to the entry
- * in packages/shared/src/ai/provider-data-*.ts so the wizard recognizes it.
+ * in packages/shared/src/ai/provider-data-*.ts.
  */
 
 import { getConfig, setConfig, setEncryptedConfig } from "./platformConfig.js";

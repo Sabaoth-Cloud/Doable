@@ -7,11 +7,6 @@ interface AuthMeResponse {
   user?: { id?: string; email?: string; isPlatformAdmin?: boolean };
 }
 
-interface SetupStatusResponse {
-  setupCompleted?: boolean;
-  isPlatformAdmin?: boolean;
-}
-
 function loginRedirect(req: NextRequest): NextResponse {
   const url = req.nextUrl.clone();
   const next = req.nextUrl.pathname + req.nextUrl.search;
@@ -43,34 +38,6 @@ function refreshRedirect(req: NextRequest): NextResponse {
   url.pathname = "/auth/refresh";
   url.search = `?next=${encodeURIComponent(next)}`;
   return NextResponse.redirect(url);
-}
-
-// Aligns with /setup/page.tsx: the canonical "needs setup" signal is
-// `setup_completed_at IS NULL`. We deliberately do NOT key off "no AI
-// providers" — once an admin has finished the wizard, deleting a provider
-// (e.g. after an ENCRYPTION_KEY rotation) should send them to
-// /admin/ai-providers to re-add it, not bounce them back through the whole
-// wizard. Disagreeing on that predicate (middleware = "no provider",
-// /setup = "setup_completed_at sealed") produced an infinite /setup ↔ /
-// loop in R27 — both checks now share the single source of truth.
-async function checkNeedsSetup(token: string): Promise<boolean> {
-  const apiUrl =
-    process.env.API_INTERNAL_URL ??
-    process.env.NEXT_PUBLIC_API_URL ??
-    "http://127.0.0.1:4000";
-  const base = apiUrl.replace(/\/+$/, "");
-  try {
-    const resp = await fetch(`${base}/setup/status`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-      cache: "no-store",
-    });
-    if (!resp.ok) return false;
-    const data = (await resp.json()) as SetupStatusResponse;
-    if (data?.isPlatformAdmin !== true) return false;
-    return data?.setupCompleted !== true;
-  } catch {
-    return false;
-  }
 }
 
 type AdminAuthStatus = "admin" | "forbidden" | "expired" | "error";
@@ -162,21 +129,7 @@ export async function middleware(req: NextRequest) {
   }
 
   // Post-auth surfaces: dashboard, editor, projects.
-  // Don't redirect /setup itself — would create a redirect loop.
-  if (POST_AUTH_PATHS.test(pathname)) {
-    if (!token) return loginRedirect(req);
-    const isAdmin = (await classifyAdminAuth(token)) === "admin";
-    if (isAdmin) {
-      const needsSetup = await checkNeedsSetup(token);
-      if (needsSetup) {
-        const url = req.nextUrl.clone();
-        url.pathname = "/setup";
-        url.search = "";
-        return NextResponse.redirect(url);
-      }
-    }
-    return NextResponse.next();
-  }
+  if (POST_AUTH_PATHS.test(pathname) && !token) return loginRedirect(req);
 
   return NextResponse.next();
 }
