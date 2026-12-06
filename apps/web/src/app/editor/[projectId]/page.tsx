@@ -2051,6 +2051,7 @@ function EditorPageInner() {
   const [shareCopied, setShareCopied] = useState<string | null>(null);
   const [collaborators, setCollaborators] = useState<ApiCollaborator[]>([]);
   const [removingCollabId, setRemovingCollabId] = useState<string | null>(null);
+  const [collabError, setCollabError] = useState<string | null>(null);
 
   // Publish modal state
   const [publishStatus, setPublishStatus] = useState<"idle" | "building" | "deploying" | "success" | "error">("idle");
@@ -6988,7 +6989,7 @@ function EditorPageInner() {
       </div>
 
       {/* ─── Share Dialog ──────────────────────────────────────── */}
-      <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
+      <Dialog open={shareDialogOpen} onOpenChange={(o) => { setShareDialogOpen(o); if (!o) setCollabError(null); }}>
         <DialogContent className="bg-card border-border text-foreground max-w-md" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
             <DialogTitle className="text-foreground">Share app</DialogTitle>
@@ -7119,6 +7120,9 @@ function EditorPageInner() {
                   </p>
                 </div>
               </div>
+              {collabError && (
+                <p role="alert" className="border-b border-border bg-danger/10 px-4 py-2 text-xs text-danger">{collabError}</p>
+              )}
               {collaborators.length > 0 ? (
                 <div className="max-h-48 overflow-y-auto divide-y divide-border">
                   {collaborators.map((collab) => (
@@ -7137,11 +7141,12 @@ function EditorPageInner() {
                         <button
                           onClick={async () => {
                             setRemovingCollabId(collab.user_id);
+                            setCollabError(null);
                             try {
                               await apiRemoveCollaborator(resolvedProjectId, collab.user_id);
                               setCollaborators((prev) => prev.filter((c) => c.user_id !== collab.user_id));
                             } catch {
-                              // Failed to remove
+                              setCollabError(`Couldn't remove ${collab.display_name || collab.email || "this collaborator"}. Try again.`);
                             } finally {
                               setRemovingCollabId(null);
                             }
