@@ -6,8 +6,8 @@
 # fetches the published images in ~30s instead of a 5-10min multi-stage build.
 #
 # Quick start:
-#   curl -O https://raw.githubusercontent.com/doable-me/doable/main/deployment/docker/docker-compose.prod.yml
-#   curl -O https://raw.githubusercontent.com/doable-me/doable/main/deployment/docker/setup.sh
+#   curl -O https://raw.githubusercontent.com/Sabaoth-Cloud/Doable/main/deployment/docker/docker-compose.prod.yml
+#   curl -O https://raw.githubusercontent.com/Sabaoth-Cloud/Doable/main/deployment/docker/setup.sh
 #   chmod +x setup.sh
 #   DOMAIN=app.example.com DOABLE_PREBUILT=true ./setup.sh
 #
@@ -56,7 +56,7 @@ services:
 
   # --- Run database migrations ---
   migrate:
-    image: ghcr.io/doable-me/doable-migrate:${DOABLE_IMAGE_TAG:-latest}
+    image: ghcr.io/sabaoth-cloud/doable-migrate:${DOABLE_IMAGE_TAG:-latest}
     container_name: doable-migrate
     depends_on:
       postgres:
@@ -72,7 +72,7 @@ services:
 
   # --- API server (Hono) ---
   api:
-    image: ghcr.io/doable-me/doable-api:${DOABLE_IMAGE_TAG:-latest}
+    image: ghcr.io/sabaoth-cloud/doable-api:${DOABLE_IMAGE_TAG:-latest}
     container_name: doable-api
     restart: unless-stopped
     # No host port — api is reached only via Caddy's /api/* reverse proxy
@@ -173,7 +173,7 @@ services:
 
   # --- WebSocket server (Yjs CRDT) ---
   ws:
-    image: ghcr.io/doable-me/doable-ws:${DOABLE_IMAGE_TAG:-latest}
+    image: ghcr.io/sabaoth-cloud/doable-ws:${DOABLE_IMAGE_TAG:-latest}
     container_name: doable-ws
     restart: unless-stopped
     # No host port — ws is reached only via Caddy at /ws (browser → caddy
@@ -210,7 +210,7 @@ services:
 
   # --- Web frontend (Next.js) ---
   web:
-    image: ghcr.io/doable-me/doable-web:${DOABLE_IMAGE_TAG:-latest}
+    image: ghcr.io/sabaoth-cloud/doable-web:${DOABLE_IMAGE_TAG:-latest}
     container_name: doable-web
     restart: unless-stopped
     # No host port — web is reached only through Caddy (browser → caddy
