@@ -15,27 +15,25 @@ import {
 } from "@/modules/billing/hooks/use-billing";
 import { apiFetch, type ApiWorkspace } from "@/lib/api";
 
-function useActiveWorkspaceId(): { workspaceId: string | undefined; loading: boolean } {
+type WorkspaceRole = ApiWorkspace["userRole"];
+
+function useActiveWorkspace(): { workspaceId: string | undefined; role: WorkspaceRole | undefined; loading: boolean } {
   const [workspaceId, setWorkspaceId] = useState<string | undefined>(undefined);
+  const [role, setRole] = useState<WorkspaceRole | undefined>(undefined);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const resolve = async () => {
-      // 1. Try localStorage first
-      const stored = localStorage.getItem("doth_active_workspace_id");
-      if (stored) {
-        setWorkspaceId(stored);
-        setLoading(false);
-        return;
-      }
-
-      // 2. Fetch workspaces from API
       try {
+        // The list carries the caller's role, which decides the billing actions shown.
         const wsRes = await apiFetch<{ data: ApiWorkspace[] }>("/workspaces");
-        if (wsRes.data && wsRes.data.length > 0) {
-          const wsId = wsRes.data[0]!.id;
-          localStorage.setItem("doth_active_workspace_id", wsId);
-          setWorkspaceId(wsId);
+        const list = wsRes.data ?? [];
+        const stored = localStorage.getItem("doth_active_workspace_id");
+        const ws = list.find((w) => w.id === stored) ?? list[0];
+        if (ws) {
+          localStorage.setItem("doth_active_workspace_id", ws.id);
+          setWorkspaceId(ws.id);
+          setRole(ws.userRole);
           setLoading(false);
           return;
         }
@@ -49,6 +47,7 @@ function useActiveWorkspaceId(): { workspaceId: string | undefined; loading: boo
         if (createRes.data?.id) {
           localStorage.setItem("doth_active_workspace_id", createRes.data.id);
           setWorkspaceId(createRes.data.id);
+          setRole("owner");
         }
       } catch (err) {
         console.warn("[Billing] Failed to resolve workspace:", err);
@@ -58,7 +57,7 @@ function useActiveWorkspaceId(): { workspaceId: string | undefined; loading: boo
     resolve();
   }, []);
 
-  return { workspaceId, loading };
+  return { workspaceId, role, loading };
 }
 
 export default function BillingPageWrapper() {
@@ -80,7 +79,8 @@ export default function BillingPageWrapper() {
 
 function BillingPage() {
   const router = useRouter();
-  const { workspaceId: WORKSPACE_ID, loading: wsLoading } = useActiveWorkspaceId();
+  const { workspaceId: WORKSPACE_ID, role, loading: wsLoading } = useActiveWorkspace();
+  const canManageBilling = role === "owner" || role === "admin";
   const searchParams = useSearchParams();
   const success = searchParams.get("success");
   const canceled = searchParams.get("canceled");
@@ -189,14 +189,16 @@ function BillingPage() {
 
       {/* Quick Actions */}
       <div className="flex flex-wrap gap-3">
-        <button
-          onClick={() => openPortal()}
-          disabled={actionLoading || !WORKSPACE_ID}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-        >
-          {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-          Manage subscription
-        </button>
+        {canManageBilling && (
+          <button
+            onClick={() => openPortal()}
+            disabled={actionLoading || !WORKSPACE_ID}
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            {actionLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+            Manage subscription
+          </button>
+        )}
         <button
           onClick={() => topUp(100)}
           disabled={actionLoading || !WORKSPACE_ID}
@@ -210,6 +212,11 @@ function BillingPage() {
       {/* Plans */}
       <section data-plans-section>
         <h2 className="mb-4 text-xl font-semibold text-foreground">Plans</h2>
+        {!canManageBilling && (
+          <p className="mb-4 text-sm text-muted-foreground">
+            Only workspace owners and admins can change the plan.
+          </p>
+        )}
         {plansLoading ? (
           <div className="grid gap-6 md:grid-cols-3">
             {[1, 2, 3].map((i) => (
@@ -230,7 +237,7 @@ function BillingPage() {
           <PricingCards
             plans={plans}
             currentPlan={currentPlan}
-            onSelect={subscribe}
+            onSelect={canManageBilling ? subscribe : undefined}
             loading={actionLoading}
           />
         )}

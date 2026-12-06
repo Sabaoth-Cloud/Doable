@@ -8,7 +8,8 @@ import type { Plan } from "../hooks/use-billing";
 interface PricingCardsProps {
   plans: Plan[];
   currentPlan?: string;
-  onSelect: (planId: string, interval: "monthly" | "yearly") => void;
+  /** Omit to show plans without upgrade buttons (callers who can't change the plan). */
+  onSelect?: (planId: string, interval: "monthly" | "yearly") => void;
   loading?: boolean;
 }
 
@@ -116,28 +117,32 @@ export function PricingCards({
                 ))}
               </ul>
 
-              <button
-                onClick={() => onSelect(plan.id, interval)}
-                disabled={isCurrent || loading || plan.id === "free"}
-                className={cn(
-                  "w-full rounded-lg px-4 py-2.5 text-sm font-medium transition-all",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  "disabled:pointer-events-none disabled:opacity-50",
-                  isPopular
-                    ? "bg-primary text-primary-foreground hover:opacity-90 shadow-sm"
-                    : "border border-border bg-secondary text-foreground hover:bg-accent"
-                )}
-              >
-                {loading ? (
-                  <Loader2 className="mx-auto h-4 w-4 animate-spin" />
-                ) : isCurrent ? (
-                  "Current Plan"
-                ) : plan.id === "free" ? (
-                  "Free Forever"
-                ) : (
-                  `Upgrade to ${plan.name}`
-                )}
-              </button>
+              {onSelect ? (
+                <button
+                  onClick={() => onSelect(plan.id, interval)}
+                  disabled={isCurrent || loading || plan.id === "free"}
+                  className={cn(
+                    "w-full rounded-lg px-4 py-2.5 text-sm font-medium transition-all",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "disabled:pointer-events-none disabled:opacity-50",
+                    isPopular
+                      ? "bg-primary text-primary-foreground hover:opacity-90 shadow-sm"
+                      : "border border-border bg-secondary text-foreground hover:bg-accent"
+                  )}
+                >
+                  {loading ? (
+                    <Loader2 className="mx-auto h-4 w-4 animate-spin" />
+                  ) : isCurrent ? (
+                    "Current Plan"
+                  ) : plan.id === "free" ? (
+                    "Free Forever"
+                  ) : (
+                    `Upgrade to ${plan.name}`
+                  )}
+                </button>
+              ) : isCurrent ? (
+                <p className="text-center text-sm font-medium text-muted-foreground">Current Plan</p>
+              ) : null}
             </div>
           );
         })}
