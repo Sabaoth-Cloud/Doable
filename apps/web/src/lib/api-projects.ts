@@ -4,6 +4,8 @@ import { apiFetch } from "./api-core";
 
 export interface ApiProject {
   id: string;
+  /** Set on GET /projects/:id when the caller may view but not change the app. */
+  viewOnly?: boolean;
   workspace_id: string;
   name: string;
   slug: string;

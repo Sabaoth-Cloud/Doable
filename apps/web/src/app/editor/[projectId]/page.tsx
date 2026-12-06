@@ -2048,6 +2048,7 @@ function EditorPageInner() {
 
   // Share dialog state
   const [projectVisibility, setProjectVisibility] = useState<"public" | "private">("private");
+  const [viewOnly, setViewOnly] = useState(false);
   const [shareCopied, setShareCopied] = useState<string | null>(null);
   const [collaborators, setCollaborators] = useState<ApiCollaborator[]>([]);
   const [removingCollabId, setRemovingCollabId] = useState<string | null>(null);
@@ -2201,6 +2202,7 @@ function EditorPageInner() {
     apiGetProject(resolvedProjectId)
       .then((res) => {
         setWorkspaceId(res.data.workspace_id);
+        setViewOnly(res.data.viewOnly === true);
         if (res.data.name) {
           setProjectName(res.data.name);
           setNameInput(res.data.name);
@@ -6393,6 +6395,12 @@ function EditorPageInner() {
             <CollabChatTyping keystrokeSignal={keystrokeSignal} />
 
             {/* Input area */}
+            {viewOnly ? (
+            <div className="border-t border-border px-4 py-3 text-center text-[13px] text-muted-foreground">
+              <Eye aria-hidden className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" />
+              You have view-only access. Ask the owner to invite you to their workspace to make changes.
+            </div>
+            ) : (
             <div className="border-t border-border">
               {/* Chat input toolbar */}
               <div className="px-3 pb-3 pt-3">
@@ -6606,6 +6614,7 @@ function EditorPageInner() {
               </div>
 
             </div>
+            )}
             </>
             )}
           </div>
@@ -6787,7 +6796,7 @@ function EditorPageInner() {
                     value={fileContent}
                     language={detectLanguage(selectedFile.split("/").pop() ?? "")}
                     filePath={selectedFile}
-                    readOnly={false}
+                    readOnly={viewOnly}
                     onChange={handleMonacoChange}
                     onSave={handleMonacoSave}
                     showMinimap={showMinimap}

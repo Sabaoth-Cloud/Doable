@@ -110,7 +110,7 @@ projectItemRoutes.get("/:id", async (c) => {
 
   const starred = await stars.isStarred(userId, id);
 
-  return c.json({ data: { ...access.project, starred } });
+  return c.json({ data: { ...access.project, starred, viewOnly: access.role === "viewer" } });
 });
 
 // ─── Update Project ─────────────────────────────────────────
