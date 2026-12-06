@@ -357,7 +357,7 @@ export default function DashboardPage() {
                   disabled={d.isLoadingMore}
                   className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary px-5 py-2.5 text-sm font-medium text-foreground hover:bg-accent transition-colors disabled:opacity-50"
                 >
-                  {d.isLoadingMore ? <><Loader2 className="h-4 w-4 animate-spin" /> Loading...</> : "Load more"}
+                  {d.isLoadingMore ? <><Loader2 className="h-4 w-4 animate-spin" /> Loading</> : "Load more"}
                 </button>
               )}
               <span className="text-xs text-muted-foreground">

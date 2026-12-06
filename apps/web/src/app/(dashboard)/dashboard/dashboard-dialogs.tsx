@@ -71,7 +71,7 @@ export function DashboardDialogs({
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteConfirmId(null)}>Cancel</Button>
-            <Button onClick={() => deleteConfirmId && onDelete(deleteConfirmId)} className="bg-red-600 text-white hover:bg-red-500">Delete</Button>
+            <Button onClick={() => deleteConfirmId && onDelete(deleteConfirmId)} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -87,7 +87,7 @@ export function DashboardDialogs({
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setBulkDeleteConfirm(false)}>Cancel</Button>
-            <Button onClick={onBulkDelete} className="bg-red-600 text-white hover:bg-red-500">Delete {selectedIds.size} project{selectedIds.size !== 1 ? "s" : ""}</Button>
+            <Button onClick={onBulkDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete {selectedIds.size} project{selectedIds.size !== 1 ? "s" : ""}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -109,7 +109,7 @@ export function DashboardDialogs({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRenamingProject(null)}>Cancel</Button>
-            <Button onClick={onRename} disabled={!renameValue.trim()} className="bg-brand-600 text-white hover:bg-brand-500">Rename</Button>
+            <Button onClick={onRename} disabled={!renameValue.trim()} className="bg-primary text-primary-foreground hover:opacity-90">Rename</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

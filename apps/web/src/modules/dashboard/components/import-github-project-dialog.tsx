@@ -48,7 +48,7 @@ function ImportingProgress({ status }: { status: string }) {
 
   return (
     <div className="flex flex-col items-center justify-center py-12 gap-3">
-      <Loader2 className="h-8 w-8 animate-spin text-brand-400" />
+      <Loader2 className="h-8 w-8 animate-spin text-primary" />
       <p className="text-sm text-foreground">{status}</p>
       <p className="text-xs text-muted-foreground tabular-nums">{formatTime(elapsed)} elapsed</p>
       <p className="text-xs text-muted-foreground">This may take a moment for large repositories</p>
@@ -173,7 +173,7 @@ export function ImportGitHubProjectDialog({
 
     try {
       // Step 1: Create the project
-      setImportingStatus("Creating project...");
+      setImportingStatus("Creating the app");
       const activeWsId = typeof window !== "undefined" ? localStorage.getItem("doable_active_workspace_id") ?? undefined : undefined;
       const projectRes = await apiCreateProject({
         name: repo.name,
@@ -184,7 +184,7 @@ export function ImportGitHubProjectDialog({
 
       // Step 2: Clone the repo — must complete before editor opens
       // (editor scaffold would create blank files and conflict with clone)
-      setImportingStatus(`Cloning ${repo.fullName}...`);
+      setImportingStatus(`Cloning ${repo.fullName}`);
       const importRes = await apiImportGitHubRepo(projectId, owner!, name!, repo.defaultBranch);
 
       // Gap #7: the imported app uses Supabase but no Supabase connection exists
@@ -204,7 +204,7 @@ export function ImportGitHubProjectDialog({
         `2. Install any missing packages needed`,
         `3. If the project isn't already in a supported framework (Vite, Next.js, Nuxt, SvelteKit, Astro), adapt it so the preview works.`,
         `4. Make sure the app renders correctly in the preview`,
-        `Keep all existing code and functionality intact — just make it runnable here.`,
+        `Keep all existing code and functionality intact. Just make it runnable here.`,
       ].join("\n");
       sessionStorage.setItem(
         `doable_initial_prompt_${projectId}`,
@@ -240,7 +240,7 @@ export function ImportGitHubProjectDialog({
             Import from GitHub
           </DialogTitle>
           <DialogDescription>
-            Import an existing repository to continue working on it in Doable.
+            Import an existing repository to continue working on it in Doth.
           </DialogDescription>
         </DialogHeader>
 
@@ -267,7 +267,7 @@ export function ImportGitHubProjectDialog({
                 Connect your GitHub account
               </h4>
               <p className="mt-1 text-xs text-muted-foreground">
-                Authorize Doable to access your repositories.
+                Authorize Doth to access your repositories.
               </p>
               <Button
                 className="mt-4 bg-secondary text-secondary-foreground hover:bg-accent border border-border"
@@ -293,7 +293,7 @@ export function ImportGitHubProjectDialog({
             {githubUsername && (
               <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-muted px-3 py-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="h-2 w-2 rounded-full bg-green-500 shrink-0" />
+                  <span className="h-2 w-2 rounded-full bg-success shrink-0" />
                   <span className="text-sm text-muted-foreground truncate">
                     Connected as{" "}
                     <span className="font-medium text-foreground">{githubUsername}</span>
@@ -307,7 +307,7 @@ export function ImportGitHubProjectDialog({
                   title="Disconnect this GitHub account and connect a different one"
                 >
                   {switching ? (
-                    <span className="flex items-center gap-1.5"><Loader2 className="h-3 w-3 animate-spin" /> Disconnecting…</span>
+                    <span className="flex items-center gap-1.5"><Loader2 className="h-3 w-3 animate-spin" /> Disconnecting</span>
                   ) : (
                     "Switch account"
                   )}
@@ -319,7 +319,7 @@ export function ImportGitHubProjectDialog({
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Search repositories..."
+                placeholder="Search repositories"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
@@ -331,7 +331,7 @@ export function ImportGitHubProjectDialog({
               {reposLoading ? (
                 <div className="flex items-center justify-center gap-2 p-6">
                   <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                  <span className="text-sm text-muted-foreground">Loading repositories...</span>
+                  <span className="text-sm text-muted-foreground">Loading repositories</span>
                 </div>
               ) : filteredRepos.length === 0 ? (
                 <p className="p-6 text-center text-sm text-muted-foreground">
@@ -345,7 +345,7 @@ export function ImportGitHubProjectDialog({
                     key={repo.id}
                     className={`flex w-full items-center justify-between border-b border-border px-4 py-3 text-left last:border-0 transition-colors ${
                       selectedRepo === repo.fullName
-                        ? "bg-brand-500/10 border-brand-500/20"
+                        ? "bg-muted/60 border-ring/20"
                         : "hover:bg-accent"
                     }`}
                     onClick={() => setSelectedRepo(repo.fullName)}
@@ -376,8 +376,8 @@ export function ImportGitHubProjectDialog({
             </div>
 
             {error && (
-              <div className="rounded-md border border-red-800/50 bg-red-900/20 p-3">
-                <p className="text-sm text-red-400">{error}</p>
+              <div className="rounded-md border border-danger/50 bg-danger/20 p-3">
+                <p className="text-sm text-danger">{error}</p>
               </div>
             )}
           </div>
@@ -401,7 +401,7 @@ export function ImportGitHubProjectDialog({
               <Button
                 onClick={() => void handleImport()}
                 disabled={!selectedRepo}
-                className="bg-brand-600 text-white hover:bg-brand-500"
+                className="bg-primary text-primary-foreground hover:opacity-90"
               >
                 <ArrowRight className="mr-2 h-4 w-4" />
                 Import

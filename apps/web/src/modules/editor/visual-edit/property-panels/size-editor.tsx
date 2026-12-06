@@ -39,7 +39,7 @@ export function SizeEditor({
             type="text"
             value={width}
             onChange={(e) => onWidthChange(e.target.value)}
-            className="w-full rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none font-mono focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/20 transition-colors"
+            className="w-full rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none font-mono focus:border-ring focus:ring-1 focus:ring-ring/20 transition-colors"
             placeholder="auto"
           />
         </div>
@@ -54,7 +54,7 @@ export function SizeEditor({
             type="text"
             value={height}
             onChange={(e) => onHeightChange(e.target.value)}
-            className="w-full rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none font-mono focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/20 transition-colors"
+            className="w-full rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none font-mono focus:border-ring focus:ring-1 focus:ring-ring/20 transition-colors"
             placeholder="auto"
           />
         </div>

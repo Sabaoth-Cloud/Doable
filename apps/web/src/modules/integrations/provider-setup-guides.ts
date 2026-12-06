@@ -97,7 +97,7 @@ export const PROVIDER_SETUP_GUIDES: Record<string, SetupGuide> = {
     steps: [
       "Sign in to OpenAI Platform",
       "Create a new API key (give it a descriptive name)",
-      "Copy the key now — you won't be able to see it again",
+      "Copy the key now. You won't be able to see it again",
       "Paste it below",
     ],
   },
@@ -114,7 +114,7 @@ export const PROVIDER_SETUP_GUIDES: Record<string, SetupGuide> = {
   stripe: {
     consoleUrl: "https://dashboard.stripe.com/apikeys",
     steps: [
-      "In Stripe Dashboard, go to Developers → API keys",
+      "In the Stripe Dashboard, go to Developers, then API keys",
       "Use the Restricted key flow for least-privilege access",
       "Reveal and copy the Secret key (sk_live_… or sk_test_…)",
       "Paste it below",
@@ -127,7 +127,7 @@ export const PROVIDER_SETUP_GUIDES: Record<string, SetupGuide> = {
     steps: [
       "In Mailchimp account settings, navigate to API keys",
       "Create a new API key",
-      "Copy the key — it includes the datacenter suffix (e.g. abcd-us1)",
+      "Copy the key. It includes the datacenter suffix (e.g. abcd-us1)",
       "Paste it below",
     ],
   },

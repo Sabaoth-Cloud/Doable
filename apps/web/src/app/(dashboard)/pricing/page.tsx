@@ -12,7 +12,7 @@ const PLANS = [
     description: "Perfect for exploring and personal projects.",
     highlighted: false,
     features: [
-      { label: "3 projects", ok: true },
+      { label: "3 apps", ok: true },
       { label: "1 workspace member", ok: true },
       { label: "5 AI credits / day", ok: true },
       { label: "5 MB max file size", ok: true },
@@ -29,7 +29,7 @@ const PLANS = [
     description: "For creators and small teams who want to ship faster.",
     highlighted: true,
     features: [
-      { label: "25 projects", ok: true },
+      { label: "25 apps", ok: true },
       { label: "5 workspace members", ok: true },
       { label: "50 AI credits / day + 500 / month", ok: true },
       { label: "25 MB max file size", ok: true },
@@ -46,7 +46,7 @@ const PLANS = [
     description: "For growing teams that need scale and advanced controls.",
     highlighted: false,
     features: [
-      { label: "100 projects", ok: true },
+      { label: "100 apps", ok: true },
       { label: "25 workspace members", ok: true },
       { label: "200 AI credits / day + 3,000 / month", ok: true },
       { label: "100 MB max file size", ok: true },
@@ -75,12 +75,12 @@ export default function PricingPage() {
                 key={plan.key}
                 className={`rounded-2xl border p-8 flex flex-col gap-6 ${
                   plan.highlighted
-                    ? "border-brand-500 bg-brand-50 dark:bg-brand-950/20 shadow-lg"
+                    ? "border-ring bg-secondary/40 shadow-lg"
                     : "border-border bg-card"
                 }`}
               >
                 {plan.highlighted && (
-                  <div className="flex items-center gap-1.5 text-brand-600 dark:text-brand-400 text-xs font-semibold uppercase tracking-wide">
+                  <div className="flex items-center gap-1.5 text-primary text-xs font-semibold uppercase tracking-wide">
                     <Zap className="h-3.5 w-3.5" />
                     Most popular
                   </div>
@@ -100,7 +100,7 @@ export default function PricingPage() {
                   {plan.features.map((f) => (
                     <li key={f.label} className="flex items-start gap-2.5 text-sm">
                       {f.ok ? (
-                        <Check className="h-4 w-4 text-green-500 mt-0.5 shrink-0" />
+                        <Check className="h-4 w-4 text-success mt-0.5 shrink-0" />
                       ) : (
                         <X className="h-4 w-4 text-muted-foreground/40 mt-0.5 shrink-0" />
                       )}
@@ -113,9 +113,9 @@ export default function PricingPage() {
 
                 <button
                   onClick={() => router.push("/billing")}
-                  className={`w-full rounded-lg py-2.5 text-sm font-medium transition-colors ${
+                  className={`w-full rounded-lg py-2.5 text-sm font-medium transition-opacity ${
                     plan.highlighted
-                      ? "bg-brand-600 text-white hover:bg-brand-500"
+                      ? "bg-primary text-primary-foreground hover:opacity-90"
                       : "border border-border bg-secondary text-foreground hover:bg-accent"
                   }`}
                 >

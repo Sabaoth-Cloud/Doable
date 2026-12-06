@@ -261,7 +261,7 @@ export function useDashboard() {
     const inputText = typeof textOverride === "string" ? textOverride : prompt;
     const hasContent = inputText.trim() || imageAttachments.attachments.length > 0;
     if (!hasContent || isCreating) return;
-    setIsCreating(true); setCreatingStatus("Creating project…");
+    setIsCreating(true); setCreatingStatus("Creating your app");
     try {
       const text = inputText.trim() || "See attached file(s)";
       const activeWsId = typeof window !== "undefined" ? localStorage.getItem("doable_active_workspace_id") ?? undefined : undefined;
@@ -276,7 +276,7 @@ export function useDashboard() {
       });
       const projectId = res.data.id;
       sessionStorage.setItem(`doable_initial_prompt_${projectId}`, JSON.stringify({ prompt: text, attachments: imageAttachments.attachments }));
-      setCreatingStatus("Connecting to AI…");
+      setCreatingStatus("Connecting to Doth AI");
       const mode = startMode === "plan" ? "plan" : "agent";
       const { accessToken } = getStoredTokens();
       const bridgeAttachments = imageAttachments.attachments.map((a) => ({ type: a.mimeType, data: a.data, name: a.name }));

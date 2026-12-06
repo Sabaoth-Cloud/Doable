@@ -124,7 +124,7 @@ export const InlineClarificationCard = memo(function InlineClarificationCard({
           onChange={(e) => setFreeText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleFreeSubmit()}
           disabled={submitted}
-          placeholder={options.length > 0 ? "Or type a custom answer…" : "Type your answer…"}
+          placeholder={options.length > 0 ? "Or type a custom answer" : "Type your answer"}
           className="flex-1 min-w-0 rounded-lg border border-border bg-transparent px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/40 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/40 transition-all disabled:opacity-40"
         />
         {freeText.trim() && (

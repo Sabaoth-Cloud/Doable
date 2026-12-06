@@ -223,7 +223,7 @@ function CallbackHandler() {
               {mfaSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Verifying...
+                  Verifying
                 </>
               ) : (
                 "Verify and continue"
@@ -346,7 +346,7 @@ function CallbackFallback() {
           </div>
         </div>
         <p className="text-sm font-medium text-[hsl(var(--foreground))]">
-          Preparing authentication...
+          Preparing authentication
         </p>
         <p className="mt-2 text-xs text-[hsl(var(--muted-foreground))]">
           This should only take a moment

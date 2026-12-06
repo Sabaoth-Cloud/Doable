@@ -81,7 +81,7 @@ export function MfaSection() {
             <p className="text-sm font-medium text-foreground">Two-factor authentication</p>
             <p className="text-xs text-muted-foreground">
               {loading
-                ? "Loading…"
+                ? "Loading"
                 : status?.enabled
                   ? `Enabled, ${status.unusedRecoveryCodes ?? 0} recovery code${status.unusedRecoveryCodes === 1 ? "" : "s"} left`
                   : "Add a code from your authenticator app on top of your password"}

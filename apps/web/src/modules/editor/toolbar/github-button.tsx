@@ -39,7 +39,7 @@ function getStatusIndicator(status: SyncStatus | null): {
   label: string;
 } {
   if (!status || !status.connected) {
-    return { color: "bg-gray-400", label: "Not connected" };
+    return { color: "bg-muted-foreground", label: "Not connected" };
   }
 
   switch (status.status) {
@@ -53,7 +53,7 @@ function getStatusIndicator(status: SyncStatus | null): {
     case "conflict":
       return { color: "bg-destructive", label: "Diverged" };
     default:
-      return { color: "bg-gray-400", label: "Disconnected" };
+      return { color: "bg-muted-foreground", label: "Disconnected" };
   }
 }
 

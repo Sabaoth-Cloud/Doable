@@ -54,11 +54,11 @@ export function useChat(
   useEffect(() => {
     const store = useEditorStore.getState();
     if (!isStreaming) {
-      document.title = "Doable";
+      document.title = "Doth";
       return;
     }
     const progress = store.activeAgentProgress;
-    document.title = `⚡ ${progress?.message ?? "Building…"} — Doable`;
+    document.title = `${progress?.message ?? "Building"} | Doth`;
   }, [isStreaming]);
 
   // ─── sendMessage ─────────────────────────────────────────────────
@@ -95,11 +95,11 @@ export function useChat(
         content: "",
         timestamp: new Date().toISOString(),
         isStreaming: true,
-        agentProgress: { phase: "thinking", message: "Connecting to AI…" },
+        agentProgress: { phase: "thinking", message: "Connecting to Doth AI" },
       };
       addMessage(assistantMessage);
       setStreaming(true);
-      setActiveAgentProgress({ phase: "thinking", message: "Connecting to AI…" });
+      setActiveAgentProgress({ phase: "thinking", message: "Connecting to Doth AI" });
       clearAgentTimeline();
       currentPhaseRef.current = "thinking";
 
@@ -152,7 +152,7 @@ export function useChat(
           if (status === 503) {
             const body = await response.json().catch(() => ({} as { code?: string; error?: string; hint?: string }));
             if (body.code === "AI_DISABLED_FOR_PROJECT") {
-              const message = body.error ?? "Doable AI is disabled for this project.";
+              const message = body.error ?? "Doth AI is turned off for this app.";
               updateMessageFields(assistantId, {
                 content: body.hint ? `${message} ${body.hint}` : message,
                 agentProgress: { phase: "failed", message },
@@ -168,9 +168,9 @@ export function useChat(
 
         // SSE connection open — update to analysing state
         updateMessageFields(assistantId, {
-          agentProgress: { phase: "thinking", message: "Analyzing your request…" },
+          agentProgress: { phase: "thinking", message: "Analyzing your request" },
         });
-        setActiveAgentProgress({ phase: "thinking", message: "Analyzing your request…" });
+        setActiveAgentProgress({ phase: "thinking", message: "Analyzing your request" });
         currentPhaseRef.current = "thinking";
 
         const reader = response.body?.getReader();
@@ -339,7 +339,7 @@ export function useChat(
                     thinkingContent: thinkingAccumulated,
                     agentProgress: {
                       phase: "thinking",
-                      message: statusText || "Thinking…",
+                      message: statusText || "Thinking",
                     },
                   });
                 }
@@ -365,7 +365,7 @@ export function useChat(
                 updateMessageFields(assistantId, {
                   agentProgress: {
                     phase,
-                    message: "This step is taking longer than usual…",
+                    message: "This step is taking longer than usual",
                   },
                 });
                 console.info(`[Chat] Stream quiet for ${Math.round(silentMs / 1000)}s in phase "${phase}" — showing warning`);

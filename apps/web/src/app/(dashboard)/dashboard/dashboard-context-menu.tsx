@@ -53,10 +53,10 @@ export function ContextMenuPortal({
         <FolderInput className="h-3.5 w-3.5" /> Move to folder
       </button>
       <button className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-popover-foreground hover:bg-accent hover:text-accent-foreground transition-colors" onClick={() => { onStar(); onHide(); }}>
-        <Star className={`h-3.5 w-3.5 ${project.starred ? "fill-yellow-400 text-yellow-400" : ""}`} /> {project.starred ? "Unstar" : "Star"}
+        <Star className={`h-3.5 w-3.5 ${project.starred ? "fill-warning text-warning" : ""}`} /> {project.starred ? "Unstar" : "Star"}
       </button>
       <div className="my-1 h-px bg-border" />
-      <button className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors" onClick={() => { onDelete(); onHide(); }}>
+      <button className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-danger hover:bg-danger/10 transition-colors" onClick={() => { onDelete(); onHide(); }}>
         <Trash2 className="h-3.5 w-3.5" /> Delete
       </button>
     </div>

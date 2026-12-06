@@ -218,7 +218,7 @@ export function ShareDialog({
                     id="share-category"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    placeholder="Or type one..."
+                    placeholder="Or type one"
                     maxLength={50}
                     disabled={submitting}
                     className="h-7 text-xs flex-1 min-w-[120px]"
@@ -229,7 +229,7 @@ export function ShareDialog({
                   id="share-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  placeholder="dashboard, marketing, ecommerce..."
+                  placeholder="dashboard, marketing, ecommerce"
                   maxLength={50}
                   disabled={submitting}
                 />
@@ -303,7 +303,7 @@ export function ShareDialog({
               {submitting ? (
                 <>
                   <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                  {alreadyShared ? "Updating..." : "Sharing..."}
+                  {alreadyShared ? "Updating" : "Sharing"}
                 </>
               ) : (
                 <>{alreadyShared ? "Save changes" : "Share to Discover"}</>

@@ -20,6 +20,10 @@ import {
   Server,
   Code2,
   ChevronDown,
+  FileText,
+  FileSpreadsheet,
+  Presentation,
+  Paperclip,
   type LucideIcon,
 } from "lucide-react";
 import type { Attachment } from "@/hooks/use-attachments";
@@ -38,16 +42,15 @@ const FRAMEWORK_META: Record<string, { icon: LucideIcon; color: string }> = {
   "django": { icon: Code2, color: "text-green-300" },
 };
 
-const AUTO_DETECT_OPTION = { id: "", label: "Auto-detect", icon: Wand2, color: "text-violet-400 dark:text-violet-400" };
+const AUTO_DETECT_OPTION = { id: "", label: "Auto-detect", icon: Wand2, color: "text-primary" };
 
-function getDocIcon(name: string): string {
+function DocIcon({ name }: { name: string }) {
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
-  if (ext === "pdf") return "📄";
-  if (ext === "doc" || ext === "docx") return "📝";
-  if (ext === "xls" || ext === "xlsx" || ext === "csv") return "📊";
-  if (ext === "ppt" || ext === "pptx") return "📑";
-  if (ext === "txt" || ext === "md") return "📃";
-  return "📎";
+  const Icon = ["pdf", "doc", "docx", "txt", "md"].includes(ext) ? FileText
+    : ["xls", "xlsx", "csv"].includes(ext) ? FileSpreadsheet
+    : ext === "ppt" || ext === "pptx" ? Presentation
+    : Paperclip;
+  return <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />;
 }
 
 export function ChatInput({
@@ -123,13 +126,14 @@ export function ChatInput({
                   />
                 ) : (
                   <div className="h-16 w-auto min-w-[64px] max-w-[140px] rounded-lg border border-border bg-muted/50 flex items-center gap-1.5 px-2">
-                    <span className="text-lg shrink-0">{getDocIcon(att.name)}</span>
+                    <DocIcon name={att.name} />
                     <span className="text-[10px] text-muted-foreground truncate">{att.name}</span>
                   </div>
                 )}
                 <button
                   onClick={() => onRemoveAttachment(att.id)}
-                  className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-secondary border border-border text-muted-foreground hover:text-white hover:bg-red-600 hover:border-red-600 transition-colors opacity-0 group-hover/thumb:opacity-100"
+                  aria-label="Remove attachment"
+                  className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-secondary border border-border text-muted-foreground hover:text-destructive-foreground hover:bg-destructive hover:border-destructive transition-colors opacity-0 group-hover/thumb:opacity-100 focus-visible:opacity-100 max-sm:opacity-100"
                 >
                   <X className="h-2.5 w-2.5" />
                 </button>
@@ -150,9 +154,10 @@ export function ChatInput({
             <div data-tour="mode" className="flex items-center rounded-full border border-border overflow-hidden ml-1">
               <button
                 onClick={startMode === "plan" ? undefined : onToggleMode}
+                aria-pressed={startMode === "plan"}
                 className={`flex items-center gap-1 px-2.5 h-7 text-[11px] font-medium transition-all ${
                   startMode === "plan"
-                    ? "bg-blue-100 dark:bg-blue-600/20 text-blue-700 dark:text-blue-400"
+                    ? "bg-secondary text-secondary-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
                 title="Strategize first, then do the work"
@@ -163,9 +168,10 @@ export function ChatInput({
               <div className="w-px h-4 bg-border" />
               <button
                 onClick={startMode === "agent" ? undefined : onToggleMode}
+                aria-pressed={startMode === "agent"}
                 className={`flex items-center gap-1 px-2.5 h-7 text-[11px] font-medium transition-all ${
                   startMode === "agent"
-                    ? "bg-brand-100 dark:bg-brand-600/20 text-brand-700 dark:text-brand-400"
+                    ? "bg-secondary text-secondary-foreground"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
                 title="Start working immediately"
@@ -188,7 +194,7 @@ export function ChatInput({
                 onClick={onToggleMic}
                 className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
                   isListening
-                    ? "text-red-400 bg-red-500/10 animate-pulse"
+                    ? "text-danger bg-danger/10 animate-pulse"
                     : "text-muted-foreground hover:bg-accent hover:text-foreground"
                 }`}
                 title={isListening ? "Stop recording" : "Voice input"}
@@ -208,9 +214,9 @@ export function ChatInput({
             <button
               onClick={onSubmit}
               disabled={!hasContent || isCreating}
-              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-opacity ${
                 hasContent && !isCreating
-                  ? "bg-brand-600 text-white hover:bg-brand-500"
+                  ? "bg-primary text-primary-foreground hover:opacity-90"
                   : "bg-secondary text-muted-foreground cursor-not-allowed"
               }`}
             >
@@ -226,7 +232,7 @@ export function ChatInput({
       {/* Granular status while creating + connecting */}
       {isCreating && creatingStatus && (
         <div className="mt-3 flex items-center justify-center gap-2 text-xs text-muted-foreground animate-in fade-in duration-200">
-          <Loader2 className="h-3 w-3 animate-spin text-brand-400" />
+          <Loader2 className="h-3 w-3 animate-spin text-primary" />
           <span>{creatingStatus}</span>
         </div>
       )}

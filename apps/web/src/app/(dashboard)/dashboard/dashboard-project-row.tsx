@@ -55,7 +55,7 @@ export function ProjectRow({
   return (
     <tr
       className={`group border-b border-border transition-colors cursor-pointer ${
-        selected ? "bg-brand-500/5" : "hover:bg-accent"
+        selected ? "bg-muted/60" : "hover:bg-accent"
       }`}
       draggable
       onDragStart={(e) => {
@@ -72,9 +72,9 @@ export function ProjectRow({
             e.stopPropagation();
             onSelect(project.id, e.metaKey || e.ctrlKey);
           }}
-          className={`flex h-5 w-5 items-center justify-center rounded transition-colors ${
+          className={`flex h-5 w-5 items-center justify-center rounded transition-opacity ${
             selected
-              ? "bg-brand-600 text-white"
+              ? "bg-primary text-primary-foreground"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -90,7 +90,7 @@ export function ProjectRow({
       <td className="w-10 px-1 py-3">
         <button onClick={(e) => { e.stopPropagation(); onStar(); }} className="rounded p-0.5">
           <Star className={`h-4 w-4 transition-colors ${
-            project.starred ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground hover:text-foreground"
+            project.starred ? "fill-warning text-warning" : "text-muted-foreground hover:text-foreground"
           }`} />
         </button>
       </td>
@@ -118,7 +118,7 @@ export function ProjectRow({
           </span>
           {isShared && (
             <span
-              className="inline-flex items-center gap-0.5 rounded-full border border-emerald-500/40 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400"
+              className="inline-flex items-center gap-0.5 rounded-full border border-success/40 px-1.5 py-0.5 text-[10px] font-medium text-success"
               title="Shared to Discover"
             >
               <Compass className="h-2.5 w-2.5" />
@@ -155,7 +155,7 @@ export function ProjectRow({
               {isShared ? "Update Discover listing" : "Share to Discover"}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-red-400 focus:bg-red-500/10 focus:text-red-400" onClick={onDelete}>
+            <DropdownMenuItem className="text-danger focus:bg-danger/10 focus:text-danger" onClick={onDelete}>
               <Trash2 className="mr-2 h-3.5 w-3.5" /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>

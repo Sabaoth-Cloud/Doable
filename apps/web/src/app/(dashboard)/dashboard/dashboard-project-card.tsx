@@ -109,13 +109,13 @@ export function ProjectCard({
         <button
           className={`absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full transition-all ${
             project.starred
-              ? "bg-yellow-500/20 text-yellow-400 opacity-100"
+              ? "bg-warning/20 text-warning opacity-100"
               : "bg-foreground/30 backdrop-blur-sm text-background hover:bg-foreground/50 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
           }`}
           aria-label={project.starred ? "Unstar" : "Star"}
           onClick={(e) => { e.stopPropagation(); onStar(); }}
         >
-          <Star className={`h-3.5 w-3.5 ${project.starred ? "fill-yellow-400 text-yellow-400" : ""}`} />
+          <Star className={`h-3.5 w-3.5 ${project.starred ? "fill-warning text-warning" : ""}`} />
         </button>
 
         {/* Quick actions */}

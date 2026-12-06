@@ -234,7 +234,7 @@ export function useBillingActions(workspaceId: string | undefined) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to start checkout");
+        setError(data.error || "Couldn't start checkout. Try again.");
         return;
       }
       if (data.data?.url) {
@@ -261,7 +261,7 @@ export function useBillingActions(workspaceId: string | undefined) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to open billing portal");
+        setError(data.error || "Couldn't open the billing portal. Try again.");
         return;
       }
       if (data.data?.url) {
@@ -288,7 +288,7 @@ export function useBillingActions(workspaceId: string | undefined) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Failed to start top-up checkout");
+        setError(data.error || "Couldn't start the top-up checkout. Try again.");
         return;
       }
       if (data.data?.url) {

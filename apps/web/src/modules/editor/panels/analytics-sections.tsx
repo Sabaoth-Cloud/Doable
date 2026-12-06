@@ -19,7 +19,7 @@ export function ReferrersSection({ referrers }: { referrers: ReferrerData[] }) {
   }
 
   const typeBadgeColor: Record<string, string> = {
-    direct: "bg-blue-500/10 text-blue-400",
+    direct: "bg-secondary text-secondary-foreground",
     search: "bg-success/10 text-success",
     social: "bg-secondary text-secondary-foreground",
     referral: "bg-warning/10 text-warning",

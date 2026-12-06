@@ -437,7 +437,7 @@ export function IntegrationsAdminPanel({ workspaceId: propWorkspaceId }: Integra
             {selectedIds.size} integration{selectedIds.size === 1 ? "" : "s"} selected
             {bulkBusy && (
               <span className="ml-2 text-xs text-muted-foreground">
-                · {bulkBusy.kind === "enable" ? "Enabling" : "Disabling"} {bulkBusy.done}/{bulkBusy.total}…
+                {bulkBusy.kind === "enable" ? "Enabling" : "Disabling"} {bulkBusy.done}/{bulkBusy.total}
               </span>
             )}
           </div>
@@ -476,7 +476,7 @@ export function IntegrationsAdminPanel({ workspaceId: propWorkspaceId }: Integra
             name="integration-catalog-search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search integrations..."
+            placeholder="Search integrations"
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"

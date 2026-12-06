@@ -23,13 +23,13 @@ export function FileTabPresenceDots({ filePath, currentUserId }: Props) {
       {usersOnFile.slice(0, 3).map((user) => (
         <div
           key={user.userId}
-          className="h-2 w-2 rounded-full border border-zinc-900"
+          className="h-2 w-2 rounded-full border border-background"
           style={{ backgroundColor: user.color }}
           title={`${user.displayName ?? "User"} has this file open`}
         />
       ))}
       {usersOnFile.length > 3 && (
-        <span className="text-[9px] text-zinc-500 ml-1">+{usersOnFile.length - 3}</span>
+        <span className="text-[9px] text-muted-foreground ml-1">+{usersOnFile.length - 3}</span>
       )}
     </div>
   );

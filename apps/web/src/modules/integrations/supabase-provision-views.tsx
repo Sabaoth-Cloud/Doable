@@ -27,7 +27,7 @@ export function OAuthRequiredSection({
       <div className="flex items-start gap-2">
         <AlertCircle className="h-5 w-5 text-warning mt-0.5 shrink-0" />
         <p className="text-sm">
-          Sign in with Supabase so Doable can create projects on your behalf.
+          Sign in with Supabase so Doth can create projects on your behalf.
           You&apos;ll be redirected briefly to Supabase to authorize, then come
           right back here.
         </p>
@@ -36,7 +36,7 @@ export function OAuthRequiredSection({
         {signingIn ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Waiting for Supabase…
+            Waiting for Supabase
           </>
         ) : (
           "Sign in with Supabase"
@@ -68,8 +68,8 @@ export function ExistingProjectsSection({
   return (
     <div className="flex flex-col gap-2">
       <p className="text-xs text-muted-foreground">
-        Pick a project — Doable will fetch its API keys and wire them into this
-        app automatically.
+        Pick a project. Doth fetches its API keys and wires them into this
+        app for you.
       </p>
       <div className="flex max-h-80 flex-col gap-1.5 overflow-y-auto">
         {existingProjects.map((p) => {
@@ -142,7 +142,7 @@ export function CreateNewFormSection({
     <>
       {existingProjects && existingProjects.length === 0 ? (
         <p className="text-xs text-muted-foreground">
-          You don&apos;t have any Supabase projects yet — let&apos;s create your
+          You don&apos;t have any Supabase projects yet. Let&apos;s create your
           first one.
         </p>
       ) : null}

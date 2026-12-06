@@ -38,23 +38,23 @@ export function getChangeColors(type: FileChangeType) {
   switch (type) {
     case "added":
       return {
-        icon: "text-green-600",
-        bg: "bg-green-50",
-        badge: "bg-green-100 text-green-700",
+        icon: "text-success",
+        bg: "bg-success/10",
+        badge: "bg-success/15 text-success",
         label: "Added",
       };
     case "deleted":
       return {
-        icon: "text-red-600",
-        bg: "bg-red-50",
-        badge: "bg-red-100 text-red-700",
+        icon: "text-danger",
+        bg: "bg-danger/10",
+        badge: "bg-danger/15 text-danger",
         label: "Deleted",
       };
     case "modified":
       return {
-        icon: "text-amber-600",
-        bg: "bg-amber-50",
-        badge: "bg-amber-100 text-amber-700",
+        icon: "text-warning",
+        bg: "bg-warning/10",
+        badge: "bg-warning/15 text-warning",
         label: "Modified",
       };
   }

@@ -105,7 +105,7 @@ export function LayoutEditor({
                 className={cn(
                   "flex items-center gap-1 rounded px-2 py-1.5 text-[11px] transition-colors",
                   flexDirection === value
-                    ? "bg-brand-500/20 text-brand-400"
+                    ? "bg-secondary text-secondary-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
@@ -128,7 +128,7 @@ export function LayoutEditor({
                 className={cn(
                   "rounded p-1.5 transition-colors",
                   alignItems === value
-                    ? "bg-brand-500/20 text-brand-400"
+                    ? "bg-secondary text-secondary-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
@@ -145,7 +145,7 @@ export function LayoutEditor({
             type="text"
             value={gap}
             onChange={(e) => onGapChange(e.target.value)}
-            className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none font-mono focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/20 transition-colors"
+            className="flex-1 rounded-md border border-input bg-background px-2 py-1 text-[11px] text-foreground outline-none font-mono focus:border-ring focus:ring-1 focus:ring-ring/20 transition-colors"
             placeholder="0px"
           />
         </div>

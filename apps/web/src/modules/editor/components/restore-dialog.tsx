@@ -110,8 +110,8 @@ export function RestoreDialog({
         {/* Header */}
         <div className="flex items-center justify-between border-b px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100">
-              <RotateCcw className="h-4 w-4 text-amber-600" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-warning/15">
+              <RotateCcw className="h-4 w-4 text-warning" />
             </div>
             <div>
               <h2 className="text-base font-semibold">Restore Version</h2>
@@ -139,7 +139,7 @@ export function RestoreDialog({
                   v{version.versionNumber}
                 </span>
                 {version.bookmarked && (
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-warning/15 px-2 py-0.5 text-[10px] font-medium text-foreground">
                     <BookmarkCheck className="h-2.5 w-2.5" />
                     Saved
                   </span>
@@ -163,11 +163,11 @@ export function RestoreDialog({
           </div>
 
           {/* Safety notice */}
-          <div className="flex gap-3 rounded-lg border border-blue-200 bg-blue-50/70 p-3">
-            <Shield className="h-4 w-4 text-blue-600 flex-none mt-0.5" />
-            <div className="text-xs leading-relaxed text-blue-800">
+          <div className="flex gap-3 rounded-lg border border-border bg-muted/50 p-3">
+            <Shield className="h-4 w-4 text-foreground flex-none mt-0.5" />
+            <div className="text-xs leading-relaxed text-foreground">
               <p className="font-medium mb-0.5">Non-destructive restore</p>
-              <p className="text-blue-700">
+              <p className="text-muted-foreground">
                 A new version will be created from v{version.versionNumber}.
                 Your current work and all previous versions will remain
                 accessible.
@@ -177,9 +177,9 @@ export function RestoreDialog({
 
           {/* Error */}
           {error && (
-            <div className="flex gap-3 rounded-lg border border-red-200 bg-red-50/70 p-3">
-              <AlertTriangle className="h-4 w-4 text-red-500 flex-none mt-0.5" />
-              <p className="text-xs text-red-700">{error}</p>
+            <div className="flex gap-3 rounded-lg border border-danger/30 bg-danger/10 p-3">
+              <AlertTriangle className="h-4 w-4 text-danger flex-none mt-0.5" />
+              <p className="text-xs text-foreground">{error}</p>
             </div>
           )}
         </div>

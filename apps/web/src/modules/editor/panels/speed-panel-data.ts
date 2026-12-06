@@ -67,10 +67,10 @@ export interface AuditResults {
 
 export const PHASE_LABELS: Record<AuditPhase, string> = {
   idle: "",
-  "loading-page": "Loading page...",
-  "analyzing-performance": "Analyzing performance...",
-  "checking-accessibility": "Checking accessibility...",
-  "generating-report": "Generating report...",
+  "loading-page": "Loading page",
+  "analyzing-performance": "Analyzing performance",
+  "checking-accessibility": "Checking accessibility",
+  "generating-report": "Generating report",
   done: "",
 };
 
@@ -114,22 +114,22 @@ export function ratingLabel(rating: Rating): string {
 export function ratingBg(rating: Rating): string {
   switch (rating) {
     case "good":
-      return "bg-emerald-500/10";
+      return "bg-success/10";
     case "needs-improvement":
-      return "bg-amber-500/10";
+      return "bg-warning/10";
     case "poor":
-      return "bg-red-500/10";
+      return "bg-danger/10";
   }
 }
 
 export function impactColor(impact: "high" | "medium" | "low"): string {
   switch (impact) {
     case "high":
-      return "text-red-400 bg-red-500/10 border-red-500/20";
+      return "text-danger bg-danger/10 border-danger/30";
     case "medium":
-      return "text-amber-400 bg-amber-500/10 border-amber-500/20";
+      return "text-warning bg-warning/10 border-warning/30";
     case "low":
-      return "text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
+      return "text-success bg-success/10 border-success/30";
   }
 }
 

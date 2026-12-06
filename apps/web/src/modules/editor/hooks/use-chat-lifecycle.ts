@@ -220,7 +220,7 @@ export function useChatLifecycle(opts: {
           if (lastAssistant) {
             updateMessageFields(lastAssistant.id, {
               isStreaming: true,
-              liveStatus: "AI is still working...",
+              liveStatus: "Doth AI is still working",
             });
             pollStreamStatus(projectId, lastAssistant.id, headers);
           }
@@ -304,7 +304,7 @@ export function useChatLifecycle(opts: {
       if (andContinue) {
         setTimeout(() => {
           sendMessage(
-            "The new Supabase project is ready and the credentials are connected. Please continue building now — use the Supabase env vars per this project's framework conventions (see your env-var rules above), and keep SUPABASE_SERVICE_ROLE_KEY server-side only.",
+            "The new Supabase project is ready and the credentials are connected. Please continue building now. Use the Supabase env vars per this project's framework conventions (see your env-var rules above), and keep SUPABASE_SERVICE_ROLE_KEY server-side only.",
           );
         }, 100);
       }

@@ -248,7 +248,7 @@ export function CommentThread({
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Reply..."
+              placeholder="Reply"
               rows={1}
               className="flex-1 resize-none rounded-lg bg-secondary px-2.5 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground focus:bg-muted transition-colors"
             />

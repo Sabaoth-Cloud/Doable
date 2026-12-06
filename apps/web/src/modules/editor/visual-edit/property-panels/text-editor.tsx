@@ -29,8 +29,8 @@ export function TextEditor({ value, onChange }: TextEditorProps) {
           value={value}
           onChange={(e) => onChange(e.target.value)}
           rows={3}
-          className="w-full resize-none rounded-md border border-input bg-background px-2.5 py-2 text-[12px] text-foreground outline-none placeholder:text-muted-foreground focus:border-brand-500/50 focus:ring-1 focus:ring-brand-500/20 transition-all font-mono leading-relaxed"
-          placeholder="Element text content..."
+          className="w-full resize-none rounded-md border border-input bg-background px-2.5 py-2 text-[12px] text-foreground outline-none placeholder:text-muted-foreground focus:border-ring focus:ring-1 focus:ring-ring/20 transition-all font-mono leading-relaxed"
+          placeholder="Element text content"
         />
       </div>
     </div>
