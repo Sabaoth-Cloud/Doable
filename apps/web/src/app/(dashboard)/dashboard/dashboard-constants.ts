@@ -9,7 +9,7 @@ export type SortDir = "asc" | "desc";
 
 // ─── Constants ──────────────────────────────────────────────
 
-export const VIEW_MODE_KEY = "doable_dashboard_view";
+export const VIEW_MODE_KEY = "doth_dashboard_view";
 
 export const STATUS_STYLES: Record<string, { label: string; className: string }> = {
   published: {

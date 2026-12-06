@@ -22,7 +22,7 @@ import { VIEW_MODE_KEY } from "./dashboard-constants";
 import { useContextMenu } from "./dashboard-hooks";
 
 const PAGE_SIZE = 12;
-const WS_KEY = "doable_active_workspace_id";
+const WS_KEY = "doth_active_workspace_id";
 
 export function useDashboard() {
   const router = useRouter();
@@ -264,7 +264,7 @@ export function useDashboard() {
     setIsCreating(true); setCreatingStatus("Creating your app");
     try {
       const text = inputText.trim() || "See attached file(s)";
-      const activeWsId = typeof window !== "undefined" ? localStorage.getItem("doable_active_workspace_id") ?? undefined : undefined;
+      const activeWsId = typeof window !== "undefined" ? localStorage.getItem("doth_active_workspace_id") ?? undefined : undefined;
       // API caps: name ≤100, description ≤500, prompt ≤5000. Slice each so
       // long prompts don't trip validation on the server.
       const res = await apiCreateProject({
@@ -275,7 +275,7 @@ export function useDashboard() {
         frameworkId: frameworkId ?? undefined,
       });
       const projectId = res.data.id;
-      sessionStorage.setItem(`doable_initial_prompt_${projectId}`, JSON.stringify({ prompt: text, attachments: imageAttachments.attachments }));
+      sessionStorage.setItem(`doth_initial_prompt_${projectId}`, JSON.stringify({ prompt: text, attachments: imageAttachments.attachments }));
       setCreatingStatus("Connecting to Doth AI");
       const mode = startMode === "plan" ? "plan" : "agent";
       const { accessToken } = getStoredTokens();

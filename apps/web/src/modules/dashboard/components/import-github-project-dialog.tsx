@@ -174,7 +174,7 @@ export function ImportGitHubProjectDialog({
     try {
       // Step 1: Create the project
       setImportingStatus("Creating the app");
-      const activeWsId = typeof window !== "undefined" ? localStorage.getItem("doable_active_workspace_id") ?? undefined : undefined;
+      const activeWsId = typeof window !== "undefined" ? localStorage.getItem("doth_active_workspace_id") ?? undefined : undefined;
       const projectRes = await apiCreateProject({
         name: repo.name,
         description: repo.description ?? `Imported from GitHub: ${repo.fullName}`,
@@ -199,7 +199,7 @@ export function ImportGitHubProjectDialog({
         `Keep all existing code and functionality intact. Just make it runnable here.`,
       ].join("\n");
       sessionStorage.setItem(
-        `doable_initial_prompt_${projectId}`,
+        `doth_initial_prompt_${projectId}`,
         JSON.stringify({ prompt: setupPrompt })
       );
 

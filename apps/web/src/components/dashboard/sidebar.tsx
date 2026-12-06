@@ -81,7 +81,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
     let cancelled = false;
     async function loadData() {
       try {
-        const persisted = localStorage.getItem("doable_active_workspace_id");
+        const persisted = localStorage.getItem("doth_active_workspace_id");
         // Fetch workspaces first to validate the persisted ID belongs to this user
         const wsRes = await apiListWorkspaces();
         if (cancelled) return;
@@ -90,7 +90,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
         const validWsId = found ? found.id : wsRes.data[0]?.id ?? undefined;
         if (wsRes.data.length > 0) {
           setActiveWorkspaceId(validWsId!);
-          if (!found && validWsId) localStorage.setItem("doable_active_workspace_id", validWsId);
+          if (!found && validWsId) localStorage.setItem("doth_active_workspace_id", validWsId);
         }
         // Only the total is shown, so one row is enough.
         const projRes = await apiListProjects({ pageSize: 1, workspaceId: validWsId });
@@ -130,7 +130,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
 
   useEffect(() => {
     const handleProjectsChanged = () => {
-      const wsId = localStorage.getItem("doable_active_workspace_id") ?? undefined;
+      const wsId = localStorage.getItem("doth_active_workspace_id") ?? undefined;
       apiListProjects({ pageSize: 1, workspaceId: wsId }).then((res) => setTotalProjects(res.pagination.total)).catch(() => {});
       apiListStarredProjects().then((res) => setStarredProjects(res.data)).catch(() => {});
     };
@@ -202,7 +202,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
     onNavigate?.();
   };
 
-  const handleSwitchWorkspace = (id: string) => { setActiveWorkspaceId(id); localStorage.setItem("doable_active_workspace_id", id); emitDashboardEvent(DASHBOARD_EVENTS.WORKSPACE_CHANGED, id); };
+  const handleSwitchWorkspace = (id: string) => { setActiveWorkspaceId(id); localStorage.setItem("doth_active_workspace_id", id); emitDashboardEvent(DASHBOARD_EVENTS.WORKSPACE_CHANGED, id); };
 
   const handleCreateWorkspace = async () => {
     if (!newWsName.trim() || wsSubmitting) return;
@@ -212,7 +212,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
       const res = await apiFetch<{ data: ApiWorkspace }>("/workspaces", { method: "POST", body: JSON.stringify({ name: newWsName.trim(), slug }) });
       setWorkspaces((prev) => [...prev, res.data]);
       setActiveWorkspaceId(res.data.id);
-      localStorage.setItem("doable_active_workspace_id", res.data.id);
+      localStorage.setItem("doth_active_workspace_id", res.data.id);
       setNewWsName(""); setCreateWsOpen(false);
     } catch (err) { setWsError(err instanceof Error ? err.message : "Couldn't create workspace"); }
     finally { setWsSubmitting(false); }

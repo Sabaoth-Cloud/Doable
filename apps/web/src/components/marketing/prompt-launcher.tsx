@@ -21,7 +21,7 @@ const EXAMPLES = [
   },
 ];
 
-const isSignedIn = () => Boolean(localStorage.getItem("doable_access_token"));
+const isSignedIn = () => Boolean(localStorage.getItem("doth_access_token"));
 
 /** Signed-in visitors skip the marketing page. */
 export function SignedInRedirect() {

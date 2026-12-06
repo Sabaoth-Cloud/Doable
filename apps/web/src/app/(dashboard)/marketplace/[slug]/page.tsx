@@ -29,7 +29,7 @@ export default function MarketplaceListingPage({ params }: { params: Promise<{ s
         const res = await apiListWorkspaces();
         setWorkspaces(res.data);
         // Default to the sidebar's active workspace so installs land where the user expects.
-        const activeId = localStorage.getItem("doable_active_workspace_id");
+        const activeId = localStorage.getItem("doth_active_workspace_id");
         const active = activeId ? res.data.find((w) => w.id === activeId) : null;
         setWorkspace(active ?? res.data[0] ?? null);
       } catch {
@@ -44,7 +44,7 @@ export default function MarketplaceListingPage({ params }: { params: Promise<{ s
     const next = workspaces.find((w) => w.id === id);
     if (next) {
       setWorkspace(next);
-      localStorage.setItem("doable_active_workspace_id", next.id);
+      localStorage.setItem("doth_active_workspace_id", next.id);
     }
   };
 

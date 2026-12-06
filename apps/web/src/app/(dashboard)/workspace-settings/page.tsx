@@ -122,7 +122,7 @@ function WorkspaceSettingsPageInner() {
     setLoadError(null);
     try {
       const wsRes = await apiListWorkspaces();
-      const persisted = localStorage.getItem("doable_active_workspace_id");
+      const persisted = localStorage.getItem("doth_active_workspace_id");
       const ws = wsRes.data.find((w) => w.id === persisted) ?? wsRes.data[0] ?? null;
       if (!ws) {
         // Distinguish "empty list" from "failed call" so user gets a useful message.
@@ -175,7 +175,7 @@ function WorkspaceSettingsPageInner() {
   }, [loadData, authLoading, isAuthenticated]);
 
   // Re-load when the user switches workspace from the sidebar selector. The
-  // sidebar writes the new id to localStorage("doable_active_workspace_id")
+  // sidebar writes the new id to localStorage("doth_active_workspace_id")
   // and emits WORKSPACE_CHANGED; loadData() reads that same key, so without
   // this listener the settings page kept showing the previously-active
   // workspace after a switch. The dashboard list subscribes the same way
@@ -300,9 +300,9 @@ function WorkspaceSettingsPageInner() {
       const wsRes = await apiListWorkspaces();
       const remaining = wsRes.data.filter((w) => w.id !== workspace.id);
       if (remaining[0]) {
-        localStorage.setItem("doable_active_workspace_id", remaining[0].id);
+        localStorage.setItem("doth_active_workspace_id", remaining[0].id);
       } else {
-        localStorage.removeItem("doable_active_workspace_id");
+        localStorage.removeItem("doth_active_workspace_id");
       }
       // Full reload to refresh sidebar workspace list
       window.location.href = "/dashboard";

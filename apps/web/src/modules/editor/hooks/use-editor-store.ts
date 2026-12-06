@@ -401,7 +401,7 @@ export const useEditorStore = create<EditorState>()(
       setActiveSidebarTab: (tab) => set({ activeSidebarTab: tab }),
     }),
     {
-      name: "doable-editor-state",
+      name: "doth-editor-state",
       partialize: (state) => ({
         panelSizes: state.panelSizes,
         sidebarCollapsed: state.sidebarCollapsed,

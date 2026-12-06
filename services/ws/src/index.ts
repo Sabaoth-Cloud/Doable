@@ -26,7 +26,7 @@ const connectionSpans = new WeakMap<WebSocket, Span>();
 
 const PORT = parseInt(process.env.WS_PORT ?? "4001", 10);
 const HOST = process.env.WS_HOST ?? "127.0.0.1";
-const JWT_ISSUER = process.env.JWT_ISSUER ?? "doable";
+const JWT_ISSUER = process.env.JWT_ISSUER ?? "doth";
 
 // ─── Secret guards ───────────────────────────────────────
 // Delegated to the shared resolver so api + ws agree on identical, restart-

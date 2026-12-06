@@ -995,7 +995,7 @@ DATABASE_POOL_SIZE=20
 
 # ─── Auth / JWT ─────────────────────────────────────────────
 JWT_SECRET=${JWT_SECRET}
-JWT_ISSUER=doable
+JWT_ISSUER=doth
 JWT_ACCESS_TOKEN_EXPIRES_IN=15m
 JWT_REFRESH_TOKEN_EXPIRES_IN=7d
 

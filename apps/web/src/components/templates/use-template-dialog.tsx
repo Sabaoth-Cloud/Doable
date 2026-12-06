@@ -63,7 +63,7 @@ export function UseTemplateDialog({
     // silently mis-routing template remixes (see doableinfo/workspace-bug.md).
     const activeWorkspaceId =
       typeof window !== "undefined"
-        ? localStorage.getItem("doable_active_workspace_id")
+        ? localStorage.getItem("doth_active_workspace_id")
         : null;
     if (!activeWorkspaceId) {
       setError("No active workspace selected. Please pick a workspace and try again.");

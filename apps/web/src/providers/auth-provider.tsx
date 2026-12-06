@@ -86,7 +86,7 @@ const DEMO_USER: AuthUser = {
   avatarUrl: null,
 };
 
-const USER_STORAGE_KEY = "doable_auth_user";
+const USER_STORAGE_KEY = "doth_auth_user";
 
 function getStoredUser(): AuthUser | null {
   if (typeof window === "undefined") return null;

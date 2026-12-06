@@ -9,8 +9,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 // ─── Token Storage ─────────────────────────────────────────
 
-const TOKEN_KEY = "doable_access_token";
-const REFRESH_KEY = "doable_refresh_token";
+const TOKEN_KEY = "doth_access_token";
+const REFRESH_KEY = "doth_refresh_token";
 
 // BUG-ADMIN-009: server-side rendering can't read localStorage, so the
 // previous client-only auth left protected pages like /admin serving HTML to

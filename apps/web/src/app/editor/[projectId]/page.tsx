@@ -280,7 +280,7 @@ const MORE_MENU_ITEMS: MoreMenuItem[] = [
 function loadPinnedItems(): ActiveTab[] {
   if (typeof window === "undefined") return [];
   try {
-    const stored = localStorage.getItem("doable_pinned_toolbar");
+    const stored = localStorage.getItem("doth_pinned_toolbar");
     if (stored) return JSON.parse(stored) as ActiveTab[];
   } catch {
     // ignore
@@ -291,7 +291,7 @@ function loadPinnedItems(): ActiveTab[] {
 /** Save pinned toolbar items to localStorage */
 function savePinnedItems(items: ActiveTab[]) {
   try {
-    localStorage.setItem("doable_pinned_toolbar", JSON.stringify(items));
+    localStorage.setItem("doth_pinned_toolbar", JSON.stringify(items));
   } catch {
     // ignore
   }
@@ -1727,7 +1727,7 @@ function EditorPageInner() {
   const [resolvedProjectId] = useState<string>(() => {
     if (rawProjectId !== "new") return rawProjectId;
     // Check sessionStorage first — if user refreshes, reuse the same project
-    const storageKey = "doable_new_project_id";
+    const storageKey = "doth_new_project_id";
     const stored = typeof window !== "undefined" ? sessionStorage.getItem(storageKey) : null;
     if (stored) return stored;
     const newId = generateProjectId();
@@ -1804,12 +1804,12 @@ function EditorPageInner() {
   // user's last-chosen mode instead of flicker-through a default.
   const [chatMode, setChatMode] = useState<ChatMode>(() => {
     if (typeof window === "undefined") return "agent";
-    const saved = localStorage.getItem("doable_chat_mode");
+    const saved = localStorage.getItem("doth_chat_mode");
     return saved === "plan" || saved === "agent" ? (saved as ChatMode) : "agent";
   });
   useEffect(() => {
     if (typeof window === "undefined") return;
-    localStorage.setItem("doable_chat_mode", chatMode);
+    localStorage.setItem("doth_chat_mode", chatMode);
   }, [chatMode]);
 
   // Plan Mode V2 state
@@ -1829,11 +1829,11 @@ function EditorPageInner() {
   // ── AI Model Selection ──
   const [selectedModelId, setSelectedModelId] = useState(() => {
     if (typeof window === "undefined") return "";
-    return localStorage.getItem("doable_selected_model") ?? "";
+    return localStorage.getItem("doth_selected_model") ?? "";
   });
   const [selectedProviderId, setSelectedProviderId] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
-    return localStorage.getItem("doable_selected_provider_id") ?? null;
+    return localStorage.getItem("doth_selected_provider_id") ?? null;
   });
   const [availableModels, setAvailableModels] = useState<ModelOption[]>([]);
 
@@ -1898,9 +1898,9 @@ function EditorPageInner() {
     if (effectiveAiConfig?.enforce_ai) return;
     setSelectedModelId(modelId);
     setSelectedProviderId(providerId);
-    localStorage.setItem("doable_selected_model", modelId);
-    if (providerId) localStorage.setItem("doable_selected_provider_id", providerId);
-    else localStorage.removeItem("doable_selected_provider_id");
+    localStorage.setItem("doth_selected_model", modelId);
+    if (providerId) localStorage.setItem("doth_selected_provider_id", providerId);
+    else localStorage.removeItem("doth_selected_provider_id");
   }, [effectiveAiConfig?.enforce_ai]);
 
   const [deviceMode, setDeviceMode] = useState<DeviceMode>("desktop");
@@ -1908,7 +1908,7 @@ function EditorPageInner() {
     // Restore chat history from localStorage on mount
     if (typeof window === "undefined") return [];
     try {
-      const stored = localStorage.getItem(`doable_chat_${resolvedProjectId}`);
+      const stored = localStorage.getItem(`doth_chat_${resolvedProjectId}`);
       if (stored) {
         const parsed = JSON.parse(stored) as ChatMsg[];
         // Strip any leftover streaming state from a previous session
@@ -2202,10 +2202,10 @@ function EditorPageInner() {
         : effectiveAiConfig.default_source === "custom" ? effectiveAiConfig.default_provider_model : null;
       if (providerId) {
         setSelectedProviderId(providerId);
-        localStorage.setItem("doable_selected_provider_id", providerId);
+        localStorage.setItem("doth_selected_provider_id", providerId);
         if (model) {
           setSelectedModelId(model);
-          localStorage.setItem("doable_selected_model", model);
+          localStorage.setItem("doth_selected_model", model);
         }
       } else {
         setSelectedProviderId(null);
@@ -2836,7 +2836,7 @@ function EditorPageInner() {
     if (messages.length === 0) return;
     try {
       localStorage.setItem(
-        `doable_chat_${resolvedProjectId}`,
+        `doth_chat_${resolvedProjectId}`,
         JSON.stringify(messages),
       );
     } catch {
@@ -3356,7 +3356,7 @@ function EditorPageInner() {
       const bridge = consumeBridge(resolvedProjectId);
       if (bridge && messages.length === 0) {
         // Clean up sessionStorage (bridge makes it redundant)
-        const storageKey = `doable_initial_prompt_${resolvedProjectId}`;
+        const storageKey = `doth_initial_prompt_${resolvedProjectId}`;
         sessionStorage.removeItem(storageKey);
 
         const trimmed = bridge.prompt.trim();
@@ -3589,7 +3589,7 @@ function EditorPageInner() {
     }
 
     // ── Strategy 2: fallback — read from sessionStorage / URL param ──
-    const storageKey = `doable_initial_prompt_${resolvedProjectId}`;
+    const storageKey = `doth_initial_prompt_${resolvedProjectId}`;
     const stored = sessionStorage.getItem(storageKey);
     const fromUrl = new URLSearchParams(window.location.search).get("prompt");
     if (stored) sessionStorage.removeItem(storageKey);

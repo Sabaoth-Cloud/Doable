@@ -419,7 +419,7 @@ export default function DashboardPage() {
         onOpenChange={setCreateOpen}
         onCreate={async (input) => {
           const activeWsId = typeof window !== "undefined"
-            ? localStorage.getItem("doable_active_workspace_id") ?? undefined
+            ? localStorage.getItem("doth_active_workspace_id") ?? undefined
             : undefined;
           const res = await apiCreateProject({
             name: input.name,
@@ -444,7 +444,7 @@ export default function DashboardPage() {
         onOpenChange={setAddExistingOpen}
         folderId={d.activeFolderId}
         folderName={d.activeFolderName}
-        workspaceId={typeof window !== "undefined" ? localStorage.getItem("doable_active_workspace_id") ?? undefined : undefined}
+        workspaceId={typeof window !== "undefined" ? localStorage.getItem("doth_active_workspace_id") ?? undefined : undefined}
         onAdd={async (ids) => {
           await Promise.all(ids.map((id) => d.handleMoveToFolder(id, d.activeFolderId)));
           d.fetchProjects();

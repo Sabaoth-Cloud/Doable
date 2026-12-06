@@ -564,9 +564,9 @@ export const ERROR_CAPTURE_SNIPPET = `<script>
             clearInterval(iv);
             var now = Date.now();
             var last = 0;
-            try { last = +(sessionStorage.getItem('__doable_reload_at') || 0); } catch (e) {}
+            try { last = +(sessionStorage.getItem('__doth_reload_at') || 0); } catch (e) {}
             if (now - last > 8000) {
-              try { sessionStorage.setItem('__doable_reload_at', String(now)); } catch (e) {}
+              try { sessionStorage.setItem('__doth_reload_at', String(now)); } catch (e) {}
               window.location.reload();
             } else {
               __doableReloadArmed = false;
@@ -642,7 +642,7 @@ export const ERROR_CAPTURE_SNIPPET = `<script>
         if (appMounted()) {
           // Mounted — clear the counter so a LATER blank (e.g. after a deploy)
           // gets a fresh set of recovery reloads.
-          try { sessionStorage.removeItem('__doable_blank_reloads'); } catch (e) {}
+          try { sessionStorage.removeItem('__doth_blank_reloads'); } catch (e) {}
           return;
         }
         // Bounded auto-recovery. A freshly-generated app can stay blank for the
@@ -651,9 +651,9 @@ export const ERROR_CAPTURE_SNIPPET = `<script>
         // throws, nothing mounts. Reload a few times to ride that window out;
         // cap at 3 so a genuinely-erroring app never loops forever.
         var n = 0;
-        try { n = +(sessionStorage.getItem('__doable_blank_reloads') || 0); } catch (e) {}
+        try { n = +(sessionStorage.getItem('__doth_blank_reloads') || 0); } catch (e) {}
         if (n < 3) {
-          try { sessionStorage.setItem('__doable_blank_reloads', String(n + 1)); } catch (e) {}
+          try { sessionStorage.setItem('__doth_blank_reloads', String(n + 1)); } catch (e) {}
           setTimeout(function() { window.location.reload(); }, 1500);
         }
       } catch (e) {}

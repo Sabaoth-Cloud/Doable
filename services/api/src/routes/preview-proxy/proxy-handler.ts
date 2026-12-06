@@ -232,7 +232,7 @@ previewRoutes.post("/preview/:projectId/__doable/token", async (c) => {
   //   1. Authorization: Bearer <access-token> — the editor iframe path forwards
   //      this via window.__DOABLE_ACCESS_TOKEN; also any caller that can attach
   //      the header explicitly.
-  //   2. The `doable_access_token` cookie — fetchTokenDirect() POSTs this
+  //   2. The `doth_access_token` cookie — fetchTokenDirect() POSTs this
   //      endpoint with credentials:"include" SAME-ORIGIN to the preview host,
   //      so a logged-in owner's session cookie rides along (web mirrors the
   //      cookie to the registrable parent domain, e.g. .doable.me, so it
@@ -248,7 +248,7 @@ previewRoutes.post("/preview/:projectId/__doable/token", async (c) => {
   }
   if (!sessionToken) {
     const cookieHeader = c.req.header("Cookie") ?? "";
-    const m = cookieHeader.match(/(?:^|;\s*)doable_access_token=([^;]+)/);
+    const m = cookieHeader.match(/(?:^|;\s*)doth_access_token=([^;]+)/);
     if (m?.[1]) {
       try { sessionToken = decodeURIComponent(m[1]); } catch { sessionToken = m[1]; }
     }
