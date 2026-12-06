@@ -8,14 +8,12 @@ import { sql } from "../../db/index.js";
 import { getCopilotEngine } from "../../ai/providers/copilot.js";
 import { getCopilotManager } from "../../ai/providers/copilot-manager.js";
 import { getActiveTrace } from "../../ai/trace-collector.js";
-import { aiSettingsQueries, selectMessageContent } from "@doable/db";
+import { selectMessageContent } from "@doable/db";
 import { authMiddleware, type AuthEnv } from "../../middleware/auth.js";
 import { projectSessions, activeRequests } from "./session-state.js";
-import { ENCRYPTION_KEY } from "../../lib/secrets.js";
 import { readStreamBuffer } from "./stream-buffer.js";
 import { resolveUserInput } from "./user-input-registry.js";
 
-const aiSettingsDb = aiSettingsQueries(sql, ENCRYPTION_KEY);
 
 export function registerMiscRoutes(app: Hono<AuthEnv>) {
   // ─── POST /projects/:id/chat/user-input ──
@@ -325,8 +323,7 @@ export function registerMiscRoutes(app: Hono<AuthEnv>) {
   const modelsCache = new Map<string, { data: unknown; expires: number }>();
   const modelsInflight = new Map<string, Promise<unknown>>();
   app.get("/ai/models", async (c) => {
-    const copilotAccountId = c.req.query("copilotAccountId");
-    const cacheKey = `models:${copilotAccountId ?? "default"}`;
+    const cacheKey = "models:default";
 
     const cached = modelsCache.get(cacheKey);
     if (cached && cached.expires > Date.now()) {
@@ -336,12 +333,8 @@ export function registerMiscRoutes(app: Hono<AuthEnv>) {
     let pending = modelsInflight.get(cacheKey);
     if (!pending) {
       pending = (async () => {
-        let githubToken: string | undefined;
-        if (copilotAccountId) {
-          githubToken = (await aiSettingsDb.getCopilotAccountToken(copilotAccountId)) ?? undefined;
-        }
         const manager = getCopilotManager();
-        const engine = await manager.getEngine(cacheKey, githubToken);
+        const engine = await manager.getEngine(cacheKey, undefined);
         const models = await engine.listModels();
         modelsCache.set(cacheKey, { data: models, expires: Date.now() + MODELS_TTL_MS });
         return models;

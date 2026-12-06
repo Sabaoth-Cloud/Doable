@@ -10,6 +10,7 @@ import { type ByokProviderConfig } from "../../ai/providers/copilot.js";
 import { getCopilotManager } from "../../ai/providers/copilot-manager.js";
 import type { AuthEnv } from "../../middleware/auth.js";
 import { ENCRYPTION_KEY } from "../../lib/secrets.js";
+import { enforcePlatformProvider } from "../../ai/platform-provider.js";
 
 const aiSettingsDb = aiSettingsQueries(sql, ENCRYPTION_KEY);
 const platformDefaults = platformAiDefaultsQueries(sql);
@@ -126,6 +127,14 @@ export function registerSuggestionsRoute(app: Hono<AuthEnv>) {
           }
 
           configs.push({ model: fallbackModel, githubToken: fallbackToken, provider: fallbackProvider, label: "fallback" });
+        }
+
+        // Doth runs only on the platform provider; Copilot accounts are never used.
+        for (const cfg of configs) {
+          const enforced = await enforcePlatformProvider(cfg.provider, cfg.model, workspaceId);
+          cfg.provider = enforced.provider;
+          cfg.model = enforced.model;
+          cfg.githubToken = undefined;
         }
 
         // Avoid starting SDK sessions when neither GitHub auth nor a custom provider is configured.
