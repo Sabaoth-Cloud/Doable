@@ -209,7 +209,7 @@ export default function SignupPage() {
       {/* Registration Form */}
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-600 dark:bg-red-950/50 dark:text-red-400">
+          <div className="flex items-start gap-2 rounded-lg bg-danger/10 px-3 py-2.5 text-sm text-danger">
             <svg
               className="mt-0.5 h-4 w-4 shrink-0"
               viewBox="0 0 16 16"
@@ -246,7 +246,7 @@ export default function SignupPage() {
             disabled={isFormDisabled}
             className={`rounded-xl ${
               emailTouched && email.length > 0 && !emailValid
-                ? "border-red-500 focus-visible:ring-red-500"
+                ? "border-danger focus-visible:ring-danger"
                 : ""
             }`}
             value={email}
@@ -254,7 +254,7 @@ export default function SignupPage() {
             onBlur={() => setEmailTouched(true)}
           />
           {emailTouched && email.length > 0 && !emailValid && (
-            <p className="text-xs text-red-600 dark:text-red-400">
+            <p className="text-xs text-danger">
               Please enter a valid email address
             </p>
           )}
@@ -317,14 +317,14 @@ export default function SignupPage() {
                     className="flex items-center gap-1.5 text-xs"
                   >
                     {c.met ? (
-                      <Check className="h-3 w-3 text-green-500" />
+                      <Check className="h-3 w-3 text-success" />
                     ) : (
                       <X className="h-3 w-3 text-[hsl(var(--muted-foreground))]" />
                     )}
                     <span
                       className={
                         c.met
-                          ? "text-green-600 dark:text-green-400"
+                          ? "text-success"
                           : "text-[hsl(var(--muted-foreground))]"
                       }
                     >
@@ -368,12 +368,12 @@ export default function SignupPage() {
             </button>
           </div>
           {confirmPassword.length > 0 && confirmPassword !== password && (
-            <p className="text-xs text-red-600 dark:text-red-400">
+            <p className="text-xs text-danger">
               Passwords do not match
             </p>
           )}
           {confirmPassword.length > 0 && confirmPassword === password && (
-            <p className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
+            <p className="flex items-center gap-1 text-xs text-success">
               <Check className="h-3 w-3" />
               Passwords match
             </p>
@@ -414,7 +414,7 @@ export default function SignupPage() {
 
         <Button
           type="submit"
-          className="w-full rounded-xl bg-brand-700 text-white hover:bg-brand-800"
+          className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
           disabled={isFormDisabled}
         >
           {isLoading ? (

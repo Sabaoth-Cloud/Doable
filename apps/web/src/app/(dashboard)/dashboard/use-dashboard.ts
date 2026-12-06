@@ -143,7 +143,7 @@ export function useDashboard() {
       setCurrentPage(page);
       setTotalProjects(res.pagination.total);
       if (!append && statusFilter === "all" && !debouncedSearch.trim() && !activeFolderId) setHasAnyProjects(res.pagination.total > 0);
-    } catch { if (!append) { setError("Failed to load apps"); setProjects([]); }
+    } catch { if (!append) { setError("Couldn't load apps"); setProjects([]); }
     } finally { setIsLoading(false); setIsLoadingMore(false); }
   }, [statusFilter, debouncedSearch, activeFolderId]);
 

@@ -60,7 +60,7 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
   if (loading) {
     return (
       <div className="flex justify-center py-10">
-        <Loader2 className="h-6 w-6 animate-spin text-brand-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-foreground" />
       </div>
     );
   }
@@ -74,8 +74,8 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
           Cloudflare Tunnel
         </h2>
         <p className="text-sm text-muted-foreground">
-          We strongly recommend running Doable behind a Cloudflare Tunnel.
-          Your server never exposes ports 80 or 443 to the public internet — all
+          We strongly recommend running Doth behind a Cloudflare Tunnel.
+          Your server never exposes ports 80 or 443 to the public internet. All
           traffic enters through Cloudflare's edge, with built-in DDoS
           protection and TLS.
         </p>
@@ -85,9 +85,9 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
       <div className="rounded-lg border border-border bg-card p-4 flex flex-col gap-3">
         <div className="flex items-center gap-2">
           {configured ? (
-            <ShieldCheck className="h-5 w-5 text-green-500" />
+            <ShieldCheck className="h-5 w-5 text-success" />
           ) : (
-            <ShieldAlert className="h-5 w-5 text-amber-400" />
+            <ShieldAlert className="h-5 w-5 text-warning" />
           )}
           <span className="text-sm font-medium text-foreground">
             {configured ? "Cloudflare Tunnel active" : "Cloudflare Tunnel not yet configured"}
@@ -120,7 +120,7 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
             {!status?.binaryInstalled && (
               <li>
                 Install cloudflared on the server:
-                <code className="block mt-1 rounded bg-background px-2 py-1.5 font-mono text-foreground">
+                <code className="block mt-1 rounded bg-background px-2 py-1.5 font-mono text-foreground break-all">
                   curl -L https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb -o cf.deb && sudo dpkg -i cf.deb
                 </code>
               </li>
@@ -128,11 +128,11 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
             {!status?.tunnelConfigured && (
               <li>
                 Log in to Cloudflare and create a tunnel:
-                <code className="block mt-1 rounded bg-background px-2 py-1.5 font-mono text-foreground">
+                <code className="block mt-1 rounded bg-background px-2 py-1.5 font-mono text-foreground break-all">
                   sudo cloudflared tunnel login
                 </code>
-                Then create + route the tunnel:
-                <code className="block mt-1 rounded bg-background px-2 py-1.5 font-mono text-foreground">
+                Then create and route the tunnel:
+                <code className="block mt-1 rounded bg-background px-2 py-1.5 font-mono text-foreground break-all">
                   sudo cloudflared tunnel create doable && sudo cloudflared tunnel route dns doable yourdomain.com
                 </code>
               </li>
@@ -140,7 +140,7 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
             {!status?.serviceActive && status?.tunnelConfigured && (
               <li>
                 Start the cloudflared service:
-                <code className="block mt-1 rounded bg-background px-2 py-1.5 font-mono text-foreground">
+                <code className="block mt-1 rounded bg-background px-2 py-1.5 font-mono text-foreground break-all">
                   sudo cloudflared service install && sudo systemctl enable --now cloudflared
                 </code>
               </li>
@@ -151,7 +151,7 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
             href={status?.loginUrl ?? "https://dash.cloudflare.com/"}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 self-start text-xs text-brand-400 hover:text-brand-300 underline-offset-2 hover:underline"
+            className="inline-flex items-center gap-1.5 self-start text-xs text-foreground hover:text-foreground underline-offset-2 hover:underline"
           >
             Open Cloudflare dashboard <ExternalLink className="h-3 w-3" />
           </a>
@@ -168,10 +168,10 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
       )}
 
       {configured && (
-        <div className="rounded-lg border border-green-500/30 bg-green-500/5 p-4 flex items-center gap-2">
-          <CheckCircle2 className="h-5 w-5 text-green-500" />
+        <div className="rounded-lg border border-success/30 bg-success/5 p-4 flex items-center gap-2">
+          <CheckCircle2 className="h-5 w-5 text-success" />
           <span className="text-sm text-foreground">
-            All set — your install is reachable through Cloudflare without exposing
+            All set. Your install is reachable through Cloudflare without exposing
             any ports.
           </span>
         </div>
@@ -179,8 +179,8 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
 
       {/* Skip-with-warning panel */}
       {!configured && showSkipConfirm && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 flex flex-col gap-3">
-          <div className="flex items-center gap-2 text-amber-400">
+        <div className="rounded-lg border border-warning/30 bg-warning/5 p-4 flex flex-col gap-3">
+          <div className="flex items-center gap-2 text-warning">
             <ShieldAlert className="h-4 w-4" />
             <span className="text-sm font-medium">Skip and use direct ports?</span>
           </div>
@@ -202,7 +202,7 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
               size="sm"
               onClick={() => persistChoice("skip")}
               disabled={saveStatus === "saving"}
-              className="bg-amber-600 text-white hover:bg-amber-500"
+              variant="outline"
             >
               {saveStatus === "saving" && <Loader2 className="h-3 w-3 animate-spin mr-1" />}
               Skip Cloudflare anyway
@@ -212,11 +212,11 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
       )}
 
       {/* Nav */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-y-3">
         <Button variant="ghost" onClick={onBack} className="gap-2 text-muted-foreground">
           <ArrowLeft className="h-4 w-4" /> Back
         </Button>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
           {!configured && !showSkipConfirm && (
             <button
               type="button"
@@ -229,10 +229,10 @@ export function StepCloudflare({ onNext, onBack, onSkip }: StepProps) {
           <Button
             onClick={() => persistChoice("use_tunnel")}
             disabled={!configured || saveStatus === "saving"}
-            className="bg-brand-600 text-white hover:bg-brand-500 gap-2 disabled:opacity-50"
+            className="bg-primary text-primary-foreground hover:opacity-90 gap-2 disabled:opacity-50"
           >
             {saveStatus === "saving" && <Loader2 className="h-3 w-3 animate-spin" />}
-            {configured ? "Continue" : "Waiting for tunnel…"}
+            {configured ? "Continue" : "Waiting for tunnel"}
             <ArrowRight className="h-4 w-4" />
           </Button>
         </div>

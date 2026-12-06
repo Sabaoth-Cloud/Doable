@@ -47,8 +47,8 @@ export default function ForgotPasswordPage() {
   if (isSubmitted) {
     return (
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-          <Mail className="h-6 w-6 text-green-600 dark:text-green-400" />
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-success/10">
+          <Mail className="h-6 w-6 text-success" />
         </div>
         <h2 className="mb-2 text-xl font-semibold text-[hsl(var(--foreground))]">
           Check your email
@@ -84,7 +84,7 @@ export default function ForgotPasswordPage() {
   return (
     <>
       <div className="mb-6 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-700/10">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
           <Mail className="h-6 w-6 text-brand-700 dark:text-brand-300" />
         </div>
         <h2 className="text-xl font-semibold text-[hsl(var(--foreground))]">
@@ -97,7 +97,7 @@ export default function ForgotPasswordPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-600 dark:bg-red-950/50 dark:text-red-400">
+          <div className="flex items-start gap-2 rounded-lg bg-danger/10 px-3 py-2.5 text-sm text-danger">
             <svg
               className="mt-0.5 h-4 w-4 shrink-0"
               viewBox="0 0 16 16"
@@ -126,7 +126,7 @@ export default function ForgotPasswordPage() {
 
         <Button
           type="submit"
-          className="w-full rounded-xl bg-brand-700 text-white hover:bg-brand-800"
+          className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
           disabled={isLoading}
         >
           {isLoading ? (

@@ -31,10 +31,10 @@ function getPasswordStrength(password: string): {
   if (/\d/.test(password)) score++;
   if (/[^a-zA-Z0-9]/.test(password)) score++;
 
-  if (score <= 1) return { score, label: "Weak", color: "bg-red-500" };
-  if (score <= 2) return { score, label: "Fair", color: "bg-orange-500" };
-  if (score <= 3) return { score, label: "Good", color: "bg-yellow-500" };
-  return { score, label: "Strong", color: "bg-green-500" };
+  if (score <= 1) return { score, label: "Weak", color: "bg-destructive" };
+  if (score <= 2) return { score, label: "Fair", color: "bg-warning" };
+  if (score <= 3) return { score, label: "Good", color: "bg-warning" };
+  return { score, label: "Strong", color: "bg-success" };
 }
 
 function getPasswordCriteria(password: string) {
@@ -65,8 +65,8 @@ function ResetPasswordForm() {
   if (!token) {
     return (
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
-          <X className="h-6 w-6 text-red-600 dark:text-red-400" />
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-danger/10">
+          <X className="h-6 w-6 text-danger" />
         </div>
         <h2 className="mb-2 text-xl font-semibold text-[hsl(var(--foreground))]">
           Invalid reset link
@@ -87,8 +87,8 @@ function ResetPasswordForm() {
   if (isSuccess) {
     return (
       <div className="text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
-          <CheckCircle className="h-6 w-6 text-green-600 dark:text-green-400" />
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-success/10">
+          <CheckCircle className="h-6 w-6 text-success" />
         </div>
         <h2 className="mb-2 text-xl font-semibold text-[hsl(var(--foreground))]">
           Password saved
@@ -97,7 +97,7 @@ function ResetPasswordForm() {
           Your password is updated. Log in with your new password.
         </p>
         <Button
-          className="w-full rounded-xl bg-brand-700 text-white hover:bg-brand-800"
+          className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
           onClick={() => router.push("/login")}
         >
           Log in
@@ -151,7 +151,7 @@ function ResetPasswordForm() {
   return (
     <>
       <div className="mb-6 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-700/10">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
           <Lock className="h-6 w-6 text-brand-700 dark:text-brand-300" />
         </div>
         <h2 className="text-xl font-semibold text-[hsl(var(--foreground))]">
@@ -164,7 +164,7 @@ function ResetPasswordForm() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-600 dark:bg-red-950/50 dark:text-red-400">
+          <div className="flex items-start gap-2 rounded-lg bg-danger/10 px-3 py-2.5 text-sm text-danger">
             <svg
               className="mt-0.5 h-4 w-4 shrink-0"
               viewBox="0 0 16 16"
@@ -231,14 +231,14 @@ function ResetPasswordForm() {
                     className="flex items-center gap-1.5 text-xs"
                   >
                     {c.met ? (
-                      <Check className="h-3 w-3 text-green-500" />
+                      <Check className="h-3 w-3 text-success" />
                     ) : (
                       <X className="h-3 w-3 text-[hsl(var(--muted-foreground))]" />
                     )}
                     <span
                       className={
                         c.met
-                          ? "text-green-600 dark:text-green-400"
+                          ? "text-success"
                           : "text-[hsl(var(--muted-foreground))]"
                       }
                     >
@@ -282,12 +282,12 @@ function ResetPasswordForm() {
             </button>
           </div>
           {confirmPassword.length > 0 && confirmPassword !== password && (
-            <p className="text-xs text-red-600 dark:text-red-400">
+            <p className="text-xs text-danger">
               Passwords do not match
             </p>
           )}
           {confirmPassword.length > 0 && confirmPassword === password && (
-            <p className="flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
+            <p className="flex items-center gap-1 text-xs text-success">
               <Check className="h-3 w-3" />
               Passwords match
             </p>
@@ -296,7 +296,7 @@ function ResetPasswordForm() {
 
         <Button
           type="submit"
-          className="w-full rounded-xl bg-brand-700 text-white hover:bg-brand-800"
+          className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
           disabled={isLoading}
         >
           {isLoading ? (
@@ -328,7 +328,7 @@ export default function ResetPasswordPage() {
     <Suspense
       fallback={
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-700/10">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
             <Lock className="h-6 w-6 text-brand-700 dark:text-brand-300" />
           </div>
           <h2 className="text-xl font-semibold text-[hsl(var(--foreground))]">

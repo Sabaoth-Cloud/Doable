@@ -36,11 +36,11 @@ export function Step1Welcome({ workspaceName, onWorkspaceNameChange, onNext }: P
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-3">
         <h1 className="text-3xl font-semibold text-foreground tracking-tight">
-          Welcome to your Doable
+          Welcome to Doth
         </h1>
         <p className="text-base text-muted-foreground leading-relaxed max-w-prose">
           You are the platform owner on this install. This short setup walks you through
-          connecting an AI provider, sign-in options, and plans &amp; billing — so your
+          connecting an AI provider, sign-in options, and plans and billing, so your
           team can sign up and start building. Every step is optional and revisitable
           from <span className="text-foreground font-medium">/admin</span>.
         </p>
@@ -66,16 +66,16 @@ export function Step1Welcome({ workspaceName, onWorkspaceNameChange, onNext }: P
       </div>
 
       {error && (
-        <p className="text-sm text-red-400">{error}</p>
+        <p className="text-sm text-danger">{error}</p>
       )}
 
       <div className="flex justify-end">
         <Button
           onClick={handleContinue}
           disabled={saving || !workspaceName.trim()}
-          className="bg-brand-600 text-white hover:bg-brand-500 gap-2"
+          className="bg-primary text-primary-foreground hover:opacity-90 gap-2"
         >
-          {saving ? "Saving..." : "Continue"}
+          {saving ? "Saving" : "Continue"}
           {!saving && <ArrowRight className="h-4 w-4" />}
         </Button>
       </div>

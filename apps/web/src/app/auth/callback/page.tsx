@@ -6,11 +6,11 @@ import { storeTokens, apiGetMe, apiMfaLoginVerify } from "@/lib/api";
 import { Loader2 } from "lucide-react";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  missing_tokens: "Authentication tokens were missing from the response.",
-  oauth_failed: "OAuth authentication failed. Please try again.",
-  access_denied: "Access was denied by the provider.",
-  missing_code: "Authorization code was missing.",
-  no_email: "No email address is associated with your account.",
+  missing_tokens: "Sign-in didn't return a session. Try again.",
+  oauth_failed: "Couldn't sign you in with that provider. Try again.",
+  access_denied: "The provider denied access.",
+  missing_code: "Sign-in didn't return an authorization code. Try again.",
+  no_email: "Your provider account has no email address.",
 };
 
 function CallbackHandler() {
@@ -18,7 +18,7 @@ function CallbackHandler() {
   const searchParams = useSearchParams();
   const processed = useRef(false);
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<string>("Verifying your identity...");
+  const [status, setStatus] = useState<string>("Verifying your identity");
 
   // MFA challenge state for OAuth users who have MFA enabled.
   const [mfaToken, setMfaToken] = useState<string | null>(null);
@@ -83,13 +83,13 @@ function CallbackHandler() {
 
     if (errorParam) {
       setError(
-        ERROR_MESSAGES[errorParam] ?? `Authentication error: ${errorParam}`
+        ERROR_MESSAGES[errorParam] ?? "Couldn't sign you in. Try again."
       );
       return;
     }
 
     if (!accessToken || !refreshToken) {
-      setError(ERROR_MESSAGES.missing_tokens ?? "Authentication tokens were missing.");
+      setError("Sign-in didn't return a session. Try again.");
       return;
     }
 
@@ -100,7 +100,7 @@ function CallbackHandler() {
       expiresIn: 3600, // Default; the real expiry is in the JWT
     });
 
-    setStatus("Loading your account...");
+    setStatus("Loading your account");
 
     // Fetch user data to populate localStorage cache so the AuthProvider
     // picks up the user immediately on the next page
@@ -116,7 +116,7 @@ function CallbackHandler() {
           avatarUrl: res.user.avatarUrl,
         };
         localStorage.setItem("doable_auth_user", JSON.stringify(user));
-        setStatus(safeReturnTo ? "Redirecting..." : "Redirecting to dashboard...");
+        setStatus(safeReturnTo ? "Redirecting" : "Redirecting to dashboard");
         router.replace(redirectTarget);
       })
       .catch(() => {
@@ -135,7 +135,7 @@ function CallbackHandler() {
         } catch {
           // If JWT decode also fails, the AuthProvider will call /auth/me on mount
         }
-        setStatus(safeReturnTo ? "Redirecting..." : "Redirecting to dashboard...");
+        setStatus(safeReturnTo ? "Redirecting" : "Redirecting to dashboard");
         router.replace(redirectTarget);
       });
   }, [router, searchParams]);
@@ -196,7 +196,7 @@ function CallbackHandler() {
 
           <form onSubmit={handleMfaSubmit} className="space-y-4">
             {mfaError && (
-              <div className="flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-600 dark:bg-red-950/50 dark:text-red-400">
+              <div className="flex items-start gap-2 rounded-lg bg-danger/10 px-3 py-2.5 text-sm text-danger">
                 <svg className="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="currentColor">
                   <path d="M8 1a7 7 0 100 14A7 7 0 008 1zm-.75 4.75a.75.75 0 011.5 0v3a.75.75 0 01-1.5 0v-3zM8 11a1 1 0 110 2 1 1 0 010-2z" />
                 </svg>
@@ -211,14 +211,14 @@ function CallbackHandler() {
               placeholder="123456 or recovery-code"
               required
               disabled={mfaSubmitting}
-              className="w-full rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2.5 text-center tracking-widest text-[hsl(var(--foreground))] focus:border-brand-600 focus:outline-none"
+              className="w-full rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] px-3 py-2.5 text-center tracking-widest text-[hsl(var(--foreground))] focus:border-ring focus:outline-none"
               value={mfaCode}
               onChange={(e) => setMfaCode(e.target.value)}
             />
             <button
               type="submit"
               disabled={mfaSubmitting || mfaCode.length < 6}
-              className="inline-flex w-full items-center justify-center rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60 transition-colors"
+              className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60 transition-colors"
             >
               {mfaSubmitting ? (
                 <>
@@ -247,9 +247,9 @@ function CallbackHandler() {
       <div className="flex min-h-screen items-center justify-center bg-[hsl(var(--background))]">
         <div className="w-full max-w-sm text-center px-4">
           {/* Error icon */}
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-danger/10">
             <svg
-              className="h-7 w-7 text-red-600 dark:text-red-400"
+              className="h-7 w-7 text-danger"
               fill="none"
               viewBox="0 0 24 24"
               strokeWidth="2"
@@ -264,7 +264,7 @@ function CallbackHandler() {
           </div>
 
           <h2 className="mb-2 text-lg font-semibold text-[hsl(var(--foreground))]">
-            Authentication Failed
+            Couldn't sign you in
           </h2>
           <p className="mb-6 text-sm text-[hsl(var(--muted-foreground))]">
             {error}
@@ -273,7 +273,7 @@ function CallbackHandler() {
           <div className="space-y-3">
             <button
               onClick={() => router.replace("/login")}
-              className="inline-flex w-full items-center justify-center rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-800 transition-colors"
+              className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               Back to sign in
             </button>
@@ -295,9 +295,9 @@ function CallbackHandler() {
         {/* Animated logo */}
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center">
           <div className="relative">
-            <div className="h-12 w-12 rounded-full border-2 border-zinc-700 border-t-brand-700 animate-spin" />
+            <div className="h-12 w-12 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-sm font-bold text-brand-700">
+              <span className="text-sm font-bold text-foreground">
                 D
               </span>
             </div>
@@ -314,15 +314,15 @@ function CallbackHandler() {
         {/* Progress dots */}
         <div className="mt-6 flex justify-center gap-1.5">
           <div
-            className="h-1.5 w-1.5 rounded-full bg-brand-700 animate-pulse"
+            className="h-1.5 w-1.5 rounded-full bg-primary motion-safe:animate-pulse"
             style={{ animationDelay: "0ms" }}
           />
           <div
-            className="h-1.5 w-1.5 rounded-full bg-brand-700 animate-pulse"
+            className="h-1.5 w-1.5 rounded-full bg-primary motion-safe:animate-pulse"
             style={{ animationDelay: "300ms" }}
           />
           <div
-            className="h-1.5 w-1.5 rounded-full bg-brand-700 animate-pulse"
+            className="h-1.5 w-1.5 rounded-full bg-primary motion-safe:animate-pulse"
             style={{ animationDelay: "600ms" }}
           />
         </div>
@@ -337,9 +337,9 @@ function CallbackFallback() {
       <div className="text-center">
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center">
           <div className="relative">
-            <div className="h-12 w-12 rounded-full border-2 border-zinc-700 border-t-brand-700 animate-spin" />
+            <div className="h-12 w-12 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-sm font-bold text-brand-700">
+              <span className="text-sm font-bold text-foreground">
                 D
               </span>
             </div>
