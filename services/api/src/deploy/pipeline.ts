@@ -349,7 +349,7 @@ export async function runPipeline(
     // process user (writeFile → EACCES). The adapter's copy re-creates the file
     // owned by the API user, so injecting here — on the served copy — succeeds
     // across every topology (path + subdomain) and install type (docker
-    // standard/secure, baremetal, doable-cli). Sets window.__DOABLE_DATA_TOKEN
+    // standard/secure, baremetal). Sets window.__DOABLE_DATA_TOKEN
     // so the @doable/data + @doable/ai SDKs in the published app authenticate
     // their /__doable/* calls. No-op for non-SPA output (SSR/process-kind has
     // no static index.html) or when no token is available. The served dir comes

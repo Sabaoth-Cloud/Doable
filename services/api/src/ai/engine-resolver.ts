@@ -119,10 +119,9 @@ export async function resolveAiEngine(
   // it), which would otherwise make app generation silently produce no files.
   //
   // Provision / point at the platform-configured provider on demand so app
-  // generation works out of the box on EVERY install method (docker /
-  // baremetal / doable-cli): applyPlatformAiDefault sources the key from
-  // platform_config, which is env-seeded by seedAiProviderFromEnv and/or the
-  // setup wizard. Nothing here is host-specific. Idempotent and self-limiting:
+  // generation works out of the box on every install method (docker /
+  // baremetal): applyPlatformAiDefault sources the key from platform_config,
+  // which is env-seeded by seedAiProviderFromEnv. Nothing here is host-specific. Idempotent and self-limiting:
   // once the workspace has a usable default, the normal tiers resolve and this
   // block is skipped. No-ops safely when the operator configured no key.
   if (!selectedProviderId && !resolvedProvider && workspaceId) {

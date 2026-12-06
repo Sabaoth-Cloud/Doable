@@ -61,21 +61,7 @@ Self-hosting on a VPS? See the [**full quickstart guide**](docs/QUICKSTART.md), 
 
 ### After first launch
 
-Open http://localhost, sign up. The first account becomes the platform owner automatically. You'll be guided through a 5 step setup wizard, Welcome, Sign-in, AI provider, Cloudflare, Plans & billing. No SSH, no SQL, no editing .env files. (Building the first app belongs in the dashboard for end-users, not in the install flow.)
-
----
-
-## Deploy in one click
-
-Doable ships with manifests for every major full-stack PaaS. Pick the one that matches where you already host things. The same prebuilt images from `ghcr.io/doable-me/doable-*` back every path, so the deploy is ~30s once secrets are filled in.
-
-[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/doable-me/doable/tree/main)
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/doable-me/doable)
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template?template=https://github.com/doable-me/doable)
-[![Deploy](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/doable-me/doable)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/doable-me/doable?quickstart=1)
-
-Self-hosting? [Coolify](deployment/docker/coolify.md), [Fly.io](deployment/platforms/fly/DEPLOY.md), and [Kubernetes](deployment/platforms/k8s/README.md) are supported too.
+Create the platform owner with the one-time install token, as described under "Platform owner" in [`AGENTS.md`](AGENTS.md). Signing up first grants nothing.
 
 ---
 
@@ -333,25 +319,6 @@ Monorepo managed with [pnpm](https://pnpm.io) workspaces + [Turborepo](https://t
 | **API** | 4000 | Hono 4, Node 22, Copilot SDK, Puppeteer 24 |
 | **WS** | 4001 | Hono 4, ws 8, Yjs 13 CRDT |
 | **DB** | 5432 | PostgreSQL 16 (pgvector, pgcrypto, pg_trgm) |
-
----
-
-## doable CLI
-
-`doable` is a single-binary Rust TUI for operators. Install a fresh server or manage an existing one (local or remote over SSH) without leaving the terminal. It streams `setup-server-v3.sh` over SSH and shows every phase (Postgres, Caddy, Puppeteer, tunnel, …) live in a 15-step sidebar.
-
-```bash
-# Provision a fresh Ubuntu box
-cd doable-cli && cargo run --release -- \
-  --host 203.0.113.10 --user ubuntu --env-name myorg \
-  --ssh-key ~/.ssh/id_ed25519
-
-# Or unattended (CI / scripted)
-DOABLE_HOST=… DOABLE_USER=… DOABLE_ENV_NAME=… DOABLE_SSH_KEY=… \
-  DOABLE_NON_INTERACTIVE=1 cargo run --release
-```
-
-Once a server is up, the same binary doubles as a platform-admin TUI: manage users & admins, workspace members & roles, feature flags, AI provider keys, credits & plans, sandbox / system rules, and server config, all over SSH. See [`doable-cli/README.md`](doable-cli/README.md).
 
 ---
 

@@ -19,7 +19,7 @@
  *   can never make chat hang.
  *
  *   Generic by construction — works for any MCP server on any install
- *   (docker / baremetal / doable-cli) because it operates entirely on the
+ *   (docker / baremetal) because it operates entirely on the
  *   already-existing connector row + ConnectorManager.testConnection path.
  */
 
