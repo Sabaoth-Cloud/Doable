@@ -68,7 +68,10 @@ export function creditQueries(sql: postgres.Sql) {
       workspaceId: string,
       amount: number,
       metadata: ConsumeCreditsMetadata
-    ): Promise<{ success: boolean; remaining: number }> {
+    ): Promise<{ success: boolean; remaining: number; charged: number }> {
+      if (!Number.isSafeInteger(amount) || amount <= 0) {
+        throw new Error(`consumeCredits: amount must be a positive integer, got ${amount}`);
+      }
       return sql.begin(async (_tx) => {
         const tx = _tx as unknown as postgres.Sql;
         // Lock the row for update
@@ -107,7 +110,7 @@ export function creditQueries(sql: postgres.Sql) {
         }
 
         if (!balance) {
-          return { success: false, remaining: 0 };
+          return { success: false, remaining: 0, charged: 0 };
         }
 
         // Auto-reset daily if needed
@@ -138,12 +141,15 @@ export function creditQueries(sql: postgres.Sql) {
         const monthlyRemaining = Math.max(0, balance.monthly_credits - balance.monthly_credits_used);
         const totalAvailable = dailyRemaining + monthlyRemaining + balance.rollover_credits;
 
-        if (totalAvailable < amount) {
-          return { success: false, remaining: totalAvailable };
+        // The work is already done when this runs, so a cost above the balance
+        // takes what is left; the pre-request check then blocks the next one.
+        const charged = Math.min(amount, Math.max(0, totalAvailable));
+        if (charged === 0) {
+          return { success: false, remaining: totalAvailable, charged: 0 };
         }
 
         // Deduct from daily first, then monthly, then rollover
-        let remaining = amount;
+        let remaining = charged;
         let dailyUsedInc = 0;
         let monthlyUsedInc = 0;
         let rolloverDec = 0;
@@ -191,7 +197,7 @@ export function creditQueries(sql: postgres.Sql) {
             ${userId},
             ${workspaceId},
             ${metadata.projectId ?? null},
-            ${amount},
+            ${charged},
             ${metadata.actionType},
             ${metadata.promptTokens ?? null},
             ${metadata.completionTokens ?? null},
@@ -199,8 +205,7 @@ export function creditQueries(sql: postgres.Sql) {
           )
         `;
 
-        const newTotal = totalAvailable - amount;
-        return { success: true, remaining: newTotal };
+        return { success: charged === amount, remaining: totalAvailable - charged, charged };
       });
     },
 

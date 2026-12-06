@@ -18,6 +18,7 @@ import { getCopilotManager } from "../../ai/providers/copilot-manager.js";
 import { createUsageCollector } from "../../ai/usage-collector.js";
 import { createTraceCollector, type TraceCollector } from "../../ai/trace-collector.js";
 import { creditQueries } from "@doable/db/queries/credits";
+import { creditsForCost } from "../../lib/credit-pricing.js";
 // US-011: per-project builtin data connector registration
 import { ensureDataConnectorForProject } from "../../mcp/builtin/data/register.js";
 import { getProjectPath } from "../../projects/file-manager.js";
@@ -850,13 +851,18 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
           if (workspaceId && didRealWork && !thinkingLoopAborted) {
             try {
               const credits = creditQueries(sql);
-              const result = await credits.consumeCredits(userId, workspaceId, 1, {
+              const usage = state.usageCollector?.getAccumulatedUsage();
+              const amount = creditsForCost(usage?.estimatedCostUsd ?? 0);
+              const result = await credits.consumeCredits(userId, workspaceId, amount, {
                 actionType: "chat_message",
                 projectId,
+                promptTokens: usage?.promptTokens,
+                completionTokens: usage?.completionTokens,
+                model: usage?.model || undefined,
               });
               if (!result.success) {
                 console.warn(
-                  `[Chat] Credit consumption failed (remaining=${result.remaining}) for user=${userId.slice(0, 8)} ws=${workspaceId.slice(0, 8)}`,
+                  `[Chat] Charged ${result.charged} of ${amount} credits (balance exhausted) for user=${userId.slice(0, 8)} ws=${workspaceId.slice(0, 8)}`,
                 );
               }
             } catch (err) {
