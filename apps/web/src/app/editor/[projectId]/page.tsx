@@ -2048,6 +2048,7 @@ function EditorPageInner() {
 
   // Share dialog state
   const [projectVisibility, setProjectVisibility] = useState<"public" | "private">("private");
+  const [viewOnly, setViewOnly] = useState(false);
   const [shareCopied, setShareCopied] = useState<string | null>(null);
   const [collaborators, setCollaborators] = useState<ApiCollaborator[]>([]);
   const [removingCollabId, setRemovingCollabId] = useState<string | null>(null);
@@ -2201,6 +2202,7 @@ function EditorPageInner() {
     apiGetProject(resolvedProjectId)
       .then((res) => {
         setWorkspaceId(res.data.workspace_id);
+        setViewOnly(res.data.viewOnly === true);
         if (res.data.name) {
           setProjectName(res.data.name);
           setNameInput(res.data.name);
@@ -6393,6 +6395,12 @@ function EditorPageInner() {
             <CollabChatTyping keystrokeSignal={keystrokeSignal} />
 
             {/* Input area */}
+            {viewOnly ? (
+            <div className="border-t border-border px-4 py-3 text-center text-[13px] text-muted-foreground">
+              <Eye aria-hidden className="mr-1.5 inline h-3.5 w-3.5 align-[-2px]" />
+              You have view-only access. Ask the owner to invite you to their workspace to make changes.
+            </div>
+            ) : (
             <div className="border-t border-border">
               {/* Chat input toolbar */}
               <div className="px-3 pb-3 pt-3">
@@ -6606,6 +6614,7 @@ function EditorPageInner() {
               </div>
 
             </div>
+            )}
             </>
             )}
           </div>
@@ -6787,7 +6796,7 @@ function EditorPageInner() {
                     value={fileContent}
                     language={detectLanguage(selectedFile.split("/").pop() ?? "")}
                     filePath={selectedFile}
-                    readOnly={false}
+                    readOnly={viewOnly}
                     onChange={handleMonacoChange}
                     onSave={handleMonacoSave}
                     showMinimap={showMinimap}
@@ -6994,7 +7003,7 @@ function EditorPageInner() {
           <DialogHeader>
             <DialogTitle className="text-foreground">Share app</DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Invite people to work on this app, or embed it on a website.
+              Share a view-only link, or embed the app on a website. To let someone edit, invite them to your workspace.
             </DialogDescription>
           </DialogHeader>
 
@@ -7012,7 +7021,7 @@ function EditorPageInner() {
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {projectVisibility === "public"
-                      ? "Anyone with the link can join and collaborate"
+                      ? "Anyone with the link can view this app"
                       : "Only invited collaborators can open it"}
                   </p>
                 </div>
@@ -7037,7 +7046,7 @@ function EditorPageInner() {
             {/* Collaborate Link — only shown when link sharing is enabled */}
             {projectVisibility === "public" && (
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Collaboration link</label>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">View-only link</label>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 rounded-md bg-secondary border border-border px-3 py-2 text-sm text-muted-foreground font-mono truncate">
                     {`${typeof window !== "undefined" ? window.location.origin : ""}/editor/${resolvedProjectId}`}
@@ -7051,7 +7060,7 @@ function EditorPageInner() {
                       });
                     }}
                     className="flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
-                    title="Copy collaboration link"
+                    title="Copy view-only link"
                   >
                     {shareCopied === "collab" ? <><Check aria-hidden className="h-4 w-4" /> Copied</> : <><Copy aria-hidden className="h-4 w-4" /> Copy link</>}
                   </button>
@@ -7171,8 +7180,8 @@ function EditorPageInner() {
                   <p className="text-sm text-muted-foreground">No collaborators yet</p>
                   <p className="text-xs text-muted-foreground mt-1">
                     {projectVisibility === "public"
-                      ? "Share the link above to invite people"
-                      : "Turn on link sharing to let others join"}
+                      ? "People who open the link join as viewers"
+                      : "Turn on link sharing to let others view"}
                   </p>
                 </div>
               )}

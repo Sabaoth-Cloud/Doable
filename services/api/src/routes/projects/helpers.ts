@@ -178,10 +178,10 @@ export async function requireProjectAccess(
     try {
       await sql`
         INSERT INTO project_collaborators (project_id, user_id, role)
-        VALUES (${projectId}, ${userId}, 'editor')
+        VALUES (${projectId}, ${userId}, 'viewer')
         ON CONFLICT DO NOTHING
       `;
-      return { project, role: "editor" };
+      return { project, role: "viewer" };
     } catch {
       // Failed to auto-join — fall through to deny access
     }

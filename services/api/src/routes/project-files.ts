@@ -85,7 +85,7 @@ projectFileRoutes.use("/projects/:id/*", async (c, next) => {
         if (project?.visibility === 'public') {
           await sql`
             INSERT INTO project_collaborators (project_id, user_id, role)
-            VALUES (${projectId}, ${userId}, 'editor')
+            VALUES (${projectId}, ${userId}, 'viewer')
             ON CONFLICT DO NOTHING
           `;
         }

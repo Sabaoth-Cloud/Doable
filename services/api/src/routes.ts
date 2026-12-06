@@ -66,8 +66,11 @@ import { embeddingsRoutes as projectEmbeddingsRoutes } from "./routes/projects/e
 import { workspaceAiExtrasRoutes } from "./routes/workspaces/ai-extras.js";
 import { DOABLE_APP_AI_ENABLED } from "./ai/runtime-config.js";
 import { geminiProxyRoutes } from "./routes/gemini-proxy.js";
+import { viewerWriteGuard } from "./middleware/viewer-write-guard.js";
 
 export function mountRoutes(app: Hono): void {
+// Registered first so view-only collaborators are refused before any project router runs.
+app.use("/projects/:id/*", viewerWriteGuard);
 // Gemini OpenAI-compat proxy — strips unsupported params from copilot SDK
 // requests. Must be early (no auth) since the CLI sends Gemini's API key directly.
 app.route("/__gemini-proxy", geminiProxyRoutes);
