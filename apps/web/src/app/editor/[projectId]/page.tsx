@@ -1475,6 +1475,11 @@ function deriveProjectName(prompt: string): string {
 }
 
 /** Generate a human-readable description for a tool action */
+/** Reduces every path in free text to its file name, so server paths never show. */
+function toFileNames(text: string): string {
+  return text.replace(/[\w.\-]*(?:\/[\w.\-]*)+/g, (path) => path.split("/").filter(Boolean).pop() ?? path);
+}
+
 function describeToolAction(toolName: string, args?: Record<string, unknown>): string {
   // Some SDK channels deliver { toolName, arguments: {...real args...}, toolCallId };
   // unwrap so the file-name extraction below finds the real path field.
@@ -1503,7 +1508,7 @@ function describeToolAction(toolName: string, args?: Record<string, unknown>): s
     }
     if (cmd) {
       // Strip absolute paths and UUIDs from commands
-      cmd = cmd.replace(/\/[\w.\-/]+\/([\w.\-]+)/g, "$1");
+      cmd = toFileNames(cmd);
       cmd = cmd.replace(/[A-Za-z]:\\[\w.\\-]+\\([\w.\-]+)/g, "$1");
       cmd = cmd.replace(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/gi, "***");
       if (cmd.length > 80) cmd = cmd.slice(0, 77) + "\u2026";
@@ -5933,7 +5938,7 @@ function EditorPageInner() {
                                 }
                                 // Sanitize: strip absolute paths, UUIDs, emails
                                 let desc = action.description;
-                                desc = desc.replace(/\/[\w.\-/]+\/([\w.\-]+)/g, "$1"); // /abs/path/file → file
+                                desc = toFileNames(desc);
                                 desc = desc.replace(/[A-Za-z]:\\[\w.\\-]+\\([\w.\-]+)/g, "$1"); // C:\path\file → file
                                 desc = desc.replace(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/gi, "***"); // UUIDs
                                 desc = desc.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "***@***"); // emails
