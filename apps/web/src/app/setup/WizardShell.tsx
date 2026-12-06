@@ -7,24 +7,16 @@ import { useAuth } from "@/hooks/use-auth";
 import { apiFetch } from "@/lib/api";
 import { DothLogo } from "@/components/brand/brand";
 import { Step1Welcome } from "./steps/Step1Welcome";
-import { Step2AIProvider } from "./steps/Step2AIProvider";
 import { Step3SignInProviders } from "./steps/Step3SignInProviders";
 import { StepCloudflare } from "./steps/StepCloudflare";
 import { Step4Integrations } from "./steps/Step4Integrations";
 
-const TOTAL_STEPS = 5;
+const TOTAL_STEPS = 4;
 
 // Admin-installer wizard — no "create first app" step (that belongs in the dashboard, not setup).
-// Sign-in MUST come before AI Provider so the operator's GitHub OAuth App is
-// registered before they have the option to pick GitHub Copilot as the AI
-// provider (the Copilot tile triggers an OAuth handshake that uses the
-// GITHUB_CLIENT_ID/SECRET saved in this step). Re-ordering the other way
-// produced a dead-end where Copilot's authorize redirect went to GitHub with
-// an empty client_id and bounced with "Application not found".
 const STEP_LABELS = [
   "Welcome",
   "Sign-in",
-  "AI Provider",
   "Cloudflare",
   "Plans & Billing",
 ];
@@ -155,10 +147,6 @@ export function WizardShell() {
 
       {/* Step content */}
       <main className="flex-1 flex flex-col items-center justify-center px-4 py-10">
-        {/* Wider container so the AI Provider step's Copilot panel (model picker,
-            scope+plan-default checkbox + helper text) doesn't squeeze into a
-            multi-column scroll on the right side. Other steps still center
-            cleanly inside max-w-3xl thanks to their own internal layouts. */}
         <div className="w-full max-w-3xl">
           {step === 1 && (
             <Step1Welcome
@@ -168,9 +156,8 @@ export function WizardShell() {
             />
           )}
           {step === 2 && <Step3SignInProviders {...stepProps} />}
-          {step === 3 && <Step2AIProvider {...stepProps} />}
-          {step === 4 && <StepCloudflare {...stepProps} />}
-          {step === 5 && (
+          {step === 3 && <StepCloudflare {...stepProps} />}
+          {step === 4 && (
             <Step4Integrations
               onNext={handleComplete}
               onBack={handleBack}

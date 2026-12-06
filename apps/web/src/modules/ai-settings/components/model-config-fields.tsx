@@ -4,8 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import type { ApiGitHubCopilotAccount, ApiAiProvider } from "@/lib/api";
 import {
   HelpCircle,
-  Github,
-  Plus,
   Eye,
   Wrench,
   Loader2,
@@ -87,7 +85,6 @@ export function InlineConfigFields({
   providerModels,
   providerModelsLoading,
   onRefreshModels,
-  onAddProviderClick,
   scopeFilter,
 }: {
   state: ModelSectionState;
@@ -99,13 +96,11 @@ export function InlineConfigFields({
   providerModels: ProviderModelInfo[];
   providerModelsLoading: boolean;
   onRefreshModels?: () => void;
-  onAddProviderClick?: () => void;
   // "workspace" hides personal providers — required for the workspace-defaults
   // sections, which the DB rejects from referencing scope='user' rows. Default
   // "all" applies to personal overrides where personal providers are valid.
   scopeFilter?: "all" | "workspace";
 }) {
-  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
   const validAccounts = accounts.filter(
     (a) => a.is_valid && (scopeFilter === "workspace" ? a.scope === "workspace" : true),
   );
@@ -180,31 +175,7 @@ export function InlineConfigFields({
                     </option>
                   ))}
                 </select>
-                <a
-                  href={`${API_URL}/auth/github/copilot${workspaceId ? `?workspaceId=${workspaceId}` : ""}`}
-                  className="flex items-center gap-1 shrink-0 rounded-lg border border-input bg-background px-2.5 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors"
-                  title="Connect GitHub Account"
-                >
-                  <Plus className="h-3 w-3" />
-                  <Github className="h-3.5 w-3.5" />
-                </a>
               </div>
-              {state.copilotAccountId === "" && (
-                <p className="text-[10px] text-muted-foreground mt-1">
-                  Uses the server&apos;s built-in GitHub authentication. Connect your own account for more control.
-                </p>
-              )}
-              {validAccounts.length === 0 && (
-                <p className="text-[10px] text-muted-foreground mt-1 flex items-center gap-1">
-                  No accounts connected.{" "}
-                  <a
-                    href={`${API_URL}/auth/github/copilot${workspaceId ? `?workspaceId=${workspaceId}` : ""}`}
-                    className="text-primary hover:opacity-80 underline"
-                  >
-                    Connect one
-                  </a>
-                </p>
-              )}
             </div>
             <div>
               <label className="block text-xs font-medium text-muted-foreground mb-1.5">Model</label>
@@ -238,28 +209,7 @@ export function InlineConfigFields({
                     </option>
                   ))}
                 </select>
-                {onAddProviderClick && (
-                  <button
-                    onClick={onAddProviderClick}
-                    className="flex items-center gap-1 shrink-0 rounded-lg border border-input bg-background px-2.5 py-2 text-xs text-muted-foreground hover:text-foreground hover:border-border transition-colors"
-                    title="Add Provider"
-                  >
-                    <Plus className="h-3 w-3" />
-                    Add
-                  </button>
-                )}
               </div>
-              {validProviders.length === 0 && onAddProviderClick && (
-                <p className="text-[10px] text-muted-foreground mt-1">
-                  No providers configured.{" "}
-                  <button
-                    onClick={onAddProviderClick}
-                    className="text-primary hover:opacity-80 underline"
-                  >
-                    Add your first provider
-                  </button>
-                </p>
-              )}
             </div>
             <div>
               <label className="block text-xs font-medium text-muted-foreground mb-1.5">Model</label>
@@ -339,7 +289,6 @@ export function ModelSection({
   providerModels,
   providerModelsLoading,
   onRefreshModels,
-  onAddProviderClick,
 }: {
   title: string;
   description: string;
@@ -354,7 +303,6 @@ export function ModelSection({
   providerModels: ProviderModelInfo[];
   providerModelsLoading: boolean;
   onRefreshModels?: () => void;
-  onAddProviderClick?: () => void;
 }) {
   return (
     <div className="rounded-lg border border-border bg-card p-5">
@@ -381,7 +329,6 @@ export function ModelSection({
         providerModels={providerModels}
         providerModelsLoading={providerModelsLoading}
         onRefreshModels={onRefreshModels}
-        onAddProviderClick={onAddProviderClick}
         scopeFilter="workspace"
       />
     </div>

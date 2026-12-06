@@ -5,18 +5,17 @@ import { useRouter } from "next/navigation";
 import { apiListWorkspaces, apiFetch, type ApiWorkspace } from "@/lib/api";
 import { useAuth } from "@/hooks/use-auth";
 import { useGitHubAccounts, useCustomProviders, useWorkspaceAISettings, useUserAiPreferences } from "../hooks/use-ai-settings";
-import { ConnectionsTab } from "./connections-tab";
 import { ModelConfigTab } from "./model-config-tab";
 import { AccessControlTab } from "./access-control-tab";
 import { DoableAiSettingsTab } from "./doable-ai-tab";
-import { Link2, Bot, Shield, ShieldAlert, Sparkles } from "lucide-react";
+import { Bot, Shield, ShieldAlert, Sparkles } from "lucide-react";
 
-type Tab = "connections" | "models" | "doable-ai" | "access";
+type Tab = "models" | "doable-ai" | "access";
 
 export function AiSettingsPage() {
   const router = useRouter();
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<Tab>("connections");
+  const [activeTab, setActiveTab] = useState<Tab>("models");
   const [workspaces, setWorkspaces] = useState<ApiWorkspace[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -67,11 +66,7 @@ export function AiSettingsPage() {
     (featureDeniedReason === "feature_disabled" || featureDeniedReason === "user_override_denied");
   const hasAccess = !isHardDenied;
 
-  // Connections is now visible to every member: any member can add their
-  // own personal Copilot account / provider. Admin-only actions inside
-  // (e.g. "Add for workspace") are gated within the tab itself.
   const allTabs: { key: Tab; label: string; icon: React.ElementType; adminOnly?: boolean }[] = [
-    { key: "connections", label: "Connections", icon: Link2 },
     { key: "models", label: "Configure Model", icon: Bot },
     { key: "doable-ai", label: "Doth AI", icon: Sparkles },
     { key: "access", label: "Access Control", icon: Shield, adminOnly: true },
@@ -159,27 +154,7 @@ export function AiSettingsPage() {
           userPreferences={userPrefs.preferences}
           enforcement={userPrefs.enforcement}
           onUserPreferenceUpdate={userPrefs.update}
-          onRefreshProviders={providers.refresh}
           isPlatformAdmin={isPlatformAdmin}
-        />
-      )}
-      {activeTab === "connections" && (
-        <ConnectionsTab
-          workspaceId={activeWorkspaceId}
-          isWorkspaceAdmin={isWorkspaceAdmin}
-          currentUserId={user?.id ?? null}
-          accounts={githubAccounts.accounts}
-          accountsLoading={githubAccounts.loading}
-          providers={providers.providers}
-          providersLoading={providers.loading}
-          onAddAccount={githubAccounts.add}
-          onRemoveAccount={githubAccounts.remove}
-          onValidateAccount={githubAccounts.validate}
-          onAddProvider={providers.add}
-          onRemoveProvider={providers.remove}
-          onValidateProvider={providers.validate}
-          onPromoteProvider={providers.promoteToWorkspace}
-          onRefreshProviders={providers.refresh}
         />
       )}
       {activeTab === "access" && (

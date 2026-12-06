@@ -21,10 +21,6 @@ const PLAN_ORDER = ["free", "pro", "business", "enterprise"];
  * Wizard-friendly plan-defaults editor. Lives inline in the Plans & Billing
  * step. Reads + writes the same /admin/platform-ai-defaults endpoints the
  * full /admin panel uses — no new API surface.
- *
- * Pre-populated by Step 3 (AI Provider) when the admin opted to "set as plan
- * default" (default = true). This section lets the admin verify what got
- * written and override per plan before finishing setup.
  */
 export function PlanDefaultsInline() {
   const [defaults, setDefaults] = useState<PlatformAiDefault[]>([]);

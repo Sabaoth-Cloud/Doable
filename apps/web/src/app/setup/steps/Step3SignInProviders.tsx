@@ -49,14 +49,13 @@ const OAUTH_PROVIDERS: {
     // Register the PARENT path (with trailing slash) in the GitHub OAuth App's
     // "Authorization callback URL" field. GitHub validates the actual
     // redirect_uri at OAuth time using a subdirectory-match rule, so the
-    // single registration covers all three first-party flows:
+    // single registration covers both first-party flows:
     //   /oauth/github/login/callback   — sign-in
-    //   /oauth/github/copilot/callback — Copilot AI provider
     //   /oauth/github/repo/callback    — repo push/pull from the editor
     // Registering a leaf callback (e.g. `/oauth/github/login/callback` only)
-    // makes GitHub reject the sibling Copilot + repo redirect URIs with
+    // makes GitHub reject the sibling repo redirect URI with
     // "redirect_uri is not associated with this application".
-    description: "Sign-in, Copilot AI and repo push and pull share one OAuth app. Register the parent URL below",
+    description: "Sign-in and repo push and pull share one OAuth app. Register the parent URL below",
     callbackPath: "/oauth/github/",
     consoleUrl: "https://github.com/settings/developers",
     consoleLabel: "Open GitHub Developer Settings",

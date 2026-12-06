@@ -10,6 +10,7 @@ import { aiSettingsQueries, platformAiDefaultsQueries } from "@doable/db";
 import type { ByokProviderConfig } from "./providers/copilot.js";
 import { ENCRYPTION_KEY } from "../lib/secrets.js";
 import { applyPlatformAiDefault } from "../routes/auth/platform-ai-bootstrap.js";
+import { enforcePlatformProvider } from "./platform-provider.js";
 
 const aiSettingsDb = aiSettingsQueries(sql, ENCRYPTION_KEY);
 const platformDefaults = platformAiDefaultsQueries(sql);
@@ -44,7 +45,7 @@ export async function resolveAiEngine(
 }> {
   let resolvedProvider: ByokProviderConfig | undefined = overrides.provider;
   let resolvedModel: string | undefined = overrides.model;
-  let githubToken: string | undefined;
+  const githubToken: string | undefined = undefined;
 
   let modelSource: string = overrides.model ? "user_preference" : "system_default";
   let providerSource: string = overrides.provider ? "user_byok" : "fallback";
@@ -211,20 +212,23 @@ export async function resolveAiEngine(
     }
   }
 
+  // Doth runs only on the platform provider: user-added providers, Copilot
+  // accounts and providers sent in the request are never used.
+  const enforced = await enforcePlatformProvider(resolvedProvider, resolvedModel, workspaceId);
+  if (!enforced.kept) {
+    selectedProviderId = undefined;
+    providerSource = enforced.provider ? "platform" : "none";
+    modelSource = "platform_default";
+  }
+  resolvedProvider = enforced.provider;
+  resolvedModel = enforced.model;
+
   // BUG-GEMINI-400: Gemini's OpenAI-compat endpoint rejects parameters the
   // Copilot SDK sends (parallel_tool_calls, frequency_penalty, etc.) with a
   // 400 and empty body on multi-turn tool calls. Route through the local
   // proxy that strips those unsupported fields before forwarding to Google.
   if (resolvedProvider && isGeminiProvider(resolvedProvider.baseUrl)) {
     resolvedProvider = rewriteGeminiBaseUrl(resolvedProvider);
-  }
-
-  if (selectedCopilotAccountId) {
-    try {
-      githubToken = (await aiSettingsDb.getCopilotAccountToken(selectedCopilotAccountId)) ?? undefined;
-    } catch (err) {
-      console.error("[Chat] Failed to decrypt copilot account token:", err);
-    }
   }
 
   return {

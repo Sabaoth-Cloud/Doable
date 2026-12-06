@@ -84,57 +84,8 @@ aiSettingsProviderRoutes.get("/:workspaceId/ai-settings/providers", async (c) =>
   return c.json({ data: providers });
 });
 
-const addProviderSchema = z.object({
-  label: z.string().min(1).max(100),
-  providerType: z.enum(["openai", "azure", "anthropic"]),
-  baseUrl: z.string().url(),
-  apiKey: z.string().optional(),
-  bearerToken: z.string().optional(),
-  azureApiVersion: z.string().optional(),
-  presetId: z.string().optional(),
-  /** 'user' (default) for personal; 'workspace' for admin-shared. */
-  scope: z.enum(["workspace", "user"]).default("user"),
-});
-
-// POST /workspaces/:workspaceId/ai-settings/providers
-aiSettingsProviderRoutes.post(
-  "/:workspaceId/ai-settings/providers",
-  zValidator("json", addProviderSchema),
-  async (c) => {
-    const workspaceId = c.req.param("workspaceId");
-    const userId = c.get("userId");
-    const body = c.req.valid("json");
-
-    const authErr = body.scope === "workspace"
-      ? await requireAdmin(workspaceId, userId)
-      : await requireMember(workspaceId, userId);
-    if (authErr) return c.json({ error: authErr }, 403);
-
-    const provider = await aiSettings.addProvider({
-      workspaceId,
-      label: body.label,
-      providerType: body.providerType,
-      baseUrl: body.baseUrl,
-      apiKey: body.apiKey,
-      bearerToken: body.bearerToken,
-      azureApiVersion: body.azureApiVersion,
-      addedBy: userId,
-      presetId: body.presetId,
-      scope: body.scope,
-      ownerUserId: body.scope === "user" ? userId : null,
-    });
-
-    const { encrypted_api_key, encrypted_bearer_token, ...safe } = provider;
-    return c.json({ data: safe }, 201);
-  }
-);
-
 const updateProviderSchema = z.object({
   label: z.string().min(1).max(100).optional(),
-  baseUrl: z.string().url().optional(),
-  apiKey: z.string().optional(),
-  bearerToken: z.string().optional(),
-  azureApiVersion: z.string().optional(),
   /**
    * Promote a personal provider to workspace-shared (or demote). Admin-only.
    * The query layer clears owner_user_id when scope='workspace' to satisfy

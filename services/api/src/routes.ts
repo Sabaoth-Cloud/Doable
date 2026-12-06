@@ -169,7 +169,7 @@ app.route("/projects", versionRoutes);
 // `/:id/github/*` prefix. Keep the legacy mount for backwards compatibility
 // AND mount the project sub-router under `/projects` so both shapes work.
 // OAuth + user-account routes (no :projectId) stay on the root mount only.
-// Consolidated GitHub OAuth callback paths under /oauth/github/{login,copilot,repo}/callback.
+// Consolidated GitHub OAuth callback paths under /oauth/github/{login,repo}/callback.
 // Registered directly on app (not via app.route("/", subRouter)) so they
 // short-circuit the request chain before publicFrameworkRoutes' wildcard
 // authMiddleware (mounted at "/" at the bottom of this file) can intercept.
@@ -184,9 +184,6 @@ function preserveQuery(c: { req: { url: string } }): string {
 }
 app.get("/oauth/github/login/callback", (c) => {
   return c.redirect(`/auth/github/callback${preserveQuery(c)}`, 308);
-});
-app.get("/oauth/github/copilot/callback", (c) => {
-  return c.redirect(`/auth/github/copilot/callback${preserveQuery(c)}`, 308);
 });
 app.get("/oauth/github/repo/callback", (c) => {
   return c.redirect(`/github/repo/callback${preserveQuery(c)}`, 308);

@@ -9,7 +9,6 @@ import type {
   ApiEnforcementStatus,
 } from "@/lib/api";
 import { Bot, Sparkles, Loader2, Check, Lock, User, Info } from "lucide-react";
-import { ProviderWizard } from "./provider-wizard";
 import { useCopilotModels, useProviderModels, deriveSource, EMPTY_MODEL_STATE } from "./model-config-hooks";
 import type { ModelSectionState, WorkspaceDefaultsUpdateData, UserPreferencesUpdateData } from "./model-config-hooks";
 import { HelpTooltip, InlineConfigFields, ModelSection } from "./model-config-fields";
@@ -24,7 +23,6 @@ interface Props {
   userPreferences: ApiUserAiPreferences | null;
   enforcement: ApiEnforcementStatus | null;
   onUserPreferenceUpdate?: (data: UserPreferencesUpdateData) => Promise<void> | void;
-  onRefreshProviders: () => void;
   isPlatformAdmin: boolean;
 }
 
@@ -39,7 +37,6 @@ export function ModelConfigTab({
   userPreferences,
   enforcement,
   onUserPreferenceUpdate,
-  onRefreshProviders,
   isPlatformAdmin,
 }: Props) {
   // ── Workspace default state ──
@@ -84,9 +81,6 @@ export function ModelConfigTab({
 
   // ── Which user override sub-tab is active ──
   const [userOverrideTab, setUserOverrideTab] = useState<"primary" | "suggestion">("primary");
-
-  // ── Provider wizard state ──
-  const [wizardOpen, setWizardOpen] = useState(false);
 
   // ── Sync workspace defaults when loaded ──
   useEffect(() => {
@@ -167,11 +161,6 @@ export function ModelConfigTab({
     } finally {
       setUserSaving(false);
     }
-  };
-
-  // ── Provider wizard callback ──
-  const handleProviderAdded = () => {
-    onRefreshProviders?.();
   };
 
   if (loading) {
@@ -272,7 +261,6 @@ export function ModelConfigTab({
                     providerModels={userProviderModels}
                     providerModelsLoading={userProviderModelsLoading}
                     onRefreshModels={refreshUserModels}
-                    onAddProviderClick={() => setWizardOpen(true)}
                   />
                 </div>
               )}
@@ -293,7 +281,6 @@ export function ModelConfigTab({
                     providerModels={userSugProviderModels}
                     providerModelsLoading={userSugProviderModelsLoading}
                     onRefreshModels={refreshUserSugModels}
-                    onAddProviderClick={() => setWizardOpen(true)}
                   />
                 </div>
               )}
@@ -347,7 +334,6 @@ export function ModelConfigTab({
         providerModels={primaryProviderModels}
         providerModelsLoading={primaryProviderModelsLoading}
         onRefreshModels={refreshPrimaryModels}
-        onAddProviderClick={() => setWizardOpen(true)}
       />}
 
       {/* ════════════════════════════════════════════════════════
@@ -367,7 +353,6 @@ export function ModelConfigTab({
         providerModels={suggestionProviderModels}
         providerModelsLoading={suggestionProviderModelsLoading}
         onRefreshModels={refreshSuggestionModels}
-        onAddProviderClick={() => setWizardOpen(true)}
       />}
 
       {isPlatformAdmin && (
@@ -387,16 +372,6 @@ export function ModelConfigTab({
         </button>
       )}
 
-      {/* ════════════════════════════════════════════════════════
-           Provider Wizard Dialog (inline add provider)
-         ════════════════════════════════════════════════════════ */}
-      <ProviderWizard
-        open={wizardOpen}
-        onOpenChange={setWizardOpen}
-        workspaceId={workspaceId}
-        onProviderAdded={handleProviderAdded}
-        isWorkspaceAdmin={isPlatformAdmin}
-      />
     </div>
   );
 }
