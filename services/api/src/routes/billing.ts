@@ -4,6 +4,7 @@ import type { AuthEnv } from "../middleware/auth.js";
 import { authMiddleware } from "../middleware/auth.js";
 import { sql } from "../db/index.js";
 import { billingQueries } from "@doable/db/queries/billing";
+import { createPaymentIntent, fulfilPaymentIntent } from "../lib/payment-intents.js";
 import { creditQueries } from "@doable/db/queries/credits";
 import { workspaceQueries } from "@doable/db/queries/workspaces";
 import {
@@ -83,18 +84,17 @@ billingRoutes.post("/webhook", async (c) => {
 
   try {
   switch (event.type) {
-    case "checkout.session.completed": {
+    case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded": {
       const session = event.data.object;
-      const workspaceId = session.metadata?.workspaceId;
-      if (!workspaceId) break;
-
-      // Handle top-up
-      if (session.metadata?.type === "top_up") {
-        const credits = parseInt(session.metadata.credits ?? "0", 10);
-        if (credits > 0) {
-          await creditsDb.addRolloverCredits(workspaceId, credits);
+      if (session.metadata?.type === "top_up" && session.payment_status === "paid") {
+        const result = await fulfilPaymentIntent(session.client_reference_id ?? "", "stripe", {
+          amountMinor: session.amount_total,
+          currency: session.currency,
+        });
+        if (result !== "fulfilled" && result !== "already_fulfilled") {
+          console.error(`[Stripe Webhook] top-up ${session.id} not fulfilled: ${result}`);
         }
-        break;
       }
       break;
     }
@@ -158,8 +158,8 @@ billingRoutes.post("/webhook", async (c) => {
   }
   } catch (err) {
     console.error("[Stripe Webhook] Event processing error:", err);
-    // Always return 200 so Stripe doesn't retry endlessly
-    return c.json({ received: true, error: "processing_failed" });
+    // Non-2xx makes Stripe redeliver; fulfilment is idempotent, so retries are safe.
+    return c.json({ error: "processing_failed" }, 500);
   }
 
   return c.json({ received: true });
@@ -522,12 +522,21 @@ billingRoutes.post("/top-up", async (c) => {
     customerId = customer.id;
   }
 
+  const reference = await createPaymentIntent({
+    provider: "stripe",
+    workspaceId,
+    userId,
+    credits,
+    amountMinor: amount,
+    currency: "USD",
+  });
   const origin = c.req.header("origin") ?? "http://localhost:3000";
   const session = await createTopUpSession({
     customerId,
     amount,
     credits,
     workspaceId,
+    reference,
     successUrl: `${origin}/billing?topup=success`,
     cancelUrl: `${origin}/billing?topup=canceled`,
   });

@@ -173,6 +173,8 @@ export async function createTopUpSession(opts: {
   amount: number; // cents
   credits: number;
   workspaceId: string;
+  /** payment_intents.id; the webhook fulfils by this. */
+  reference: string;
   successUrl: string;
   cancelUrl: string;
 }): Promise<Stripe.Checkout.Session> {
@@ -194,6 +196,7 @@ export async function createTopUpSession(opts: {
     ],
     success_url: opts.successUrl,
     cancel_url: opts.cancelUrl,
+    client_reference_id: opts.reference,
     metadata: {
       workspaceId: opts.workspaceId,
       credits: String(opts.credits),
