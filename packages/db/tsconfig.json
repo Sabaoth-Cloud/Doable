@@ -3,7 +3,6 @@
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "../..",
-    "baseUrl": ".",
     "paths": {
       "@doable/shared": ["../../packages/shared/src"],
       "@doable/shared/*": ["../../packages/shared/src/*"]

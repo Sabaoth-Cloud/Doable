@@ -17,7 +17,6 @@
     "declarationMap": true,
     "sourceMap": true,
     "incremental": true,
-    "baseUrl": ".",
     "paths": {
       "@doable/shared": ["./packages/shared/src"],
       "@doable/shared/*": ["./packages/shared/src/*"],
