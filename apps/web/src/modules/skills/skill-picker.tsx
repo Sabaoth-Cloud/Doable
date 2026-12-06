@@ -111,15 +111,17 @@ export function SkillPickerButton({ manifest, onSelect, disabled }: SkillPickerB
         onClick={() => setOpen((v) => !v)}
         disabled={disabled}
         className={cn(
-          "flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-200 shrink-0",
+          "flex h-7 w-7 items-center justify-center rounded-full border transition-colors shrink-0",
           open
-            ? "border-brand-500/50 bg-brand-500/10 text-brand-700 dark:text-brand-300"
-            : "border-border bg-accent text-muted-foreground hover:bg-accent hover:text-foreground",
+            ? "border-ring bg-accent text-foreground"
+            : "border-border text-muted-foreground hover:bg-accent hover:text-foreground",
           "disabled:opacity-40 disabled:cursor-not-allowed"
         )}
         title="Skills"
+        aria-label="Skills"
+        aria-expanded={open}
       >
-        <Slash className="h-3.5 w-3.5" />
+        <Slash aria-hidden className="h-3.5 w-3.5" />
       </button>
 
       {/* Portal popover */}
@@ -143,9 +145,10 @@ export function SkillPickerButton({ manifest, onSelect, disabled }: SkillPickerB
                   setOpen(false);
                   setFilter("");
                 }}
+                aria-label="Close"
                 className="p-0.5 rounded hover:bg-muted transition-colors"
               >
-                <X className="h-3 w-3 text-muted-foreground" />
+                <X aria-hidden className="h-3 w-3 text-muted-foreground" />
               </button>
             </div>
 
@@ -157,7 +160,7 @@ export function SkillPickerButton({ manifest, onSelect, disabled }: SkillPickerB
                   type="text"
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
-                  placeholder="Search skills..."
+                  placeholder="Search skills"
                   className="w-full rounded-md border border-input bg-background px-2.5 py-1 text-xs outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground"
                 />
               </div>
@@ -176,7 +179,7 @@ export function SkillPickerButton({ manifest, onSelect, disabled }: SkillPickerB
                     className="flex items-start gap-2.5 w-full px-3 py-2 text-left hover:bg-accent transition-colors"
                     onClick={() => handleSelect(skill.skill_name)}
                   >
-                    <Lightbulb className="h-3.5 w-3.5 mt-0.5 text-amber-500 shrink-0" />
+                    <Lightbulb className="h-3.5 w-3.5 mt-0.5 text-muted-foreground shrink-0" />
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium">/{skill.skill_name}</div>
                       {skill.description && (

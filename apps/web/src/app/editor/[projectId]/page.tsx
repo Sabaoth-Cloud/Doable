@@ -38,7 +38,6 @@ import {
   Monitor,
   ExternalLink,
   Globe,
-  MessageSquare,
   Code2,
   UserPlus,
   Sparkles,
@@ -71,7 +70,6 @@ import {
   BarChart3,
   Github,
   Crown,
-  Coins,
   Plus,
   Mic,
   X,
@@ -106,6 +104,8 @@ import {
   Boxes,
   Hammer,
   Target,
+  Presentation,
+  Paperclip,
 } from "lucide-react";
 import {
   Dialog,
@@ -2013,7 +2013,6 @@ function EditorPageInner() {
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(
     new Set<string>()
   );
-  const [showCreditsBar, setShowCreditsBar] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
   // Below 1024px only one pane shows: the chat, or the stage (preview, code or a panel).
   const [mobilePane, setMobilePane] = useState<"chat" | "stage">("chat");
@@ -5633,27 +5632,24 @@ function EditorPageInner() {
               <div className="flex-1" />
               {messages.length === 0 && (
                 <div className="flex flex-col items-center justify-center h-full text-center px-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600/10 mb-4">
-                    <Sparkles className="h-6 w-6 text-brand-700 dark:text-brand-400" />
-                  </div>
-                  <h3 className="text-sm font-medium text-foreground mb-1">
-                    Start a conversation
+                  <DothMark className="mb-4 h-10 w-10" />
+                  <h3 className="font-display text-base font-semibold text-foreground mb-1">
+                    What should Doth build?
                   </h3>
                   <p className="text-[13px] text-muted-foreground max-w-[280px]">
-                    Describe what you want to build and Doable AI will generate
-                    the code for you.
+                    Describe the app in plain words. Doth writes the code and shows it running in the preview.
                   </p>
                   {/* Mode indicator in empty state */}
-                  <div className="mt-4 flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-[12px] text-muted-foreground">
+                  <div className="mt-4 flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[12px] text-muted-foreground">
                     {chatMode === "agent" ? (
                       <>
-                        <Hammer className="h-3.5 w-3.5 text-brand-700 dark:text-brand-400" />
-                        <span>Work mode — generates code</span>
+                        <Hammer aria-hidden className="h-3.5 w-3.5" />
+                        <span>Work mode: builds straight away</span>
                       </>
                     ) : (
                       <>
-                        <Target className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                        <span>Strategize mode — creates plans only</span>
+                        <Target aria-hidden className="h-3.5 w-3.5" />
+                        <span>Strategize mode: plans first, no code yet</span>
                       </>
                     )}
                   </div>
@@ -5668,7 +5664,7 @@ function EditorPageInner() {
                       <button
                         key={starter}
                         onClick={() => sendMessage(starter)}
-                        className="rounded-full border border-border bg-secondary px-3.5 py-1.5 text-[13px] text-foreground hover:bg-accent hover:text-foreground hover:border-border transition-all"
+                        className="rounded-full border border-border bg-background px-3.5 py-1.5 text-[13px] text-foreground transition-colors hover:bg-accent"
                       >
                         {starter}
                       </button>
@@ -5719,8 +5715,8 @@ function EditorPageInner() {
                                     return <img key={ai} src={att.data} alt={att.name} className="h-20 w-20 rounded-lg object-cover border border-border" />;
                                   }
                                   return (
-                                    <span key={ai} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-border px-2.5 py-1.5 text-xs text-muted-foreground">
-                                      <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                    <span key={ai} className="inline-flex items-center gap-1.5 rounded-lg bg-background/60 border border-border px-2.5 py-1.5 text-xs text-muted-foreground">
+                                      <FileText aria-hidden className="h-3.5 w-3.5 flex-shrink-0" />
                                       <span className="truncate max-w-[120px]">{att.name}</span>
                                     </span>
                                   );
@@ -5752,8 +5748,8 @@ function EditorPageInner() {
                                     return <img key={ai} src={att.data} alt={att.name} className="h-20 w-20 rounded-lg object-cover border border-border" />;
                                   }
                                   return (
-                                    <span key={ai} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-border px-2.5 py-1.5 text-xs text-muted-foreground">
-                                      <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                    <span key={ai} className="inline-flex items-center gap-1.5 rounded-lg bg-background/60 border border-border px-2.5 py-1.5 text-xs text-muted-foreground">
+                                      <FileText aria-hidden className="h-3.5 w-3.5 flex-shrink-0" />
                                       <span className="truncate max-w-[120px]">{att.name}</span>
                                     </span>
                                   );
@@ -5762,12 +5758,12 @@ function EditorPageInner() {
                             )}
                             {msg.content.length > 500 && !expandedUserMsgs.has(msg.id) ? (
                               <>
-                                {msg.content.slice(0, 500)}…
+                                {msg.content.slice(0, 500).trimEnd()}...
                                 <button
                                   onClick={() => setExpandedUserMsgs((prev) => new Set(prev).add(msg.id))}
-                                  className="ml-1 text-xs text-brand-600 dark:text-brand-400 hover:underline"
+                                  className="ml-1 text-xs font-medium text-foreground underline underline-offset-2 hover:no-underline"
                                 >
-                                  Show full prompt ({Math.round(msg.content.length / 1000)}k chars)
+                                  Show full prompt
                                 </button>
                               </>
                             ) : (
@@ -5776,9 +5772,9 @@ function EditorPageInner() {
                                 {msg.content.length > 500 && (
                                   <button
                                     onClick={() => setExpandedUserMsgs((prev) => { const next = new Set(prev); next.delete(msg.id); return next; })}
-                                    className="ml-1 text-xs text-muted-foreground hover:underline"
+                                    className="ml-1 text-xs text-muted-foreground underline underline-offset-2 hover:no-underline"
                                   >
-                                    Collapse
+                                    Show less
                                   </button>
                                 )}
                               </>
@@ -5790,50 +5786,41 @@ function EditorPageInner() {
                   ) : (
                     /* ── Assistant message: left-aligned ── */
                     <div className="flex items-start gap-3">
-                      <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-brand-600/20 mt-0.5">
-                        {msg.isError ? (
-                          <AlertCircle className="h-3.5 w-3.5 text-red-400" />
-                        ) : (
-                          <Sparkles className="h-3.5 w-3.5 text-brand-700 dark:text-brand-400" />
-                        )}
-                      </div>
+                      {msg.isError ? (
+                        <div className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-danger/10">
+                          <AlertCircle aria-hidden className="h-3.5 w-3.5 text-danger" />
+                        </div>
+                      ) : (
+                        <DothMark className="mt-0.5 h-6 w-6 flex-shrink-0" />
+                      )}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
                           <span
-                            className={`text-xs font-medium ${
-                              msg.isError
-                                ? "text-red-400"
-                                : "text-brand-700 dark:text-brand-400"
-                            }`}
+                            className={`text-xs font-semibold ${msg.isError ? "text-danger" : "text-foreground"}`}
                           >
-                            {msg.isError ? "Error" : "Doable AI"}
+                            {msg.isError ? "Something went wrong" : "Doth"}
                           </span>
                           <span className="text-[10px] text-muted-foreground">
                             {msg.timestamp}
                           </span>
                           {msg.isStreaming && !msg.content && (
                             <span className="flex items-center gap-1">
-                              <span className="status-dot-1 h-1 w-1 rounded-full bg-brand-700 dark:bg-brand-400" />
-                              <span className="status-dot-2 h-1 w-1 rounded-full bg-brand-700 dark:bg-brand-400" />
-                              <span className="status-dot-3 h-1 w-1 rounded-full bg-brand-700 dark:bg-brand-400" />
+                              <span className="status-dot-1 h-1 w-1 rounded-full bg-primary" />
+                              <span className="status-dot-2 h-1 w-1 rounded-full bg-primary" />
+                              <span className="status-dot-3 h-1 w-1 rounded-full bg-primary" />
                             </span>
                           )}
                           {msg.isStreaming && msg.content && (
-                            <Loader2 className="h-3 w-3 animate-spin text-brand-700 dark:text-brand-400" />
+                            <Loader2 aria-hidden className="h-3 w-3 animate-spin text-muted-foreground" />
                           )}
                         </div>
-
-                        {/* ── Task Card: collapsible card with tool actions ──
-                            Removed per user request — only the purple streaming
-                            orb below should display file modifications. ── */}
-                        {/* Task card block removed — the purple streaming orb below displays file modifications. */}
 
                         {/* Inline thinking indicator — auto-open during streaming for live visibility */}
                         {msg.thinkingContent && (
                           <details open={msg.isStreaming} className="mb-2 rounded-lg border border-border bg-card text-[13px]">
-                            <summary className="cursor-pointer select-none px-3 py-1.5 text-muted-foreground hover:text-muted-foreground flex items-center gap-2">
+                            <summary className="cursor-pointer select-none px-3 py-1.5 text-muted-foreground hover:text-foreground flex items-center gap-2">
                               {msg.isStreaming && (
-                                <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-400 animate-pulse" />
+                                <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
                               )}
                               {msg.isStreaming ? (() => {
                                 const actions = msg.toolActions ?? [];
@@ -5844,9 +5831,9 @@ function EditorPageInner() {
                                   const label = latest.filePath
                                     ? latest.filePath.split("/").pop()
                                     : latest.description;
-                                  return `Step ${stepCount} — ${label}`;
+                                  return `Step ${stepCount}: ${label}`;
                                 }
-                                return "Thinking...";
+                                return "Thinking";
                               })() : "Thought process"}
                             </summary>
                             <div className="px-3 pb-2 text-muted-foreground max-h-60 overflow-y-auto scroll-smooth">
@@ -5864,18 +5851,11 @@ function EditorPageInner() {
                         <div
                           className={`text-[14px] leading-relaxed ${
                             msg.isError
-                              ? "text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 flex items-start gap-3 shadow-sm backdrop-blur-sm relative overflow-hidden"
+                              ? "text-danger bg-danger/10 border border-danger/20 rounded-xl px-4 py-3 flex items-start gap-3"
                               : "text-foreground"
                           }`}
                         >
-                          {msg.isError && (
-                            <>
-                              <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-b from-red-500/10 to-transparent pointer-events-none" />
-                              <div className="shrink-0 mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500/20">
-                                <XCircle className="h-3 w-3 text-red-400" />
-                              </div>
-                            </>
-                          )}
+                          {msg.isError && <XCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />}
                           <div className={msg.isError ? "flex-1 min-w-0 font-medium text-[13px]" : ""}>
                             {msg.content && /AI is not configured/i.test(msg.content) ? (
                               // Friendly CTA replaces the raw "Copilot SDK error: AI is not configured…"
@@ -5884,28 +5864,27 @@ function EditorPageInner() {
                               // streams the SDK error string is concatenated into the
                               // assistant content WITHOUT the isError flag being set.
                               <div data-testid="ai-not-configured-cta" className="space-y-2">
-                                <div className="font-semibold text-red-300">
-                                  AI provider not connected
+                                <div className="font-semibold">
+                                  Doth AI isn&apos;t set up yet
                                 </div>
-                                <div className="text-[12px] text-red-400/90 leading-relaxed">
-                                  Connect a GitHub Copilot account or add a custom provider key in
-                                  Settings &rarr; AI.
+                                <div className="text-[12px] text-foreground/80 leading-relaxed">
+                                  A workspace admin needs to finish the AI setup before Doth can build.
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2 pt-1">
                                   <a
                                     data-testid="ai-not-configured-cta-primary"
                                     href="/admin?tab=users"
-                                    className="inline-flex items-center gap-1.5 rounded-md bg-brand-500 px-3 py-1.5 text-[12px] font-medium text-white hover:bg-brand-600 transition-colors no-underline"
+                                    className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[12px] font-medium text-primary-foreground transition-opacity hover:opacity-90 no-underline"
                                   >
-                                    <Settings className="h-3.5 w-3.5" />
-                                    Configure AI
+                                    <Settings aria-hidden className="h-3.5 w-3.5" />
+                                    Open admin settings
                                   </a>
                                 </div>
-                                <details className="mt-2 text-[11px] text-red-400/70">
-                                  <summary className="cursor-pointer select-none hover:text-red-300">
-                                    Show raw SDK error (for debugging)
+                                <details className="mt-2 text-[11px] text-muted-foreground">
+                                  <summary className="cursor-pointer select-none hover:text-foreground">
+                                    Error details
                                   </summary>
-                                  <pre className="mt-1 whitespace-pre-wrap break-words rounded-md bg-red-500/5 p-2 font-mono text-[10px] text-red-300/80">
+                                  <pre className="mt-1 whitespace-pre-wrap break-words rounded-md bg-background/60 p-2 font-mono text-[10px] text-muted-foreground">
                                     {msg.content}
                                   </pre>
                                 </details>
@@ -5916,15 +5895,7 @@ function EditorPageInner() {
                                 : <MemoizedMessageContent content={stripFunctionMarkup(msg.content)} />
                             )}
                             
-                            {/* Live Streaming Glowing Orb - visible while streaming, and
-                                afterwards as a summary when there are tool actions.
-                                NOTE: bg uses `bg-card/70 backdrop-blur-md` (not
-                                `bg-foreground/30`) so this card adapts to the
-                                active theme — `--foreground` is white in dark
-                                mode, which produced an ugly translucent-white
-                                overlay during presentation creation. `--card`
-                                is a slightly elevated panel color that reads
-                                as a subtle lift in both dark + light modes. */}
+                            {/* Build progress: live while streaming, then a summary of the changes. */}
                             {!msg.isError && (msg.isStreaming || (msg.toolActions && msg.toolActions.length > 0)) && (() => {
                               const allActions = msg.toolActions ?? [];
                               // Reformat MCP tool descriptions and sanitize paths/PII at display time
@@ -5946,25 +5917,19 @@ function EditorPageInner() {
                               };
                               if (!msg.isStreaming && allActions.length === 0) return null;
                               return (
-                              <div data-testid="streaming-orb-card" className="relative mt-4 mb-4 overflow-hidden rounded-2xl border border-border bg-card/70 backdrop-blur-md p-5 shadow-[0_0_40px_rgba(0,0,0,0.5)] max-w-sm ml-auto mr-auto">
-                                <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-brand-600/10 to-transparent pointer-events-none" />
-                                <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-brand-500/20 blur-[60px] pointer-events-none rounded-full" />
-                                
-                                <div className="flex flex-col items-center relative z-10 w-full text-center">
-                                  <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-brand-400/20 via-purple-500/20 to-transparent border border-border shadow-[0_0_30px_rgba(168,85,247,0.3)]">
+                              <div data-testid="streaming-orb-card" className="mt-3 mb-1 w-full max-w-md rounded-xl border border-border bg-background/60 p-3">
+                                <div className="flex w-full flex-col">
+                                  <h3 aria-live="polite" className="mb-2 flex items-center gap-2 text-[13px] font-medium text-foreground">
                                     {msg.isStreaming ? (
-                                      <>
-                                        <Sparkles className="h-7 w-7 text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.8)] animate-pulse" />
-                                        <div className="absolute inset-0 rounded-full border border-dashed border-border animate-[spin_10s_linear_infinite]" />
-                                      </>
+                                      <Loader2 aria-hidden className="h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" />
                                     ) : (
-                                      <Check className="h-7 w-7 text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.8)]" />
+                                      <CheckCircle2 aria-hidden className="h-3.5 w-3.5 shrink-0 text-success" />
                                     )}
-                                  </div>
-                                  <h3 className="mt-4 mb-3 text-sm font-semibold text-foreground tracking-wide">
-                                    {msg.isStreaming
-                                      ? (liveStatus || "Building...")
-                                      : `${allActions.length} ${(allActions.length === 1) ? "change" : "changes"} applied`}
+                                    <span className="truncate">
+                                      {msg.isStreaming
+                                        ? (liveStatus || "Building")
+                                        : `${allActions.length} ${(allActions.length === 1) ? "change" : "changes"} applied`}
+                                    </span>
                                   </h3>
                                   
                                   {allActions.length > 0 && (() => {
@@ -5974,7 +5939,7 @@ function EditorPageInner() {
                                     const visibleActions = shouldCollapse ? allActions.slice(-COLLAPSE_THRESHOLD) : allActions;
                                     const hiddenCount = allActions.length - COLLAPSE_THRESHOLD;
                                     return (
-                                    <div className="w-full flex flex-col gap-2 relative mt-1">
+                                    <div className="w-full flex flex-col gap-1">
                                       {allActions.length > COLLAPSE_THRESHOLD && (
                                         <button
                                           type="button"
@@ -5987,7 +5952,7 @@ function EditorPageInner() {
                                               return next;
                                             });
                                           }}
-                                          className="self-center inline-flex items-center gap-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-border px-2.5 py-1 text-[10px] font-medium text-foreground/80 hover:text-foreground transition-colors"
+                                          className="self-start inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                                         >
                                           {isExpanded ? (
                                             <>
@@ -6003,17 +5968,17 @@ function EditorPageInner() {
                                         </button>
                                       )}
                                       {visibleActions.map((action, idx) => (
-                                        <div key={idx} className="flex items-center gap-2.5 animate-in slide-in-from-bottom-2 fade-in duration-300 w-full bg-accent rounded-md p-1.5 border border-border text-left">
-                                          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500/15 border border-brand-500/30">
+                                        <div key={idx} className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
+                                          <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                                              {action.status === "running" ? (
-                                               <Loader2 className="h-3 w-3 text-brand-400 animate-spin" />
+                                               <Loader2 aria-label="Running" className="h-3 w-3 text-muted-foreground animate-spin" />
                                              ) : action.status === "failed" ? (
-                                               <XCircle className="h-3 w-3 text-red-400" />
+                                               <XCircle aria-label="Failed" className="h-3 w-3 text-danger" />
                                              ) : (
-                                               <Check className="h-3 w-3 text-brand-400" />
+                                               <Check aria-label="Done" className="h-3 w-3 text-success" />
                                              )}
-                                          </div>
-                                          <span className="text-[11px] font-medium truncate text-foreground flex-1">
+                                          </span>
+                                          <span className="text-[12px] truncate text-foreground flex-1">
                                             {formatDescription(action)}
                                           </span>
                                         </div>
@@ -6036,10 +6001,12 @@ function EditorPageInner() {
                               onClick={() => handleFeedback(msg.id, "up")}
                               className={`rounded-md p-1.5 transition-colors ${
                                 msg.feedbackGiven === "up"
-                                  ? "bg-emerald-900/30 text-emerald-400"
+                                  ? "bg-success/10 text-success"
                                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
                               }`}
                               title="Good response"
+                              aria-label="Good response"
+                              aria-pressed={msg.feedbackGiven === "up"}
                             >
                               <ThumbsUp className="h-3.5 w-3.5" />
                             </button>
@@ -6048,10 +6015,12 @@ function EditorPageInner() {
                               onClick={() => handleFeedback(msg.id, "down")}
                               className={`rounded-md p-1.5 transition-colors ${
                                 msg.feedbackGiven === "down"
-                                  ? "bg-red-900/30 text-red-400"
+                                  ? "bg-danger/10 text-danger"
                                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
                               }`}
                               title="Bad response"
+                              aria-label="Bad response"
+                              aria-pressed={msg.feedbackGiven === "down"}
                             >
                               <ThumbsDown className="h-3.5 w-3.5" />
                             </button>
@@ -6059,6 +6028,7 @@ function EditorPageInner() {
                             <button
                               className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                               title="Copy message"
+                              aria-label={copiedMsgId === msg.id ? "Copied" : "Copy message"}
                               onClick={() => {
                                 navigator.clipboard.writeText(msg.content).then(() => {
                                   setCopiedMsgId(msg.id);
@@ -6067,7 +6037,7 @@ function EditorPageInner() {
                               }}
                             >
                               {copiedMsgId === msg.id ? (
-                                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                                <Check className="h-3.5 w-3.5 text-success" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" />
                               )}
@@ -6082,6 +6052,8 @@ function EditorPageInner() {
                                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                                 }`}
                                 title="More actions"
+                                aria-label="More actions"
+                                aria-expanded={moreMenuMsgId === msg.id}
                               >
                                 <MoreHorizontal className="h-3.5 w-3.5" />
                               </button>
@@ -6224,17 +6196,18 @@ function EditorPageInner() {
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 hover:border-primary/50 hover:bg-accent transition-colors text-sm no-underline"
                               >
-                                <span className="text-2xl leading-none">
-                                  {a.mimeType.includes("presentationml") ? "📊" :
-                                   a.mimeType.includes("html") ? "🌐" :
-                                   a.mimeType.includes("pdf") ? "📄" : "📎"}
-                                </span>
+                                {(() => {
+                                  const FileIcon = a.mimeType.includes("presentationml") ? Presentation
+                                    : a.mimeType.includes("html") ? Globe
+                                    : a.mimeType.includes("pdf") ? FileText : Paperclip;
+                                  return <FileIcon aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />;
+                                })()}
                                 <span className="flex-1 min-w-0">
                                   <span className="block font-semibold text-foreground truncate">
                                     {a.fileName}
                                   </span>
                                   <span className="block text-xs text-muted-foreground">
-                                    {a.sizeBytes > 0 ? `${(a.sizeBytes / 1024).toFixed(1)} KB · ` : ""}Click to download
+                                    {a.sizeBytes > 0 ? `${(a.sizeBytes / 1024).toFixed(1)} KB` : "File"}
                                   </span>
                                 </span>
                                 <span className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
@@ -6257,7 +6230,7 @@ function EditorPageInner() {
                                   <button
                                     key={suggestion}
                                     onClick={() => sendMessage(suggestion)}
-                                    className="rounded-full border border-border bg-secondary px-3.5 py-1.5 text-[13px] text-foreground hover:bg-accent hover:text-foreground hover:border-border transition-all"
+                                    className="rounded-full border border-border bg-background px-3.5 py-1.5 text-[13px] text-foreground transition-colors hover:bg-accent"
                                   >
                                     {suggestion}
                                   </button>
@@ -6406,8 +6379,8 @@ function EditorPageInner() {
                 onClick={handlePanelClose}
                 className="flex items-center gap-2 px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground border-t border-border transition-colors"
               >
-                <ArrowLeft className="h-4 w-4" />
-                Back to Chat
+                <ArrowLeft aria-hidden className="h-4 w-4" />
+                Back to chat
               </button>
             )}
 
@@ -6416,10 +6389,10 @@ function EditorPageInner() {
               <div className="flex justify-center px-4 -mb-1">
                 <button
                   onClick={handleStopStreaming}
-                  className="flex items-center gap-2 rounded-full border border-border bg-secondary px-4 py-2 text-[13px] font-medium text-foreground shadow-lg shadow-md hover:bg-accent hover:border-border transition-all backdrop-blur-sm"
+                  className="flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-[13px] font-medium text-foreground shadow-md transition-colors hover:bg-accent"
                 >
-                  <Square className="h-3 w-3 fill-current" />
-                  Stop Doable
+                  <Square aria-hidden className="h-3 w-3 fill-current" />
+                  Stop building
                 </button>
               </div>
             )}
@@ -6429,39 +6402,12 @@ function EditorPageInner() {
 
             {/* Input area */}
             <div className="border-t border-border">
-              {/* Credits bar */}
-              {showCreditsBar && (
-                <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-border">
-                  <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
-                    <Coins className="h-3.5 w-3.5 text-amber-400" />
-                    <span>5 credits remaining</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => router.push("/billing")}
-                      className="text-[12px] font-medium text-brand-400 hover:text-brand-300 transition-colors"
-                    >
-                      Add credits
-                    </button>
-                    <button
-                      onClick={() => setShowCreditsBar(false)}
-                      className="p-0.5 text-muted-foreground hover:text-muted-foreground transition-colors"
-                      title="Dismiss"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
               {/* Chat input toolbar */}
-              <div className="px-2 py-2">
-                <div className="pt-2 pb-4 px-4 bg-gradient-to-t from-background via-background to-transparent shrink-0">
+              <div className="px-3 pb-3 pt-3">
+                <div className="shrink-0">
                   <div
-                    className={`relative flex flex-col rounded-3xl border shadow-lg backdrop-blur-xl transition-all duration-300 ease-out ${
-                      isDragging
-                        ? "border-brand-500 bg-brand-500/10 ring-1 ring-brand-500 scale-[1.01]"
-                        : "border-border bg-muted"
+                    className={`relative flex flex-col rounded-2xl border bg-background shadow-sm transition-[border-color,box-shadow] duration-150 focus-within:border-ring ${
+                      isDragging ? "border-ring ring-2 ring-ring/30" : "border-border"
                     }`}
                     onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
                     onDrop={fileAttachments.handleDrop}
@@ -6485,9 +6431,10 @@ function EditorPageInner() {
                             )}
                             <button
                               onClick={() => fileAttachments.removeAttachment(att.id)}
-                              className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-secondary border border-border text-muted-foreground hover:text-white hover:bg-red-600 hover:border-red-600 transition-colors opacity-0 group-hover/thumb:opacity-100 shadow-xl"
+                              aria-label={`Remove ${att.name}`}
+                              className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-background border border-border text-muted-foreground transition-colors hover:border-destructive hover:bg-destructive hover:text-destructive-foreground opacity-0 group-hover/thumb:opacity-100 focus-visible:opacity-100 max-lg:opacity-100 shadow-sm"
                             >
-                              <X className="h-2.5 w-2.5" />
+                              <X aria-hidden className="h-3 w-3" />
                             </button>
                           </div>
                         ))}
@@ -6517,7 +6464,8 @@ function EditorPageInner() {
                         }
                       }}
                       onPaste={fileAttachments.handlePaste}
-                      placeholder={inputValue.length > 0 ? "" : "Ask Doable..."}
+                      placeholder={inputValue.length > 0 ? "" : "Describe what to build or change"}
+                      aria-label="Message Doth"
                       rows={1}
                       disabled={isStreaming}
                       className="w-full max-h-[40vh] min-h-[48px] resize-none bg-transparent px-4 py-3.5 text-[14px] leading-relaxed text-foreground placeholder:text-muted-foreground/70 outline-none disabled:opacity-50"
@@ -6530,12 +6478,13 @@ function EditorPageInner() {
                         {/* + button (rounded-full) */}
                         <button
                           onClick={fileAttachments.openFilePicker}
-                          className="shrink-0 relative flex h-7 w-7 items-center justify-center rounded-full border border-border bg-accent text-muted-foreground hover:bg-accent hover:text-foreground transition-all duration-200"
-                          title="Attach file (images, text, code, PDF)"
+                          className="shrink-0 relative flex h-7 w-7 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Attach files (images, text, code, PDF)"
+                          aria-label="Attach files"
                         >
-                          <Plus className="h-3.5 w-3.5" />
+                          <Plus aria-hidden className="h-3.5 w-3.5" />
                           {fileAttachments.attachments.length > 0 && (
-                            <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-500 text-[9px] font-medium text-white shadow-sm">
+                            <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary text-[9px] font-medium text-primary-foreground">
                               {fileAttachments.attachments.length}
                             </span>
                           )}
@@ -6548,32 +6497,36 @@ function EditorPageInner() {
                           disabled={isStreaming}
                         />
 
-                        <div className="shrink-0 h-4 w-px bg-accent mx-0.5" />
+                        <div className="shrink-0 h-4 w-px bg-border mx-0.5" />
 
                         {/* ── Strategize / Work Mode Toggle ── */}
-                        <div className="shrink-0 flex items-center rounded-full bg-muted border border-border p-0.5">
+                        <div role="group" aria-label="Mode" className="shrink-0 flex items-center rounded-full bg-muted border border-border p-0.5">
                           <button
                             onClick={() => setChatMode("plan")}
                             className={`flex items-center gap-1 px-2.5 h-6 rounded-full text-[10px] sm:text-[11px] font-medium transition-all ${
                               chatMode === "plan"
-                                ? "bg-brand-500/20 text-brand-700 dark:text-brand-300 shadow-[0_0_10px_rgba(168,85,247,0.1)]"
+                                ? "bg-background text-foreground shadow-sm"
                                 : "text-muted-foreground hover:text-foreground"
                             }`}
-                            title="Strategize mode — creates plans only"
+                            title="Strategize: plan first, no code yet"
+                            aria-label="Strategize"
+                            aria-pressed={chatMode === "plan"}
                           >
-                            <Target className="h-3 w-3" />
+                            <Target aria-hidden className="h-3 w-3" />
                             <span className="hidden @[26rem]:inline">Strategize</span>
                           </button>
                           <button
                             onClick={() => setChatMode("agent")}
                             className={`flex items-center gap-1 px-2.5 h-6 rounded-full text-[10px] sm:text-[11px] font-medium transition-all ${
                               chatMode === "agent"
-                                ? "bg-brand-500/20 text-brand-700 dark:text-brand-300 shadow-[0_0_10px_rgba(168,85,247,0.1)]"
+                                ? "bg-background text-foreground shadow-sm"
                                 : "text-muted-foreground hover:text-foreground"
                             }`}
-                            title="Work mode — generates code"
+                            title="Work: build straight away"
+                            aria-label="Work"
+                            aria-pressed={chatMode === "agent"}
                           >
-                            <Hammer className="h-3 w-3" />
+                            <Hammer aria-hidden className="h-3 w-3" />
                             <span className="hidden @[26rem]:inline">Work</span>
                           </button>
                         </div>
@@ -6583,13 +6536,15 @@ function EditorPageInner() {
                           onClick={() => setActiveTab("design")}
                           className={`shrink-0 flex items-center gap-1.5 rounded-full border h-7 w-7 @[26rem]:w-auto @[26rem]:px-2 justify-center text-[10px] sm:text-[11px] font-medium transition-all ${
                             isDesignMode
-                              ? "border-brand-500/50 bg-brand-500/10 text-brand-700 dark:text-brand-300"
-                              : "border-border bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
+                              ? "border-ring bg-accent text-foreground"
+                              : "border-border text-muted-foreground hover:bg-accent hover:text-foreground"
                           }`}
-                          title="Design View"
+                          title="Design: click parts of the preview to edit them"
+                          aria-label="Design"
+                          aria-pressed={isDesignMode}
                         >
-                          <Paintbrush className="h-3 w-3" />
-                          <span className="hidden @[26rem]:inline">Design View</span>
+                          <Paintbrush aria-hidden className="h-3 w-3" />
+                          <span className="hidden @[26rem]:inline">Design</span>
                         </button>
                         
                         {/* Model selector — hidden unless admin enables it */}
@@ -6616,12 +6571,14 @@ function EditorPageInner() {
                             onClick={speechRecognition.toggle}
                             className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
                               speechRecognition.isListening
-                                ? "text-red-400 bg-red-500/10 border border-red-500/20 animate-pulse"
+                                ? "text-danger bg-danger/10 border border-danger/20 motion-safe:animate-pulse"
                                 : "text-muted-foreground hover:text-foreground hover:bg-accent border border-transparent"
                             }`}
                             title={speechRecognition.isListening ? "Stop recording" : "Voice input"}
+                            aria-label={speechRecognition.isListening ? "Stop recording" : "Voice input"}
+                            aria-pressed={speechRecognition.isListening}
                           >
-                            <Mic className="h-3.5 w-3.5" />
+                            <Mic aria-hidden className="h-3.5 w-3.5" />
                           </button>
                         )}
 
@@ -6629,44 +6586,33 @@ function EditorPageInner() {
                         {isStreaming ? (
                           <button
                             onClick={handleStopStreaming}
-                            className="flex h-7 items-center gap-1.5 rounded-full bg-red-500/10 border border-red-500/20 px-2.5 text-red-500 hover:bg-red-500/20 transition-colors shadow-sm"
-                            title="Stop generation"
+                            className="flex h-7 items-center gap-1.5 rounded-full bg-danger/10 border border-danger/20 px-2.5 text-danger transition-colors hover:bg-danger/20"
+                            title="Stop building"
                           >
-                            <Square className="h-3 w-3 fill-current" />
+                            <Square aria-hidden className="h-3 w-3 fill-current" />
                             <span className="text-[10px] sm:text-[11px] font-medium">Stop</span>
                           </button>
                         ) : (
                           <button
                             onClick={handleSend}
                             disabled={!inputValue.trim() && fileAttachments.attachments.length === 0}
-                            className="group flex h-7 w-7 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-full bg-brand-500 border border-brand-500/20 text-white shadow-md hover:bg-brand-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                            aria-label="Send"
+                            className="group flex h-7 w-7 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-40 disabled:cursor-not-allowed"
                           >
-                            <span className="hidden sm:inline text-[10px] sm:text-[11px] font-medium tracking-wide">Send</span>
-                            <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" />
+                            <span className="hidden sm:inline text-[11px] font-semibold">Send</span>
+                            <ArrowUp aria-hidden className="h-3.5 w-3.5 transition-transform motion-safe:group-hover:-translate-y-0.5" />
                           </button>
                         )}
                       </div>
                     </div>
                   </div>
                   
-                  <div className="mt-2 text-center text-[10px] text-muted-foreground/60 font-medium tracking-wide">
-                    Shift + Enter for new line
+                  <div className="mt-2 hidden text-center text-[11px] text-muted-foreground sm:block">
+                    Shift + Enter for a new line
                   </div>
                 </div>
               </div>
 
-              {/* ── "Back to Chat" link when on non-chat tabs ── */}
-              {activeTab !== "chat" && (
-                <div className="flex justify-center pb-2">
-                  <button
-                    onClick={() => setActiveTab("chat")}
-                    className="flex items-center gap-1.5 text-[12px] text-brand-400 hover:text-brand-300 transition-colors"
-                  >
-                    <MessageSquare className="h-3 w-3" />
-                    Back to Chat
-                  </button>
-                </div>
-              )}
             </div>
             </>
             )}
