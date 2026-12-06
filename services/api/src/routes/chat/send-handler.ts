@@ -9,6 +9,7 @@ import { zValidator } from "@hono/zod-validator";
 import { streamSSE } from "hono/streaming";
 import { bodyLimit } from "hono/body-limit";
 import { sql } from "../../db/index.js";
+import { chatAccessError } from "./access.js";
 import { projectQueries, workspaceQueries } from "@doable/db";
 import { createAllTools,
   onToolEvent,
@@ -230,25 +231,8 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
       }
 
       if (!chatProject) return c.json({ error: "Project not found" }, 404);
-      const chatRole = await workspaceQueries(sql).getMemberRole(chatProject.workspace_id, userId);
-      if (!chatRole) {
-        // Check project_collaborators as fallback
-        const [collab] = await sql<{ role: string }[]>`
-          SELECT role FROM project_collaborators
-          WHERE project_id = ${projectId} AND user_id = ${userId}
-        `;
-        if (!collab) {
-          // Platform admin bypass
-          const [adminCheck] = await sql<{ is_platform_admin: boolean }[]>`
-            SELECT is_platform_admin FROM users WHERE id = ${userId}
-          `;
-          if (!adminCheck?.is_platform_admin) return c.json({ error: "Access denied" }, 403);
-        }
-      }
-      const effectiveRole = chatRole ?? "member"; // collaborators/admins treated as members
-      if (effectiveRole === "viewer") {
-        return c.json({ error: "Viewers cannot use AI chat" }, 403);
-      }
+      const accessError = await chatAccessError(chatProject.workspace_id, projectId, userId);
+      if (accessError) return c.json({ error: accessError }, 403);
 
       // Honour the project's Doable AI toggle. The runtime AI proxy
       // (/__doable/ai/*) already gates on project_ai_settings.enabled, but the
