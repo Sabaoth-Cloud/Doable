@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import {
-  apiListCopilotAccounts,
   apiListAiProviders,
   apiGetAiDefaults,
   apiUpdateAiDefaults,
@@ -13,35 +12,12 @@ import {
   apiUpdateUserAllocation,
   apiCopyMySettings,
   apiResetUserAllocation,
-  type ApiGitHubCopilotAccount,
   type ApiAiProvider,
   type ApiWorkspaceAiDefaults,
   type ApiUserAiPreferences,
   type ApiEnforcementStatus,
   type ApiUserAiAllocation,
 } from "@/lib/api";
-
-export function useGitHubAccounts(workspaceId: string | null) {
-  const [accounts, setAccounts] = useState<ApiGitHubCopilotAccount[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const refresh = useCallback(async () => {
-    if (!workspaceId) return;
-    setLoading(true);
-    try {
-      const res = await apiListCopilotAccounts(workspaceId);
-      setAccounts(res.data);
-    } catch (err) {
-      console.error("Failed to load GitHub accounts:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [workspaceId]);
-
-  useEffect(() => { refresh(); }, [refresh]);
-
-  return { accounts, loading, refresh };
-}
 
 export function useCustomProviders(workspaceId: string | null) {
   const [providers, setProviders] = useState<ApiAiProvider[]>([]);
@@ -86,17 +62,12 @@ export function useWorkspaceAISettings(workspaceId: string | null) {
 
   const update = async (data: {
     defaultSource?: "copilot" | "custom";
-    defaultCopilotAccountId?: string | null;
-    defaultCopilotModel?: string | null;
     defaultProviderId?: string | null;
     defaultProviderModel?: string | null;
     suggestionSource?: "copilot" | "custom";
-    suggestionCopilotAccountId?: string | null;
-    suggestionCopilotModel?: string | null;
     suggestionProviderId?: string | null;
     suggestionProviderModel?: string | null;
     enforceAi?: boolean;
-    enforcedCopilotAccountId?: string | null;
     enforcedProviderId?: string | null;
     enforcedModel?: string | null;
     showModelSelector?: boolean;
@@ -132,13 +103,9 @@ export function useUserAiPreferences(workspaceId: string | undefined) {
 
   const update = useCallback(async (data: {
     source?: "copilot" | "custom";
-    copilotAccountId?: string | null;
-    copilotModel?: string | null;
     providerId?: string | null;
     providerModel?: string | null;
     suggestionSource?: "copilot" | "custom";
-    suggestionCopilotAccountId?: string | null;
-    suggestionCopilotModel?: string | null;
     suggestionProviderId?: string | null;
     suggestionProviderModel?: string | null;
   }) => {
@@ -152,7 +119,6 @@ export function useUserAiPreferences(workspaceId: string | undefined) {
 
 export function useAvailableModels(workspaceId: string | null) {
   const [data, setData] = useState<{
-    copilotAccounts: { id: string; label: string; githubLogin: string; isValid: boolean }[];
     providers: { id: string; label: string; providerType: string; isValid: boolean }[];
   } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -196,13 +162,9 @@ export function useUserAllocations(workspaceId: string | null) {
 
   const updateOne = async (targetUserId: string, data: {
     source?: "copilot" | "custom";
-    copilotAccountId?: string | null;
-    copilotModel?: string | null;
     providerId?: string | null;
     providerModel?: string | null;
     suggestionSource?: "copilot" | "custom";
-    suggestionCopilotAccountId?: string | null;
-    suggestionCopilotModel?: string | null;
     suggestionProviderId?: string | null;
     suggestionProviderModel?: string | null;
   }) => {

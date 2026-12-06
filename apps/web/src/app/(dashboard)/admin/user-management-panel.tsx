@@ -11,7 +11,7 @@ import {
   PLAN_LABELS,
   ROLE_LABELS,
 } from "@doable/shared";
-import type { ApiGitHubCopilotAccount, ApiAiProvider } from "@/lib/api";
+import type { ApiAiProvider } from "@/lib/api";
 import { ApiError } from "@/lib/api";
 
 // Server-side caps (keep in sync with services/api/src/routes/admin-users.ts)
@@ -39,7 +39,6 @@ function extractFieldErrors(err: unknown): { fieldErrors: CreditFieldErrors; for
   return { fieldErrors: fe, formError };
 }
 import {
-  useCopilotModels,
   useProviderModels,
   FALLBACK_MODELS,
 } from "@/modules/ai-settings/components/model-config-hooks";
@@ -60,13 +59,12 @@ function getSourceDetail(row: UserAiAllocation, source: "enforced" | "user" | "w
   if (source === "enforced") return { label: "Enforced", via: "workspace enforcement" };
   if (source === "user") {
     const side = rowActiveSide(row);
-    if (side === "copilot") return { label: "User, Copilot", via: row.copilot_account_label ?? "Copilot" };
     if (side === "custom") return { label: "User, Custom", via: row.provider_label ?? row.provider_type ?? "Custom provider" };
     return { label: "User override", via: "user preference" };
   }
   if (source === "workspace") {
     const wsSrc = row.default_source;
-    if (wsSrc === "copilot") return { label: "WS default, Copilot", via: "workspace Copilot setting" };
+    if (wsSrc === "copilot") return { label: "WS default, Doth", via: "Doth default" };
     if (wsSrc === "custom") return { label: "WS default, Custom", via: "workspace custom provider" };
     return { label: "Workspace default", via: "workspace setting" };
   }
@@ -127,19 +125,12 @@ function SourceBadge({ row }: { row: UserAiAllocation }) {
   if (!rowHasAllocation(row)) {
     // Show what workspace default is, if any
     if (row.default_source === "copilot") {
-      return <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">WS default, Copilot</span>;
+      return <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">WS default, Doth</span>;
     }
     if (row.default_source === "custom") {
       return <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">WS default, Custom</span>;
     }
     return <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">No source set</span>;
-  }
-  if (side === "copilot") {
-    return (
-      <span className="text-[10px] px-2 py-0.5 rounded-full bg-success/15 text-success">
-        Copilot, {row.copilot_account_label ?? "default account"}
-      </span>
-    );
   }
   return (
     <span className="text-[10px] px-2 py-0.5 rounded-full bg-muted/60 text-foreground">
@@ -153,7 +144,6 @@ function SourceBadge({ row }: { row: UserAiAllocation }) {
 function UserDetailModal({
   user,
   workspaceId,
-  accounts,
   providers,
   onClose,
   onAllocate,
@@ -164,13 +154,10 @@ function UserDetailModal({
 }: {
   user: UserAiAllocation;
   workspaceId: string | null;
-  accounts: ApiGitHubCopilotAccount[];
   providers: ApiAiProvider[];
   onClose: () => void;
   onAllocate: (userId: string, data: {
     source?: "copilot" | "custom";
-    copilotAccountId?: string | null;
-    copilotModel?: string | null;
     providerId?: string | null;
     providerModel?: string | null;
   }) => Promise<void>;
@@ -181,8 +168,6 @@ function UserDetailModal({
 }) {
   const [tab, setTab] = useState<"model" | "credits">("model");
   const [source, setSource] = useState<"copilot" | "custom">(rowActiveSide(user) ?? "copilot");
-  const [copilotAccountId, setCopilotAccountId] = useState(user.copilot_account_id ?? "");
-  const [copilotModel, setCopilotModel] = useState(user.copilot_model ?? "");
   const [providerId, setProviderId] = useState(user.provider_id ?? "");
   const [providerModel, setProviderModel] = useState(user.provider_model ?? "");
   const [saving, setSaving] = useState(false);
@@ -210,15 +195,10 @@ function UserDetailModal({
   }
 
   const eff = getEffectiveModel(user);
-  const validAccounts = accounts.filter(a => a.is_valid);
   const validProviders = providers.filter(p => p.is_valid);
 
-  // Dynamic model lists — Copilot models depend on account; provider models
-  // require workspaceId + providerId. When data isn't available we fall back
-  // to the curated FALLBACK_MODELS list so admins are never stuck with a
-  // free-text field.
-  const { models: copilotModels, loadingModels: loadingCopilot } =
-    useCopilotModels(copilotAccountId || undefined);
+  // Provider models need workspaceId + providerId; until they load we fall
+  // back to FALLBACK_MODELS so admins are never stuck with a free-text field.
   const { models: providerModelList, loading: loadingProviderModels } =
     useProviderModels(workspaceId, providerId);
 
@@ -227,8 +207,6 @@ function UserDetailModal({
     try {
       await onAllocate(user.user_id, {
         source,
-        copilotAccountId: copilotAccountId || null,
-        copilotModel: copilotModel || null,
         providerId: providerId || null,
         providerModel: providerModel || null,
       });
@@ -345,9 +323,8 @@ function UserDetailModal({
                   <span className="text-muted-foreground">Subscription:</span>
                   <span className="text-foreground">{(() => {
                     const side = rowActiveSide(user);
-                    if (side === "copilot") return `GitHub Copilot${user.copilot_account_label ? ` (${user.copilot_account_label})` : ""}`;
                     if (side === "custom") return `Custom provider${user.provider_label ? ` (${user.provider_label})` : ""}`;
-                    if (user.default_source === "copilot") return "GitHub Copilot (workspace default)";
+                    if (user.default_source === "copilot") return "Doth default (workspace default)";
                     if (user.default_source === "custom") return "Custom provider (workspace default)";
                     return "None configured";
                   })()}</span>
@@ -367,7 +344,7 @@ function UserDetailModal({
                 <label className="block text-xs font-medium text-muted-foreground mb-2 uppercase tracking-wider">Set Override Source</label>
                 <div className="flex rounded-lg border border-border overflow-hidden w-fit">
                   <button onClick={() => setSource("copilot")} className={`px-4 py-2 text-sm font-medium transition-opacity ${source === "copilot" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
-                    GitHub Copilot
+                    Doth default
                   </button>
                   <button onClick={() => setSource("custom")} className={`px-4 py-2 text-sm font-medium transition-opacity ${source === "custom" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
                     Custom Provider
@@ -378,33 +355,7 @@ function UserDetailModal({
               {/* Fields */}
               <div className="space-y-3">
                 {source === "copilot" ? (
-                  <>
-                    <div>
-                      <label className="block text-xs font-medium text-muted-foreground mb-1.5">Copilot Account</label>
-                      <select value={copilotAccountId} onChange={e => setCopilotAccountId(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring">
-                        <option value="">No specific account (auto)</option>
-                        {validAccounts.map(a => <option key={a.id} value={a.id}>{a.label} (@{a.github_login})</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-muted-foreground mb-1.5">
-                        Model {loadingCopilot && <Loader2 className="inline h-3 w-3 animate-spin ml-1" />}
-                      </label>
-                      <select
-                        value={copilotModel}
-                        onChange={e => setCopilotModel(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
-                      >
-                        {copilotModels.map(m => (
-                          <option key={m.id} value={m.id}>{m.label}</option>
-                        ))}
-                        {copilotModel && !copilotModels.some(m => m.id === copilotModel) && (
-                          <option value={copilotModel}>{copilotModel} (custom)</option>
-                        )}
-                      </select>
-                    </div>
-                  </>
+                  <p className="text-xs text-muted-foreground">Uses the model Doth picks for this workspace.</p>
                 ) : (
                   <>
                     <div>
@@ -553,8 +504,6 @@ function UserDetailModal({
 export interface BulkApplyPayload {
   model?: {
     source: "copilot" | "custom";
-    copilotAccountId: string | null;
-    copilotModel: string | null;
     providerId: string | null;
     providerModel: string | null;
   };
@@ -570,7 +519,6 @@ export interface BulkApplyPayload {
 function BulkAllocateModal({
   selectedUsers,
   workspaceId,
-  accounts,
   providers,
   currentUserId,
   onClose,
@@ -578,7 +526,6 @@ function BulkAllocateModal({
 }: {
   selectedUsers: UserAiAllocation[];
   workspaceId: string | null;
-  accounts: ApiGitHubCopilotAccount[];
   providers: ApiAiProvider[];
   currentUserId: string;
   onClose: () => void;
@@ -590,8 +537,6 @@ function BulkAllocateModal({
   const [applyPlan, setApplyPlan] = useState(false);
 
   const [source, setSource] = useState<"copilot" | "custom">("copilot");
-  const [copilotAccountId, setCopilotAccountId] = useState("");
-  const [copilotModel, setCopilotModel] = useState("");
   const [providerId, setProviderId] = useState("");
   const [providerModel, setProviderModel] = useState("");
 
@@ -607,11 +552,8 @@ function BulkAllocateModal({
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
-  const validAccounts = accounts.filter(a => a.is_valid);
   const validProviders = providers.filter(p => p.is_valid);
 
-  const { models: copilotModels, loadingModels: loadingCopilot } =
-    useCopilotModels(copilotAccountId || undefined);
   const { models: providerModelList, loading: loadingProviderModels } =
     useProviderModels(workspaceId, providerId);
 
@@ -619,7 +561,7 @@ function BulkAllocateModal({
   const canApply =
     (applyModel || applyQuota || applyRole || applyPlan) &&
     (!applyModel ||
-      (source === "copilot" ? !!copilotModel : !!providerId)) &&
+      (source === "copilot" || !!providerId)) &&
     (!applyQuota || addDaily > 0 || addMonthly > 0 || addRollover > 0) &&
     !roleBlockedBySelf;
 
@@ -629,8 +571,6 @@ function BulkAllocateModal({
     if (applyModel) {
       payload.model = {
         source,
-        copilotAccountId: copilotAccountId || null,
-        copilotModel: source === "copilot" ? (copilotModel || null) : null,
         providerId: source === "custom" ? (providerId || null) : null,
         providerModel: source === "custom" ? (providerModel || null) : null,
       };
@@ -704,7 +644,7 @@ function BulkAllocateModal({
                   <label className="block text-[10px] font-medium text-muted-foreground mb-1.5 uppercase tracking-wider">Source</label>
                   <div className="flex rounded-lg border border-border overflow-hidden w-fit">
                     <button onClick={() => setSource("copilot")} className={`px-4 py-2 text-sm font-medium transition-opacity ${source === "copilot" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
-                      GitHub Copilot
+                      Doth default
                     </button>
                     <button onClick={() => setSource("custom")} className={`px-4 py-2 text-sm font-medium transition-opacity ${source === "custom" ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground hover:text-foreground"}`}>
                       Custom Provider
@@ -713,26 +653,7 @@ function BulkAllocateModal({
                 </div>
 
                 {source === "copilot" ? (
-                  <>
-                    <div>
-                      <label className="block text-xs font-medium text-muted-foreground mb-1.5">Copilot Account</label>
-                      <select value={copilotAccountId} onChange={e => setCopilotAccountId(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring">
-                        <option value="">No specific account (auto)</option>
-                        {validAccounts.map(a => <option key={a.id} value={a.id}>{a.label} (@{a.github_login})</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-medium text-muted-foreground mb-1.5">
-                        Model {loadingCopilot && <Loader2 className="inline h-3 w-3 animate-spin ml-1" />}
-                      </label>
-                      <select value={copilotModel} onChange={e => setCopilotModel(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring">
-                        <option value="">Select a model</option>
-                        {copilotModels.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}
-                      </select>
-                    </div>
-                  </>
+                  <p className="text-xs text-muted-foreground">Uses the model Doth picks for this workspace.</p>
                 ) : (
                   <>
                     <div>
@@ -895,14 +816,11 @@ function BulkAllocateModal({
 interface UserManagementPanelProps {
   users: UserAiAllocation[];
   workspaceId: string | null;
-  accounts: ApiGitHubCopilotAccount[];
   providers: ApiAiProvider[];
   loading: boolean;
   currentUserId: string;
   onAllocate: (userId: string, data: {
     source?: "copilot" | "custom";
-    copilotAccountId?: string | null;
-    copilotModel?: string | null;
     providerId?: string | null;
     providerModel?: string | null;
   }) => Promise<void>;
@@ -914,7 +832,7 @@ interface UserManagementPanelProps {
 }
 
 export function UserManagementPanel({
-  users, workspaceId, accounts, providers, loading, currentUserId,
+  users, workspaceId, providers, loading, currentUserId,
   onAllocate, onReset, onSetCredits, onChangeRole, onChangePlan, onBulkApply,
 }: UserManagementPanelProps) {
   const [selectedUser, setSelectedUser] = useState<UserAiAllocation | null>(null);
@@ -989,7 +907,7 @@ export function UserManagementPanel({
           className="rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-ring"
         >
           <option value="all">All sources</option>
-          <option value="copilot">Copilot only</option>
+          <option value="copilot">Doth default only</option>
           <option value="custom">Custom only</option>
           <option value="none">No AI configured</option>
         </select>
@@ -1124,7 +1042,7 @@ export function UserManagementPanel({
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-muted-foreground">
         <span className="flex items-center gap-1"><Shield className="h-3 w-3 text-danger" /> Enforced = admin-locked model</span>
-        <span className="flex items-center gap-1"><Bot className="h-3 w-3 text-success" /> User, Copilot/Custom = personal override</span>
+        <span className="flex items-center gap-1"><Bot className="h-3 w-3 text-success" /> User, Custom = personal override</span>
         <span className="flex items-center gap-1"><Sparkles className="h-3 w-3 text-foreground" /> WS default = inheriting workspace setting</span>
         <span>Auto-select = no model configured anywhere</span>
       </div>
@@ -1134,7 +1052,6 @@ export function UserManagementPanel({
         <UserDetailModal
           user={selectedUser}
           workspaceId={workspaceId}
-          accounts={accounts}
           providers={providers}
           onClose={() => setSelectedUser(null)}
           onAllocate={onAllocate}
@@ -1150,7 +1067,6 @@ export function UserManagementPanel({
         <BulkAllocateModal
           selectedUsers={selectedUsers}
           workspaceId={workspaceId}
-          accounts={accounts}
           providers={providers}
           currentUserId={currentUserId}
           onClose={() => setBulkOpen(false)}

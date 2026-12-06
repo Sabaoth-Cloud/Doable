@@ -1,158 +1,17 @@
 import type postgres from "postgres";
 import { PROVIDER_BY_ID } from "@doable/shared";
-import type {
-  GitHubCopilotAccountRow,
-  AiProviderRow,
-} from "../types.js";
+import type { AiProviderRow } from "../types.js";
 
 export function aiSettingsProviderQueries(sql: postgres.Sql, encryptionKey: string) {
   const ENCRYPTION_KEY = encryptionKey;
   return {
-    // ─── GitHub Copilot Accounts ──────────────────────────────
-
-    /**
-     * List Copilot accounts visible to a given user in a workspace:
-     *   - all scope='workspace' rows (the admin-managed pool)
-     *   - the caller's own scope='user' rows (their personal accounts)
-     * Other members' personal rows are NEVER returned. Migration 072.
-     *
-     * If `userId` is omitted (e.g. legacy callers), only workspace rows are
-     * returned — never personal — so an old caller can't accidentally leak
-     * a user-scoped row.
-     */
-    async listCopilotAccounts(
-      workspaceId: string,
-      userId?: string
-    ): Promise<Omit<GitHubCopilotAccountRow, "encrypted_token">[]> {
-      if (userId) {
-        return sql`
-          SELECT id, workspace_id, label, github_login, github_id,
-                 is_valid, added_by, scope, owner_user_id, created_at, updated_at
-          FROM github_copilot_accounts
-          WHERE workspace_id = ${workspaceId}
-            AND (
-              scope = 'workspace'
-              OR (scope = 'user' AND owner_user_id = ${userId})
-            )
-          ORDER BY scope ASC, created_at ASC
-        `;
-      }
-      return sql`
-        SELECT id, workspace_id, label, github_login, github_id,
-               is_valid, added_by, scope, owner_user_id, created_at, updated_at
-        FROM github_copilot_accounts
-        WHERE workspace_id = ${workspaceId}
-          AND scope = 'workspace'
-        ORDER BY created_at ASC
-      `;
-    },
-
-    /**
-     * Lightweight ownership/scope probe — returns just the fields the route
-     * layer needs to decide whether the caller may PATCH/DELETE/validate
-     * this row. Never returns the encrypted token. Migration 072.
-     */
-    async getCopilotAccountAuthInfo(id: string): Promise<{
-      id: string;
-      workspace_id: string;
-      scope: GitHubCopilotAccountRow["scope"];
-      owner_user_id: string | null;
-    } | null> {
-      const [row] = await sql<{
-        id: string;
-        workspace_id: string;
-        scope: GitHubCopilotAccountRow["scope"];
-        owner_user_id: string | null;
-      }[]>`
-        SELECT id, workspace_id, scope, owner_user_id
-        FROM github_copilot_accounts
-        WHERE id = ${id}
-      `;
-      return row ?? null;
-    },
-
-    async getCopilotAccountToken(id: string): Promise<string | null> {
-      const [row] = await sql<{ token: string }[]>`
-        SELECT pgp_sym_decrypt(encrypted_token::bytea, ${ENCRYPTION_KEY}) AS token
-        FROM github_copilot_accounts
-        WHERE id = ${id} AND is_valid = true
-      `;
-      return row?.token ?? null;
-    },
-
-    async addCopilotAccount(data: {
-      workspaceId: string;
-      label: string;
-      githubLogin: string;
-      githubId?: string;
-      token: string;
-      addedBy: string;
-      /** Default 'workspace' for back-compat. Pass 'user' for a personal account. */
-      scope?: GitHubCopilotAccountRow["scope"];
-      /** Required when scope='user'. The DB CHECK constraint also enforces this. */
-      ownerUserId?: string | null;
-    }): Promise<GitHubCopilotAccountRow> {
-      const scope = data.scope ?? "workspace";
-      const ownerUserId = scope === "user" ? (data.ownerUserId ?? data.addedBy) : null;
-      const [row] = await sql<GitHubCopilotAccountRow[]>`
-        INSERT INTO github_copilot_accounts (
-          workspace_id, label, github_login, github_id,
-          encrypted_token, added_by, scope, owner_user_id
-        ) VALUES (
-          ${data.workspaceId},
-          ${data.label},
-          ${data.githubLogin},
-          ${data.githubId ?? null},
-          pgp_sym_encrypt(${data.token}, ${ENCRYPTION_KEY}),
-          ${data.addedBy},
-          ${scope}::ai_account_scope,
-          ${ownerUserId}
-        )
-        RETURNING *
-      `;
-      return row!;
-    },
-
-    async updateCopilotAccount(
-      id: string,
-      data: { label?: string; token?: string; isValid?: boolean }
-    ): Promise<GitHubCopilotAccountRow | undefined> {
-      // Build dynamic SET clause
-      if (data.token) {
-        const [row] = await sql<GitHubCopilotAccountRow[]>`
-          UPDATE github_copilot_accounts
-          SET label = COALESCE(${data.label ?? null}, label),
-              encrypted_token = pgp_sym_encrypt(${data.token}, ${ENCRYPTION_KEY}),
-              is_valid = COALESCE(${data.isValid ?? null}, is_valid)
-          WHERE id = ${id}
-          RETURNING *
-        `;
-        return row;
-      }
-      const [row] = await sql<GitHubCopilotAccountRow[]>`
-        UPDATE github_copilot_accounts
-        SET label = COALESCE(${data.label ?? null}, label),
-            is_valid = COALESCE(${data.isValid ?? null}, is_valid)
-        WHERE id = ${id}
-        RETURNING *
-      `;
-      return row;
-    },
-
-    async deleteCopilotAccount(id: string): Promise<boolean> {
-      const result = await sql`
-        DELETE FROM github_copilot_accounts WHERE id = ${id}
-      `;
-      return result.count > 0;
-    },
-
     // ─── AI Providers ─────────────────────────────────────────
 
     /**
      * List custom AI providers visible to a user in a workspace:
      *   - all scope='workspace' rows
-     *   - the caller's own scope='user' rows
-     * See listCopilotAccounts for rationale. Migration 072.
+     *   - the caller's own scope='user' rows (never other members' personal
+     *     rows; with no userId, workspace rows only). Migration 072.
      */
     async listProviders(
       workspaceId: string,

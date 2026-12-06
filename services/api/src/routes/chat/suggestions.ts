@@ -45,7 +45,6 @@ export function registerSuggestionsRoute(app: Hono<AuthEnv>) {
       try {
         const configs: Array<{
           model: string | undefined;
-          githubToken: string | undefined;
           provider: ByokProviderConfig | undefined;
           label: string;
         }> = [];
@@ -66,47 +65,24 @@ export function registerSuggestionsRoute(app: Hono<AuthEnv>) {
           if (settings.enforce_ai) {
             configs.push({
               model: settings.enforced_model ?? "gpt-4o-mini",
-              githubToken: settings.enforced_copilot_account_id
-                ? ((await aiSettingsDb.getCopilotAccountToken(settings.enforced_copilot_account_id)) ?? undefined)
-                : undefined,
               provider: await resolveProvider(settings.enforced_provider_id),
               label: "enforced",
             });
-          } else {
-            const useCustomSuggestion = settings.suggestion_source === "custom" && !!settings.suggestion_provider_id;
-            const useCopilotSuggestion = settings.suggestion_source === "copilot" && !!settings.suggestion_copilot_account_id;
-
-            if (useCustomSuggestion) {
-              configs.push({
-                model: settings.suggestion_provider_model ?? "gpt-4o-mini",
-                githubToken: undefined,
-                provider: await resolveProvider(settings.suggestion_provider_id),
-                label: "suggestion",
-              });
-            } else if (useCopilotSuggestion) {
-              configs.push({
-                model: settings.suggestion_copilot_model ?? "gpt-4o-mini",
-                githubToken: settings.suggestion_copilot_account_id
-                  ? ((await aiSettingsDb.getCopilotAccountToken(settings.suggestion_copilot_account_id)) ?? undefined)
-                  : undefined,
-                provider: undefined,
-                label: "suggestion",
-              });
-            }
+          } else if (settings.suggestion_source === "custom" && settings.suggestion_provider_id) {
+            configs.push({
+              model: settings.suggestion_provider_model ?? "gpt-4o-mini",
+              provider: await resolveProvider(settings.suggestion_provider_id),
+              label: "suggestion",
+            });
           }
         }
 
         if (configs.length === 0) {
-          let fallbackToken: string | undefined;
           let fallbackProvider: ByokProviderConfig | undefined;
           let fallbackModel: string | undefined = "gpt-4o-mini";
 
-          if (settings?.default_copilot_account_id) {
-            fallbackToken = (await aiSettingsDb.getCopilotAccountToken(settings.default_copilot_account_id)) ?? undefined;
-          }
-
           // Platform defaults fallback (mirrors engine-resolver Tier 5)
-          if (!fallbackToken && !fallbackProvider && workspaceId) {
+          if (workspaceId) {
             try {
               const [ws] = await sql<{ plan: string }[]>`SELECT plan FROM workspaces WHERE id = ${workspaceId}`;
               if (ws?.plan) {
@@ -115,9 +91,6 @@ export function registerSuggestionsRoute(app: Hono<AuthEnv>) {
                   if (planDefault.source === "custom" && planDefault.provider_id) {
                     fallbackProvider = await resolveProvider(planDefault.provider_id);
                     fallbackModel = planDefault.provider_model ?? fallbackModel;
-                  } else if (planDefault.copilot_account_id) {
-                    fallbackToken = (await aiSettingsDb.getCopilotAccountToken(planDefault.copilot_account_id)) ?? undefined;
-                    fallbackModel = planDefault.copilot_model ?? fallbackModel;
                   }
                 }
               }
@@ -126,21 +99,19 @@ export function registerSuggestionsRoute(app: Hono<AuthEnv>) {
             }
           }
 
-          configs.push({ model: fallbackModel, githubToken: fallbackToken, provider: fallbackProvider, label: "fallback" });
+          configs.push({ model: fallbackModel, provider: fallbackProvider, label: "fallback" });
         }
 
-        // Doth runs only on the platform provider; Copilot accounts are never used.
+        // Doth runs only on the platform provider.
         for (const cfg of configs) {
           const enforced = await enforcePlatformProvider(cfg.provider, cfg.model, workspaceId);
           cfg.provider = enforced.provider;
           cfg.model = enforced.model;
-          cfg.githubToken = undefined;
         }
 
-        // Avoid starting SDK sessions when neither GitHub auth nor a custom provider is configured.
-        const runnableConfigs = configs.filter((cfg) => cfg.provider || cfg.githubToken);
+        const runnableConfigs = configs.filter((cfg) => cfg.provider);
         if (runnableConfigs.length === 0) {
-          console.warn(`[Suggestions][${projectId.slice(0, 8)}] No runnable configs (no provider or GitHub token)`);
+          console.warn(`[Suggestions][${projectId.slice(0, 8)}] No runnable configs (no provider)`);
           return c.json({ data: [] });
         }
 
@@ -155,7 +126,7 @@ export function registerSuggestionsRoute(app: Hono<AuthEnv>) {
         for (const config of runnableConfigs) {
           const configStartMs = Date.now();
           try {
-            const suggestions = await manager.withAutoRetry("suggestions", config.githubToken, async (engine) => {
+            const suggestions = await manager.withAutoRetry("suggestions", undefined, async (engine) => {
               const sessionId = await engine.createSession({
                 projectId: "suggestions",
                 userId: "system",

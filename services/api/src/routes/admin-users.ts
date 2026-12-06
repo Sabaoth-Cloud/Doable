@@ -38,7 +38,7 @@ adminUserRoutes.get("/users", async (c) => {
     SELECT
       u.id, u.email, u.display_name, u.is_platform_admin, u.platform_role, u.created_at,
       w.plan, w.id AS workspace_id,
-      was.default_source AS ai_source, was.default_copilot_model AS model,
+      was.default_source AS ai_source, was.default_provider_model AS model,
       COALESCE(cb.daily_credits, 0)    AS daily_credits,
       COALESCE(cb.monthly_credits, 0)  AS monthly_credits,
       COALESCE(cb.rollover_credits, 0) AS rollover_credits

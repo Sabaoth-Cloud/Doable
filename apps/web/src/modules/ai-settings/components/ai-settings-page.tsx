@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { apiListWorkspaces, apiFetch, type ApiWorkspace } from "@/lib/api";
 import { useAuth } from "@/hooks/use-auth";
-import { useGitHubAccounts, useCustomProviders, useWorkspaceAISettings, useUserAiPreferences } from "../hooks/use-ai-settings";
+import { useCustomProviders, useWorkspaceAISettings, useUserAiPreferences } from "../hooks/use-ai-settings";
 import { ModelConfigTab } from "./model-config-tab";
 import { AccessControlTab } from "./access-control-tab";
 import { DoableAiSettingsTab } from "./doable-ai-tab";
@@ -54,7 +54,6 @@ export function AiSettingsPage() {
     activeWorkspace?.userRole === "owner" || activeWorkspace?.userRole === "admin";
 
   // All hooks must be called before any conditional returns
-  const githubAccounts = useGitHubAccounts(activeWorkspaceId);
   const providers = useCustomProviders(activeWorkspaceId);
   const aiDefaults = useWorkspaceAISettings(activeWorkspaceId);
   const userPrefs = useUserAiPreferences(activeWorkspaceId ?? undefined);
@@ -148,7 +147,6 @@ export function AiSettingsPage() {
           workspaceId={activeWorkspaceId}
           defaults={aiDefaults.defaults}
           loading={aiDefaults.loading}
-          accounts={githubAccounts.accounts}
           providers={providers.providers}
           onUpdate={aiDefaults.update}
           userPreferences={userPrefs.preferences}
@@ -160,7 +158,6 @@ export function AiSettingsPage() {
       {activeTab === "access" && (
         <AccessControlTab
           defaults={aiDefaults.defaults}
-          accounts={githubAccounts.accounts}
           providers={providers.providers}
           onUpdate={async (data) => {
             await aiDefaults.update(data);

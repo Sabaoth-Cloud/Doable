@@ -4,12 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 
 import { apiFetch } from "@/lib/api";
+import { useCustomProviders } from "@/modules/ai-settings/hooks/use-ai-settings";
 import {
-  useCustomProviders,
-  useGitHubAccounts,
-} from "@/modules/ai-settings/hooks/use-ai-settings";
-import {
-  useCopilotModels,
   useProviderModels,
   type ModelSectionState,
   EMPTY_MODEL_STATE,
@@ -26,10 +22,6 @@ interface Props {
 }
 
 function modelFromState(state: ModelSectionState): string | null {
-  if (state.source === "copilot") {
-    const id = state.copilotModel.trim();
-    return id.length > 0 ? id : null;
-  }
   const id = state.providerModel.trim();
   return id.length > 0 ? id : null;
 }
@@ -40,54 +32,31 @@ export function ProjectChatModelPicker({
   defaultModel,
   onChange,
 }: Props) {
-  const { accounts, loading: accountsLoading } = useGitHubAccounts(workspaceId);
   const { providers, loading: providersLoading } = useCustomProviders(workspaceId);
 
   const [inherit, setInherit] = useState(() => !value);
-  const [state, setState] = useState<ModelSectionState>(EMPTY_MODEL_STATE);
+  const [state, setState] = useState<ModelSectionState>({ ...EMPTY_MODEL_STATE, source: "custom" });
   const [initialized, setInitialized] = useState(false);
 
-  const activeCopilotId = state.source === "copilot" ? state.copilotAccountId : "";
-  const activeProviderId = state.source === "custom" ? state.providerId : "";
-
-  const { models: copilotModels, loadingModels: copilotModelsLoading } =
-    useCopilotModels(activeCopilotId || undefined);
   const {
     models: providerModels,
     loading: providerModelsLoading,
     refresh: refreshProviderModels,
-  } = useProviderModels(workspaceId, activeProviderId);
+  } = useProviderModels(workspaceId, state.providerId);
 
-  const validAccounts = useMemo(
-    () => accounts.filter((a) => a.is_valid && a.scope === "workspace"),
-    [accounts],
-  );
   const validProviders = useMemo(
     () => providers.filter((p) => p.is_valid && p.scope === "workspace"),
     [providers],
   );
 
-  const providersReady = !accountsLoading && !providersLoading;
+  const providersReady = !providersLoading;
 
-  // Best-effort: when loading an existing override, pick the source/provider
-  // that actually lists that model id.
+  // Best-effort: when loading an existing override, pick the provider that
+  // actually lists that model id.
   useEffect(() => {
     if (initialized || !providersReady || !value) return;
 
-    const copilotMatch = copilotModels.some((m) => m.id === value);
-    if (copilotMatch) {
-      setState({
-        source: "copilot",
-        copilotAccountId: activeCopilotId,
-        copilotModel: value,
-        providerId: "",
-        providerModel: "",
-      });
-      setInitialized(true);
-      return;
-    }
-
-    if (state.source === "custom" && state.providerId && providerModels.some((m) => m.id === value)) {
+    if (state.providerId && providerModels.some((m) => m.id === value)) {
       setState((s) => ({ ...s, providerModel: value }));
       setInitialized(true);
       return;
@@ -106,8 +75,6 @@ export function ProjectChatModelPicker({
             if (!cancelled) {
               setState({
                 source: "custom",
-                copilotAccountId: "",
-                copilotModel: "",
                 providerId: p.id,
                 providerModel: value,
               });
@@ -120,13 +87,9 @@ export function ProjectChatModelPicker({
         }
       }
       if (!cancelled) {
-        // Override exists but we couldn't map it: show custom source with model id
-        // pre-selected once user picks a provider.
-        setState((s) => ({
-          ...s,
-          source: "custom",
-          providerModel: value,
-        }));
+        // Override exists but we couldn't map it: keep the model id for when
+        // the user picks a provider.
+        setState((s) => ({ ...s, providerModel: value }));
         setInitialized(true);
       }
     })();
@@ -138,11 +101,8 @@ export function ProjectChatModelPicker({
     initialized,
     providersReady,
     value,
-    copilotModels,
     validProviders,
     workspaceId,
-    activeCopilotId,
-    state.source,
     state.providerId,
     providerModels,
   ]);
@@ -162,7 +122,6 @@ export function ProjectChatModelPicker({
     : "Workspace default";
 
   const showModelDropdown =
-    state.source === "custom" &&
     !!state.providerId &&
     providerModels.length > 0 &&
     !providerModelsLoading;
@@ -214,180 +173,93 @@ export function ProjectChatModelPicker({
 
       {!inherit && (
         <div className="space-y-4 rounded-lg border bg-muted/20 p-4">
-          {(accountsLoading || providersLoading) && (
+          {providersLoading && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
               Loading providers
             </div>
           )}
 
-          <div>
-            <label className="mb-2 block text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              Provider source
-            </label>
-            <div className="flex w-fit overflow-hidden rounded-lg border border-border">
-              <button
-                type="button"
-                onClick={() =>
-                  applyState({ ...state, source: "copilot", providerId: "", providerModel: "" })
-                }
-                className={`px-4 py-2 text-sm font-medium transition-colors ${
-                  state.source === "copilot"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                GitHub Copilot
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  applyState({ ...state, source: "custom", copilotAccountId: "", copilotModel: "" })
-                }
-                className={`px-4 py-2 text-sm font-medium transition-colors ${
-                  state.source === "custom"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                Custom provider
-              </button>
-            </div>
-          </div>
-
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {state.source === "copilot" ? (
-              <>
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                    Account
-                  </label>
-                  <select
-                    value={state.copilotAccountId}
-                    onChange={(e) =>
-                      applyState({ ...state, copilotAccountId: e.target.value, copilotModel: "" })
-                    }
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring"
-                    data-testid="chat-model-copilot-account"
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                Provider
+              </label>
+              <select
+                value={state.providerId}
+                onChange={(e) =>
+                  applyState({ ...state, providerId: e.target.value, providerModel: "" })
+                }
+                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring"
+                data-testid="chat-model-provider"
+              >
+                <option value="">Choose a provider</option>
+                {validProviders.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label} ({p.provider_type})
+                  </option>
+                ))}
+              </select>
+              {validProviders.length === 0 && (
+                <p className="mt-1 text-[10px] text-muted-foreground">
+                  No workspace providers configured. Add one in{" "}
+                  <a href="/ai-settings" className="text-foreground underline underline-offset-2">
+                    AI settings
+                  </a>
+                  .
+                </p>
+              )}
+            </div>
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="text-xs font-medium text-muted-foreground">Model</label>
+                {state.providerId && (
+                  <button
+                    type="button"
+                    onClick={refreshProviderModels}
+                    className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground"
+                    title="Refresh model list"
                   >
-                    <option value="">Server default</option>
-                    {validAccounts.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.label} (@{a.github_login})
+                    <RefreshCw className="h-3 w-3" />
+                    Refresh
+                  </button>
+                )}
+              </div>
+              {providerModelsLoading && state.providerId ? (
+                <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-xs text-muted-foreground">
+                  <Loader2 className="h-3 w-3 animate-spin" /> Loading models
+                </div>
+              ) : showModelDropdown ? (
+                <>
+                  <select
+                    value={state.providerModel}
+                    onChange={(e) => applyState({ ...state, providerModel: e.target.value })}
+                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring"
+                    data-testid="chat-model-provider-model"
+                  >
+                    <option value="">Choose a model</option>
+                    {providerModels.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name || m.id}
+                        {m.supportsVision ? " [vision]" : ""}
+                        {m.supportsTools ? " [tools]" : ""}
                       </option>
                     ))}
                   </select>
-                </div>
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                    Model
-                  </label>
-                  {copilotModelsLoading ? (
-                    <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-xs text-muted-foreground">
-                      <Loader2 className="h-3 w-3 animate-spin" /> Loading models
-                    </div>
-                  ) : (
-                    <select
-                      value={state.copilotModel}
-                      onChange={(e) => applyState({ ...state, copilotModel: e.target.value })}
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring"
-                      data-testid="chat-model-copilot-model"
-                    >
-                      <option value="">Choose a model</option>
-                      {copilotModels
-                        .filter((m) => m.id !== "")
-                        .map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.label}
-                          </option>
-                        ))}
-                    </select>
+                  {state.providerModel && (
+                    <ModelCapabilityBadges
+                      model={providerModels.find((m) => m.id === state.providerModel)}
+                    />
                   )}
-                </div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-                    Provider
-                  </label>
-                  <select
-                    value={state.providerId}
-                    onChange={(e) =>
-                      applyState({ ...state, providerId: e.target.value, providerModel: "" })
-                    }
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring"
-                    data-testid="chat-model-provider"
-                  >
-                    <option value="">Choose a provider</option>
-                    {validProviders.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.label} ({p.provider_type})
-                      </option>
-                    ))}
-                  </select>
-                  {validProviders.length === 0 && (
-                    <p className="mt-1 text-[10px] text-muted-foreground">
-                      No workspace providers configured. Add one in{" "}
-                      <a href="/ai-settings" className="text-foreground underline underline-offset-2">
-                        AI settings
-                      </a>
-                      .
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label className="text-xs font-medium text-muted-foreground">Model</label>
-                    {state.providerId && (
-                      <button
-                        type="button"
-                        onClick={refreshProviderModels}
-                        className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground"
-                        title="Refresh model list"
-                      >
-                        <RefreshCw className="h-3 w-3" />
-                        Refresh
-                      </button>
-                    )}
-                  </div>
-                  {providerModelsLoading && state.providerId ? (
-                    <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-xs text-muted-foreground">
-                      <Loader2 className="h-3 w-3 animate-spin" /> Loading models
-                    </div>
-                  ) : showModelDropdown ? (
-                    <>
-                      <select
-                        value={state.providerModel}
-                        onChange={(e) => applyState({ ...state, providerModel: e.target.value })}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring"
-                        data-testid="chat-model-provider-model"
-                      >
-                        <option value="">Choose a model</option>
-                        {providerModels.map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.name || m.id}
-                            {m.supportsVision ? " [vision]" : ""}
-                            {m.supportsTools ? " [tools]" : ""}
-                          </option>
-                        ))}
-                      </select>
-                      {state.providerModel && (
-                        <ModelCapabilityBadges
-                          model={providerModels.find((m) => m.id === state.providerModel)}
-                        />
-                      )}
-                    </>
-                  ) : (
-                    <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
-                      {state.providerId
-                        ? "No models discovered yet. Click Refresh or check the provider in AI settings."
-                        : "Select a provider first."}
-                    </p>
-                  )}
-                </div>
-              </>
-            )}
+                </>
+              ) : (
+                <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
+                  {state.providerId
+                    ? "No models discovered yet. Click Refresh or check the provider in AI settings."
+                    : "Select a provider first."}
+                </p>
+              )}
+            </div>
           </div>
 
           {value && !modelFromState(state) && (

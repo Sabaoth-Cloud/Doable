@@ -2,13 +2,11 @@ import type { ProviderPreset } from "./provider-types";
 import { CLOUD_MAJOR_PROVIDERS } from "./provider-data-cloud-major";
 import { CLOUD_SPECIAL_PROVIDERS } from "./provider-data-cloud-special";
 import { CLOUD_REGIONAL_PROVIDERS } from "./provider-data-cloud-regional";
-import { LOCAL_PROVIDERS } from "./provider-data-local";
 
 export const PROVIDER_CATALOG = [
   ...CLOUD_MAJOR_PROVIDERS,
   ...CLOUD_SPECIAL_PROVIDERS,
   ...CLOUD_REGIONAL_PROVIDERS,
-  ...LOCAL_PROVIDERS,
 ] as const satisfies readonly ProviderPreset[];
 
 // ─── Derived Lookups (tree-shakeable) ─────────────────────

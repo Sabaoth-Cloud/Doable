@@ -340,43 +340,6 @@ export function useMemberModelBreakdown(workspaceId: string | null) {
   return { data, loading, refresh };
 }
 
-// ── Admin: Copilot account usage ───────────────────────────────────────
-
-export interface CopilotAccountUsage {
-  copilotAccountId: string;
-  label: string;
-  githubLogin: string;
-  userId: string;
-  userEmail: string;
-  userDisplayName: string | null;
-  requestCount: number;
-  totalTokens: number;
-  totalCostUsd: number;
-}
-
-export function useCopilotAccountUsage(workspaceId: string | null) {
-  const [data, setData] = useState<CopilotAccountUsage[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const refresh = useCallback(async () => {
-    if (!workspaceId) return;
-    setLoading(true);
-    try {
-      const res = await apiFetch<{ data: CopilotAccountUsage[] }>(
-        `/workspaces/${workspaceId}/usage/copilot-accounts`
-      );
-      setData(res.data);
-    } catch (err) {
-      console.error("Failed to load copilot account usage:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, [workspaceId]);
-
-  useEffect(() => { refresh(); }, [refresh]);
-  return { data, loading, refresh };
-}
-
 // ── Admin: Top token consumers ─────────────────────────────────────────
 
 export interface TopConsumer {
@@ -470,20 +433,6 @@ export interface PlatformSubscriptionOwner {
   displayName: string | null;
 }
 
-export interface PlatformCopilotAccount {
-  githubLogin: string;
-  label: string;
-  workspaceNames: string[];
-  workspaceCount: number;
-  userCount: number;
-  addedAt: string | null;
-  owners: PlatformSubscriptionOwner[];
-  users: PlatformSubscriptionUser[];
-  totalTokens: number;
-  totalCostUsd: number;
-  requestCount: number;
-}
-
 export interface PlatformCustomProvider {
   providerType: string;
   label: string;
@@ -536,26 +485,6 @@ export function usePlatformUsers(limit: number = 50) {
 
   useEffect(() => { refresh(); }, [refresh]);
   return { users, loading, refresh };
-}
-
-export function usePlatformCopilotAccounts() {
-  const [accounts, setAccounts] = useState<PlatformCopilotAccount[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await apiFetch<{ data: PlatformCopilotAccount[] }>("/workspaces/platform/usage/copilot-accounts");
-      setAccounts(res.data);
-    } catch (err) {
-      console.error("Failed to load platform copilot accounts:", err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { refresh(); }, [refresh]);
-  return { accounts, loading, refresh };
 }
 
 export function usePlatformCustomProviders() {

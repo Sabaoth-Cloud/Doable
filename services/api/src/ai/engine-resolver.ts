@@ -1,8 +1,8 @@
 /**
- * AI engine resolution — decides which model, provider, and github
- * token to use for a chat request. Implements the 6-tier priority
- * chain: admin enforcement → explicit request params → user prefs
- * → workspace defaults → platform defaults → system default.
+ * AI engine resolution — decides which model and provider to use for a chat
+ * request. Priority: admin enforcement → explicit request params → user prefs
+ * → workspace defaults → platform defaults. The result is always forced onto
+ * the platform provider.
  */
 
 import { sql } from "../db/index.js";
@@ -20,17 +20,17 @@ const platformDefaults = platformAiDefaultsQueries(sql);
  *
  * Priority chain:
  *   1. Admin enforcement — workspace_ai_settings.enforce_ai = true
- *   2. Explicit request params — copilotAccountId / providerId / model from body
+ *   2. Explicit request params — providerId / model from body
  *   3. User preferences — from user_ai_preferences table
  *   4. Workspace defaults — from workspace_ai_settings
  *   5. Platform defaults — from platform_ai_defaults (per plan tier)
- *   6. System default — gh CLI auth (no token)
+ * A "copilot" source means "Doth default": no provider choice, so it falls
+ * through to the platform defaults.
  */
 export async function resolveAiEngine(
   projectId: string,
   userId: string,
   overrides: {
-    copilotAccountId?: string;
     providerId?: string;
     provider?: ByokProviderConfig;
     model?: string;
@@ -38,6 +38,7 @@ export async function resolveAiEngine(
 ): Promise<{
   model?: string;
   provider?: ByokProviderConfig;
+  /** Copilot SDK auth; Doth always runs on the platform provider, so never set. */
   githubToken?: string;
   providerId?: string;
   modelSource: string;
@@ -45,15 +46,11 @@ export async function resolveAiEngine(
 }> {
   let resolvedProvider: ByokProviderConfig | undefined = overrides.provider;
   let resolvedModel: string | undefined = overrides.model;
-  const githubToken: string | undefined = undefined;
 
   let modelSource: string = overrides.model ? "user_preference" : "system_default";
   let providerSource: string = overrides.provider ? "user_byok" : "fallback";
 
-  let selectedCopilotAccountId: string | undefined = overrides.copilotAccountId;
   let selectedProviderId: string | undefined = overrides.providerId;
-
-  if (overrides.copilotAccountId) providerSource = "github_copilot";
   if (overrides.providerId) providerSource = "user_byok";
 
   let workspaceId: string | undefined;
@@ -66,55 +63,25 @@ export async function resolveAiEngine(
 
       if (config) {
         if (config.enforce_ai) {
-          selectedCopilotAccountId = config.enforced_copilot_account_id ?? undefined;
           selectedProviderId = config.enforced_provider_id ?? undefined;
           resolvedModel = config.enforced_model ?? resolvedModel;
           modelSource = "admin_override";
-          providerSource = config.enforced_provider_id ? "workspace_byok" : "github_copilot";
+          providerSource = "workspace_byok";
           resolvedProvider = undefined;
-        } else if (!selectedCopilotAccountId && !selectedProviderId && !resolvedProvider) {
-          // User preference (tier 3) — only honour if it actually resolves to
-          // a usable provider or copilot account.  A stale row with
-          // source="copilot" but copilot_account_id=null is NOT usable and
-          // must fall through to workspace defaults.
-          const hasUserOverride = config.user_source !== null;
-
-          let userOverrideApplied = false;
-          if (hasUserOverride) {
-            if (config.user_source === "custom" && config.user_provider_id) {
-              selectedProviderId = config.user_provider_id;
-              providerSource = "user_byok";
-              userOverrideApplied = true;
-              if (!resolvedModel && config.user_provider_model) {
-                resolvedModel = config.user_provider_model;
-                modelSource = "user_preference";
-              }
-            } else if (config.user_source !== "custom" && config.user_copilot_account_id) {
-              selectedCopilotAccountId = config.user_copilot_account_id;
-              providerSource = "github_copilot";
-              userOverrideApplied = true;
-              if (!resolvedModel && config.user_copilot_model) {
-                resolvedModel = config.user_copilot_model;
-                modelSource = "user_preference";
-              }
+        } else if (!selectedProviderId && !resolvedProvider) {
+          if (config.user_source === "custom" && config.user_provider_id) {
+            selectedProviderId = config.user_provider_id;
+            providerSource = "user_byok";
+            if (!resolvedModel && config.user_provider_model) {
+              resolvedModel = config.user_provider_model;
+              modelSource = "user_preference";
             }
-          }
-
-          if (!userOverrideApplied) {
-            if (config.default_source === "custom") {
-              selectedProviderId = config.default_provider_id ?? undefined;
-              providerSource = "workspace_byok";
-              if (!resolvedModel && config.default_provider_model) {
-                resolvedModel = config.default_provider_model;
-                modelSource = "workspace_default";
-              }
-            } else {
-              selectedCopilotAccountId = config.default_copilot_account_id ?? undefined;
-              providerSource = "github_copilot";
-              if (!resolvedModel && config.default_copilot_model) {
-                resolvedModel = config.default_copilot_model;
-                modelSource = "workspace_default";
-              }
+          } else if (config.default_source === "custom") {
+            selectedProviderId = config.default_provider_id ?? undefined;
+            providerSource = "workspace_byok";
+            if (!resolvedModel && config.default_provider_model) {
+              resolvedModel = config.default_provider_model;
+              modelSource = "workspace_default";
             }
           }
         }
@@ -126,7 +93,7 @@ export async function resolveAiEngine(
 
   // Tier 5: Platform defaults — if no provider resolved from tiers 1–4,
   // fall back to the admin-configured default for this workspace's plan.
-  if (!selectedCopilotAccountId && !selectedProviderId && !resolvedProvider && workspaceId) {
+  if (!selectedProviderId && !resolvedProvider && workspaceId) {
     try {
       const [ws] = await sql<{ plan: string }[]>`SELECT plan FROM workspaces WHERE id = ${workspaceId}`;
       if (ws?.plan) {
@@ -139,13 +106,6 @@ export async function resolveAiEngine(
               resolvedModel = planDefault.provider_model;
               modelSource = "platform_default";
             }
-          } else if (planDefault.copilot_account_id) {
-            selectedCopilotAccountId = planDefault.copilot_account_id;
-            providerSource = "platform_default";
-            if (!resolvedModel && planDefault.copilot_model) {
-              resolvedModel = planDefault.copilot_model;
-              modelSource = "platform_default";
-            }
           }
         }
       }
@@ -154,12 +114,9 @@ export async function resolveAiEngine(
     }
   }
 
-  // Tier 5.5: Self-heal — still no usable provider/account after tiers 1–5.
-  // This is the genuinely-broken state where app generation silently produces
-  // no files ("the AI didn't edit any files"): the workspace's builder default
-  // is "GitHub Copilot / Server Default" with no connected account (the
-  // out-of-the-box default for EVERY workspace, and the state an AI-Settings
-  // save can leave behind) AND no provider has been provisioned into it.
+  // Tier 5.5: Self-heal — still no usable provider after tiers 1–5 (the
+  // workspace is on "Doth default" and no provider has been provisioned into
+  // it), which would otherwise make app generation silently produce no files.
   //
   // Provision / point at the platform-configured provider on demand so app
   // generation works out of the box on EVERY install method (docker /
@@ -168,7 +125,7 @@ export async function resolveAiEngine(
   // setup wizard. Nothing here is host-specific. Idempotent and self-limiting:
   // once the workspace has a usable default, the normal tiers resolve and this
   // block is skipped. No-ops safely when the operator configured no key.
-  if (!selectedCopilotAccountId && !selectedProviderId && !resolvedProvider && workspaceId) {
+  if (!selectedProviderId && !resolvedProvider && workspaceId) {
     try {
       const [ws] = await sql<{ plan: string; owner_id: string }[]>`
         SELECT plan, owner_id FROM workspaces WHERE id = ${workspaceId}
@@ -212,8 +169,8 @@ export async function resolveAiEngine(
     }
   }
 
-  // Doth runs only on the platform provider: user-added providers, Copilot
-  // accounts and providers sent in the request are never used.
+  // Doth runs only on the platform provider: user-added providers and
+  // providers sent in the request are never used.
   const enforced = await enforcePlatformProvider(resolvedProvider, resolvedModel, workspaceId);
   if (!enforced.kept) {
     selectedProviderId = undefined;
@@ -234,7 +191,6 @@ export async function resolveAiEngine(
   return {
     model: resolvedModel,
     provider: resolvedProvider,
-    githubToken,
     providerId: selectedProviderId,
     modelSource,
     providerSource,

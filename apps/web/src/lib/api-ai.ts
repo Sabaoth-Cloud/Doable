@@ -8,20 +8,6 @@ import { apiFetch } from "./api-core";
  */
 export type ApiAiAccountScope = "workspace" | "user";
 
-export interface ApiGitHubCopilotAccount {
-  id: string;
-  workspace_id: string;
-  label: string;
-  github_login: string;
-  github_id: string | null;
-  is_valid: boolean;
-  added_by: string;
-  scope: ApiAiAccountScope;
-  owner_user_id: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface ApiAiProvider {
   id: string;
   workspace_id: string;
@@ -158,10 +144,6 @@ export interface ApiUserAiAllocation {
 
 // ─── AI Settings API Methods ────────────────────────────────
 
-export async function apiListCopilotAccounts(workspaceId: string): Promise<{ data: ApiGitHubCopilotAccount[] }> {
-  return apiFetch(`/workspaces/${workspaceId}/ai-settings/copilot-accounts`);
-}
-
 export async function apiListAiProviders(
   workspaceId: string,
   projectId?: string
@@ -181,17 +163,12 @@ export async function apiUpdateAiDefaults(
   workspaceId: string,
   data: {
     defaultSource?: ApiAiSource;
-    defaultCopilotAccountId?: string | null;
-    defaultCopilotModel?: string | null;
     defaultProviderId?: string | null;
     defaultProviderModel?: string | null;
     suggestionSource?: ApiAiSource;
-    suggestionCopilotAccountId?: string | null;
-    suggestionCopilotModel?: string | null;
     suggestionProviderId?: string | null;
     suggestionProviderModel?: string | null;
     enforceAi?: boolean;
-    enforcedCopilotAccountId?: string | null;
     enforcedProviderId?: string | null;
     enforcedModel?: string | null;
     showModelSelector?: boolean;
@@ -213,13 +190,9 @@ export async function apiUpdateUserAiPreferences(
   workspaceId: string,
   data: {
     source?: ApiAiSource;
-    copilotAccountId?: string | null;
-    copilotModel?: string | null;
     providerId?: string | null;
     providerModel?: string | null;
     suggestionSource?: ApiAiSource;
-    suggestionCopilotAccountId?: string | null;
-    suggestionCopilotModel?: string | null;
     suggestionProviderId?: string | null;
     suggestionProviderModel?: string | null;
   }
@@ -239,13 +212,9 @@ export async function apiUpdateUserAllocation(
   targetUserId: string,
   data: {
     source?: ApiAiSource;
-    copilotAccountId?: string | null;
-    copilotModel?: string | null;
     providerId?: string | null;
     providerModel?: string | null;
     suggestionSource?: ApiAiSource;
-    suggestionCopilotAccountId?: string | null;
-    suggestionCopilotModel?: string | null;
     suggestionProviderId?: string | null;
     suggestionProviderModel?: string | null;
   }
@@ -290,7 +259,6 @@ export async function apiGetEffectiveAiConfig(
 
 export async function apiListAiModels(workspaceId: string): Promise<{
   data: {
-    copilotAccounts: { id: string; label: string; githubLogin: string; isValid: boolean }[];
     providers: { id: string; label: string; providerType: string; isValid: boolean }[];
   };
 }> {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Bot, ChevronDown, ExternalLink, Lock, Eye, Wrench, Wifi } from "lucide-react";
+import { Bot, ChevronDown, ExternalLink, Lock, Eye, Wrench } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 // ─── Types ─────────────────────────────────────────────────
@@ -9,17 +9,14 @@ import { useRouter } from "next/navigation";
 export interface ModelOption {
   id: string;
   label: string;
-  group: "copilot" | "custom";
+  group: "custom";
   providerId?: string;
-  copilotAccountId?: string;
-  /** Provider display name (e.g. "OpenAI", "Ollama") */
+  /** Provider display name (e.g. "OpenAI") */
   providerName?: string;
   /** Provider health status from last health check */
   healthStatus?: "healthy" | "degraded" | "down" | "unknown";
   /** Latency from last health check (ms) */
   healthLatencyMs?: number;
-  /** Whether this is a local provider */
-  isLocal?: boolean;
   /** Model supports vision input */
   supportsVision?: boolean;
   /** Model supports tool calling */
@@ -29,24 +26,11 @@ export interface ModelOption {
 interface Props {
   selectedModelId: string;
   selectedProviderId: string | null;
-  selectedCopilotAccountId: string | null;
-  onSelect: (modelId: string, providerId: string | null, copilotAccountId: string | null) => void;
+  onSelect: (modelId: string, providerId: string | null) => void;
   models: ModelOption[];
   disabled?: boolean;
   enforcedLabel?: string;
 }
-
-const DEFAULT_MODELS: ModelOption[] = [
-  { id: "claude-sonnet-4", label: "Claude Sonnet 4", group: "copilot" },
-  { id: "gpt-4o", label: "GPT-4o", group: "copilot" },
-  { id: "gpt-4o-mini", label: "GPT-4o Mini", group: "copilot" },
-  { id: "gpt-4.1", label: "GPT-4.1", group: "copilot" },
-  { id: "gpt-4.1-mini", label: "GPT-4.1 Mini", group: "copilot" },
-  { id: "gpt-4.1-nano", label: "GPT-4.1 Nano", group: "copilot" },
-  { id: "o3-mini", label: "o3-mini", group: "copilot" },
-  { id: "o4-mini", label: "o4-mini", group: "copilot" },
-  { id: "gemini-2.0-flash-001", label: "Gemini 2.0 Flash", group: "copilot" },
-];
 
 // ─── Health Status Dot ─────────────────────────────────────
 
@@ -97,7 +81,6 @@ interface ProviderGroup {
   name: string;
   healthStatus?: "healthy" | "degraded" | "down" | "unknown";
   healthLatencyMs?: number;
-  isLocal?: boolean;
   models: ModelOption[];
 }
 
@@ -112,7 +95,6 @@ function groupByProvider(models: ModelOption[]): ProviderGroup[] {
         name: m.providerName ?? (m.providerId ? "Custom Provider" : ""),
         healthStatus: m.healthStatus,
         healthLatencyMs: m.healthLatencyMs,
-        isLocal: m.isLocal,
         models: [],
       };
       map.set(key, group);
@@ -140,7 +122,6 @@ function LatencyHint({ ms }: { ms?: number }) {
 export function EditorModelSelector({
   selectedModelId,
   selectedProviderId,
-  selectedCopilotAccountId,
   onSelect,
   models,
   disabled,
@@ -162,12 +143,8 @@ export function EditorModelSelector({
     return () => document.removeEventListener("mousedown", handler);
   }, [open]);
 
-  const allModels = models.length > 0 ? models : DEFAULT_MODELS;
-  const copilotModels = allModels.filter((m) => m.group === "copilot");
-  const customModels = allModels.filter((m) => m.group === "custom");
-
   // Group custom models by provider
-  const providerGroups = useMemo(() => groupByProvider(customModels), [customModels]);
+  const providerGroups = useMemo(() => groupByProvider(models), [models]);
   const hasProviderGroups = providerGroups.length > 0 && providerGroups.some((g) => g.models.length > 0);
 
   // When disabled (enforcement active), render a locked indicator.
@@ -181,7 +158,7 @@ export function EditorModelSelector({
     );
   }
 
-  const displayLabel = selectedModelId || "Auto";
+  const displayLabel = selectedModelId || "Doth default";
 
   return (
     <div className="relative" ref={ref}>
@@ -196,27 +173,19 @@ export function EditorModelSelector({
 
       {open && (
         <div className="absolute bottom-full mb-1 left-0 z-50 w-64 max-h-80 overflow-y-auto rounded-lg border border-border bg-popover shadow-xl py-1">
-          {/* Copilot Models */}
-          <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Copilot Models
-          </div>
-          {copilotModels.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => {
-                onSelect(m.id, null, m.copilotAccountId ?? null);
-                setOpen(false);
-              }}
-              className={`flex w-full items-center gap-2 px-3 py-1.5 text-sm transition-colors ${
-                selectedModelId === m.id && !selectedProviderId
-                  ? "bg-secondary text-secondary-foreground"
-                  : "text-foreground hover:bg-accent"
-              }`}
-            >
-              <span className="truncate">{m.label}</span>
-              <CapabilityBadges supportsVision={m.supportsVision} supportsTools={m.supportsTools} />
-            </button>
-          ))}
+          <button
+            onClick={() => {
+              onSelect("", null);
+              setOpen(false);
+            }}
+            className={`flex w-full items-center gap-2 px-3 py-1.5 text-sm transition-colors ${
+              !selectedModelId && !selectedProviderId
+                ? "bg-secondary text-secondary-foreground"
+                : "text-foreground hover:bg-accent"
+            }`}
+          >
+            <span className="truncate">Doth default</span>
+          </button>
 
           {/* Custom Provider Models — grouped by provider */}
           {hasProviderGroups && (
@@ -228,12 +197,6 @@ export function EditorModelSelector({
                   <div className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                     <HealthDot status={group.healthStatus} />
                     <span className="truncate">{group.name}</span>
-                    {group.isLocal && (
-                      <span className="inline-flex items-center gap-0.5 rounded-full bg-secondary px-1.5 py-px text-[8px] font-medium text-muted-foreground normal-case tracking-normal">
-                        <Wifi className="h-2 w-2" />
-                        Local
-                      </span>
-                    )}
                     <LatencyHint ms={group.healthLatencyMs} />
                   </div>
                   {/* Models within this provider */}
@@ -241,7 +204,7 @@ export function EditorModelSelector({
                     <button
                       key={`${m.providerId}-${m.id}`}
                       onClick={() => {
-                        onSelect(m.id, m.providerId ?? null, null);
+                        onSelect(m.id, m.providerId ?? null);
                         setOpen(false);
                       }}
                       className={`flex w-full items-center gap-2 px-3 pl-5 py-1.5 text-sm transition-colors ${

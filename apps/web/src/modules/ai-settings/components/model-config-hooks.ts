@@ -8,17 +8,12 @@ import { PROVIDER_BY_ID } from "@doable/shared";
 
 export type WorkspaceDefaultsUpdateData = {
   defaultSource?: "copilot" | "custom";
-  defaultCopilotAccountId?: string | null;
-  defaultCopilotModel?: string | null;
   defaultProviderId?: string | null;
   defaultProviderModel?: string | null;
   suggestionSource?: "copilot" | "custom";
-  suggestionCopilotAccountId?: string | null;
-  suggestionCopilotModel?: string | null;
   suggestionProviderId?: string | null;
   suggestionProviderModel?: string | null;
   enforceAi?: boolean;
-  enforcedCopilotAccountId?: string | null;
   enforcedProviderId?: string | null;
   enforcedModel?: string | null;
   showModelSelector?: boolean;
@@ -26,13 +21,9 @@ export type WorkspaceDefaultsUpdateData = {
 
 export type UserPreferencesUpdateData = {
   source?: "copilot" | "custom";
-  copilotAccountId?: string | null;
-  copilotModel?: string | null;
   providerId?: string | null;
   providerModel?: string | null;
   suggestionSource?: "copilot" | "custom";
-  suggestionCopilotAccountId?: string | null;
-  suggestionCopilotModel?: string | null;
   suggestionProviderId?: string | null;
   suggestionProviderModel?: string | null;
 };
@@ -58,16 +49,12 @@ export type Source = "copilot" | "custom";
 
 export interface ModelSectionState {
   source: Source;
-  copilotAccountId: string;
-  copilotModel: string;
   providerId: string;
   providerModel: string;
 }
 
 export const EMPTY_MODEL_STATE: ModelSectionState = {
   source: "copilot",
-  copilotAccountId: "",
-  copilotModel: "",
   providerId: "",
   providerModel: "",
 };
@@ -81,73 +68,6 @@ export interface ProviderModelInfo {
 }
 
 // ─── Hooks ──────────────────────────────────────────────────
-
-/** Fetches Copilot models dynamically. Exported for reuse (e.g. access-control-tab). */
-// Module-level cache + in-flight dedup. The AI Settings page renders
-// `useCopilotModels` 4 times (primary/suggestion × workspace/user) and
-// strict-mode double-mount can fire each twice. Without dedup that's 8
-// parallel /ai/models calls per visit, each ~1.8s. With dedup all callers
-// share a single fetch, and subsequent visits within MODELS_TTL_MS are
-// served instantly from cache.
-const MODELS_TTL_MS = 5 * 60_000;
-const _modelsCache = new Map<string, { data: { id: string; label: string }[]; expires: number }>();
-const _modelsInflight = new Map<string, Promise<{ id: string; label: string }[]>>();
-
-async function fetchCopilotModels(copilotAccountId?: string): Promise<{ id: string; label: string }[]> {
-  const key = copilotAccountId ?? "__default__";
-  const cached = _modelsCache.get(key);
-  if (cached && cached.expires > Date.now()) return cached.data;
-
-  let pending = _modelsInflight.get(key);
-  if (!pending) {
-    pending = (async () => {
-      const qs = copilotAccountId ? `?copilotAccountId=${copilotAccountId}` : "";
-      const json = await apiFetch<{ data: { id: string; name: string }[] }>(`/ai/models${qs}`);
-      const fetched = json.data ?? [];
-      const models = fetched.length > 0
-        ? [
-            { id: "", label: "Auto (recommended)" },
-            ...fetched.map((m) => ({ id: m.id, label: m.name })),
-          ]
-        : FALLBACK_MODELS;
-      _modelsCache.set(key, { data: models, expires: Date.now() + MODELS_TTL_MS });
-      return models;
-    })().finally(() => {
-      _modelsInflight.delete(key);
-    });
-    _modelsInflight.set(key, pending);
-  }
-  return pending;
-}
-
-export function useCopilotModels(copilotAccountId?: string) {
-  const [models, setModels] = useState<{ id: string; label: string }[]>(() => {
-    const cached = _modelsCache.get(copilotAccountId ?? "__default__");
-    return cached && cached.expires > Date.now() ? cached.data : FALLBACK_MODELS;
-  });
-  const [loadingModels, setLoadingModels] = useState(() => {
-    const cached = _modelsCache.get(copilotAccountId ?? "__default__");
-    return !(cached && cached.expires > Date.now());
-  });
-
-  useEffect(() => {
-    let cancelled = false;
-    const cached = _modelsCache.get(copilotAccountId ?? "__default__");
-    if (cached && cached.expires > Date.now()) {
-      setModels(cached.data);
-      setLoadingModels(false);
-      return;
-    }
-    setLoadingModels(true);
-    fetchCopilotModels(copilotAccountId)
-      .then((m) => { if (!cancelled) setModels(m); })
-      .catch(() => { if (!cancelled) setModels(FALLBACK_MODELS); })
-      .finally(() => { if (!cancelled) setLoadingModels(false); });
-    return () => { cancelled = true; };
-  }, [copilotAccountId]);
-
-  return { models, loadingModels };
-}
 
 /** Maps a catalog preset's defaultModels to ProviderModelInfo rows. */
 function catalogFallbackModels(presetId: string | null | undefined): ProviderModelInfo[] {
@@ -241,16 +161,12 @@ export function deriveSource(
   if (prefix === "default") {
     return {
       source: defaults.default_source ?? "copilot",
-      copilotAccountId: defaults.default_copilot_account_id ?? "",
-      copilotModel: defaults.default_copilot_model ?? "",
       providerId: defaults.default_provider_id ?? "",
       providerModel: defaults.default_provider_model ?? "",
     };
   }
   return {
     source: defaults.suggestion_source ?? "copilot",
-    copilotAccountId: defaults.suggestion_copilot_account_id ?? "",
-    copilotModel: defaults.suggestion_copilot_model ?? "",
     providerId: defaults.suggestion_provider_id ?? "",
     providerModel: defaults.suggestion_provider_model ?? "",
   };

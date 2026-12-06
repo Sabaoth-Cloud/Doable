@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import type { ApiGitHubCopilotAccount, ApiAiProvider } from "@/lib/api";
+import type { ApiAiProvider } from "@/lib/api";
 import {
   HelpCircle,
   Eye,
@@ -78,9 +78,7 @@ export function ModelCapabilityBadges({ model }: { model?: ProviderModelInfo }) 
 export function InlineConfigFields({
   state,
   onChange,
-  accounts,
   providers,
-  copilotModels,
   workspaceId,
   providerModels,
   providerModelsLoading,
@@ -89,9 +87,7 @@ export function InlineConfigFields({
 }: {
   state: ModelSectionState;
   onChange: (state: ModelSectionState) => void;
-  accounts: ApiGitHubCopilotAccount[];
   providers: ApiAiProvider[];
-  copilotModels: { id: string; label: string }[];
   workspaceId: string | null;
   providerModels: ProviderModelInfo[];
   providerModelsLoading: boolean;
@@ -101,9 +97,6 @@ export function InlineConfigFields({
   // "all" applies to personal overrides where personal providers are valid.
   scopeFilter?: "all" | "workspace";
 }) {
-  const validAccounts = accounts.filter(
-    (a) => a.is_valid && (scopeFilter === "workspace" ? a.scope === "workspace" : true),
-  );
   const validProviders = providers.filter(
     (p) => p.is_valid && (scopeFilter === "workspace" ? p.scope === "workspace" : true),
   );
@@ -137,7 +130,7 @@ export function InlineConfigFields({
                 : "bg-secondary text-muted-foreground hover:text-foreground"
             }`}
           >
-            GitHub Copilot
+            Doth default
           </button>
           <button
             onClick={() => onChange({ ...state, source: "custom" })}
@@ -150,125 +143,87 @@ export function InlineConfigFields({
             Custom Provider
           </button>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-1.5">
-          Both configurations are saved. Switching tabs only changes which one is active.
-          Your other tab&apos;s selection is kept.
-        </p>
       </div>
 
       {/* Source-specific config */}
-      <div className="grid grid-cols-2 gap-3">
-        {state.source === "copilot" ? (
-          <>
-            <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1.5">Account</label>
-              <div className="flex gap-2">
-                <select
-                  value={state.copilotAccountId}
-                  onChange={(e) => onChange({ ...state, copilotAccountId: e.target.value })}
-                  className="flex-1 min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
-                >
-                  <option value="">Server Default</option>
-                  {validAccounts.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label} (@{a.github_login})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1.5">Model</label>
+      {state.source === "copilot" ? (
+        <p className="text-xs text-muted-foreground">Uses the model Doth picks for this workspace.</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-medium text-muted-foreground mb-1.5">Provider</label>
+            <div className="flex gap-2">
               <select
-                value={state.copilotModel}
-                onChange={(e) => onChange({ ...state, copilotModel: e.target.value })}
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
+                value={state.providerId}
+                onChange={(e) => onChange({ ...state, providerId: e.target.value, providerModel: "" })}
+                className="flex-1 min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
               >
-                {copilotModels.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
+                <option value="">Select a provider</option>
+                {validProviders.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.label} ({p.provider_type})
                   </option>
                 ))}
               </select>
             </div>
-          </>
-        ) : (
-          <>
-            <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1.5">Provider</label>
-              <div className="flex gap-2">
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-muted-foreground mb-1.5">Model</label>
+            {providerModelsLoading && state.providerId ? (
+              <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-xs text-muted-foreground">
+                <Loader2 className="h-3 w-3 animate-spin" /> Loading models
+              </div>
+            ) : showModelDropdown ? (
+              <>
                 <select
-                  value={state.providerId}
-                  onChange={(e) => onChange({ ...state, providerId: e.target.value, providerModel: "" })}
-                  className="flex-1 min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
+                  value={modelInList ? state.providerModel : CUSTOM_MODEL_SENTINEL}
+                  onChange={(e) => {
+                    if (e.target.value === CUSTOM_MODEL_SENTINEL) {
+                      setCustomModelMode(true);
+                      onChange({ ...state, providerModel: "" });
+                    } else {
+                      onChange({ ...state, providerModel: e.target.value });
+                    }
+                  }}
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                 >
-                  <option value="">Select a provider</option>
-                  {validProviders.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.label} ({p.provider_type})
+                  <option value="">Select a model</option>
+                  {providerModels.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name || m.id}
+                      {m.supportsVision ? " [vision]" : ""}
+                      {m.supportsTools ? " [tools]" : ""}
                     </option>
                   ))}
+                  <option value={CUSTOM_MODEL_SENTINEL}>Type custom model ID</option>
                 </select>
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-muted-foreground mb-1.5">Model</label>
-              {providerModelsLoading && state.providerId ? (
-                <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-xs text-muted-foreground">
-                  <Loader2 className="h-3 w-3 animate-spin" /> Loading models
-                </div>
-              ) : showModelDropdown ? (
-                <>
-                  <select
-                    value={modelInList ? state.providerModel : CUSTOM_MODEL_SENTINEL}
-                    onChange={(e) => {
-                      if (e.target.value === CUSTOM_MODEL_SENTINEL) {
-                        setCustomModelMode(true);
-                        onChange({ ...state, providerModel: "" });
-                      } else {
-                        onChange({ ...state, providerModel: e.target.value });
-                      }
-                    }}
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
+                {state.providerModel && modelInList && (
+                  <ModelCapabilityBadges model={providerModels.find((m) => m.id === state.providerModel)} />
+                )}
+              </>
+            ) : (
+              <>
+                <input
+                  type="text"
+                  value={state.providerModel}
+                  onChange={(e) => onChange({ ...state, providerModel: e.target.value })}
+                  placeholder={state.providerId ? "e.g. gpt-4o" : "Select a provider first"}
+                  disabled={!state.providerId}
+                  className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring disabled:opacity-50"
+                />
+                {customModelMode && providerModels.length > 0 && (
+                  <button
+                    onClick={() => setCustomModelMode(false)}
+                    className="text-[10px] text-primary hover:opacity-80 mt-1"
                   >
-                    <option value="">Select a model</option>
-                    {providerModels.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name || m.id}
-                        {m.supportsVision ? " [vision]" : ""}
-                        {m.supportsTools ? " [tools]" : ""}
-                      </option>
-                    ))}
-                    <option value={CUSTOM_MODEL_SENTINEL}>Type custom model ID</option>
-                  </select>
-                  {state.providerModel && modelInList && (
-                    <ModelCapabilityBadges model={providerModels.find((m) => m.id === state.providerModel)} />
-                  )}
-                </>
-              ) : (
-                <>
-                  <input
-                    type="text"
-                    value={state.providerModel}
-                    onChange={(e) => onChange({ ...state, providerModel: e.target.value })}
-                    placeholder={state.providerId ? "e.g. gpt-4o" : "Select a provider first"}
-                    disabled={!state.providerId}
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring disabled:opacity-50"
-                  />
-                  {customModelMode && providerModels.length > 0 && (
-                    <button
-                      onClick={() => setCustomModelMode(false)}
-                      className="text-[10px] text-primary hover:opacity-80 mt-1"
-                    >
-                      Back to model list
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-          </>
-        )}
-      </div>
+                    Back to model list
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -281,9 +236,7 @@ export function ModelSection({
   icon: Icon,
   state,
   onChange,
-  accounts,
   providers,
-  copilotModels,
   helpText,
   workspaceId,
   providerModels,
@@ -295,9 +248,7 @@ export function ModelSection({
   icon: React.ElementType;
   state: ModelSectionState;
   onChange: (state: ModelSectionState) => void;
-  accounts: ApiGitHubCopilotAccount[];
   providers: ApiAiProvider[];
-  copilotModels: { id: string; label: string }[];
   helpText?: string;
   workspaceId: string | null;
   providerModels: ProviderModelInfo[];
@@ -322,9 +273,7 @@ export function ModelSection({
       <InlineConfigFields
         state={state}
         onChange={onChange}
-        accounts={accounts}
         providers={providers}
-        copilotModels={copilotModels}
         workspaceId={workspaceId}
         providerModels={providerModels}
         providerModelsLoading={providerModelsLoading}

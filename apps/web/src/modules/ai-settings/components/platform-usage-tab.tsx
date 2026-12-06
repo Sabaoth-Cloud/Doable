@@ -1,15 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Users, DollarSign, Zap, Globe, Building2, Github, ChevronDown, ChevronRight, Crown, Cpu, Key, AlertTriangle } from "lucide-react";
+import { Users, DollarSign, Zap, Globe, Building2, Github, ChevronDown, ChevronRight, Crown, Cpu, Key } from "lucide-react";
 import {
   usePlatformUsageSummary,
   usePlatformUsers,
-  usePlatformCopilotAccounts,
   usePlatformCustomProviders,
   usePlatformModels,
   type PlatformUser,
-  type PlatformCopilotAccount,
   type PlatformCustomProvider,
   type PlatformSubscriptionUser,
   type PlatformSubscriptionOwner,
@@ -64,11 +62,10 @@ function StatCard({
 }
 
 // ── Sub-tabs ──────────────────────────────────────────────────────────
-type SubTab = "overview" | "copilot" | "providers" | "models";
+type SubTab = "overview" | "providers" | "models";
 
 const SUB_TABS: Array<{ id: SubTab; label: string; icon: React.ReactNode }> = [
   { id: "overview", label: "Overview", icon: <Crown className="h-3.5 w-3.5" /> },
-  { id: "copilot", label: "Copilot Subscriptions", icon: <Github className="h-3.5 w-3.5" /> },
   { id: "providers", label: "Custom Providers", icon: <Key className="h-3.5 w-3.5" /> },
   { id: "models", label: "Models", icon: <Cpu className="h-3.5 w-3.5" /> },
 ];
@@ -78,7 +75,6 @@ export function PlatformUsageTab() {
 
   const { summary, loading: summaryLoading } = usePlatformUsageSummary();
   const { users, loading: usersLoading } = usePlatformUsers(100);
-  const { accounts, loading: accountsLoading } = usePlatformCopilotAccounts();
   const { providers, loading: providersLoading } = usePlatformCustomProviders();
   const { models, loading: modelsLoading } = usePlatformModels();
 
@@ -169,44 +165,6 @@ export function PlatformUsageTab() {
               <PlatformUsersList users={users} />
             )}
           </div>
-        </div>
-      )}
-
-      {active === "copilot" && (
-        <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
-          <h3 className="text-sm font-medium text-foreground mb-1 flex items-center gap-2">
-            <Github className="h-4 w-4 text-foreground" /> Copilot Subscriptions
-          </h3>
-          <p className="text-xs text-muted-foreground mb-5">
-            One row per GitHub Copilot subscription. Expand to see which users are assigned and which models each user called.
-          </p>
-          {accountsLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-20 w-full rounded-xl" />
-              ))}
-            </div>
-          ) : accounts.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No Copilot accounts configured.</p>
-          ) : (
-            <SubscriptionsList
-              items={accounts.map((a): SubscriptionRow => ({
-                id: `copilot:${a.githubLogin}`,
-                title: a.label || a.githubLogin,
-                subtitle: `@${a.githubLogin}`,
-                icon: <Github className="h-3.5 w-3.5 text-muted-foreground shrink-0" />,
-                workspaceNames: a.workspaceNames,
-                workspaceCount: a.workspaceCount,
-                userCount: a.userCount,
-                addedAt: a.addedAt,
-                owners: a.owners,
-                users: a.users,
-                totalTokens: a.totalTokens,
-                totalCostUsd: a.totalCostUsd,
-                requestCount: a.requestCount,
-              }))}
-            />
-          )}
         </div>
       )}
 
@@ -437,16 +395,6 @@ function SubscriptionsList({ items }: { items: SubscriptionRow[] }) {
       {items.map((row) => {
         const isExpanded = expandedIds.has(row.id);
         const hasUsers = row.users && row.users.length > 0;
-        const isCopilot = row.id.startsWith("copilot:");
-        // Warn if a single Copilot subscription is being used by more than one
-        // person, or if the same GitHub login was added to the platform by
-        // more than one local account. GitHub's terms restrict Copilot
-        // Individual licenses to a single user — sharing can trigger
-        // abuse-detection, rate limiting, or subscription suspension.
-        const sharedActiveUsers = isCopilot && row.userCount > 1;
-        const sharedOwners = isCopilot && row.owners.length > 1;
-        const showCopilotShareWarning = sharedActiveUsers || sharedOwners;
-
         return (
           <div key={row.id} className="rounded-xl bg-muted/50 overflow-hidden">
             <button
@@ -496,32 +444,10 @@ function SubscriptionsList({ items }: { items: SubscriptionRow[] }) {
               </div>
             </button>
 
-            {showCopilotShareWarning && (
-              <div className="mx-3 mb-3 rounded-lg border border-warning/40 bg-warning/10 p-3">
-                <div className="flex items-start gap-2">
-                  <AlertTriangle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
-                  <div className="text-[11px] text-warning/90 leading-relaxed space-y-1">
-                    <div className="font-medium text-warning">
-                      {sharedActiveUsers
-                        ? `This Copilot subscription is being used by ${row.userCount} different users.`
-                        : `This GitHub account (@${row.title.replace(/'s GitHub$/, "")}) was added by ${row.owners.length} different people.`}
-                      {" "}Risk: rate-limiting, abuse-detection flags, or subscription suspension.
-                    </div>
-                    <div className="text-warning/80">
-                      GitHub&apos;s terms restrict Copilot Individual licenses to a single person. Licenses are tied to one GitHub account and are not shareable. Sharing can cause GitHub to throttle or revoke Copilot access for that account.
-                    </div>
-                    <div className="text-warning/70">
-                      <span className="font-medium">What to do:</span> use one Copilot subscription per user, or move everyone to a Copilot Business / Enterprise plan with per-seat assignments. Consider adding each user&apos;s own GitHub Copilot account to Doth instead of reusing one.
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
             {isExpanded && hasUsers && (
               <div className="px-4 pb-3 pt-1 border-t border-border/50">
                 <div className="text-[10px] uppercase text-muted-foreground mb-2 tracking-wider">
-                  Users on this {row.id.startsWith("copilot:") ? "subscription" : "provider"}
+                  Users on this provider
                 </div>
                 <div className="space-y-2">
                   {row.users.map((u) => (

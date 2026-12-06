@@ -274,7 +274,7 @@ aiSettingsProviderRoutes.post("/:workspaceId/ai-settings/providers/:id/validate"
 
 // GET /workspaces/:workspaceId/ai-settings/models
 //
-// Returns the accounts/providers the caller can actually pick as their
+// Returns the providers the caller can actually pick as their
 // chat default — workspace-shared rows + their own personal rows. Other
 // members' personal rows are never disclosed.
 aiSettingsProviderRoutes.get("/:workspaceId/ai-settings/models", async (c) => {
@@ -284,20 +284,10 @@ aiSettingsProviderRoutes.get("/:workspaceId/ai-settings/models", async (c) => {
   const err = await requireMember(workspaceId, userId);
   if (err) return c.json({ error: err }, 403);
 
-  const [accounts, providers] = await Promise.all([
-    aiSettings.listCopilotAccounts(workspaceId, userId),
-    aiSettings.listProviders(workspaceId, userId),
-  ]);
+  const providers = await aiSettings.listProviders(workspaceId, userId);
 
   return c.json({
     data: {
-      copilotAccounts: accounts.map((a) => ({
-        id: a.id,
-        label: a.label,
-        githubLogin: a.github_login,
-        isValid: a.is_valid,
-        scope: a.scope,
-      })),
       providers: providers.map((p) => ({
         id: p.id,
         label: p.label,
