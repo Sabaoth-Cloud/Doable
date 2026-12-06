@@ -53,14 +53,14 @@ export function ResultsTable({ traces, loading }: { traces: TraceRow[]; loading:
               <Td>
                 <Link
                   href={`/admin/trace/${t.trace_id}`}
-                  className="text-brand-300 hover:text-brand-200"
+                  className="text-primary hover:text-foreground"
                 >
                   {new Date(t.started_at).toLocaleString()}
                 </Link>
               </Td>
               <Td><StatusBadge status={t.status} errorCount={t.error_count} /></Td>
-              <Td className="font-mono text-xs">{t.root_span_name ?? "—"}</Td>
-              <Td>{t.duration_ms != null ? `${t.duration_ms}ms` : "—"}</Td>
+              <Td className="font-mono text-xs">{t.root_span_name ?? "None"}</Td>
+              <Td>{t.duration_ms != null ? `${t.duration_ms}ms` : "None"}</Td>
               <Td>{t.span_count}</Td>
               <Td className="text-xs">{(t.services ?? []).join(", ")}</Td>
               <Td className="font-mono text-[10px] text-muted-foreground">{t.trace_id.slice(0, 12)}…</Td>
@@ -82,27 +82,27 @@ function Td({ children, className = "" }: { children: React.ReactNode; className
 function StatusBadge({ status, errorCount }: { status: string; errorCount: number }) {
   if (status === "error" || errorCount > 0) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-[10px] font-medium text-red-400">
+      <span className="inline-flex items-center gap-1 rounded-full border border-danger/40 bg-danger/10 px-2 py-0.5 text-[10px] font-medium text-danger">
         <AlertCircle className="h-3 w-3" /> error{errorCount > 1 ? `s (${errorCount})` : ""}
       </span>
     );
   }
   if (status === "running") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/40 bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium text-blue-400">
+      <span className="inline-flex items-center gap-1 rounded-full border border-ring/40 bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-foreground">
         <Loader2 className="h-3 w-3 animate-spin" /> running
       </span>
     );
   }
   if (status === "timeout") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-400">
+      <span className="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[10px] font-medium text-warning">
         <Clock className="h-3 w-3" /> timeout
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+    <span className="inline-flex items-center gap-1 rounded-full border border-success/40 bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success">
       <CheckCircle2 className="h-3 w-3" /> ok
     </span>
   );

@@ -132,7 +132,7 @@ export default function TraceDetailPage({
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to search
         </Link>
-        <div className="mt-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+        <div className="mt-4 rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
           {error ?? "Trace not found"}
         </div>
       </div>
@@ -155,34 +155,34 @@ export default function TraceDetailPage({
           </Link>
         </div>
         <h1 className="mb-1 flex items-center gap-2 text-xl font-bold text-foreground">
-          <Activity className="h-5 w-5 text-brand-400" />
+          <Activity className="h-5 w-5 text-primary" />
           {trace.root_span_name ?? trace.trace_id}
         </h1>
         <p className="mb-4 font-mono text-xs text-muted-foreground">trace_id: {trace.trace_id}</p>
 
         <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label="Status" value={trace.status} highlight={trace.status === "error"} />
-          <Stat label="Duration" value={trace.duration_ms != null ? `${trace.duration_ms}ms` : "—"} />
+          <Stat label="Duration" value={trace.duration_ms != null ? `${trace.duration_ms}ms` : "None"} />
           <Stat label="Spans" value={String(trace.span_count)} />
           <Stat label="Errors" value={String(trace.error_count)} highlight={trace.error_count > 0} />
           <Stat label="Started" value={new Date(trace.started_at).toLocaleString()} />
-          <Stat label="Services" value={(trace.services ?? []).join(", ") || "—"} />
-          <Stat label="User" value={trace.user_id ? short(trace.user_id) : "—"} />
-          <Stat label="Workspace" value={trace.workspace_id ? short(trace.workspace_id) : "—"} />
+          <Stat label="Services" value={(trace.services ?? []).join(", ") || "None"} />
+          <Stat label="User" value={trace.user_id ? short(trace.user_id) : "None"} />
+          <Stat label="Workspace" value={trace.workspace_id ? short(trace.workspace_id) : "None"} />
         </div>
 
         {chatTrace && (
-          <div className="mb-6 flex items-center gap-2 rounded-lg border border-brand-500/40 bg-brand-500/10 px-4 py-2 text-sm text-brand-200">
+          <div className="mb-6 flex items-center gap-2 rounded-lg border border-ring/40 bg-muted/60 px-4 py-2 text-sm text-primary">
             <MessageSquare className="h-4 w-4" />
             <span>Linked chat trace:</span>
             <Link
               href={`/admin/chat-trace/${chatTrace.id}`}
-              className="font-mono text-xs underline hover:text-brand-100"
+              className="font-mono text-xs underline hover:text-foreground"
             >
               {chatTrace.id}
             </Link>
             {chatTrace.session_id && (
-              <span className="font-mono text-[11px] text-brand-300/80">
+              <span className="font-mono text-[11px] text-primary">
                 session: {short(chatTrace.session_id)}
               </span>
             )}
@@ -225,7 +225,7 @@ function Stat({ label, value, highlight }: { label: string; value: string; highl
   return (
     <div className="rounded-md border border-border bg-card p-3">
       <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className={`text-sm font-medium ${highlight ? "text-red-400" : "text-foreground"}`}>{value}</p>
+      <p className={`text-sm font-medium ${highlight ? "text-danger" : "text-foreground"}`}>{value}</p>
     </div>
   );
 }
@@ -263,11 +263,11 @@ function levelColor(level: string): string {
   switch (level.toLowerCase()) {
     case "error":
     case "fatal":
-      return "text-red-400";
+      return "text-danger";
     case "warn":
-      return "text-amber-400";
+      return "text-warning";
     case "info":
-      return "text-blue-400";
+      return "text-foreground";
     case "debug":
       return "text-muted-foreground";
     default:

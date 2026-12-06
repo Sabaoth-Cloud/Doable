@@ -58,7 +58,7 @@ export function UsagePage() {
               onClick={() => setActiveTab(key)}
               className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 activeTab === key
-                  ? "border-brand-500 text-foreground"
+                  ? "border-ring text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >

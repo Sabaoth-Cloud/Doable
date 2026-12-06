@@ -87,7 +87,7 @@ export function GitHubAccountsTab({ workspaceId, accounts, loading, activeAccoun
           </a>
           <button
             onClick={() => setShowForm(!showForm)}
-            className="flex items-center gap-2 rounded-lg bg-brand-600 px-3 py-2 text-sm font-medium text-white hover:bg-brand-500 transition-colors"
+            className="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
           >
             <Plus className="h-4 w-4" />
             Add Token
@@ -102,16 +102,16 @@ export function GitHubAccountsTab({ workspaceId, accounts, loading, activeAccoun
             placeholder="Label (e.g. 'Work Account')"
             value={label}
             onChange={(e) => setLabel(e.target.value)}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
           />
           <input
             type="password"
             placeholder="GitHub Personal Access Token"
             value={token}
             onChange={(e) => setToken(e.target.value)}
-            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+            className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
           />
-          {error && <p className="text-sm text-red-400">{error}</p>}
+          {error && <p className="text-sm text-danger">{error}</p>}
           <div className="flex gap-2 justify-end">
             <button
               onClick={() => setShowForm(false)}
@@ -122,7 +122,7 @@ export function GitHubAccountsTab({ workspaceId, accounts, loading, activeAccoun
             <button
               onClick={handleAdd}
               disabled={submitting || !label.trim() || !token.trim()}
-              className="flex items-center gap-2 rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50"
             >
               {submitting && <Loader2 className="h-3 w-3 animate-spin" />}
               Add Account
@@ -148,21 +148,21 @@ export function GitHubAccountsTab({ workspaceId, accounts, loading, activeAccoun
                 key={account.id}
                 className={`flex items-center justify-between rounded-lg border p-4 transition-colors ${
                   isActive
-                    ? "border-brand-500/50 bg-brand-500/5"
+                    ? "border-ring/50 bg-muted/60"
                     : "border-border bg-card"
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <div className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                    isActive ? "bg-brand-600/20" : "bg-secondary"
+                    isActive ? "bg-muted/60" : "bg-secondary"
                   }`}>
-                    <Github className={`h-5 w-5 ${isActive ? "text-brand-400" : "text-muted-foreground"}`} />
+                    <Github className={`h-5 w-5 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="text-sm font-medium text-foreground">{account.label}</p>
                       {isActive && (
-                        <span className="rounded-full bg-brand-600/20 px-2 py-0.5 text-[10px] font-semibold text-brand-300 uppercase tracking-wider">
+                        <span className="rounded-full bg-muted/60 px-2 py-0.5 text-[10px] font-semibold text-primary uppercase tracking-wider">
                           Active
                         </span>
                       )}
@@ -170,9 +170,9 @@ export function GitHubAccountsTab({ workspaceId, accounts, loading, activeAccoun
                     <p className="text-xs text-muted-foreground">@{account.github_login}</p>
                   </div>
                   {account.is_valid ? (
-                    <CheckCircle className="h-4 w-4 text-green-400" />
+                    <CheckCircle className="h-4 w-4 text-success" />
                   ) : (
-                    <XCircle className="h-4 w-4 text-red-400" />
+                    <XCircle className="h-4 w-4 text-danger" />
                   )}
                 </div>
                 <div className="flex items-center gap-1">
@@ -181,7 +181,7 @@ export function GitHubAccountsTab({ workspaceId, accounts, loading, activeAccoun
                     disabled={settingActive === account.id}
                     className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                       isActive
-                        ? "bg-brand-600/20 text-brand-300 hover:bg-brand-600/30"
+                        ? "bg-secondary text-secondary-foreground hover:bg-accent"
                         : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                     }`}
                     title={isActive ? "Remove as default" : "Set as default"}
@@ -207,7 +207,7 @@ export function GitHubAccountsTab({ workspaceId, accounts, loading, activeAccoun
                   </button>
                   <button
                     onClick={() => onRemove(account.id)}
-                    className="rounded p-1.5 text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                    className="rounded p-1.5 text-danger hover:text-danger hover:bg-danger/10 transition-colors"
                     title="Remove account"
                   >
                     <Trash2 className="h-4 w-4" />

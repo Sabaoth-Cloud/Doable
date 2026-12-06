@@ -190,17 +190,17 @@ export function ModelConfigTab({
            How Model Selection Works (admin only)
          ════════════════════════════════════════════════════════ */}
       {isPlatformAdmin && (
-        <div className="rounded-lg border border-blue-500/20 bg-blue-500/5 px-4 py-3">
+        <div className="rounded-lg border border-ring/20 bg-muted/60 px-4 py-3">
           <div className="flex items-start gap-2.5">
-            <Info className="h-4 w-4 text-blue-400 mt-0.5 shrink-0" />
+            <Info className="h-4 w-4 text-foreground mt-0.5 shrink-0" />
             <div>
-              <p className="text-xs font-medium text-blue-300 mb-1">How model selection works</p>
-              <ol className="text-[11px] text-blue-300/80 space-y-0.5 list-decimal list-inside">
-                <li><strong className="text-blue-200">Enforcement</strong> (Access Control tab) — if active, everyone uses the enforced model. No exceptions.</li>
-                <li><strong className="text-blue-200">Personal Override</strong> — each member can pick their own model. Overrides workspace defaults for that member only.</li>
-                <li><strong className="text-blue-200">Workspace Defaults</strong> — the fallback for anyone who hasn&apos;t set a personal override.</li>
+              <p className="text-xs font-medium text-foreground mb-1">How model selection works</p>
+              <ol className="text-[11px] text-foreground space-y-0.5 list-decimal list-inside">
+                <li><strong className="text-foreground">Enforcement</strong> (Access Control tab). If active, everyone uses the enforced model. No exceptions.</li>
+                <li><strong className="text-foreground">Personal Override</strong>. Each member can pick their own model. Overrides workspace defaults for that member only.</li>
+                <li><strong className="text-foreground">Workspace Defaults</strong>. The fallback for anyone who hasn&apos;t set a personal override.</li>
               </ol>
-              <p className="text-[11px] text-blue-300/60 mt-1.5">Higher-numbered rules are only used when the one above isn&apos;t set.</p>
+              <p className="text-[11px] text-foreground mt-1.5">Higher-numbered rules are only used when the one above isn&apos;t set.</p>
             </div>
           </div>
         </div>
@@ -212,8 +212,8 @@ export function ModelConfigTab({
       {onUserPreferenceUpdate && (
         <div className="rounded-lg border border-border bg-card p-5">
           <div className="flex items-center gap-2.5 mb-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600/15">
-              <User className="h-4 w-4 text-brand-400" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/60">
+              <User className="h-4 w-4 text-primary" />
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-1.5">
@@ -221,15 +221,15 @@ export function ModelConfigTab({
                 <HelpTooltip text="This only changes the AI model for you. It overrides the workspace defaults below. Other workspace members will still use the workspace defaults unless they set their own override. If you don't set anything here, you'll also use the workspace defaults." />
               </div>
               <p className="text-xs text-muted-foreground">
-                Override the workspace defaults below for yourself only — other members are not affected
+                Override the workspace defaults below for yourself only. Other members are not affected.
               </p>
             </div>
           </div>
 
           {isEnforced ? (
-            <div className="flex items-center gap-2.5 rounded-lg border border-amber-600/30 bg-amber-600/5 px-4 py-3">
-              <Lock className="h-4 w-4 text-amber-400 shrink-0" />
-              <p className="text-sm text-amber-300">
+            <div className="flex items-center gap-2.5 rounded-lg border border-warning/30 bg-warning/5 px-4 py-3">
+              <Lock className="h-4 w-4 text-warning shrink-0" />
+              <p className="text-sm text-warning">
                 An enforcement policy is active (see Access Control tab). Personal overrides are locked for all members.
               </p>
             </div>
@@ -241,7 +241,7 @@ export function ModelConfigTab({
                   onClick={() => setUserOverrideTab("primary")}
                   className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition-colors border-b-2 -mb-px ${
                     userOverrideTab === "primary"
-                      ? "border-brand-500 text-foreground"
+                      ? "border-ring text-foreground"
                       : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -251,7 +251,7 @@ export function ModelConfigTab({
                   onClick={() => setUserOverrideTab("suggestion")}
                   className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition-colors border-b-2 -mb-px ${
                     userOverrideTab === "suggestion"
-                      ? "border-brand-500 text-foreground"
+                      ? "border-ring text-foreground"
                       : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
@@ -301,7 +301,7 @@ export function ModelConfigTab({
               <button
                 onClick={handleUserPrefSave}
                 disabled={userSaving}
-                className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors"
+                className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
               >
                 {userSaving ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -324,17 +324,17 @@ export function ModelConfigTab({
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-border" />
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Workspace Defaults — applies to all members
+            Workspace defaults for all members
           </span>
           <div className="h-px flex-1 bg-border" />
         </div>
       )}
 
       {/* ════════════════════════════════════════════════════════
-           Primary Model — Workspace Default
+           Primary Model: Workspace Default
          ════════════════════════════════════════════════════════ */}
       {isPlatformAdmin && <ModelSection
-        title="Primary Model — All Workspace Members"
+        title="Primary Model: All Workspace Members"
         description="Default model for code generation, editing, and agent tasks for everyone you've invited to this workspace"
         icon={Bot}
         state={primary}
@@ -342,7 +342,7 @@ export function ModelConfigTab({
         accounts={accounts}
         providers={providers}
         copilotModels={primaryCopilotModels}
-        helpText="This is the main AI model used for chat, code generation, and editing. It applies to every member you've invited to this workspace — not all users on the platform. If a member has set a personal override (above), their override takes priority over this default."
+        helpText="This is the main AI model used for chat, code generation, and editing. It applies to every member you've invited to this workspace, not all users on the platform. If a member has set a personal override (above), their override takes priority over this default."
         workspaceId={workspaceId}
         providerModels={primaryProviderModels}
         providerModelsLoading={primaryProviderModelsLoading}
@@ -351,10 +351,10 @@ export function ModelConfigTab({
       />}
 
       {/* ════════════════════════════════════════════════════════
-           Suggestions Model — Workspace Default
+           Suggestions Model: Workspace Default
          ════════════════════════════════════════════════════════ */}
       {isPlatformAdmin && <ModelSection
-        title="Suggestions Model — All Workspace Members"
+        title="Suggestions Model: All Workspace Members"
         description="Lighter model for suggestion chips, used by everyone you've invited to this workspace (saves cost vs primary model)"
         icon={Sparkles}
         state={suggestions}
@@ -362,7 +362,7 @@ export function ModelConfigTab({
         accounts={accounts}
         providers={providers}
         copilotModels={suggestionCopilotModels}
-        helpText="Suggestion chips are the quick-action buttons shown after each AI response. This model handles only those suggestions — a lighter, cheaper model works well here. Like the primary model, this applies to every member you've invited to this workspace, not all users on the platform."
+        helpText="Suggestion chips are the quick-action buttons shown after each AI response. This model handles only those suggestions. A lighter, cheaper model works well here. Like the primary model, this applies to every member you've invited to this workspace, not all users on the platform."
         workspaceId={workspaceId}
         providerModels={suggestionProviderModels}
         providerModelsLoading={suggestionProviderModelsLoading}
@@ -374,7 +374,7 @@ export function ModelConfigTab({
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors"
+          className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />

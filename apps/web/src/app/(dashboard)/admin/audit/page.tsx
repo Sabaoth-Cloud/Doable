@@ -141,7 +141,7 @@ function AdminAuditPageInner() {
         </div>
         <div className="mb-1 flex items-center justify-between gap-4">
           <h1 className="flex items-center gap-2 text-2xl font-bold text-foreground">
-            <MessageSquare className="h-6 w-6 text-brand-400" />
+            <MessageSquare className="h-6 w-6 text-primary" />
             Prompt &amp; conversation audit
           </h1>
           <Link
@@ -149,7 +149,7 @@ function AdminAuditPageInner() {
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
             title="History of admin actions taken on the audit surface"
           >
-            <History className="h-3.5 w-3.5 text-brand-400" />
+            <History className="h-3.5 w-3.5 text-primary" />
             Admin action log
           </Link>
         </div>
@@ -165,17 +165,17 @@ function AdminAuditPageInner() {
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          <div className="mb-4 rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
             <div className="flex items-start justify-between gap-3">
               <div className="flex-1">
-                <div className="font-medium text-red-300">
+                <div className="font-medium text-danger">
                   {errorStatus === 404
                     ? "Audit log is not yet enabled on this platform"
                     : errorStatus
                     ? `Audit endpoint is unavailable (HTTP ${errorStatus})`
                     : "Could not load audit data"}
                 </div>
-                <div className="mt-0.5 text-xs text-red-400/80">{error}</div>
+                <div className="mt-0.5 text-xs text-danger/80">{error}</div>
               </div>
               <Button
                 variant="outline"
@@ -222,7 +222,7 @@ function StatsRow({ stats }: { stats: AuditStats | null }) {
             <BarChart3 className="h-3 w-3" /> {it.label}
           </div>
           <div className="mt-1 text-2xl font-semibold text-foreground">
-            {it.value ?? "—"}
+            {it.value ?? "None"}
           </div>
           <div className="text-xs text-muted-foreground">{it.sub}</div>
         </div>
@@ -340,7 +340,7 @@ function ConversationTable({ rows, loading }: { rows: ConversationRow[]; loading
               <td className="px-3 py-2 align-top whitespace-nowrap">
                 <Link
                   href={`/admin/audit/${r.session_id}`}
-                  className="text-brand-400 hover:underline"
+                  className="text-primary hover:underline"
                 >
                   {formatDate(r.last_message_at ?? r.updated_at)}
                 </Link>
@@ -354,8 +354,8 @@ function ConversationTable({ rows, loading }: { rows: ConversationRow[]; loading
                 )}
               </td>
               <td className="px-3 py-2 align-top">
-                <div className="text-foreground">{r.workspace_name ?? "—"}</div>
-                <div className="text-xs text-muted-foreground">{r.project_name ?? "—"}</div>
+                <div className="text-foreground">{r.workspace_name ?? "None"}</div>
+                <div className="text-xs text-muted-foreground">{r.project_name ?? "None"}</div>
               </td>
               <td className="px-3 py-2 align-top whitespace-nowrap">{r.message_count}</td>
               <td className="px-3 py-2 align-top max-w-md">
@@ -379,7 +379,7 @@ function ConversationTable({ rows, loading }: { rows: ConversationRow[]; loading
 }
 
 function formatDate(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "None";
   try {
     return new Date(iso).toLocaleString();
   } catch {

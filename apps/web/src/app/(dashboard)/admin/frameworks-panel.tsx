@@ -102,16 +102,16 @@ export function FrameworksPanel() {
             Control which project types users can create. Disabled frameworks won&apos;t appear in the project creation dialog.
           </p>
         </div>
-        {saving && <Loader2 className="h-4 w-4 animate-spin text-brand-400" />}
+        {saving && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
       </div>
 
       {error && (
-        <div className="rounded-md border border-red-800/50 bg-red-900/20 px-3 py-2 text-xs text-red-400">
+        <div className="rounded-md border border-danger/50 bg-danger/20 px-3 py-2 text-xs text-danger">
           {error}
         </div>
       )}
       {success && (
-        <div className="rounded-md border border-green-800/50 bg-green-900/20 px-3 py-2 text-xs text-green-400">
+        <div className="rounded-md border border-success/50 bg-success/20 px-3 py-2 text-xs text-success">
           {success}
         </div>
       )}
@@ -129,13 +129,13 @@ export function FrameworksPanel() {
               }`}
             >
               <div className="flex items-center gap-3">
-                <Icon className={`h-5 w-5 ${fw.enabled ? "text-brand-400" : "text-muted-foreground"}`} />
+                <Icon className={`h-5 w-5 ${fw.enabled ? "text-primary" : "text-muted-foreground"}`} />
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium text-foreground">{fw.name}</span>
                     <span className="text-xs text-muted-foreground">({fw.category})</span>
                     {fw.isDefault && fw.enabled && (
-                      <span className="rounded-full bg-brand-500/20 px-2 py-0.5 text-[10px] font-medium text-brand-400">
+                      <span className="rounded-full bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-primary">
                         Default
                       </span>
                     )}
@@ -156,12 +156,12 @@ export function FrameworksPanel() {
                 <button
                   onClick={() => handleToggle(fw.id)}
                   className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-                    fw.enabled ? "bg-brand-500" : "bg-muted-foreground/30"
+                    fw.enabled ? "bg-primary" : "bg-muted-foreground/30"
                   }`}
                   aria-label={`${fw.enabled ? "Disable" : "Enable"} ${fw.name}`}
                 >
                   <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-background shadow-sm transition-transform ${
                       fw.enabled ? "translate-x-[18px]" : "translate-x-[3px]"
                     }`}
                   />

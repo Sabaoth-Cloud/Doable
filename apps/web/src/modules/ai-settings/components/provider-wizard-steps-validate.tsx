@@ -52,7 +52,7 @@ export function StepValidate({
             </p>
             <button
               onClick={onTest}
-              className="flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-500 transition-colors"
+              className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
             >
               <Zap className="h-4 w-4" />
               Test Connection
@@ -62,32 +62,32 @@ export function StepValidate({
 
         {testing && (
           <div className="flex flex-col items-center gap-3">
-            <Loader2 className="h-8 w-8 animate-spin text-brand-400" />
-            <p className="text-sm text-muted-foreground">Testing connection...</p>
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="text-sm text-muted-foreground">Testing connection</p>
           </div>
         )}
 
         {result && !testing && (
           <div className="w-full space-y-4">
             {result.ok ? (
-              <div className="flex items-center gap-3 rounded-lg border border-green-500/30 bg-green-500/10 p-4">
-                <CheckCircle className="h-6 w-6 shrink-0 text-green-400" />
+              <div className="flex items-center gap-3 rounded-lg border border-success/30 bg-success/10 p-4">
+                <CheckCircle className="h-6 w-6 shrink-0 text-success" />
                 <div>
-                  <p className="text-sm font-medium text-green-300">Connection successful</p>
-                  <p className="mt-0.5 text-xs text-green-400/80">
+                  <p className="text-sm font-medium text-success">Connection successful</p>
+                  <p className="mt-0.5 text-xs text-success/80">
                     Latency: {result.latencyMs}ms
                     {result.models && result.models.length > 0 && (
-                      <> — {result.models.length} model{result.models.length !== 1 ? "s" : ""} discovered</>
+                      <>, {result.models.length} model{result.models.length !== 1 ? "s" : ""} discovered</>
                     )}
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="flex items-center gap-3 rounded-lg border border-red-500/30 bg-red-500/10 p-4">
-                <XCircle className="h-6 w-6 shrink-0 text-red-400" />
+              <div className="flex items-center gap-3 rounded-lg border border-danger/30 bg-danger/10 p-4">
+                <XCircle className="h-6 w-6 shrink-0 text-danger" />
                 <div>
-                  <p className="text-sm font-medium text-red-300">Connection failed</p>
-                  <p className="mt-0.5 text-xs text-red-400/80">{result.error || "Unknown error"}</p>
+                  <p className="text-sm font-medium text-danger">Connection failed</p>
+                  <p className="mt-0.5 text-xs text-danger/80">{result.error || "Unknown error"}</p>
                 </div>
               </div>
             )}
@@ -110,10 +110,10 @@ export function StepValidate({
           {preset.warnings.map((warning, i) => (
             <div
               key={i}
-              className="flex items-start gap-2 rounded-lg border border-yellow-500/20 bg-yellow-500/5 p-3"
+              className="flex items-start gap-2 rounded-lg border border-warning/20 bg-warning/5 p-3"
             >
-              <AlertTriangle className="h-4 w-4 shrink-0 text-yellow-400 mt-0.5" />
-              <p className="text-xs text-yellow-300/80">{warning}</p>
+              <AlertTriangle className="h-4 w-4 shrink-0 text-warning mt-0.5" />
+              <p className="text-xs text-warning/80">{warning}</p>
             </div>
           ))}
         </div>
@@ -168,7 +168,7 @@ export function StepModels({
         <div className="flex gap-2">
           <button
             onClick={() => onSelectAll(true)}
-            className="text-xs text-brand-400 hover:text-brand-300 transition-colors"
+            className="text-xs text-primary hover:opacity-80 transition-colors"
           >
             Select All
           </button>
@@ -195,7 +195,7 @@ export function StepModels({
               type="checkbox"
               checked={model.selected}
               onChange={() => onToggle(model.id)}
-              className="h-4 w-4 rounded border-input bg-background text-brand-500 focus:ring-brand-500 focus:ring-offset-0 accent-brand-500"
+              className="h-4 w-4 rounded border-input bg-background text-primary focus:ring-ring focus:ring-offset-0 accent-brand-500"
             />
 
             <div className="flex-1 min-w-0">
@@ -220,10 +220,10 @@ export function StepModels({
                   <span
                     className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
                       model.tier === "powerful"
-                        ? "bg-purple-500/15 text-purple-400"
+                        ? "bg-secondary text-secondary-foreground"
                         : model.tier === "balanced"
-                          ? "bg-blue-500/15 text-blue-400"
-                          : "bg-green-500/15 text-green-400"
+                          ? "bg-muted/60 text-foreground"
+                          : "bg-success/15 text-success"
                     }`}
                   >
                     {model.tier}
@@ -239,7 +239,7 @@ export function StepModels({
                   name="defaultModel"
                   checked={defaultModelId === model.id}
                   onChange={() => onSetDefault(model.id)}
-                  className="h-3.5 w-3.5 border-input bg-background text-brand-500 focus:ring-brand-500 focus:ring-offset-0 accent-brand-500"
+                  className="h-3.5 w-3.5 border-input bg-background text-primary focus:ring-ring focus:ring-offset-0 accent-brand-500"
                 />
                 <span className="text-[10px] text-muted-foreground">Default</span>
               </label>
@@ -249,8 +249,8 @@ export function StepModels({
       </div>
 
       {saveError && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-3">
-          <p className="text-xs text-red-400">{saveError}</p>
+        <div className="rounded-lg border border-danger/30 bg-danger/10 p-3">
+          <p className="text-xs text-danger">{saveError}</p>
         </div>
       )}
     </div>

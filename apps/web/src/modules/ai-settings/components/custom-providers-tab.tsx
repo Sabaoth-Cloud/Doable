@@ -102,7 +102,7 @@ export function CustomProvidersTab({
         <div className="min-w-0">
           <p className="text-sm font-medium text-foreground truncate">{p.label}</p>
           <p className="text-xs text-muted-foreground truncate">
-            {p.provider_type} &middot; {p.base_url}
+            {p.provider_type}, {p.base_url}
           </p>
         </div>
         <ProviderHealthBadge status={p.is_valid ? "healthy" : "down"} />
@@ -112,7 +112,7 @@ export function CustomProvidersTab({
           <button
             onClick={() => handlePromote(p.id)}
             disabled={promoting === p.id}
-            className="flex items-center gap-1 rounded px-2 py-1.5 text-xs text-brand-400 hover:text-brand-300 hover:bg-brand-500/10 transition-colors"
+            className="flex items-center gap-1 rounded px-2 py-1.5 text-xs text-primary hover:opacity-80 hover:bg-accent transition-colors"
             title="Share this provider with everyone in the workspace"
           >
             {promoting === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowUpToLine className="h-3.5 w-3.5" />}
@@ -130,7 +130,7 @@ export function CustomProvidersTab({
         {canRemove && (
           <button
             onClick={() => onRemove(p.id)}
-            className="rounded p-1.5 text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+            className="rounded p-1.5 text-danger hover:text-danger hover:bg-danger/10 transition-colors"
             title="Remove provider"
           >
             <Trash2 className="h-4 w-4" />
@@ -159,13 +159,13 @@ export function CustomProvidersTab({
           </div>
           <button
             onClick={() => openWizard("user")}
-            className="flex items-center gap-2 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500 transition-colors"
+            className="flex items-center gap-2 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity"
           >
             <Plus className="h-3.5 w-3.5" />
             Add personal
           </button>
         </div>
-        {promoteError && <p className="text-xs text-red-400">{promoteError}</p>}
+        {promoteError && <p className="text-xs text-danger">{promoteError}</p>}
         {personalProviders.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border py-6 text-center">
             <p className="text-xs text-muted-foreground">No personal providers. Add your own API key for private use.</p>
@@ -186,7 +186,7 @@ export function CustomProvidersTab({
           {isWorkspaceAdmin && (
             <button
               onClick={() => openWizard("workspace")}
-              className="flex items-center gap-2 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500 transition-colors"
+              className="flex items-center gap-2 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity"
             >
               <Plus className="h-3.5 w-3.5" />
               Add for workspace

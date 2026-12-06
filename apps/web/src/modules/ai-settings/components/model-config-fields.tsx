@@ -136,9 +136,9 @@ export function InlineConfigFields({
         <div className="flex rounded-lg border border-border overflow-hidden w-fit">
           <button
             onClick={() => onChange({ ...state, source: "copilot" })}
-            className={`px-4 py-2 text-sm font-medium transition-colors ${
+            className={`px-4 py-2 text-sm font-medium transition-opacity ${
               state.source === "copilot"
-                ? "bg-brand-600 text-white"
+                ? "bg-primary text-primary-foreground"
                 : "bg-secondary text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -146,9 +146,9 @@ export function InlineConfigFields({
           </button>
           <button
             onClick={() => onChange({ ...state, source: "custom" })}
-            className={`px-4 py-2 text-sm font-medium transition-colors ${
+            className={`px-4 py-2 text-sm font-medium transition-opacity ${
               state.source === "custom"
-                ? "bg-brand-600 text-white"
+                ? "bg-primary text-primary-foreground"
                 : "bg-secondary text-muted-foreground hover:text-foreground"
             }`}
           >
@@ -156,8 +156,8 @@ export function InlineConfigFields({
           </button>
         </div>
         <p className="text-[10px] text-muted-foreground mt-1.5">
-          Both configurations are saved. Switching tabs only changes which one is active —
-          your other tab&apos;s selection is kept.
+          Both configurations are saved. Switching tabs only changes which one is active.
+          Your other tab&apos;s selection is kept.
         </p>
       </div>
 
@@ -171,7 +171,7 @@ export function InlineConfigFields({
                 <select
                   value={state.copilotAccountId}
                   onChange={(e) => onChange({ ...state, copilotAccountId: e.target.value })}
-                  className="flex-1 min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                  className="flex-1 min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                 >
                   <option value="">Server Default</option>
                   {validAccounts.map((a) => (
@@ -199,7 +199,7 @@ export function InlineConfigFields({
                   No accounts connected.{" "}
                   <a
                     href={`${API_URL}/auth/github/copilot${workspaceId ? `?workspaceId=${workspaceId}` : ""}`}
-                    className="text-brand-400 hover:text-brand-300 underline"
+                    className="text-primary hover:opacity-80 underline"
                   >
                     Connect one
                   </a>
@@ -211,7 +211,7 @@ export function InlineConfigFields({
               <select
                 value={state.copilotModel}
                 onChange={(e) => onChange({ ...state, copilotModel: e.target.value })}
-                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
               >
                 {copilotModels.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -229,9 +229,9 @@ export function InlineConfigFields({
                 <select
                   value={state.providerId}
                   onChange={(e) => onChange({ ...state, providerId: e.target.value, providerModel: "" })}
-                  className="flex-1 min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                  className="flex-1 min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                 >
-                  <option value="">Select a provider...</option>
+                  <option value="">Select a provider</option>
                   {validProviders.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.label} ({p.provider_type})
@@ -254,7 +254,7 @@ export function InlineConfigFields({
                   No providers configured.{" "}
                   <button
                     onClick={onAddProviderClick}
-                    className="text-brand-400 hover:text-brand-300 underline"
+                    className="text-primary hover:opacity-80 underline"
                   >
                     Add your first provider
                   </button>
@@ -265,7 +265,7 @@ export function InlineConfigFields({
               <label className="block text-xs font-medium text-muted-foreground mb-1.5">Model</label>
               {providerModelsLoading && state.providerId ? (
                 <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-xs text-muted-foreground">
-                  <Loader2 className="h-3 w-3 animate-spin" /> Loading models...
+                  <Loader2 className="h-3 w-3 animate-spin" /> Loading models
                 </div>
               ) : showModelDropdown ? (
                 <>
@@ -279,9 +279,9 @@ export function InlineConfigFields({
                         onChange({ ...state, providerModel: e.target.value });
                       }
                     }}
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                   >
-                    <option value="">Select a model...</option>
+                    <option value="">Select a model</option>
                     {providerModels.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.name || m.id}
@@ -289,7 +289,7 @@ export function InlineConfigFields({
                         {m.supportsTools ? " [tools]" : ""}
                       </option>
                     ))}
-                    <option value={CUSTOM_MODEL_SENTINEL}>Type custom model ID...</option>
+                    <option value={CUSTOM_MODEL_SENTINEL}>Type custom model ID</option>
                   </select>
                   {state.providerModel && modelInList && (
                     <ModelCapabilityBadges model={providerModels.find((m) => m.id === state.providerModel)} />
@@ -303,12 +303,12 @@ export function InlineConfigFields({
                     onChange={(e) => onChange({ ...state, providerModel: e.target.value })}
                     placeholder={state.providerId ? "e.g. gpt-4o" : "Select a provider first"}
                     disabled={!state.providerId}
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500 disabled:opacity-50"
+                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring disabled:opacity-50"
                   />
                   {customModelMode && providerModels.length > 0 && (
                     <button
                       onClick={() => setCustomModelMode(false)}
-                      className="text-[10px] text-brand-400 hover:text-brand-300 mt-1"
+                      className="text-[10px] text-primary hover:opacity-80 mt-1"
                     >
                       Back to model list
                     </button>
@@ -359,8 +359,8 @@ export function ModelSection({
   return (
     <div className="rounded-lg border border-border bg-card p-5">
       <div className="flex items-center gap-2.5 mb-4">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600/15">
-          <Icon className="h-4 w-4 text-brand-400" />
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted/60">
+          <Icon className="h-4 w-4 text-primary" />
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-1.5">

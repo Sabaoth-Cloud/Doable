@@ -283,8 +283,8 @@ export function EmailPanel() {
       {testResult && (
         <div className={`flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm ${
           testResult.ok
-            ? "border-emerald-600/30 bg-emerald-600/5 text-emerald-300"
-            : "border-red-600/30 bg-red-600/5 text-red-300"
+            ? "border-success/30 bg-success/5 text-success"
+            : "border-danger/30 bg-danger/5 text-danger"
         }`}>
           {testResult.ok ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <XCircle className="h-4 w-4 shrink-0" />}
           {testResult.message}
@@ -296,21 +296,21 @@ export function EmailPanel() {
         <div className="rounded-lg border border-border bg-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600/20">
-                <Mail className="h-4 w-4 text-brand-400" />
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-muted/60">
+                <Mail className="h-4 w-4 text-primary" />
               </div>
               <div>
                 <h3 className="text-sm font-medium text-foreground">{config.label}</h3>
-                <p className="text-xs text-muted-foreground">{config.provider.toUpperCase()} — {config.from_address}</p>
+                <p className="text-xs text-muted-foreground">{config.provider.toUpperCase()}: {config.from_address}</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               {config.verified ? (
-                <span className="flex items-center gap-1 text-xs text-emerald-400">
+                <span className="flex items-center gap-1 text-xs text-success">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Verified
                 </span>
               ) : (
-                <span className="flex items-center gap-1 text-xs text-amber-400">
+                <span className="flex items-center gap-1 text-xs text-warning">
                   <AlertTriangle className="h-3.5 w-3.5" /> Not verified
                 </span>
               )}
@@ -330,13 +330,13 @@ export function EmailPanel() {
           )}
 
           {config.last_error && (
-            <div className="flex items-center gap-2 text-xs text-red-400">
+            <div className="flex items-center gap-2 text-xs text-danger">
               <XCircle className="h-3.5 w-3.5 shrink-0" /> {config.last_error}
             </div>
           )}
 
           <div className="flex items-center gap-2">
-            <Button onClick={handleTest} disabled={testing} className="gap-2 bg-brand-600 hover:bg-brand-700 text-white text-xs">
+            <Button onClick={handleTest} disabled={testing} className="gap-2 bg-primary hover:opacity-90 text-primary-foreground text-xs">
               {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               Send Test Email
             </Button>
@@ -347,7 +347,7 @@ export function EmailPanel() {
             <Button onClick={startEditing} variant="outline" className="text-xs border-border text-foreground hover:bg-secondary">
               Change Provider
             </Button>
-            <Button onClick={handleDelete} disabled={deleting} variant="outline" className="text-xs border-red-800/50 text-red-400 hover:bg-red-900/20 hover:border-red-700/50">
+            <Button onClick={handleDelete} disabled={deleting} variant="outline" className="text-xs border-danger/50 text-danger hover:bg-danger/20 hover:border-danger/50">
               {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Remove"}
             </Button>
           </div>
@@ -356,7 +356,7 @@ export function EmailPanel() {
         /* Config Form */
         <div className="rounded-lg border border-border bg-card p-5 space-y-5">
           <div className="flex items-center gap-3 mb-1">
-            <Mail className="h-4 w-4 text-brand-400" />
+            <Mail className="h-4 w-4 text-primary" />
             <h3 className="text-sm font-medium text-foreground">
               {config ? "Update Email Provider" : "Configure Email Provider"}
             </h3>
@@ -370,7 +370,7 @@ export function EmailPanel() {
                 onClick={() => { setFormProvider(p); setTestResult(null); }}
                 className={`rounded-lg border p-3 text-left transition-colors ${
                   formProvider === p
-                    ? "border-brand-500 bg-brand-600/10"
+                    ? "border-ring bg-muted/60"
                     : "border-border hover:border-border/60 bg-muted"
                 }`}
               >
@@ -394,7 +394,7 @@ export function EmailPanel() {
                 Only the <code className="text-foreground">gmail.send</code> permission is requested.
               </p>
               {/* Google brand button — uses Google's official brand colors (intentional pure white). */}
-              <Button onClick={handleGmailConnect} className="gap-2 bg-white text-zinc-900 hover:bg-zinc-100 text-sm font-medium">
+              <Button onClick={handleGmailConnect} className="gap-2 border border-border bg-background text-foreground hover:bg-accent text-sm font-medium">
                 <svg className="h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                 Connect Google Account
               </Button>
@@ -413,15 +413,15 @@ export function EmailPanel() {
                   <input
                     type="text" value={formLabel} onChange={(e) => setFormLabel(e.target.value)}
                     placeholder={formProvider === "smtp" ? "Production SMTP" : "Resend Production"}
-                    className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-brand-500 placeholder:text-muted-foreground"
+                    className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-ring placeholder:text-muted-foreground"
                   />
                 </div>
                 <div>
                   <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1">From Address</label>
                   <input
                     type="text" value={formFromAddress} onChange={(e) => setFormFromAddress(e.target.value)}
-                    placeholder="Doable <noreply@yourdomain.com>"
-                    className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-brand-500 placeholder:text-muted-foreground"
+                    placeholder="Doth <noreply@yourdomain.com>"
+                    className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-ring placeholder:text-muted-foreground"
                   />
                 </div>
               </div>
@@ -432,7 +432,7 @@ export function EmailPanel() {
                     <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1">Service</label>
                     <select
                       value={smtpService} onChange={(e) => setSmtpService(e.target.value)}
-                      className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-brand-500"
+                      className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-ring"
                     >
                       {SMTP_SERVICES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
@@ -442,11 +442,11 @@ export function EmailPanel() {
                     <div className="grid grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1">SMTP Host</label>
-                        <input type="text" value={smtpHost} onChange={(e) => setSmtpHost(e.target.value)} placeholder="smtp.example.com" className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-brand-500 placeholder:text-muted-foreground" />
+                        <input type="text" value={smtpHost} onChange={(e) => setSmtpHost(e.target.value)} placeholder="smtp.example.com" className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-ring placeholder:text-muted-foreground" />
                       </div>
                       <div>
                         <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1">Port</label>
-                        <input type="number" value={smtpPort} onChange={(e) => setSmtpPort(Number(e.target.value))} className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-brand-500" />
+                        <input type="number" value={smtpPort} onChange={(e) => setSmtpPort(Number(e.target.value))} className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-ring" />
                       </div>
                     </div>
                   )}
@@ -454,11 +454,11 @@ export function EmailPanel() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1">Username</label>
-                      <input type="text" value={smtpUser} onChange={(e) => setSmtpUser(e.target.value)} placeholder="user@example.com" className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-brand-500 placeholder:text-muted-foreground" />
+                      <input type="text" value={smtpUser} onChange={(e) => setSmtpUser(e.target.value)} placeholder="user@example.com" className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-ring placeholder:text-muted-foreground" />
                     </div>
                     <div>
                       <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1">Password</label>
-                      <input type="password" value={smtpPass} onChange={(e) => setSmtpPass(e.target.value)} placeholder="••••••••" className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-brand-500 placeholder:text-muted-foreground" />
+                      <input type="password" value={smtpPass} onChange={(e) => setSmtpPass(e.target.value)} placeholder="••••••••" className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-ring placeholder:text-muted-foreground" />
                     </div>
                   </div>
                 </>
@@ -467,12 +467,12 @@ export function EmailPanel() {
               {formProvider === "resend" && (
                 <div>
                   <label className="block text-[11px] uppercase tracking-wider text-muted-foreground mb-1">API Key</label>
-                  <input type="password" value={resendApiKey} onChange={(e) => setResendApiKey(e.target.value)} placeholder="re_••••••••" className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-brand-500 placeholder:text-muted-foreground" />
+                  <input type="password" value={resendApiKey} onChange={(e) => setResendApiKey(e.target.value)} placeholder="re_••••••••" className="w-full rounded-md bg-background border border-input text-sm text-foreground px-3 py-2 outline-none focus:border-ring placeholder:text-muted-foreground" />
                 </div>
               )}
 
               <div className="flex items-center gap-2 pt-1">
-                <Button onClick={handleSave} disabled={saving || !formLabel || !formFromAddress} className="gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm">
+                <Button onClick={handleSave} disabled={saving || !formLabel || !formFromAddress} className="gap-2 bg-primary hover:opacity-90 text-primary-foreground text-sm">
                   {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Shield className="h-3.5 w-3.5" />}
                   Save & Encrypt
                 </Button>
@@ -497,7 +497,7 @@ export function EmailPanel() {
               {config === null ? "Using environment variable fallback (if configured)" : ""}
             </p>
           </div>
-          <Button onClick={startEditing} className="gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm">
+          <Button onClick={startEditing} className="gap-2 bg-primary hover:opacity-90 text-primary-foreground text-sm">
             <Mail className="h-3.5 w-3.5" /> Configure Email Provider
           </Button>
         </div>
@@ -520,10 +520,10 @@ export function EmailPanel() {
 // ─── Status Helpers ──────────────────────────────────────────
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  processing: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-  sent: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
-  failed: "bg-red-500/10 text-red-400 border-red-500/20",
+  pending: "bg-warning/10 text-warning border-warning/20",
+  processing: "bg-muted/60 text-foreground border-ring/20",
+  sent: "bg-success/10 text-success border-success/20",
+  failed: "bg-danger/10 text-danger border-danger/20",
   dead: "bg-muted text-muted-foreground border-border",
 };
 
@@ -664,10 +664,10 @@ function EmailQueueManager({ stats, onStatsChange }: { stats: QueueStats; onStat
         </div>
         <div className="grid grid-cols-5 gap-3">
           {([
-            { label: "Pending", value: stats.pending, color: "text-amber-400", key: "pending" },
-            { label: "Processing", value: stats.processing, color: "text-blue-400", key: "processing" },
-            { label: "Sent", value: stats.sent, color: "text-emerald-400", key: "sent" },
-            { label: "Failed", value: stats.failed, color: "text-red-400", key: "failed" },
+            { label: "Pending", value: stats.pending, color: "text-warning", key: "pending" },
+            { label: "Processing", value: stats.processing, color: "text-foreground", key: "processing" },
+            { label: "Sent", value: stats.sent, color: "text-success", key: "sent" },
+            { label: "Failed", value: stats.failed, color: "text-danger", key: "failed" },
             { label: "Dead Letter", value: stats.dead, color: "text-muted-foreground", key: "dead" },
           ] as const).map((s) => (
             <button
@@ -710,7 +710,7 @@ function EmailQueueManager({ stats, onStatsChange }: { stats: QueueStats; onStat
                       Retry
                     </Button>
                   )}
-                  <Button onClick={() => handleDelete(selectedItem.id)} disabled={actionLoading === selectedItem.id} variant="outline" className="h-7 text-xs gap-1 border-red-800/50 text-red-400 hover:bg-red-900/20">
+                  <Button onClick={() => handleDelete(selectedItem.id)} disabled={actionLoading === selectedItem.id} variant="outline" className="h-7 text-xs gap-1 border-danger/50 text-danger hover:bg-danger/20">
                     <Trash2 className="h-3 w-3" /> Delete
                   </Button>
                 </div>
@@ -724,7 +724,7 @@ function EmailQueueManager({ stats, onStatsChange }: { stats: QueueStats; onStat
                 <h3 className="text-sm font-medium text-foreground">{selectedItem.subject}</h3>
                 <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
                   <div><span className="text-muted-foreground">To:</span> <span className="text-foreground">{selectedItem.to_address}</span></div>
-                  <div><span className="text-muted-foreground">From:</span> <span className="text-foreground">{selectedItem.from_address ?? "—"}</span></div>
+                  <div><span className="text-muted-foreground">From:</span> <span className="text-foreground">{selectedItem.from_address ?? "None"}</span></div>
                   <div><span className="text-muted-foreground">Created:</span> <span className="text-foreground">{new Date(selectedItem.created_at).toLocaleString()}</span></div>
                   {selectedItem.sent_at && <div><span className="text-muted-foreground">Sent:</span> <span className="text-foreground">{new Date(selectedItem.sent_at).toLocaleString()}</span></div>}
                   {selectedItem.next_retry_at && selectedItem.status === "failed" && (
@@ -733,7 +733,7 @@ function EmailQueueManager({ stats, onStatsChange }: { stats: QueueStats; onStat
                   {selectedItem.template && <div><span className="text-muted-foreground">Template:</span> <span className="text-foreground">{selectedItem.template}</span></div>}
                 </div>
                 {selectedItem.last_error && (
-                  <div className="rounded-md bg-red-950/30 border border-red-900/30 p-2.5 text-xs text-red-300 font-mono break-all">
+                  <div className="rounded-md bg-danger/30 border border-danger/30 p-2.5 text-xs text-danger font-mono break-all">
                     {selectedItem.last_error}
                   </div>
                 )}
@@ -761,7 +761,7 @@ function EmailQueueManager({ stats, onStatsChange }: { stats: QueueStats; onStat
               <div className="flex items-center justify-between px-4 py-2 border-b border-border/50">
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-muted-foreground">
-                    {filterStatus ? `Showing ${filterStatus}` : "All emails"} · {pagination.total} total
+                    {filterStatus ? `Showing ${filterStatus}` : "All emails"}, {pagination.total} total
                   </span>
                   {filterStatus && (
                     <button onClick={() => setFilterStatus(null)} className="text-[10px] text-muted-foreground hover:text-foreground underline">
@@ -797,7 +797,7 @@ function EmailQueueManager({ stats, onStatsChange }: { stats: QueueStats; onStat
                       onClick={() => handlePurge(filterStatus)}
                       disabled={actionLoading === `purge-${filterStatus}`}
                       variant="outline"
-                      className="h-6 text-[10px] gap-1 border-red-800/50 text-red-400 px-2 hover:bg-red-900/20"
+                      className="h-6 text-[10px] gap-1 border-danger/50 text-danger px-2 hover:bg-danger/20"
                     >
                       {actionLoading === `purge-${filterStatus}` ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : <Trash2 className="h-2.5 w-2.5" />}
                       Purge all
@@ -826,12 +826,12 @@ function EmailQueueManager({ stats, onStatsChange }: { stats: QueueStats; onStat
                           <span className="text-xs text-foreground font-medium truncate">{item.subject}</span>
                         </div>
                         <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-                          <span>→ {item.to_address}</span>
+                          <span>To {item.to_address}</span>
                           <span className="flex items-center gap-0.5"><Clock className="h-2.5 w-2.5" /> {timeAgo(item.created_at)}</span>
                           {item.attempts > 0 && <span>{item.attempts}/{item.max_attempts} attempts</span>}
                         </div>
                         {item.last_error && (
-                          <p className="text-[10px] text-red-400/80 mt-0.5 truncate">{item.last_error}</p>
+                          <p className="text-[10px] text-danger/80 mt-0.5 truncate">{item.last_error}</p>
                         )}
                       </div>
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
@@ -846,7 +846,7 @@ function EmailQueueManager({ stats, onStatsChange }: { stats: QueueStats; onStat
                           <button
                             onClick={() => handleRetry(item.id)}
                             disabled={actionLoading === item.id}
-                            className="rounded p-1 text-muted-foreground hover:text-amber-400 hover:bg-secondary/80"
+                            className="rounded p-1 text-muted-foreground hover:text-warning hover:bg-secondary/80"
                             title="Retry"
                           >
                             {actionLoading === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
@@ -855,7 +855,7 @@ function EmailQueueManager({ stats, onStatsChange }: { stats: QueueStats; onStat
                         <button
                           onClick={() => handleDelete(item.id)}
                           disabled={actionLoading === item.id}
-                          className="rounded p-1 text-muted-foreground hover:text-red-400 hover:bg-secondary/80"
+                          className="rounded p-1 text-muted-foreground hover:text-danger hover:bg-secondary/80"
                           title="Delete"
                         >
                           <Trash2 className="h-3.5 w-3.5" />

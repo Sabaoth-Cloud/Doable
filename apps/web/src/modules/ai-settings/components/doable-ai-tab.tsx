@@ -154,14 +154,14 @@ export function DoableAiSettingsTab({ workspaceId, isAdmin }: Props) {
           <Sparkles className="h-5 w-5 text-primary" />
           <h2 className="text-lg font-semibold">Workspace defaults</h2>
           {!isAdmin && (
-            <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-              admin-only — read-only for you
+            <span className="ml-auto rounded-full bg-warning/10 px-2 py-0.5 text-xs font-medium text-warning">
+              admin-only. Read-only for you
             </span>
           )}
         </div>
         <p className="mb-4 text-sm text-muted-foreground">
           Applied to new projects in this workspace. Each project can override these from the
-          per-project Doable AI tab.
+          per-app Doth AI tab.
         </p>
 
         <div className="space-y-4">
@@ -201,7 +201,7 @@ export function DoableAiSettingsTab({ workspaceId, isAdmin }: Props) {
               onChange={(e) => setWsDraftPrompt(e.target.value.slice(0, MAX_PROMPT))}
               rows={4}
               disabled={!isAdmin}
-              placeholder="(none — projects ship with no pinned prompt)"
+              placeholder="None. Apps ship with no pinned prompt"
               className="w-full rounded-md border bg-background px-3 py-2 font-mono text-sm disabled:opacity-50"
               data-testid="ws-default-prompt"
             />
@@ -273,7 +273,7 @@ export function DoableAiSettingsTab({ workspaceId, isAdmin }: Props) {
               value={persDraftPrompt}
               onChange={(e) => setPersDraftPrompt(e.target.value.slice(0, MAX_PROMPT))}
               rows={3}
-              placeholder="(none — workspace default applies)"
+              placeholder="None. The workspace default applies"
               className="w-full rounded-md border bg-background px-3 py-2 font-mono text-sm"
               data-testid="pers-default-prompt"
             />

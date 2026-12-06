@@ -126,9 +126,9 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
 
       {/* Enforcement warning */}
       {isEnforced && (
-        <div className="flex items-center gap-2.5 rounded-lg border border-amber-600/30 bg-amber-600/5 px-4 py-3">
-          <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
-          <p className="text-sm text-amber-300">
+        <div className="flex items-center gap-2.5 rounded-lg border border-warning/30 bg-warning/5 px-4 py-3">
+          <AlertTriangle className="h-4 w-4 text-warning shrink-0" />
+          <p className="text-sm text-warning">
             An enforcement policy is active. These per-user allocations will only take effect when enforcement is turned off (see Access Control tab).
           </p>
         </div>
@@ -136,12 +136,12 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
 
       {/* Bulk actions bar */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 rounded-lg border border-brand-600/30 bg-brand-600/5 px-4 py-3">
+        <div className="flex items-center gap-3 rounded-lg border border-ring/30 bg-muted/60 px-4 py-3">
           <span className="text-sm text-foreground">{selectedIds.size} user{selectedIds.size !== 1 ? "s" : ""} selected</span>
           <button
             onClick={handleBulkCopy}
             disabled={bulkCopying}
-            className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors"
+            className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
           >
             {bulkCopying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Copy className="h-3.5 w-3.5" />}
             Copy My Settings to Selected
@@ -157,9 +157,9 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
 
       {/* Success message */}
       {bulkResult && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-600/30 bg-emerald-600/5 px-4 py-2.5">
-          <Check className="h-4 w-4 text-emerald-400" />
-          <span className="text-sm text-emerald-300">{bulkResult}</span>
+        <div className="flex items-center gap-2 rounded-lg border border-success/30 bg-success/5 px-4 py-2.5">
+          <Check className="h-4 w-4 text-success" />
+          <span className="text-sm text-success">{bulkResult}</span>
         </div>
       )}
 
@@ -173,7 +173,7 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                   type="checkbox"
                   checked={selectedIds.size === allocations.length && allocations.length > 0}
                   onChange={toggleSelectAll}
-                  className="rounded border-input bg-background text-brand-500 focus:ring-brand-500 focus:ring-offset-0"
+                  className="rounded border-input bg-background text-primary focus:ring-ring focus:ring-offset-0"
                 />
               </th>
               <th className="px-3 py-2.5 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">User</th>
@@ -191,7 +191,7 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                     type="checkbox"
                     checked={selectedIds.has(row.user_id)}
                     onChange={() => toggleSelect(row.user_id)}
-                    className="rounded border-input bg-background text-brand-500 focus:ring-brand-500 focus:ring-offset-0"
+                    className="rounded border-input bg-background text-primary focus:ring-ring focus:ring-offset-0"
                   />
                 </td>
                 <td className="px-3 py-3">
@@ -213,8 +213,8 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                 </td>
                 <td className="px-3 py-3">
                   <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
-                    row.role === "owner" ? "bg-amber-600/15 text-amber-400" :
-                    row.role === "admin" ? "bg-brand-600/15 text-brand-400" :
+                    row.role === "owner" ? "bg-warning/15 text-warning" :
+                    row.role === "admin" ? "bg-secondary text-secondary-foreground" :
                     "bg-muted text-muted-foreground"
                   }`}>
                     {row.role}
@@ -223,7 +223,7 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                 <td className="px-3 py-3">
                   <div className="flex items-center gap-1.5">
                     <div className={`h-1.5 w-1.5 rounded-full ${
-                      rowHasAllocation(row) ? "bg-emerald-400" : "bg-muted-foreground/40"
+                      rowHasAllocation(row) ? "bg-success" : "bg-muted-foreground/40"
                     }`} />
                     <AllocationStatus row={row} />
                   </div>
@@ -243,7 +243,7 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                     {rowHasAllocation(row) && (
                       <button
                         onClick={() => onReset(row.user_id)}
-                        className="rounded p-1.5 text-muted-foreground hover:text-amber-400 hover:bg-secondary transition-colors"
+                        className="rounded p-1.5 text-muted-foreground hover:text-warning hover:bg-secondary transition-colors"
                         title="Reset to workspace defaults"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
@@ -291,9 +291,9 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                 <div className="flex rounded-lg border border-border overflow-hidden w-fit">
                   <button
                     onClick={() => setEditSource("copilot")}
-                    className={`px-4 py-2 text-sm font-medium transition-colors ${
+                    className={`px-4 py-2 text-sm font-medium transition-opacity ${
                       editSource === "copilot"
-                        ? "bg-brand-600 text-white"
+                        ? "bg-primary text-primary-foreground"
                         : "bg-secondary text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -301,9 +301,9 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                   </button>
                   <button
                     onClick={() => setEditSource("custom")}
-                    className={`px-4 py-2 text-sm font-medium transition-colors ${
+                    className={`px-4 py-2 text-sm font-medium transition-opacity ${
                       editSource === "custom"
-                        ? "bg-brand-600 text-white"
+                        ? "bg-primary text-primary-foreground"
                         : "bg-secondary text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -324,7 +324,7 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                       <select
                         value={editCopilotAccountId}
                         onChange={(e) => setEditCopilotAccountId(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                       >
                         <option value="">Default (gh CLI)</option>
                         {validAccounts.map((a) => (
@@ -339,7 +339,7 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                         value={editCopilotModel}
                         onChange={(e) => setEditCopilotModel(e.target.value)}
                         placeholder="e.g. claude-sonnet-4 (leave blank for auto)"
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
                       />
                     </div>
                   </>
@@ -350,9 +350,9 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                       <select
                         value={editProviderId}
                         onChange={(e) => setEditProviderId(e.target.value)}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-brand-500"
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
                       >
-                        <option value="">Select a provider...</option>
+                        <option value="">Select a provider</option>
                         {validProviders.map((p) => (
                           <option key={p.id} value={p.id}>{p.label} ({p.provider_type})</option>
                         ))}
@@ -365,7 +365,7 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                         value={editProviderModel}
                         onChange={(e) => setEditProviderModel(e.target.value)}
                         placeholder="e.g. gpt-4o"
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500"
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
                       />
                     </div>
                   </>
@@ -377,7 +377,7 @@ export function UserAllocationsTab({ allocations, loading, accounts, providers, 
                 <button
                   onClick={saveEdit}
                   disabled={saving}
-                  className="flex items-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 disabled:opacity-50 transition-colors"
+                  className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
                 >
                   {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                   Save

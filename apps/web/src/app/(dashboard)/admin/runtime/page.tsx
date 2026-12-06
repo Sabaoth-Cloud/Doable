@@ -121,12 +121,12 @@ function fmtAge(iso: string | null): string {
 function StateBadge({ state }: { state: string }) {
   const cls =
     state === "running"
-      ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+      ? "bg-success/15 text-success border-success/30"
       : state === "failed"
-      ? "bg-red-500/15 text-red-300 border-red-500/30"
+      ? "bg-danger/15 text-danger border-danger/30"
       : state === "stopped"
-      ? "bg-zinc-500/15 text-zinc-300 border-zinc-500/30"
-      : "bg-amber-500/15 text-amber-300 border-amber-500/30";
+      ? "bg-muted text-muted-foreground border-border"
+      : "bg-warning/15 text-warning border-warning/30";
   return (
     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border ${cls}`}>
       {state}
@@ -258,7 +258,7 @@ export default function RuntimeAdminPage() {
   if (!isPlatformAdmin) {
     return (
       <div className="max-w-2xl mx-auto p-8 text-center">
-        <AlertTriangle className="h-8 w-8 text-amber-400 mx-auto mb-3" />
+        <AlertTriangle className="h-8 w-8 text-warning mx-auto mb-3" />
         <h1 className="text-xl font-semibold mb-2">Platform admin required</h1>
         <p className="text-sm text-muted-foreground mb-4">
           This page shows runtime state for every project on the host.
@@ -291,14 +291,14 @@ export default function RuntimeAdminPage() {
         <Link href="/admin" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-3">
           <ArrowLeft className="h-4 w-4" /> Back to Admin
         </Link>
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600/20">
-            <Server className="h-5 w-5 text-brand-400" />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/60">
+            <Server className="h-5 w-5 text-primary" />
           </div>
-          <div className="flex-1">
+          <div className="min-w-[12rem] flex-1">
             <h1 className="text-xl font-semibold">Runtime</h1>
             <p className="text-sm text-muted-foreground">
-              Published apps &amp; live editor dev servers &mdash; CPU, memory, uptime, controls.
+              Published apps and live editor dev servers: CPU, memory, uptime and controls.
             </p>
           </div>
           <Button
@@ -307,7 +307,7 @@ export default function RuntimeAdminPage() {
             onClick={() => setAutoRefresh((v) => !v)}
             className="gap-1.5"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${autoRefresh ? "text-emerald-400" : "text-muted-foreground"}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${autoRefresh ? "text-success" : "text-muted-foreground"}`} />
             {autoRefresh ? "Auto-refresh on" : "Auto-refresh off"}
           </Button>
           <Button variant="outline" size="sm" onClick={loadAll} className="gap-1.5">
@@ -390,7 +390,7 @@ function TabButton({
       onClick={onClick}
       className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium border-b-2 transition-colors ${
         active
-          ? "border-brand-400 text-foreground"
+          ? "border-ring text-foreground"
           : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
       }`}
     >
@@ -398,7 +398,7 @@ function TabButton({
       {label}
       {count > 0 && (
         <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
-          active ? "bg-brand-400/20 text-brand-300" : "bg-muted text-muted-foreground"
+          active ? "bg-secondary text-secondary-foreground" : "bg-muted text-muted-foreground"
         }`}>
           {count}
         </span>
@@ -428,14 +428,14 @@ function DevServersTab({
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
           <SummaryCard icon={<Code2 className="h-4 w-4" />} label="Total servers" value={summary.total} />
-          <SummaryCard icon={<CheckCircle2 className="h-4 w-4 text-emerald-400" />} label="Alive" value={summary.alive} />
-          <SummaryCard icon={<CheckCircle2 className="h-4 w-4 text-brand-400" />} label="Ready" value={summary.ready} />
+          <SummaryCard icon={<CheckCircle2 className="h-4 w-4 text-success" />} label="Alive" value={summary.alive} />
+          <SummaryCard icon={<CheckCircle2 className="h-4 w-4 text-primary" />} label="Ready" value={summary.ready} />
           <SummaryCard icon={<HardDrive className="h-4 w-4" />} label="Total RAM" value={fmtBytes(summary.totalMemoryBytes)} />
         </div>
       )}
 
       {error && (
-        <div className="mb-3 p-3 rounded-md border border-red-500/30 bg-red-500/10 text-sm text-red-300">
+        <div className="mb-3 p-3 rounded-md border border-danger/30 bg-danger/10 text-sm text-danger">
           {error}
         </div>
       )}
@@ -458,7 +458,7 @@ function DevServersTab({
           <tbody>
             {loading && servers.length === 0 ? (
               <tr><td colSpan={9} className="px-3 py-8 text-center text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading&hellip;
+                <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading
               </td></tr>
             ) : servers.length === 0 ? (
               <tr><td colSpan={9} className="px-3 py-8 text-center text-muted-foreground">
@@ -472,7 +472,7 @@ function DevServersTab({
             ) : servers.map((s) => (
               <tr key={s.projectId} className="border-b border-border last:border-b-0 hover:bg-muted/20">
                 <td className="px-3 py-2">
-                  <Link href={`/editor/${s.projectId}`} className="text-foreground hover:text-brand-400 font-medium">
+                  <Link href={`/editor/${s.projectId}`} className="text-foreground hover:text-foreground font-medium">
                     {s.projectName}
                   </Link>
                   <div className="text-[10px] text-muted-foreground font-mono">{s.projectSlug}</div>
@@ -486,16 +486,16 @@ function DevServersTab({
                 <td className="px-3 py-2 text-right font-mono">{s.pid ?? "\u2014"}</td>
                 <td className="px-3 py-2">
                   {!s.alive ? (
-                    <span className="inline-flex items-center gap-1 text-red-400 text-[10px]">
-                      <Circle className="h-2.5 w-2.5 fill-red-400" /> dead
+                    <span className="inline-flex items-center gap-1 text-danger text-[10px]">
+                      <Circle className="h-2.5 w-2.5 fill-danger" /> dead
                     </span>
                   ) : s.ready ? (
-                    <span className="inline-flex items-center gap-1 text-emerald-400 text-[10px]">
-                      <Circle className="h-2.5 w-2.5 fill-emerald-400" /> ready
+                    <span className="inline-flex items-center gap-1 text-success text-[10px]">
+                      <Circle className="h-2.5 w-2.5 fill-success" /> ready
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-amber-400 text-[10px]">
-                      <Circle className="h-2.5 w-2.5 fill-amber-400" /> starting
+                    <span className="inline-flex items-center gap-1 text-warning text-[10px]">
+                      <Circle className="h-2.5 w-2.5 fill-warning" /> starting
                     </span>
                   )}
                 </td>
@@ -507,7 +507,7 @@ function DevServersTab({
                     variant="outline"
                     onClick={() => onKill(s.projectId, s.projectName)}
                     disabled={killing === s.projectId || !s.alive}
-                    className="h-6 px-2 text-[10px] text-red-300 hover:bg-red-500/10 hover:text-red-200 border-red-500/30"
+                    className="h-6 px-2 text-[10px] text-danger hover:bg-danger/10 hover:text-danger border-danger/30"
                     title="Terminate this Vite process"
                   >
                     {killing === s.projectId ? (
@@ -570,9 +570,9 @@ function PublishedAppsTab({
       {summary && (
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
           <SummaryCard icon={<Activity className="h-4 w-4" />} label="Total" value={summary.total} />
-          <SummaryCard icon={<CheckCircle2 className="h-4 w-4 text-emerald-400" />} label="Running" value={summary.running} />
-          <SummaryCard icon={<AlertTriangle className="h-4 w-4 text-red-400" />} label="Failed" value={summary.failed} />
-          <SummaryCard icon={<Server className="h-4 w-4 text-zinc-400" />} label="Stopped" value={summary.stopped} />
+          <SummaryCard icon={<CheckCircle2 className="h-4 w-4 text-success" />} label="Running" value={summary.running} />
+          <SummaryCard icon={<AlertTriangle className="h-4 w-4 text-danger" />} label="Failed" value={summary.failed} />
+          <SummaryCard icon={<Server className="h-4 w-4 text-muted-foreground" />} label="Stopped" value={summary.stopped} />
           <SummaryCard icon={<HardDrive className="h-4 w-4" />} label="Total RAM" value={fmtBytes(summary.totalMemoryBytes)} />
         </div>
       )}
@@ -600,7 +600,7 @@ function PublishedAppsTab({
       </div>
 
       {error && (
-        <div className="mb-3 p-3 rounded-md border border-red-500/30 bg-red-500/10 text-sm text-red-300">
+        <div className="mb-3 p-3 rounded-md border border-danger/30 bg-danger/10 text-sm text-danger">
           {error}
         </div>
       )}
@@ -625,7 +625,7 @@ function PublishedAppsTab({
           <tbody>
             {loading && allInstances.length === 0 ? (
               <tr><td colSpan={11} className="px-3 py-8 text-center text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading&hellip;
+                <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading
               </td></tr>
             ) : instances.length === 0 ? (
               <tr><td colSpan={11} className="px-3 py-8 text-center text-muted-foreground">
@@ -634,7 +634,7 @@ function PublishedAppsTab({
                     <div>No published apps yet.</div>
                     <div className="text-[11px]">
                       Runtime rows appear here when a user clicks <em>Publish</em>. To see ALL projects (including drafts), open{" "}
-                      <Link href="/admin/projects" className="text-brand-400 hover:underline">Projects</Link>.
+                      <Link href="/admin/projects" className="text-primary hover:underline">Projects</Link>.
                     </div>
                   </div>
                 ) : "No instances match your filter."}
@@ -642,7 +642,7 @@ function PublishedAppsTab({
             ) : instances.map((r) => (
               <tr key={r.projectId} className="border-b border-border last:border-b-0 hover:bg-muted/20">
                 <td className="px-3 py-2">
-                  <Link href={`/editor/${r.projectId}`} className="text-foreground hover:text-brand-400 font-medium">
+                  <Link href={`/editor/${r.projectId}`} className="text-foreground hover:text-foreground font-medium">
                     {r.projectName}
                   </Link>
                   <div className="text-[10px] text-muted-foreground font-mono">{r.projectSlug}</div>
@@ -656,7 +656,7 @@ function PublishedAppsTab({
                   {r.listenAddr ?? <span className="text-muted-foreground">static</span>}
                   {r.listenKind && <div className="text-[10px] text-muted-foreground">{r.listenKind}</div>}
                 </td>
-                <td className="px-3 py-2 font-mono text-[11px] text-zinc-300">{r.sandboxUser}</td>
+                <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">{r.sandboxUser}</td>
                 <td className="px-3 py-2"><StateBadge state={r.state} /></td>
                 <td className="px-3 py-2 text-right font-mono">
                   {r.cpuPct != null ? `${r.cpuPct.toFixed(1)}%` : "\u2014"}
@@ -705,7 +705,7 @@ function PublishedAppsTab({
                           variant="outline"
                           onClick={() => onStop(r.projectId, r.projectName)}
                           disabled={stopping === r.projectId || restarting === r.projectId || r.state === "stopped"}
-                          className="h-6 px-2 text-[10px] text-red-300 hover:bg-red-500/10 hover:text-red-200 border-red-500/30"
+                          className="h-6 px-2 text-[10px] text-danger hover:bg-danger/10 hover:text-danger border-danger/30"
                           title="systemctl stop \u2014 terminate the running process"
                         >
                           {stopping === r.projectId ? (
@@ -790,12 +790,12 @@ function EgressDrawer({ instance, onClose }: { instance: Instance; onClose: () =
 
         {loading && (
           <div className="text-center py-8 text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading egress data&hellip;
+            <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading egress data
           </div>
         )}
 
         {error && (
-          <div className="p-3 rounded-md border border-red-500/30 bg-red-500/10 text-sm text-red-300">
+          <div className="p-3 rounded-md border border-danger/30 bg-danger/10 text-sm text-danger">
             {error}
           </div>
         )}
@@ -808,7 +808,7 @@ function EgressDrawer({ instance, onClose }: { instance: Instance; onClose: () =
               </h2>
               {data.egressHosts.length === 0 ? (
                 <div className="text-sm text-muted-foreground p-3 rounded-md border border-border bg-muted/30">
-                  None configured. App can reach <code>localhost</code> only &mdash; all other outbound TCP is blocked by <code>IPAddressDeny=any</code>.
+                  None configured. App can reach <code>localhost</code> only. All other outbound TCP is blocked by <code>IPAddressDeny=any</code>.
                 </div>
               ) : (
                 <ul className="text-xs font-mono rounded-md border border-border divide-y divide-border">
@@ -873,7 +873,7 @@ function EgressDrawer({ instance, onClose }: { instance: Instance; onClose: () =
                   No deny events. (No outbound attempts blocked, or systemd&apos;s BPF firewall isn&apos;t logging at this level.)
                 </div>
               ) : (
-                <pre className="text-[11px] font-mono rounded-md border border-border bg-black/40 p-2 max-h-[200px] overflow-auto">
+                <pre className="text-[11px] font-mono rounded-md border border-border bg-muted/50 p-2 max-h-[200px] overflow-auto">
                   {data.egressDenials.recentEvents.join("\n")}
                 </pre>
               )}
@@ -971,7 +971,7 @@ function LogsDrawer({ instance, onClose }: { instance: Instance; onClose: () => 
         </div>
 
         {data?.redacted && (
-          <div className="px-5 py-2 bg-emerald-500/10 border-b border-emerald-500/20 text-[11px] text-emerald-300 flex items-center gap-1.5">
+          <div className="px-5 py-2 bg-success/10 border-b border-success/20 text-[11px] text-success flex items-center gap-1.5">
             <Shield className="h-3 w-3" />
             Secrets auto-redacted (passwords, JWTs, API keys, hex blobs, DB URLs). Every view is recorded in the admin audit log.
           </div>
@@ -1009,7 +1009,7 @@ function LogsDrawer({ instance, onClose }: { instance: Instance; onClose: () => 
             onClick={() => setAutoRefresh((v) => !v)}
             className="h-7 gap-1"
           >
-            <RefreshCw className={`h-3 w-3 ${autoRefresh ? "text-emerald-400" : "text-muted-foreground"}`} />
+            <RefreshCw className={`h-3 w-3 ${autoRefresh ? "text-success" : "text-muted-foreground"}`} />
             <span className="text-[10px]">{autoRefresh ? "Live" : "Off"}</span>
           </Button>
           <Button variant="outline" size="sm" onClick={copyAll} className="h-7" title="Copy all visible lines">
@@ -1017,15 +1017,15 @@ function LogsDrawer({ instance, onClose }: { instance: Instance; onClose: () => 
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto bg-black/40 font-mono text-[11px]">
+        <div className="flex-1 overflow-y-auto bg-muted/40 font-mono text-[11px]">
           {error && (
-            <div className="m-3 p-3 rounded-md border border-red-500/30 bg-red-500/10 text-red-300 text-sm">
+            <div className="m-3 p-3 rounded-md border border-danger/30 bg-danger/10 text-danger text-sm">
               {error}
             </div>
           )}
           {loading && !data && (
             <div className="text-center py-12 text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading logs&hellip;
+              <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading logs
             </div>
           )}
           {data && data.lines.length === 0 && (
@@ -1038,19 +1038,19 @@ function LogsDrawer({ instance, onClose }: { instance: Instance; onClose: () => 
               {data.lines.map((line, i) => {
                 const level = classifyLogLine(line);
                 const colorCls =
-                  level === "error" ? "text-red-300" :
-                  level === "warn" ? "text-amber-300" :
-                  level === "debug" ? "text-zinc-500" :
-                  "text-zinc-200";
+                  level === "error" ? "text-danger" :
+                  level === "warn" ? "text-warning" :
+                  level === "debug" ? "text-muted-foreground" :
+                  "text-foreground";
                 const m = LOG_LINE_RE.exec(line);
                 const ts = m?.[1] ?? "";
                 const msg = m?.[2] ?? line;
                 return (
                   <div
                     key={i}
-                    className={`px-4 py-0.5 leading-relaxed border-l-2 ${level === "error" ? "border-red-500/40 bg-red-500/5" : level === "warn" ? "border-amber-500/40 bg-amber-500/5" : "border-transparent"} hover:bg-muted/20`}
+                    className={`px-4 py-0.5 leading-relaxed border-l-2 ${level === "error" ? "border-danger/40 bg-danger/5" : level === "warn" ? "border-warning/40 bg-warning/5" : "border-transparent"} hover:bg-muted/20`}
                   >
-                    <span className="text-zinc-600 mr-2">{ts}</span>
+                    <span className="text-muted-foreground/70 mr-2">{ts}</span>
                     <span className={colorCls}>{msg}</span>
                   </div>
                 );

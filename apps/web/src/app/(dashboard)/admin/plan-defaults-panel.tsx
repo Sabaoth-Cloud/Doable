@@ -48,13 +48,6 @@ interface EditState {
 }
 
 const PLAN_ORDER = ["free", "pro", "business", "enterprise"];
-const PLAN_ICONS: Record<string, string> = {
-  free: "🆓",
-  pro: "⭐",
-  business: "🏢",
-  enterprise: "🏛️",
-};
-
 // ─── Edit Form Sub-Component (uses hooks for dynamic model loading) ─────
 
 function PlanEditForm({
@@ -107,7 +100,7 @@ function PlanEditForm({
               onClick={() => setEditState({ ...editState, source: src })}
               className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                 editState.source === src
-                  ? "border-brand-500 bg-brand-600/20 text-brand-400"
+                  ? "border-ring bg-secondary text-secondary-foreground"
                   : "border-border bg-secondary text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -129,9 +122,9 @@ function PlanEditForm({
               onChange={(e) =>
                 setEditState({ ...editState, copilotAccountId: e.target.value || null })
               }
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             >
-              <option value="">Select account…</option>
+              <option value="">Select account</option>
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.label} (@{a.github_login})
@@ -139,7 +132,7 @@ function PlanEditForm({
               ))}
             </select>
             {accounts.length === 0 && (
-              <p className="mt-1 text-xs text-amber-400">
+              <p className="mt-1 text-xs text-warning">
                 No Copilot accounts found. Add one in AI Settings first.
               </p>
             )}
@@ -159,14 +152,14 @@ function PlanEditForm({
                   setEditState({ ...editState, copilotModel: e.target.value });
                 }
               }}
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             >
               {copilotModels.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.label}
                 </option>
               ))}
-              <option value={CUSTOM_MODEL_SENTINEL}>— Type custom model ID —</option>
+              <option value={CUSTOM_MODEL_SENTINEL}>Type a custom model ID</option>
             </select>
             {showCopilotCustomInput && (
               <input
@@ -177,7 +170,7 @@ function PlanEditForm({
                   setEditState({ ...editState, copilotModel: e.target.value });
                 }}
                 placeholder="e.g. gpt-4o, claude-sonnet-4"
-                className="mt-1.5 w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="mt-1.5 w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
               />
             )}
           </div>
@@ -196,9 +189,9 @@ function PlanEditForm({
               onChange={(e) =>
                 setEditState({ ...editState, providerId: e.target.value || null, providerModel: "" })
               }
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             >
-              <option value="">Select provider…</option>
+              <option value="">Select provider</option>
               {providers.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.label} ({p.provider_type})
@@ -206,7 +199,7 @@ function PlanEditForm({
               ))}
             </select>
             {providers.length === 0 && (
-              <p className="mt-1 text-xs text-amber-400">
+              <p className="mt-1 text-xs text-warning">
                 No custom providers found. Add one in AI Settings first.
               </p>
             )}
@@ -228,15 +221,15 @@ function PlanEditForm({
                       setEditState({ ...editState, providerModel: e.target.value });
                     }
                   }}
-                  className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                 >
-                  <option value="">Select model…</option>
+                  <option value="">Select model</option>
                   {providerModels.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name ?? m.id}
                     </option>
                   ))}
-                  <option value={CUSTOM_MODEL_SENTINEL}>— Type custom model ID —</option>
+                  <option value={CUSTOM_MODEL_SENTINEL}>Type a custom model ID</option>
                 </select>
                 {showProviderCustomInput && (
                   <input
@@ -247,7 +240,7 @@ function PlanEditForm({
                       setEditState({ ...editState, providerModel: e.target.value });
                     }}
                     placeholder="e.g. gpt-4o, claude-sonnet-4"
-                    className="mt-1.5 w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-brand-500"
+                    className="mt-1.5 w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
                   />
                 )}
               </>
@@ -256,9 +249,9 @@ function PlanEditForm({
                 type="text"
                 value={editState.providerModel}
                 onChange={(e) => setEditState({ ...editState, providerModel: e.target.value })}
-                placeholder={editState.providerId ? (loadingProviderModels ? "Discovering models…" : "Type model ID") : "Select a provider first"}
+                placeholder={editState.providerId ? (loadingProviderModels ? "Discovering models" : "Type model ID") : "Select a provider first"}
                 disabled={!editState.providerId}
-                className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-brand-500 disabled:opacity-50"
+                className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
               />
             )}
           </div>
@@ -278,7 +271,7 @@ function PlanEditForm({
         <button
           onClick={onSave}
           disabled={saving}
-          className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-brand-500 transition-colors disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
           Save
@@ -414,14 +407,14 @@ export function PlanDefaultsPanel() {
   function getDisplayModel(row: PlatformAiDefault): string {
     if (row.source === "custom" && row.provider_model) return row.provider_model;
     if (row.source === "copilot" && row.copilot_model) return row.copilot_model;
-    return "—";
+    return "None";
   }
 
   function getDisplayProvider(row: PlatformAiDefault): string {
     if (row.source === "custom" && row.provider_label) return row.provider_label;
     if (row.source === "copilot" && row.copilot_account_label) return row.copilot_account_label;
     if (row.source === "copilot" && row.copilot_github_login) return `@${row.copilot_github_login}`;
-    return "—";
+    return "None";
   }
 
   function isConfigured(row: PlatformAiDefault): boolean {
@@ -433,8 +426,8 @@ export function PlanDefaultsPanel() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-brand-500" />
-        <span className="ml-2 text-sm text-muted-foreground">Loading plan defaults…</span>
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        <span className="ml-2 text-sm text-muted-foreground">Loading plan defaults</span>
       </div>
     );
   }
@@ -450,12 +443,12 @@ export function PlanDefaultsPanel() {
       </div>
 
       {successMsg && (
-        <div className="flex items-center gap-2 rounded-lg border border-green-800/50 bg-green-900/20 px-4 py-2 text-sm text-green-400">
+        <div className="flex items-center gap-2 rounded-lg border border-success/50 bg-success/20 px-4 py-2 text-sm text-success">
           <Check className="h-4 w-4" /> {successMsg}
         </div>
       )}
       {errorMsg && (
-        <div className="flex items-center gap-2 rounded-lg border border-red-800/50 bg-red-900/20 px-4 py-2 text-sm text-red-400">
+        <div className="flex items-center gap-2 rounded-lg border border-danger/50 bg-danger/20 px-4 py-2 text-sm text-danger">
           <AlertTriangle className="h-4 w-4" /> {errorMsg}
         </div>
       )}
@@ -476,7 +469,6 @@ export function PlanDefaultsPanel() {
               {/* Header */}
               <div className="flex items-center justify-between px-4 py-3 border-b border-border/50">
                 <div className="flex items-center gap-3">
-                  <span className="text-lg">{PLAN_ICONS[plan]}</span>
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
                       {PLAN_LABELS[plan] ?? plan}
@@ -501,7 +493,7 @@ export function PlanDefaultsPanel() {
                         <button
                           onClick={() => applyToExisting(plan)}
                           disabled={!!applyingPlan}
-                          className="rounded-md border border-brand-600/50 bg-brand-600/10 px-3 py-1.5 text-xs font-medium text-brand-400 hover:bg-brand-600/20 transition-colors disabled:opacity-50"
+                          className="rounded-md border border-ring/50 bg-muted/60 px-3 py-1.5 text-xs font-medium text-primary hover:bg-accent transition-colors disabled:opacity-50"
                           title="Apply this default to all existing workspaces on this plan"
                         >
                           {applyingPlan === plan ? (
@@ -523,9 +515,9 @@ export function PlanDefaultsPanel() {
                     <span className="text-muted-foreground">Source</span>
                     <div className="mt-0.5 flex items-center gap-1.5 text-foreground font-medium">
                       {row.source === "copilot" ? (
-                        <><Cpu className="h-3 w-3 text-brand-400" /> Copilot</>
+                        <><Cpu className="h-3 w-3 text-primary" /> Copilot</>
                       ) : (
-                        <><Globe className="h-3 w-3 text-purple-400" /> Custom Provider</>
+                        <><Globe className="h-3 w-3 text-muted-foreground" /> Custom Provider</>
                       )}
                     </div>
                   </div>
@@ -563,14 +555,14 @@ export function PlanDefaultsPanel() {
       {applyResult && (
         <div className="rounded-lg border border-border bg-card px-4 py-3 text-xs">
           <div className="flex items-center gap-2">
-            <Check className="h-4 w-4 text-green-400" />
+            <Check className="h-4 w-4 text-success" />
             <span className="text-foreground font-medium">
               Applied {PLAN_LABELS[applyResult.plan]} defaults to {applyResult.updated} of {applyResult.total} workspaces
             </span>
           </div>
           {applyResult.total > applyResult.updated && (
             <p className="mt-1 text-muted-foreground ml-6">
-              {applyResult.total - applyResult.updated} workspace(s) skipped — already had AI configured.
+              {applyResult.total - applyResult.updated} workspace(s) skipped because they already had AI configured.
               Use &ldquo;overwrite&rdquo; to force-apply.
             </p>
           )}
@@ -593,7 +585,7 @@ export function PlanDefaultsPanel() {
       {/* Info box */}
       <div className="rounded-lg border border-border/50 bg-secondary/30 px-4 py-3 text-xs text-muted-foreground space-y-1">
         <div className="flex items-center gap-1.5 font-medium text-foreground">
-          <Layers className="h-3.5 w-3.5 text-brand-400" />
+          <Layers className="h-3.5 w-3.5 text-primary" />
           How Plan Defaults Work
         </div>
         <ul className="list-disc list-inside space-y-0.5 ml-5">

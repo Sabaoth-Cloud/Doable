@@ -33,7 +33,7 @@ export function AreaChart({
     return (
       <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
         <h3 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-blue-400" /> Daily Usage
+          <TrendingUp className="h-4 w-4 text-foreground" /> Daily Usage
         </h3>
         <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
           <BarChart3 className="h-8 w-8 mb-2 opacity-40" />
@@ -92,7 +92,7 @@ export function AreaChart({
   return (
     <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
       <h3 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
-        <TrendingUp className="h-4 w-4 text-blue-400" /> Daily Usage
+        <TrendingUp className="h-4 w-4 text-foreground" /> Daily Usage
       </h3>
       <svg
         ref={svgRef}
@@ -145,8 +145,8 @@ export function AreaChart({
             cx={pt.x} cy={pt.y} r={hoverIdx === i ? 4 : 2}
             className={`transition-all duration-200 ${
               hoverIdx === i
-                ? "fill-blue-400 stroke-blue-400/30"
-                : "fill-blue-500/60 stroke-none"
+                ? "fill-primary stroke-primary/30"
+                : "fill-primary/60 stroke-none"
             }`}
             strokeWidth={hoverIdx === i ? 6 : 0}
           />
@@ -198,10 +198,10 @@ export function AreaChart({
 
 // ── Donut Chart ───────────────────────────────────────────────────────
 const DONUT_COLORS = [
-  { stroke: "#3b82f6", label: "Prompt", bg: "bg-blue-500" },
+  { stroke: "#3b82f6", label: "Prompt", bg: "bg-primary" },
   { stroke: "#8b5cf6", label: "Completion", bg: "bg-violet-500" },
-  { stroke: "#f59e0b", label: "Thinking", bg: "bg-amber-500" },
-  { stroke: "#10b981", label: "Cached", bg: "bg-emerald-500" },
+  { stroke: "#f59e0b", label: "Thinking", bg: "bg-warning" },
+  { stroke: "#10b981", label: "Cached", bg: "bg-success" },
 ];
 
 export function TokenDonut({
@@ -231,7 +231,7 @@ export function TokenDonut({
     return (
       <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
         <h3 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
-          <Layers className="h-4 w-4 text-violet-400" /> Token Breakdown
+          <Layers className="h-4 w-4 text-primary" /> Token Breakdown
         </h3>
         <div className="flex flex-col items-center py-6 text-muted-foreground">
           <Layers className="h-6 w-6 mb-2 opacity-40" />
@@ -257,7 +257,7 @@ export function TokenDonut({
   return (
     <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
       <h3 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
-        <Layers className="h-4 w-4 text-violet-400" /> Token Breakdown
+        <Layers className="h-4 w-4 text-primary" /> Token Breakdown
       </h3>
       <div className="flex items-center gap-6">
         <div className="relative w-36 h-36 shrink-0">
@@ -339,10 +339,10 @@ export function HourlyHeatmap({
   const getIntensity = (count: number) => {
     if (count === 0) return "bg-muted";
     const pct = count / maxReqs;
-    if (pct > 0.75) return "bg-blue-500";
-    if (pct > 0.5) return "bg-blue-500/70";
-    if (pct > 0.25) return "bg-blue-500/40";
-    return "bg-blue-500/20";
+    if (pct > 0.75) return "bg-primary";
+    if (pct > 0.5) return "bg-primary/70";
+    if (pct > 0.25) return "bg-primary/40";
+    return "bg-primary/20";
   };
 
   const formatHour = (h: number) => {
@@ -354,13 +354,13 @@ export function HourlyHeatmap({
   return (
     <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
       <h3 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
-        <Activity className="h-4 w-4 text-emerald-400" /> Hourly Activity
+        <Activity className="h-4 w-4 text-success" /> Hourly Activity
       </h3>
       <div className="flex gap-[3px]">
         {hours.map((h) => (
           <div key={h.hour} className="flex-1 group relative">
             <div
-              className={`h-10 rounded-md ${getIntensity(h.requestCount)} transition-all duration-300 hover:ring-1 hover:ring-blue-400/50`}
+              className={`h-10 rounded-md ${getIntensity(h.requestCount)} transition-all duration-300 hover:ring-1 hover:ring-ring/50`}
             />
             {/* Tooltip */}
             <div className="absolute bottom-full mb-1 left-1/2 -translate-x-1/2 hidden group-hover:block z-20 pointer-events-none">

@@ -44,11 +44,11 @@ interface PlanLimitsResponse {
 }
 
 const PLAN_ORDER = ["free", "pro", "business", "enterprise"];
-const PLAN_DISPLAY: Record<string, { label: string; emoji: string; color: string }> = {
-  free: { label: "Free", emoji: "🆓", color: "text-zinc-400" },
-  pro: { label: "Pro", emoji: "⭐", color: "text-brand-400" },
-  business: { label: "Business", emoji: "🏢", color: "text-purple-400" },
-  enterprise: { label: "Enterprise", emoji: "🏛️", color: "text-amber-400" },
+const PLAN_DISPLAY: Record<string, { label: string; color: string }> = {
+  free: { label: "Free", color: "text-muted-foreground" },
+  pro: { label: "Pro", color: "text-primary" },
+  business: { label: "Business", color: "text-foreground" },
+  enterprise: { label: "Enterprise", color: "text-warning" },
 };
 
 // ─── PlanLimitsPanel ────────────────────────────────────────
@@ -140,7 +140,7 @@ export function PlanLimitsPanel() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="h-6 w-6 animate-spin text-brand-500" />
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </div>
     );
   }
@@ -162,8 +162,8 @@ export function PlanLimitsPanel() {
       {message && (
         <div className={`rounded-lg border px-4 py-2 text-sm flex items-center gap-2 ${
           message.type === "success"
-            ? "border-green-800/50 bg-green-900/20 text-green-400"
-            : "border-red-800/50 bg-red-900/20 text-red-400"
+            ? "border-success/50 bg-success/20 text-success"
+            : "border-danger/50 bg-danger/20 text-danger"
         }`}>
           {message.type === "success" ? <Check className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
           {message.text}
@@ -184,10 +184,9 @@ export function PlanLimitsPanel() {
               {/* Plan Header */}
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg">{display.emoji}</span>
                   <h3 className={`font-semibold ${display.color}`}>{display.label}</h3>
                   {row.isOverridden && (
-                    <span className="text-[10px] bg-amber-900/30 text-amber-400 border border-amber-800/50 px-1.5 py-0.5 rounded-full font-medium">
+                    <span className="text-[10px] bg-warning/30 text-warning border border-warning/50 px-1.5 py-0.5 rounded-full font-medium">
                       CUSTOMIZED
                     </span>
                   )}
@@ -215,7 +214,7 @@ export function PlanLimitsPanel() {
                       <Button
                         onClick={handleSave}
                         disabled={isSaving}
-                        className="text-xs h-7 px-2 gap-1 bg-brand-600 hover:bg-brand-700 text-white"
+                        className="text-xs h-7 px-2 gap-1 bg-primary hover:opacity-90 text-primary-foreground"
                       >
                         {isSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
                         Save
@@ -244,9 +243,9 @@ export function PlanLimitsPanel() {
                   <LimitDisplay label="Daily Credits" value={formatNumber(row.dailyCredits)} />
                   <LimitDisplay label="Monthly Credits" value={formatNumber(row.monthlyCredits)} />
                   <LimitDisplay label="Max File Size" value={formatFileSize(row.maxFileSize)} />
-                  <LimitDisplay label="Custom Domains" value={row.customDomains ? "✓" : "✗"} />
-                  <LimitDisplay label="Analytics" value={row.analytics ? "✓" : "✗"} />
-                  <LimitDisplay label="Priority Support" value={row.prioritySupport ? "✓" : "✗"} />
+                  <LimitDisplay label="Custom Domains" value={row.customDomains ? "Yes" : "No"} />
+                  <LimitDisplay label="Analytics" value={row.analytics ? "Yes" : "No"} />
+                  <LimitDisplay label="Priority Support" value={row.prioritySupport ? "Yes" : "No"} />
                 </div>
               )}
 
@@ -284,7 +283,7 @@ function LimitInput({ label, value, onChange }: { label: string; value: number |
         min="0"
         value={displayValue}
         onChange={(e) => onChange(Number(e.target.value) || 0)}
-        className="w-full bg-background border border-border rounded px-2 py-1 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-500"
+        className="w-full bg-background border border-border rounded px-2 py-1 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
       />
     </div>
   );
@@ -300,7 +299,7 @@ function FileSizeInput({ label, value, onChange }: { label: string; value: numbe
         min="1"
         value={mbValue}
         onChange={(e) => onChange((Number(e.target.value) || 1) * 1048576)}
-        className="w-full bg-background border border-border rounded px-2 py-1 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-500"
+        className="w-full bg-background border border-border rounded px-2 py-1 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
       />
     </div>
   );
@@ -314,10 +313,10 @@ function BoolInput({ label, value, onChange }: { label: string; value: boolean |
         type="button"
         onClick={() => onChange(!value)}
         className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
-          value ? "bg-brand-600" : "bg-zinc-600"
+          value ? "bg-primary" : "bg-muted-foreground/30"
         }`}
       >
-        <span className={`inline-block h-3.5 w-3.5 rounded-full bg-white transition-transform ${
+        <span className={`inline-block h-3.5 w-3.5 rounded-full bg-background shadow-sm transition-transform ${
           value ? "translate-x-4.5" : "translate-x-0.5"
         }`} />
       </button>

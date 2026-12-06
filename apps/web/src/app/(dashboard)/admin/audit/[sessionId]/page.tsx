@@ -114,7 +114,7 @@ export default function AdminAuditConversationPage() {
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+          <div className="mb-4 rounded-lg border border-danger/40 bg-danger/10 px-4 py-2 text-sm text-danger">
             {error}
           </div>
         )}
@@ -126,10 +126,10 @@ export default function AdminAuditConversationPage() {
             </h1>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-3">
               <Info label="User" value={session.user_display_name || session.user_email || session.user_id} />
-              <Info label="Email" value={session.user_email ?? "—"} />
+              <Info label="Email" value={session.user_email ?? "None"} />
               <Info label="Mode" value={session.mode} />
-              <Info label="Workspace" value={session.workspace_name ?? "—"} />
-              <Info label="Project" value={session.project_name ?? "—"} />
+              <Info label="Workspace" value={session.workspace_name ?? "None"} />
+              <Info label="Project" value={session.project_name ?? "None"} />
               <Info label="Updated" value={new Date(session.updated_at).toLocaleString()} />
               <Info label="Session ID" value={session.session_id} mono />
               <Info label="User ID" value={session.user_id} mono />
@@ -167,10 +167,10 @@ function MessageBubble({ message }: { message: Message }) {
   const Icon = role === "user" ? UserIcon : role === "assistant" ? Bot : Wrench;
   const tone =
     role === "user"
-      ? "border-brand-500/40 bg-brand-500/5"
+      ? "border-ring/40 bg-muted/60"
       : role === "assistant"
       ? "border-border bg-card"
-      : "border-amber-500/40 bg-amber-500/5";
+      : "border-warning/40 bg-warning/5";
 
   const hasToolCalls =
     Array.isArray(message.tool_calls) && (message.tool_calls as unknown[]).length > 0;
@@ -182,7 +182,7 @@ function MessageBubble({ message }: { message: Message }) {
           <Icon className="h-3.5 w-3.5" />
           {role}
           {message.display_name && (
-            <span className="text-foreground">· {message.display_name}</span>
+            <span className="text-foreground">{message.display_name}</span>
           )}
         </div>
         <div className="text-[11px] text-muted-foreground">

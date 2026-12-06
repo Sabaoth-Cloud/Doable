@@ -33,7 +33,7 @@ interface Project {
 const PAGE_SIZE = 100;
 
 function fmtAge(iso: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "None";
   const ms = Date.now() - new Date(iso).getTime();
   if (ms < 60_000) return `${Math.floor(ms / 1000)}s ago`;
   if (ms < 3_600_000) return `${Math.floor(ms / 60_000)}m ago`;
@@ -44,12 +44,12 @@ function fmtAge(iso: string | null): string {
 function StatusBadge({ status, runtimeState }: { status: string; runtimeState: string | null }) {
   const live = runtimeState === "running";
   const cls = live
-    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+    ? "bg-success/15 text-success border-success/30"
     : status === "published"
-    ? "bg-brand-500/15 text-brand-300 border-brand-500/30"
+    ? "bg-secondary text-secondary-foreground border-ring/30"
     : status === "draft"
-    ? "bg-zinc-500/15 text-zinc-300 border-zinc-500/30"
-    : "bg-amber-500/15 text-amber-300 border-amber-500/30";
+    ? "bg-muted text-muted-foreground border-border"
+    : "bg-warning/15 text-warning border-warning/30";
   const label = live ? "running" : status;
   return (
     <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border ${cls}`}>
@@ -102,7 +102,7 @@ export default function ProjectsAdminPage() {
   if (!isPlatformAdmin) {
     return (
       <div className="max-w-2xl mx-auto p-8 text-center">
-        <AlertTriangle className="h-8 w-8 text-amber-400 mx-auto mb-3" />
+        <AlertTriangle className="h-8 w-8 text-warning mx-auto mb-3" />
         <h1 className="text-xl font-semibold mb-2">Platform admin required</h1>
         <Button onClick={() => router.push("/dashboard")}>Back to Dashboard</Button>
       </div>
@@ -115,14 +115,14 @@ export default function ProjectsAdminPage() {
         <Link href="/admin" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-3">
           <ArrowLeft className="h-4 w-4" /> Back to Admin
         </Link>
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600/20">
-            <FolderKanban className="h-5 w-5 text-brand-400" />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/60">
+            <FolderKanban className="h-5 w-5 text-primary" />
           </div>
-          <div className="flex-1">
+          <div className="min-w-[12rem] flex-1">
             <h1 className="text-xl font-semibold">All Projects ({total})</h1>
             <p className="text-sm text-muted-foreground">
-              Every project on the platform — drafts, published, and live runtime — with framework, owner, chat activity.
+              Every app on the platform, including drafts, published and running apps, with framework, owner and chat activity.
             </p>
           </div>
           <Button variant="outline" size="sm" onClick={load} disabled={loading} className="gap-1.5">
@@ -138,7 +138,7 @@ export default function ProjectsAdminPage() {
           <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Filter by name, slug, owner email, framework, workspace…"
+            placeholder="Filter by name, slug, owner email, framework, workspace"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={(e) => {
@@ -176,7 +176,7 @@ export default function ProjectsAdminPage() {
       </div>
 
       {error && (
-        <div className="mb-3 p-3 rounded-md border border-red-500/30 bg-red-500/10 text-sm text-red-300">
+        <div className="mb-3 p-3 rounded-md border border-danger/30 bg-danger/10 text-sm text-danger">
           {error}
         </div>
       )}
@@ -199,7 +199,7 @@ export default function ProjectsAdminPage() {
           <tbody>
             {loading && projects.length === 0 ? (
               <tr><td colSpan={9} className="px-3 py-8 text-center text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading…
+                <Loader2 className="h-4 w-4 animate-spin inline mr-2" /> Loading
               </td></tr>
             ) : projects.length === 0 ? (
               <tr><td colSpan={9} className="px-3 py-8 text-center text-muted-foreground">
@@ -208,13 +208,13 @@ export default function ProjectsAdminPage() {
             ) : projects.map((p) => (
               <tr key={p.projectId} className="border-b border-border last:border-b-0 hover:bg-muted/20">
                 <td className="px-3 py-2">
-                  <Link href={`/editor/${p.projectId}`} className="text-foreground hover:text-brand-400 font-medium">
+                  <Link href={`/editor/${p.projectId}`} className="text-foreground hover:text-foreground font-medium">
                     {p.projectName}
                   </Link>
                   <div className="text-[10px] text-muted-foreground font-mono">{p.projectSlug}</div>
                 </td>
                 <td className="px-3 py-2">
-                  <div>{p.ownerEmail ?? "—"}</div>
+                  <div>{p.ownerEmail ?? "None"}</div>
                   <div className="text-[10px] text-muted-foreground">{p.workspaceName}</div>
                 </td>
                 <td className="px-3 py-2 font-mono text-[11px]">{p.frameworkId}</td>
@@ -225,7 +225,7 @@ export default function ProjectsAdminPage() {
                   )}
                 </td>
                 <td className="px-3 py-2 font-mono text-[11px]">
-                  {p.listenAddr ?? <span className="text-muted-foreground">—</span>}
+                  {p.listenAddr ?? <span className="text-muted-foreground">None</span>}
                 </td>
                 <td className="px-3 py-2 text-right font-mono">{p.sessionsCount}</td>
                 <td className="px-3 py-2 text-right font-mono">{p.messagesCount}</td>
@@ -234,7 +234,7 @@ export default function ProjectsAdminPage() {
                   {p.sessionsCount > 0 && (
                     <Link
                       href={`/admin/chat?projectId=${p.projectId}`}
-                      className="inline-flex items-center gap-1 text-[10px] text-brand-400 hover:text-brand-300"
+                      className="inline-flex items-center gap-1 text-[10px] text-primary hover:opacity-80"
                       title="View chat sessions for this project"
                     >
                       <MessageSquare className="h-3 w-3" /> chat

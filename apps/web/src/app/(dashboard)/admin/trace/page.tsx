@@ -84,7 +84,7 @@ function AdminTracePageInner() {
           </Link>
         </div>
         <h1 className="mb-1 flex items-center gap-2 text-2xl font-bold text-foreground">
-          <Activity className="h-6 w-6 text-brand-400" />
+          <Activity className="h-6 w-6 text-primary" />
           Trace search
         </h1>
         <p className="mb-6 text-sm text-muted-foreground">
@@ -96,7 +96,7 @@ function AdminTracePageInner() {
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-400">
+          <div className="mb-4 rounded-lg border border-danger/40 bg-danger/10 px-4 py-2 text-sm text-danger">
             {error}
           </div>
         )}

@@ -190,7 +190,7 @@ export default function AdminPage() {
       (payload.model && modelOk === 0 && modelFail > 0) ||
       (payload.addQuota && quotaOk === 0 && quotaFail > 0) ||
       ((payload.role || payload.plan) && rolePlanFailed && !payload.model && !payload.addQuota);
-    addToast(allFailed ? "error" : "success", `Bulk applied to ${userIds.length} users — ${parts.join(" · ")}`);
+    addToast(allFailed ? "error" : "success", `Bulk applied to ${userIds.length} users: ${parts.join(", ")}`);
   }
 
   async function handleChangeRole(userId: string, role: string) {
@@ -201,7 +201,7 @@ export default function AdminPage() {
     try {
       await setUserRole(userId, role);
       const name = prev.find((u) => u.user_id === userId)?.display_name ?? "User";
-      addToast("success", `${name} → ${ROLE_LABELS[role]}`);
+      addToast("success", `${name} is now ${ROLE_LABELS[role]}`);
     } catch { setAllocations(prev); addToast("error", "Failed to update role"); }
   }
 
@@ -213,7 +213,7 @@ export default function AdminPage() {
     try {
       await setUserPlan(userId, plan);
       const name = prev.find((u) => u.user_id === userId)?.display_name ?? "User";
-      addToast("success", `${name} → ${PLAN_LABELS[plan]} plan`);
+      addToast("success", `${name} is now on the ${PLAN_LABELS[plan]} plan`);
     } catch { setAllocations(prev); addToast("error", "Failed to update plan"); }
   }
 
@@ -224,7 +224,7 @@ export default function AdminPage() {
         <Shield className="h-12 w-12 text-muted-foreground" />
         <h2 className="text-lg font-semibold text-foreground">Access Denied</h2>
         <p className="text-sm text-muted-foreground">Platform admin access required.</p>
-        <Button onClick={() => router.push("/dashboard")} className="bg-brand-600 text-white hover:bg-brand-500">Back to Dashboard</Button>
+        <Button onClick={() => router.push("/dashboard")} className="bg-primary text-primary-foreground hover:opacity-90">Back to Dashboard</Button>
       </div>
     );
   }
@@ -232,7 +232,7 @@ export default function AdminPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Loader2 className="h-8 w-8 animate-spin text-brand-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -258,11 +258,11 @@ export default function AdminPage() {
         <button onClick={() => router.push("/dashboard")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors mb-4">
           <ArrowLeft className="h-4 w-4" /> Back to Dashboard
         </button>
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600/20">
-            <Shield className="h-5 w-5 text-brand-400" />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted/60">
+            <Shield className="h-5 w-5 text-primary" />
           </div>
-          <div className="flex-1">
+          <div className="min-w-[12rem] flex-1">
             <h1 className="text-xl font-semibold text-foreground">System Administration</h1>
             <p className="text-sm text-muted-foreground">Manage platform features, users, AI tools, and access controls</p>
           </div>
@@ -271,23 +271,23 @@ export default function AdminPage() {
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
             title="All projects (drafts + published) with framework, owner, chat activity"
           >
-            <Activity className="h-3.5 w-3.5 text-brand-400" />
+            <Activity className="h-3.5 w-3.5 text-primary" />
             Projects
           </Link>
           <Link
             href="/admin/runtime"
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
-            title="Published apps + live dev servers — CPU, memory, uptime, controls"
+            title="Published apps and live dev servers: CPU, memory, uptime and controls"
           >
-            <Activity className="h-3.5 w-3.5 text-brand-400" />
+            <Activity className="h-3.5 w-3.5 text-primary" />
             Runtime
           </Link>
           <Link
             href="/admin/chat"
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
-            title="All AI chat sessions (redacted, audit-logged) — for training & abuse review"
+            title="All AI chat sessions, redacted and audit-logged, for training and abuse review"
           >
-            <Activity className="h-3.5 w-3.5 text-brand-400" />
+            <Activity className="h-3.5 w-3.5 text-primary" />
             Chat
           </Link>
           <Link
@@ -295,7 +295,7 @@ export default function AdminPage() {
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
             title="Prompt & conversation audit (enterprise)"
           >
-            <Activity className="h-3.5 w-3.5 text-brand-400" />
+            <Activity className="h-3.5 w-3.5 text-primary" />
             Audit
           </Link>
           <Link
@@ -303,7 +303,7 @@ export default function AdminPage() {
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent transition-colors"
             title="Marketplace moderation queue & reports"
           >
-            <ShieldCheck className="h-3.5 w-3.5 text-brand-400" />
+            <ShieldCheck className="h-3.5 w-3.5 text-primary" />
             Moderation
           </Link>
         </div>
@@ -328,7 +328,7 @@ export default function AdminPage() {
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
             className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium rounded-t-lg transition-colors whitespace-nowrap ${
-              activeTab === tab.key ? "text-foreground border-b-2 border-brand-500" : "text-muted-foreground hover:text-foreground"
+              activeTab === tab.key ? "text-foreground border-b-2 border-ring" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <tab.icon className="h-4 w-4" /> {tab.label}
@@ -337,7 +337,7 @@ export default function AdminPage() {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-lg border border-red-800/50 bg-red-900/20 px-4 py-2 text-sm text-red-400">{error}</div>
+        <div className="mb-4 rounded-lg border border-danger/50 bg-danger/20 px-4 py-2 text-sm text-danger">{error}</div>
       )}
 
       {/* Feature Flags Tab */}
@@ -396,7 +396,7 @@ export default function AdminPage() {
             <button
               onClick={() => setPlansSubTab("limits")}
               className={`px-3 py-1.5 text-xs font-medium rounded-t transition-colors ${
-                plansSubTab === "limits" ? "text-foreground border-b-2 border-brand-500" : "text-muted-foreground hover:text-foreground"
+                plansSubTab === "limits" ? "text-foreground border-b-2 border-ring" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Plan Limits
@@ -404,7 +404,7 @@ export default function AdminPage() {
             <button
               onClick={() => setPlansSubTab("defaults")}
               className={`px-3 py-1.5 text-xs font-medium rounded-t transition-colors ${
-                plansSubTab === "defaults" ? "text-foreground border-b-2 border-brand-500" : "text-muted-foreground hover:text-foreground"
+                plansSubTab === "defaults" ? "text-foreground border-b-2 border-ring" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Plan Defaults
@@ -412,7 +412,7 @@ export default function AdminPage() {
             <button
               onClick={() => setPlansSubTab("embedding")}
               className={`px-3 py-1.5 text-xs font-medium rounded-t transition-colors ${
-                plansSubTab === "embedding" ? "text-foreground border-b-2 border-brand-500" : "text-muted-foreground hover:text-foreground"
+                plansSubTab === "embedding" ? "text-foreground border-b-2 border-ring" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Embedding Model

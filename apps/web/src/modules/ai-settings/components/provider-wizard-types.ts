@@ -87,7 +87,7 @@ export const CUSTOM_OPENAI_PRESET: ProviderPreset = {
   supportsModelDiscovery: true,
   defaultModels: [],
   icon: "byok",
-  description: "Paste any /v1 base URL + key (vLLM, LM Studio, LiteLLM, proxies, …)",
+  description: "Paste any /v1 base URL and key (vLLM, LM Studio, LiteLLM, proxies and more)",
   capabilities: {
     streaming: true,
     toolCalling: true,

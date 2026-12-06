@@ -9,10 +9,10 @@ const STATUS_CONFIG: Record<
   ProviderHealthBadgeProps["status"],
   { color: string; label: string }
 > = {
-  healthy: { color: "bg-green-400", label: "Healthy" },
-  degraded: { color: "bg-yellow-400", label: "Degraded" },
-  down: { color: "bg-red-400", label: "Down" },
-  unknown: { color: "bg-zinc-500", label: "Unknown" },
+  healthy: { color: "bg-success", label: "Healthy" },
+  degraded: { color: "bg-warning", label: "Degraded" },
+  down: { color: "bg-destructive", label: "Down" },
+  unknown: { color: "bg-muted-foreground", label: "Unknown" },
 };
 
 export function ProviderHealthBadge({ status, latencyMs }: ProviderHealthBadgeProps) {
