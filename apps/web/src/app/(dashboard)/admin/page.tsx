@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { usePlatformAdmin } from "@/hooks/use-platform-admin";
 import { apiFetch } from "@/lib/api";
-import type { ApiGitHubCopilotAccount, ApiAiProvider } from "@/lib/api";
+import type { ApiAiProvider } from "@/lib/api";
 import {
   Shield,
   Users,
@@ -80,7 +80,6 @@ export default function AdminPage() {
 
   // AI allocations state
   const [allocations, setAllocations] = useState<UserAiAllocation[]>([]);
-  const [accounts, setAccounts] = useState<ApiGitHubCopilotAccount[]>([]);
   const [providers, setProviders] = useState<ApiAiProvider[]>([]);
   const [adminWorkspaceId, setAdminWorkspaceId] = useState<string | null>(null);
   const [allocLoading, setAllocLoading] = useState(false);
@@ -92,11 +91,9 @@ export default function AdminPage() {
       const res = await apiFetch<{
         data: UserAiAllocation[];
         workspaceId: string | null;
-        accounts: ApiGitHubCopilotAccount[];
         providers: ApiAiProvider[];
       }>("/admin/users/ai-allocations");
       setAllocations(res.data);
-      setAccounts(res.accounts ?? []);
       setProviders(res.providers ?? []);
       setAdminWorkspaceId(res.workspaceId ?? null);
     } catch (err) {
@@ -114,8 +111,6 @@ export default function AdminPage() {
 
   async function handleAllocate(userId: string, data: {
     source?: "copilot" | "custom";
-    copilotAccountId?: string | null;
-    copilotModel?: string | null;
     providerId?: string | null;
     providerModel?: string | null;
   }) {
@@ -242,13 +237,12 @@ export default function AdminPage() {
     : users.map((u) => ({
         user_id: u.id, email: u.email, display_name: u.display_name, avatar_url: null,
         is_platform_admin: u.is_platform_admin, platform_role: u.platform_role ?? "member",
-        role: null, workspace_plan: null, source: null, copilot_account_id: null,
-        copilot_account_label: null, copilot_model: null, provider_id: null, provider_label: null,
+        role: null, workspace_plan: null, source: null, provider_id: null, provider_label: null,
         provider_type: null, provider_model: null, model: null, preference_updated_at: null,
         daily_credits: null, daily_credits_used: null, monthly_credits: null,
         monthly_credits_used: null, rollover_credits: null, enforce_ai: null,
-        enforced_model: null, default_source: null, default_copilot_model: null,
-        default_provider_model: null, ws_default_copilot_account_id: null, ws_default_provider_id: null,
+        enforced_model: null, default_source: null,
+        default_provider_model: null, ws_default_provider_id: null,
       }));
 
   return (
@@ -371,7 +365,6 @@ export default function AdminPage() {
         <UserManagementPanel
           users={displayUsers}
           workspaceId={adminWorkspaceId}
-          accounts={accounts}
           providers={providers}
           loading={allocLoading}
           currentUserId={user?.id ?? ""}

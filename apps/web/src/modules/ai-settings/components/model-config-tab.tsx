@@ -2,14 +2,13 @@
 
 import { useState, useEffect } from "react";
 import type {
-  ApiGitHubCopilotAccount,
   ApiAiProvider,
   ApiWorkspaceAiDefaults,
   ApiUserAiPreferences,
   ApiEnforcementStatus,
 } from "@/lib/api";
 import { Bot, Sparkles, Loader2, Check, Lock, User, Info } from "lucide-react";
-import { useCopilotModels, useProviderModels, deriveSource, EMPTY_MODEL_STATE } from "./model-config-hooks";
+import { useProviderModels, deriveSource, EMPTY_MODEL_STATE } from "./model-config-hooks";
 import type { ModelSectionState, WorkspaceDefaultsUpdateData, UserPreferencesUpdateData } from "./model-config-hooks";
 import { HelpTooltip, InlineConfigFields, ModelSection } from "./model-config-fields";
 
@@ -17,7 +16,6 @@ interface Props {
   workspaceId: string | null;
   defaults: ApiWorkspaceAiDefaults | null;
   loading: boolean;
-  accounts: ApiGitHubCopilotAccount[];
   providers: ApiAiProvider[];
   onUpdate: (data: WorkspaceDefaultsUpdateData) => Promise<void> | void;
   userPreferences: ApiUserAiPreferences | null;
@@ -31,7 +29,6 @@ export function ModelConfigTab({
   workspaceId,
   defaults,
   loading,
-  accounts,
   providers,
   onUpdate,
   userPreferences,
@@ -44,12 +41,6 @@ export function ModelConfigTab({
   const [suggestions, setSuggestions] = useState<ModelSectionState>(() => deriveSource(defaults, "suggestion"));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-
-  // ── Copilot models per section ──
-  const activePrimaryCopilotId = primary.source === "copilot" ? primary.copilotAccountId : "";
-  const activeSuggestionCopilotId = suggestions.source === "copilot" ? suggestions.copilotAccountId : "";
-  const { models: primaryCopilotModels } = useCopilotModels(activePrimaryCopilotId || undefined);
-  const { models: suggestionCopilotModels } = useCopilotModels(activeSuggestionCopilotId || undefined);
 
   // Resolve a provider's catalog preset id so useProviderModels can fall back
   // to catalog defaultModels when no models are cached/discovered.
@@ -64,15 +55,11 @@ export function ModelConfigTab({
 
   // ── User preferences (primary override) ──
   const [userPrimary, setUserPrimary] = useState<ModelSectionState>(EMPTY_MODEL_STATE);
-  const activeUserCopilotId = userPrimary.source === "copilot" ? userPrimary.copilotAccountId : "";
-  const { models: userCopilotModels } = useCopilotModels(activeUserCopilotId || undefined);
   const userCustomProviderId = userPrimary.source === "custom" ? userPrimary.providerId : "";
   const { models: userProviderModels, loading: userProviderModelsLoading, refresh: refreshUserModels } = useProviderModels(workspaceId, userCustomProviderId, presetIdFor(userCustomProviderId));
 
   // ── User preferences (suggestion override) ──
   const [userSuggestion, setUserSuggestion] = useState<ModelSectionState>(EMPTY_MODEL_STATE);
-  const activeUserSugCopilotId = userSuggestion.source === "copilot" ? userSuggestion.copilotAccountId : "";
-  const { models: userSugCopilotModels } = useCopilotModels(activeUserSugCopilotId || undefined);
   const userSugCustomProviderId = userSuggestion.source === "custom" ? userSuggestion.providerId : "";
   const { models: userSugProviderModels, loading: userSugProviderModelsLoading, refresh: refreshUserSugModels } = useProviderModels(workspaceId, userSugCustomProviderId, presetIdFor(userSugCustomProviderId));
 
@@ -95,15 +82,11 @@ export function ModelConfigTab({
     if (userPreferences) {
       setUserPrimary({
         source: userPreferences.source ?? "copilot",
-        copilotAccountId: userPreferences.copilot_account_id ?? "",
-        copilotModel: userPreferences.copilot_model ?? "",
         providerId: userPreferences.provider_id ?? "",
         providerModel: userPreferences.provider_model ?? "",
       });
       setUserSuggestion({
         source: userPreferences.suggestion_source ?? "copilot",
-        copilotAccountId: userPreferences.suggestion_copilot_account_id ?? "",
-        copilotModel: userPreferences.suggestion_copilot_model ?? "",
         providerId: userPreferences.suggestion_provider_id ?? "",
         providerModel: userPreferences.suggestion_provider_model ?? "",
       });
@@ -111,22 +94,16 @@ export function ModelConfigTab({
   }, [userPreferences]);
 
   // ── Save workspace defaults ──
-  // Both copilot and custom configs are persisted on every save. The
-  // `*_source` field records which one is currently active. We never null
-  // out the inactive side — that was the old destructive behavior that made
-  // tab selection feel broken.
+  // The custom provider is kept even while `*_source` is the Doth default,
+  // so switching back restores it.
   const handleSave = async () => {
     setSaving(true);
     try {
       await onUpdate({
         defaultSource: primary.source,
-        defaultCopilotAccountId: primary.copilotAccountId || null,
-        defaultCopilotModel: primary.copilotModel || null,
         defaultProviderId: primary.providerId || null,
         defaultProviderModel: primary.providerModel || null,
         suggestionSource: suggestions.source,
-        suggestionCopilotAccountId: suggestions.copilotAccountId || null,
-        suggestionCopilotModel: suggestions.copilotModel || null,
         suggestionProviderId: suggestions.providerId || null,
         suggestionProviderModel: suggestions.providerModel || null,
       });
@@ -138,21 +115,16 @@ export function ModelConfigTab({
   };
 
   // ── Save user preferences ──
-  // Saves both primary and suggestion overrides at once, each with both
-  // copilot and custom sides plus its source flag.
+  // Saves both primary and suggestion overrides at once.
   const handleUserPrefSave = async () => {
     if (!onUserPreferenceUpdate) return;
     setUserSaving(true);
     try {
       await onUserPreferenceUpdate({
         source: userPrimary.source,
-        copilotAccountId: userPrimary.copilotAccountId || null,
-        copilotModel: userPrimary.copilotModel || null,
         providerId: userPrimary.providerId || null,
         providerModel: userPrimary.providerModel || null,
         suggestionSource: userSuggestion.source,
-        suggestionCopilotAccountId: userSuggestion.copilotAccountId || null,
-        suggestionCopilotModel: userSuggestion.copilotModel || null,
         suggestionProviderId: userSuggestion.providerId || null,
         suggestionProviderModel: userSuggestion.providerModel || null,
       });
@@ -254,9 +226,7 @@ export function ModelConfigTab({
                   <InlineConfigFields
                     state={userPrimary}
                     onChange={setUserPrimary}
-                    accounts={accounts}
                     providers={providers}
-                    copilotModels={userCopilotModels}
                     workspaceId={workspaceId}
                     providerModels={userProviderModels}
                     providerModelsLoading={userProviderModelsLoading}
@@ -274,9 +244,7 @@ export function ModelConfigTab({
                   <InlineConfigFields
                     state={userSuggestion}
                     onChange={setUserSuggestion}
-                    accounts={accounts}
                     providers={providers}
-                    copilotModels={userSugCopilotModels}
                     workspaceId={workspaceId}
                     providerModels={userSugProviderModels}
                     providerModelsLoading={userSugProviderModelsLoading}
@@ -326,9 +294,7 @@ export function ModelConfigTab({
         icon={Bot}
         state={primary}
         onChange={setPrimary}
-        accounts={accounts}
         providers={providers}
-        copilotModels={primaryCopilotModels}
         helpText="This is the main AI model used for chat, code generation, and editing. It applies to every member you've invited to this workspace, not all users on the platform. If a member has set a personal override (above), their override takes priority over this default."
         workspaceId={workspaceId}
         providerModels={primaryProviderModels}
@@ -345,9 +311,7 @@ export function ModelConfigTab({
         icon={Sparkles}
         state={suggestions}
         onChange={setSuggestions}
-        accounts={accounts}
         providers={providers}
-        copilotModels={suggestionCopilotModels}
         helpText="Suggestion chips are the quick-action buttons shown after each AI response. This model handles only those suggestions. A lighter, cheaper model works well here. Like the primary model, this applies to every member you've invited to this workspace, not all users on the platform."
         workspaceId={workspaceId}
         providerModels={suggestionProviderModels}

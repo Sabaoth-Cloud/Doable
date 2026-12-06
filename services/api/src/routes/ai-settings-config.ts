@@ -81,17 +81,12 @@ const VALID_FRAMEWORK_IDS = [
 
 const updateDefaultsSchema = z.object({
   defaultSource: z.enum(["copilot", "custom"]).optional(),
-  defaultCopilotAccountId: z.string().uuid().nullable().optional(),
-  defaultCopilotModel: z.string().max(100).nullable().optional(),
   defaultProviderId: z.string().uuid().nullable().optional(),
   defaultProviderModel: z.string().max(100).nullable().optional(),
   suggestionSource: z.enum(["copilot", "custom"]).optional(),
-  suggestionCopilotAccountId: z.string().uuid().nullable().optional(),
-  suggestionCopilotModel: z.string().max(100).nullable().optional(),
   suggestionProviderId: z.string().uuid().nullable().optional(),
   suggestionProviderModel: z.string().max(100).nullable().optional(),
   enforceAi: z.boolean().optional(),
-  enforcedCopilotAccountId: z.string().uuid().nullable().optional(),
   enforcedProviderId: z.string().uuid().nullable().optional(),
   enforcedModel: z.string().max(100).nullable().optional(),
   showModelSelector: z.boolean().optional(),
@@ -114,17 +109,12 @@ aiSettingsConfigRoutes.put(
       const settings = await aiSettings.upsertSettings({
         workspaceId,
         defaultSource: body.defaultSource,
-        defaultCopilotAccountId: body.defaultCopilotAccountId,
-        defaultCopilotModel: body.defaultCopilotModel,
         defaultProviderId: body.defaultProviderId,
         defaultProviderModel: body.defaultProviderModel,
         suggestionSource: body.suggestionSource,
-        suggestionCopilotAccountId: body.suggestionCopilotAccountId,
-        suggestionCopilotModel: body.suggestionCopilotModel,
         suggestionProviderId: body.suggestionProviderId,
         suggestionProviderModel: body.suggestionProviderModel,
         enforceAi: body.enforceAi,
-        enforcedCopilotAccountId: body.enforcedCopilotAccountId,
         enforcedProviderId: body.enforcedProviderId,
         enforcedModel: body.enforcedModel,
         showModelSelector: body.showModelSelector,
@@ -144,7 +134,7 @@ aiSettingsConfigRoutes.put(
           {
             error: "invalid_provider_scope",
             message:
-              "Workspace defaults can only use workspace-shared providers or GitHub accounts. " +
+              "Workspace defaults can only use workspace-shared providers. " +
               "Add a workspace-shared provider in the Connections tab, or set this as a Personal Override instead.",
           },
           400,
@@ -175,7 +165,6 @@ aiSettingsConfigRoutes.get("/:workspaceId/ai-settings/user-preferences", async (
       preferences: preferences ?? null,
       enforcement: {
         enforce_ai: settings?.enforce_ai ?? false,
-        enforced_copilot_account_id: settings?.enforced_copilot_account_id ?? null,
         enforced_provider_id: settings?.enforced_provider_id ?? null,
         enforced_model: settings?.enforced_model ?? null,
       },
@@ -185,13 +174,9 @@ aiSettingsConfigRoutes.get("/:workspaceId/ai-settings/user-preferences", async (
 
 const updateUserPreferencesSchema = z.object({
   source: z.enum(["copilot", "custom"]).optional(),
-  copilotAccountId: z.string().uuid().nullable().optional(),
-  copilotModel: z.string().max(100).nullable().optional(),
   providerId: z.string().uuid().nullable().optional(),
   providerModel: z.string().max(100).nullable().optional(),
   suggestionSource: z.enum(["copilot", "custom"]).optional(),
-  suggestionCopilotAccountId: z.string().uuid().nullable().optional(),
-  suggestionCopilotModel: z.string().max(100).nullable().optional(),
   suggestionProviderId: z.string().uuid().nullable().optional(),
   suggestionProviderModel: z.string().max(100).nullable().optional(),
 });
@@ -217,13 +202,9 @@ aiSettingsConfigRoutes.put(
       workspaceId,
       userId,
       source: body.source,
-      copilotAccountId: body.copilotAccountId,
-      copilotModel: body.copilotModel,
       providerId: body.providerId,
       providerModel: body.providerModel,
       suggestionSource: body.suggestionSource,
-      suggestionCopilotAccountId: body.suggestionCopilotAccountId,
-      suggestionCopilotModel: body.suggestionCopilotModel,
       suggestionProviderId: body.suggestionProviderId,
       suggestionProviderModel: body.suggestionProviderModel,
     });
@@ -248,13 +229,9 @@ aiSettingsConfigRoutes.get("/:workspaceId/ai-settings/user-allocations", async (
 
 const updateUserAllocationSchema = z.object({
   source: z.enum(["copilot", "custom"]).optional(),
-  copilotAccountId: z.string().uuid().nullable().optional(),
-  copilotModel: z.string().max(100).nullable().optional(),
   providerId: z.string().uuid().nullable().optional(),
   providerModel: z.string().max(100).nullable().optional(),
   suggestionSource: z.enum(["copilot", "custom"]).optional(),
-  suggestionCopilotAccountId: z.string().uuid().nullable().optional(),
-  suggestionCopilotModel: z.string().max(100).nullable().optional(),
   suggestionProviderId: z.string().uuid().nullable().optional(),
   suggestionProviderModel: z.string().max(100).nullable().optional(),
 });
@@ -275,22 +252,19 @@ aiSettingsConfigRoutes.put(
     const targetErr = await requireMember(workspaceId, targetUserId);
     if (targetErr) return c.json({ error: "Target user is not a workspace member" }, 400);
 
-    // When switching source, explicitly null out the other provider's fields
-    // to prevent stale settings from being retained
-    const isCopilot = body.source === "copilot";
-    const isCustom = body.source === "custom";
+    // "copilot" is the Doth default: clear any provider choice so a stale one
+    // isn't retained.
+    const isDefault = body.source === "copilot";
 
     const result = await aiSettings.upsertUserPreferences({
       workspaceId,
       userId: targetUserId,
       source: body.source,
-      copilotAccountId: isCustom ? (body.copilotAccountId ?? null) : body.copilotAccountId,
-      copilotModel: isCustom ? (body.copilotModel ?? null) : body.copilotModel,
-      providerId: isCopilot ? (body.providerId ?? null) : body.providerId,
-      providerModel: isCopilot ? (body.providerModel ?? null) : body.providerModel,
+      copilotAccountId: null,
+      copilotModel: null,
+      providerId: isDefault ? null : body.providerId,
+      providerModel: isDefault ? null : body.providerModel,
       suggestionSource: body.suggestionSource,
-      suggestionCopilotAccountId: body.suggestionCopilotAccountId,
-      suggestionCopilotModel: body.suggestionCopilotModel,
       suggestionProviderId: body.suggestionProviderId,
       suggestionProviderModel: body.suggestionProviderModel,
     });
@@ -316,45 +290,30 @@ aiSettingsConfigRoutes.post(
     if (err) return c.json({ error: err }, 403);
 
     let source: "copilot" | "custom" = "copilot";
-    let copilotAccountId: string | null = null;
-    let copilotModel: string | null = null;
     let providerId: string | null = null;
     let providerModel: string | null = null;
     let suggestionSource: "copilot" | "custom" = "copilot";
-    let suggestionCopilotAccountId: string | null = null;
-    let suggestionCopilotModel: string | null = null;
     let suggestionProviderId: string | null = null;
     let suggestionProviderModel: string | null = null;
 
     const adminPrefs = await aiSettings.getUserPreferences(workspaceId, userId);
     if (
       adminPrefs &&
-      (adminPrefs.copilot_account_id ||
-        adminPrefs.provider_id ||
-        adminPrefs.copilot_model ||
-        adminPrefs.provider_model)
+      (adminPrefs.provider_id || adminPrefs.provider_model)
     ) {
       source = adminPrefs.source;
-      copilotAccountId = adminPrefs.copilot_account_id;
-      copilotModel = adminPrefs.copilot_model;
       providerId = adminPrefs.provider_id;
       providerModel = adminPrefs.provider_model;
       suggestionSource = adminPrefs.suggestion_source;
-      suggestionCopilotAccountId = adminPrefs.suggestion_copilot_account_id;
-      suggestionCopilotModel = adminPrefs.suggestion_copilot_model;
       suggestionProviderId = adminPrefs.suggestion_provider_id;
       suggestionProviderModel = adminPrefs.suggestion_provider_model;
     } else {
       const wsDefaults = await aiSettings.getSettings(workspaceId);
       if (wsDefaults) {
         source = wsDefaults.default_source;
-        copilotAccountId = wsDefaults.default_copilot_account_id;
-        copilotModel = wsDefaults.default_copilot_model;
         providerId = wsDefaults.default_provider_id;
         providerModel = wsDefaults.default_provider_model;
         suggestionSource = wsDefaults.suggestion_source;
-        suggestionCopilotAccountId = wsDefaults.suggestion_copilot_account_id;
-        suggestionCopilotModel = wsDefaults.suggestion_copilot_model;
         suggestionProviderId = wsDefaults.suggestion_provider_id;
         suggestionProviderModel = wsDefaults.suggestion_provider_model;
       }
@@ -368,13 +327,13 @@ aiSettingsConfigRoutes.post(
         workspaceId,
         userId: targetId,
         source,
-        copilotAccountId,
-        copilotModel,
+        copilotAccountId: null,
+        copilotModel: null,
         providerId,
         providerModel,
         suggestionSource,
-        suggestionCopilotAccountId,
-        suggestionCopilotModel,
+        suggestionCopilotAccountId: null,
+        suggestionCopilotModel: null,
         suggestionProviderId,
         suggestionProviderModel,
       });

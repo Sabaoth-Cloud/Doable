@@ -8,14 +8,12 @@ import {
   Check,
   AlertTriangle,
   Layers,
-  Cpu,
   Globe,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api";
-import type { ApiGitHubCopilotAccount, ApiAiProvider } from "@/lib/api";
+import type { ApiAiProvider } from "@/lib/api";
 import { PLAN_LABELS } from "@doable/shared";
 import {
-  useCopilotModels,
   useProviderModels,
   CUSTOM_MODEL_SENTINEL,
 } from "@/modules/ai-settings/components/model-config-hooks";
@@ -25,24 +23,18 @@ import {
 interface PlatformAiDefault {
   plan: string;
   source: "copilot" | "custom";
-  copilot_account_id: string | null;
-  copilot_model: string | null;
   provider_id: string | null;
   provider_model: string | null;
   updated_by: string | null;
   created_at: string;
   updated_at: string;
   // Joined fields from listAll()
-  copilot_account_label?: string | null;
-  copilot_github_login?: string | null;
   provider_label?: string | null;
   provider_type?: string | null;
 }
 
 interface EditState {
-  source: "copilot" | "custom" | "none";
-  copilotAccountId: string | null;
-  copilotModel: string;
+  source: "custom" | "none";
   providerId: string | null;
   providerModel: string;
 }
@@ -54,7 +46,6 @@ function PlanEditForm({
   plan,
   editState,
   setEditState,
-  accounts,
   providers,
   adminWorkspaceId,
   onSave,
@@ -64,27 +55,20 @@ function PlanEditForm({
   plan: string;
   editState: EditState;
   setEditState: (s: EditState) => void;
-  accounts: ApiGitHubCopilotAccount[];
   providers: ApiAiProvider[];
   adminWorkspaceId: string | null;
   onSave: () => void;
   onCancel: () => void;
   saving: boolean;
 }) {
-  const { models: copilotModels, loadingModels: loadingCopilotModels } = useCopilotModels(
-    editState.source === "copilot" && editState.copilotAccountId ? editState.copilotAccountId : undefined,
-  );
   const { models: providerModels, loading: loadingProviderModels } = useProviderModels(
     adminWorkspaceId,
     editState.source === "custom" && editState.providerId ? editState.providerId : "",
   );
 
-  const [customCopilotModel, setCustomCopilotModel] = useState("");
   const [customProviderModel, setCustomProviderModel] = useState("");
 
   // Check if current model value is in the list or needs custom input
-  const copilotModelInList = copilotModels.some((m) => m.id === editState.copilotModel);
-  const showCopilotCustomInput = editState.copilotModel === CUSTOM_MODEL_SENTINEL || (!copilotModelInList && editState.copilotModel !== "");
   const providerModelInList = providerModels.some((m) => m.id === editState.providerModel);
   const showProviderCustomInput = editState.providerModel === CUSTOM_MODEL_SENTINEL || (!providerModelInList && editState.providerModel !== "" && providerModels.length > 0);
 
@@ -94,7 +78,7 @@ function PlanEditForm({
       <div>
         <label className="text-xs font-medium text-muted-foreground mb-1.5 block">Source</label>
         <div className="flex gap-2">
-          {(["none", "copilot", "custom"] as const).map((src) => (
+          {(["none", "custom"] as const).map((src) => (
             <button
               key={src}
               onClick={() => setEditState({ ...editState, source: src })}
@@ -104,78 +88,11 @@ function PlanEditForm({
                   : "border-border bg-secondary text-muted-foreground hover:text-foreground"
               }`}
             >
-              {src === "none" ? "None" : src === "copilot" ? "GitHub Copilot" : "Custom Provider"}
+              {src === "none" ? "Doth default" : "Custom Provider"}
             </button>
           ))}
         </div>
       </div>
-
-      {/* Copilot fields */}
-      {editState.source === "copilot" && (
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
-              Copilot Account
-            </label>
-            <select
-              value={editState.copilotAccountId ?? ""}
-              onChange={(e) =>
-                setEditState({ ...editState, copilotAccountId: e.target.value || null })
-              }
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-            >
-              <option value="">Select account</option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.label} (@{a.github_login})
-                </option>
-              ))}
-            </select>
-            {accounts.length === 0 && (
-              <p className="mt-1 text-xs text-warning">
-                No Copilot accounts found. Add one in AI Settings first.
-              </p>
-            )}
-          </div>
-          <div>
-            <label className="text-xs font-medium text-muted-foreground mb-1.5 block">
-              Default Model
-              {loadingCopilotModels && <Loader2 className="inline h-3 w-3 ml-1 animate-spin text-muted-foreground" />}
-            </label>
-            <select
-              value={showCopilotCustomInput ? CUSTOM_MODEL_SENTINEL : editState.copilotModel}
-              onChange={(e) => {
-                if (e.target.value === CUSTOM_MODEL_SENTINEL) {
-                  setCustomCopilotModel(editState.copilotModel);
-                  setEditState({ ...editState, copilotModel: CUSTOM_MODEL_SENTINEL });
-                } else {
-                  setEditState({ ...editState, copilotModel: e.target.value });
-                }
-              }}
-              className="w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-            >
-              {copilotModels.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
-              <option value={CUSTOM_MODEL_SENTINEL}>Type a custom model ID</option>
-            </select>
-            {showCopilotCustomInput && (
-              <input
-                type="text"
-                value={editState.copilotModel === CUSTOM_MODEL_SENTINEL ? customCopilotModel : editState.copilotModel}
-                onChange={(e) => {
-                  setCustomCopilotModel(e.target.value);
-                  setEditState({ ...editState, copilotModel: e.target.value });
-                }}
-                placeholder="e.g. gpt-4o, claude-sonnet-4"
-                className="mt-1.5 w-full rounded-md border border-border bg-background px-3 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-              />
-            )}
-          </div>
-        </div>
-      )}
 
       {/* Custom provider fields */}
       {editState.source === "custom" && (
@@ -291,7 +208,6 @@ function PlanEditForm({
 
 export function PlanDefaultsPanel() {
   const [defaults, setDefaults] = useState<PlatformAiDefault[]>([]);
-  const [accounts, setAccounts] = useState<ApiGitHubCopilotAccount[]>([]);
   const [providers, setProviders] = useState<ApiAiProvider[]>([]);
   const [adminWorkspaceId, setAdminWorkspaceId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -307,17 +223,15 @@ export function PlanDefaultsPanel() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      // Load plan defaults + available accounts/providers in parallel
+      // Load plan defaults + available providers in parallel
       const [defaultsRes, allocRes] = await Promise.all([
         apiFetch<{ data: PlatformAiDefault[] }>("/admin/platform-ai-defaults"),
         apiFetch<{
-          accounts: ApiGitHubCopilotAccount[];
           providers: ApiAiProvider[];
           workspaceId: string | null;
         }>("/admin/users/ai-allocations"),
       ]);
       setDefaults(defaultsRes.data);
-      setAccounts(allocRes.accounts ?? []);
       setProviders(allocRes.providers ?? []);
       setAdminWorkspaceId(allocRes.workspaceId ?? null);
     } catch (err) {
@@ -331,12 +245,9 @@ export function PlanDefaultsPanel() {
   useEffect(() => { load(); }, [load]);
 
   function startEdit(row: PlatformAiDefault) {
-    const hasConfig = row.copilot_account_id || row.provider_id || row.copilot_model || row.provider_model;
     setEditingPlan(row.plan);
     setEditState({
-      source: !hasConfig ? "none" : row.source,
-      copilotAccountId: row.copilot_account_id,
-      copilotModel: row.copilot_model ?? "",
+      source: row.source === "custom" && row.provider_id ? "custom" : "none",
       providerId: row.provider_id,
       providerModel: row.provider_model ?? "",
     });
@@ -354,11 +265,9 @@ export function PlanDefaultsPanel() {
     try {
       const isNone = editState.source === "none";
       const body: Record<string, unknown> = {
-        source: isNone ? "copilot" : editState.source,
-        copilotAccountId: isNone ? null : (editState.source === "copilot" ? editState.copilotAccountId : null),
-        copilotModel: isNone ? null : (editState.source === "copilot" ? (editState.copilotModel || null) : null),
-        providerId: isNone ? null : (editState.source === "custom" ? editState.providerId : null),
-        providerModel: isNone ? null : (editState.source === "custom" ? (editState.providerModel || null) : null),
+        source: isNone ? "copilot" : "custom",
+        providerId: isNone ? null : editState.providerId,
+        providerModel: isNone ? null : (editState.providerModel || null),
       };
 
       await apiFetch(`/admin/platform-ai-defaults/${editingPlan}`, {
@@ -406,19 +315,16 @@ export function PlanDefaultsPanel() {
 
   function getDisplayModel(row: PlatformAiDefault): string {
     if (row.source === "custom" && row.provider_model) return row.provider_model;
-    if (row.source === "copilot" && row.copilot_model) return row.copilot_model;
     return "None";
   }
 
   function getDisplayProvider(row: PlatformAiDefault): string {
     if (row.source === "custom" && row.provider_label) return row.provider_label;
-    if (row.source === "copilot" && row.copilot_account_label) return row.copilot_account_label;
-    if (row.source === "copilot" && row.copilot_github_login) return `@${row.copilot_github_login}`;
     return "None";
   }
 
   function isConfigured(row: PlatformAiDefault): boolean {
-    return !!(row.copilot_account_id || row.provider_id);
+    return !!row.provider_id;
   }
 
   // ─── Render ─────────────────────────────────────────────
@@ -475,8 +381,8 @@ export function PlanDefaultsPanel() {
                     </h3>
                     <p className="text-xs text-muted-foreground">
                       {configured
-                        ? `${row.source === "copilot" ? "Copilot" : "Custom"} • ${getDisplayModel(row)}`
-                        : "No default configured"}
+                        ? `Custom, ${getDisplayModel(row)}`
+                        : "Doth default"}
                     </p>
                   </div>
                 </div>
@@ -514,15 +420,11 @@ export function PlanDefaultsPanel() {
                   <div>
                     <span className="text-muted-foreground">Source</span>
                     <div className="mt-0.5 flex items-center gap-1.5 text-foreground font-medium">
-                      {row.source === "copilot" ? (
-                        <><Cpu className="h-3 w-3 text-primary" /> Copilot</>
-                      ) : (
-                        <><Globe className="h-3 w-3 text-muted-foreground" /> Custom Provider</>
-                      )}
+                      <Globe className="h-3 w-3 text-muted-foreground" /> Custom Provider
                     </div>
                   </div>
                   <div>
-                    <span className="text-muted-foreground">Provider / Account</span>
+                    <span className="text-muted-foreground">Provider</span>
                     <div className="mt-0.5 text-foreground font-medium">{getDisplayProvider(row)}</div>
                   </div>
                   <div>
@@ -538,7 +440,6 @@ export function PlanDefaultsPanel() {
                   plan={plan}
                   editState={editState}
                   setEditState={setEditState}
-                  accounts={accounts}
                   providers={providers}
                   adminWorkspaceId={adminWorkspaceId}
                   onSave={saveDefaults}
@@ -590,7 +491,7 @@ export function PlanDefaultsPanel() {
         </div>
         <ul className="list-disc list-inside space-y-0.5 ml-5">
           <li>When a new user signs up, their workspace inherits the default for their plan tier.</li>
-          <li>The Copilot account or provider is cloned into the user&apos;s workspace automatically.</li>
+          <li>The provider is cloned into the user&apos;s workspace automatically.</li>
           <li>Users can override the default in their own AI Settings.</li>
           <li>Use &ldquo;Apply to Existing&rdquo; to retroactively push defaults to workspaces that don&apos;t have AI configured yet.</li>
         </ul>

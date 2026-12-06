@@ -37,14 +37,11 @@ export interface UserAiAllocation {
   role: string | null;
   workspace_plan: string | null;
   source: "copilot" | "custom" | null;
-  copilot_account_id: string | null;
-  copilot_account_label: string | null;
-  copilot_model: string | null;
   provider_id: string | null;
   provider_label: string | null;
   provider_type: string | null;
   provider_model: string | null;
-  /** @deprecated use copilot_model / provider_model */
+  /** @deprecated use provider_model */
   model: string | null;
   preference_updated_at: string | null;
   // Credit fields
@@ -57,32 +54,26 @@ export interface UserAiAllocation {
   enforce_ai: boolean | null;
   enforced_model: string | null;
   default_source: "copilot" | "custom" | null;
-  default_copilot_model: string | null;
   default_provider_model: string | null;
-  ws_default_copilot_account_id: string | null;
   ws_default_provider_id: string | null;
 }
 
-// Helpers shared by AiStatusBadge and UserRow
+// AI allocation helpers
 export function rowActiveSide(row: UserAiAllocation): "copilot" | "custom" | null {
   if (row.source) return row.source;
   if (row.provider_id) return "custom";
-  if (row.copilot_account_id) return "copilot";
   return null;
 }
 
 export function rowActiveModel(row: UserAiAllocation): string | null {
   const side = rowActiveSide(row);
+  // "copilot" is the Doth default: no per-user model.
   if (side === "custom") return row.provider_model ?? row.model;
-  if (side === "copilot") return row.copilot_model ?? row.model;
   return null;
 }
 
 export function rowHasAllocation(row: UserAiAllocation): boolean {
-  const side = rowActiveSide(row);
-  if (side === "custom") return !!row.provider_id;
-  if (side === "copilot") return !!row.copilot_account_id;
-  return false;
+  return rowActiveSide(row) === "custom" && !!row.provider_id;
 }
 
 /** Compute the effective model considering inheritance: enforcement → user override → workspace defaults */
@@ -97,8 +88,7 @@ export function getEffectiveModel(row: UserAiAllocation): { model: string | null
     return { model: userModel, source: "user" };
   }
   // 3. Workspace defaults
-  const wsSrc = row.default_source;
-  const wsModel = wsSrc === "custom" ? row.default_provider_model : row.default_copilot_model;
+  const wsModel = row.default_source === "custom" ? row.default_provider_model : null;
   if (wsModel) {
     return { model: wsModel, source: "workspace" };
   }

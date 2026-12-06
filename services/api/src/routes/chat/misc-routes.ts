@@ -314,44 +314,6 @@ export function registerMiscRoutes(app: Hono<AuthEnv>) {
     return c.json({ data: { aborted: true } });
   });
 
-  // ─── GET /ai/models ──
-  // Cache + in-flight dedup so multiple AI Settings hooks (4 instances of
-  // useCopilotModels per page) collapse to a single upstream Copilot API
-  // call. Each upstream call is ~1.8s; without this, every AI Settings
-  // visit fires 4-8 parallel calls that all wait on a slow Copilot probe.
-  const MODELS_TTL_MS = 5 * 60_000;
-  const modelsCache = new Map<string, { data: unknown; expires: number }>();
-  const modelsInflight = new Map<string, Promise<unknown>>();
-  app.get("/ai/models", async (c) => {
-    const cacheKey = "models:default";
-
-    const cached = modelsCache.get(cacheKey);
-    if (cached && cached.expires > Date.now()) {
-      return c.json({ data: cached.data });
-    }
-
-    let pending = modelsInflight.get(cacheKey);
-    if (!pending) {
-      pending = (async () => {
-        const manager = getCopilotManager();
-        const engine = await manager.getEngine(cacheKey, undefined);
-        const models = await engine.listModels();
-        modelsCache.set(cacheKey, { data: models, expires: Date.now() + MODELS_TTL_MS });
-        return models;
-      })().finally(() => {
-        modelsInflight.delete(cacheKey);
-      });
-      modelsInflight.set(cacheKey, pending);
-    }
-
-    try {
-      const models = await pending;
-      return c.json({ data: models });
-    } catch (err) {
-      return c.json({ data: [], error: err instanceof Error ? err.message : "Failed to list models" });
-    }
-  });
-
   // ─── GET /chat/modes ──
   // BUG-AI-018: expose the canonical list of chat modes so the UI doesn't
   // have to hard-code them (and tester tooling can introspect them). The
@@ -383,16 +345,5 @@ export function registerMiscRoutes(app: Hono<AuthEnv>) {
         },
       ],
     });
-  });
-
-  // ─── GET /ai/auth-status ──
-  app.get("/ai/auth-status", async (c) => {
-    try {
-      const engine = await getCopilotEngine();
-      const status = await engine.getAuthStatus();
-      return c.json({ data: status });
-    } catch (err) {
-      return c.json({ data: { authenticated: false }, error: err instanceof Error ? err.message : "Auth check failed" });
-    }
   });
 }

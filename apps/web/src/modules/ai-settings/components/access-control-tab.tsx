@@ -1,17 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import type { ApiGitHubCopilotAccount, ApiAiProvider, ApiWorkspaceAiDefaults } from "@/lib/api";
+import type { ApiAiProvider, ApiWorkspaceAiDefaults } from "@/lib/api";
 import { Shield, Loader2, Check, Eye } from "lucide-react";
-import { useCopilotModels } from "./model-config-hooks";
 
 interface AccessControlTabProps {
   defaults: ApiWorkspaceAiDefaults | null;
-  accounts: ApiGitHubCopilotAccount[];
   providers: ApiAiProvider[];
   onUpdate: (data: {
     enforceAi?: boolean;
-    enforcedCopilotAccountId?: string | null;
     enforcedProviderId?: string | null;
     enforcedModel?: string | null;
     showModelSelector?: boolean;
@@ -20,19 +17,14 @@ interface AccessControlTabProps {
 
 type Source = "copilot" | "custom";
 
-export function AccessControlTab({ defaults, accounts, providers, onUpdate }: AccessControlTabProps) {
+export function AccessControlTab({ defaults, providers, onUpdate }: AccessControlTabProps) {
   const [enforceAi, setEnforceAi] = useState(false);
   const [source, setSource] = useState<Source>("copilot");
-  const [copilotAccountId, setCopilotAccountId] = useState("");
   const [providerId, setProviderId] = useState("");
   const [model, setModel] = useState("");
   const [showModelSelector, setShowModelSelector] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-
-  // Dynamic model list — replaces former static COPILOT_MODELS
-  const activeCopilotId = source === "copilot" ? copilotAccountId : "";
-  const { models: copilotModels } = useCopilotModels(activeCopilotId || undefined);
 
   // Sync from defaults
   useEffect(() => {
@@ -41,18 +33,13 @@ export function AccessControlTab({ defaults, accounts, providers, onUpdate }: Ac
       setShowModelSelector(defaults.show_model_selector);
       const hasProvider = !!defaults.enforced_provider_id;
       setSource(hasProvider ? "custom" : "copilot");
-      setCopilotAccountId(defaults.enforced_copilot_account_id ?? "");
       setProviderId(defaults.enforced_provider_id ?? "");
       setModel(defaults.enforced_model ?? "");
     }
   }, [defaults]);
 
-  // Workspace enforcement can only target workspace-scoped rows. Personal
-  // accounts/providers are filtered out so admins can't try to point a
-  // workspace-wide enforcement at one (the DB trigger would reject the
-  // INSERT/UPDATE, but the option shouldn't appear in the dropdown).
-  // Migration 072.
-  const validAccounts = accounts.filter((a) => a.is_valid && a.scope === "workspace");
+  // Workspace enforcement can only target workspace-scoped providers; the DB
+  // trigger rejects personal ones (migration 072).
   const validProviders = providers.filter((p) => p.is_valid && p.scope === "workspace");
 
   const handleSave = async () => {
@@ -60,9 +47,8 @@ export function AccessControlTab({ defaults, accounts, providers, onUpdate }: Ac
     try {
       await onUpdate({
         enforceAi,
-        enforcedCopilotAccountId: enforceAi && source === "copilot" ? (copilotAccountId || null) : null,
         enforcedProviderId: enforceAi && source === "custom" ? (providerId || null) : null,
-        enforcedModel: enforceAi ? (model || null) : null,
+        enforcedModel: enforceAi && source === "custom" ? (model || null) : null,
         showModelSelector,
       });
       setSaved(true);
@@ -122,10 +108,10 @@ export function AccessControlTab({ defaults, accounts, providers, onUpdate }: Ac
                       : "bg-secondary text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  GitHub Copilot
+                  Doth default
                 </button>
                 <button
-                  onClick={() => { setSource("custom"); setCopilotAccountId(""); }}
+                  onClick={() => setSource("custom")}
                   className={`px-4 py-2 text-sm font-medium transition-opacity ${
                     source === "custom"
                       ? "bg-primary text-primary-foreground"
@@ -138,72 +124,38 @@ export function AccessControlTab({ defaults, accounts, providers, onUpdate }: Ac
             </div>
 
             {/* Source-specific config */}
-            <div className="grid grid-cols-2 gap-3">
-              {source === "copilot" ? (
-                <>
-                  <div>
-                    <label className="block text-xs font-medium text-muted-foreground mb-1.5">Account</label>
-                    <select
-                      value={copilotAccountId}
-                      onChange={(e) => setCopilotAccountId(e.target.value)}
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
-                    >
-                      <option value="">Server Default</option>
-                      {validAccounts.map((a) => (
-                        <option key={a.id} value={a.id}>{a.label} (@{a.github_login})</option>
-                      ))}
-                    </select>
-                    {copilotAccountId === "" && (
-                      <p className="text-[10px] text-muted-foreground mt-1">Uses the server&apos;s built-in GitHub authentication.</p>
-                    )}
-                    {validAccounts.length === 0 && (
-                      <p className="text-[10px] text-muted-foreground mt-1">No Copilot accounts are available.</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-muted-foreground mb-1.5">Model</label>
-                    <select
-                      value={model}
-                      onChange={(e) => setModel(e.target.value)}
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
-                    >
-                      {copilotModels.map((m) => (
-                        <option key={m.id} value={m.id}>{m.label}</option>
-                      ))}
-                    </select>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div>
-                    <label className="block text-xs font-medium text-muted-foreground mb-1.5">Provider</label>
-                    <select
-                      value={providerId}
-                      onChange={(e) => setProviderId(e.target.value)}
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
-                    >
-                      <option value="">Select a provider</option>
-                      {validProviders.map((p) => (
-                        <option key={p.id} value={p.id}>{p.label} ({p.provider_type})</option>
-                      ))}
-                    </select>
-                    {validProviders.length === 0 && (
-                      <p className="text-[10px] text-muted-foreground mt-1">No providers are available yet. Doth AI providers are set up by SabaothCloud.</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-muted-foreground mb-1.5">Model</label>
-                    <input
-                      type="text"
-                      value={model}
-                      onChange={(e) => setModel(e.target.value)}
-                      placeholder="e.g. gpt-4o"
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
-                    />
-                  </div>
-                </>
-              )}
-            </div>
+            {source === "copilot" ? (
+              <p className="text-xs text-muted-foreground">Everyone uses the model Doth picks for this workspace.</p>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">Provider</label>
+                  <select
+                    value={providerId}
+                    onChange={(e) => setProviderId(e.target.value)}
+                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
+                  >
+                    <option value="">Select a provider</option>
+                    {validProviders.map((p) => (
+                      <option key={p.id} value={p.id}>{p.label} ({p.provider_type})</option>
+                    ))}
+                  </select>
+                  {validProviders.length === 0 && (
+                    <p className="text-[10px] text-muted-foreground mt-1">No providers are available yet. Doth AI providers are set up by SabaothCloud.</p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-muted-foreground mb-1.5">Model</label>
+                  <input
+                    type="text"
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                    placeholder="e.g. gpt-4o"
+                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>

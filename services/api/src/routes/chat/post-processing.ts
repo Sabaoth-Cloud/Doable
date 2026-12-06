@@ -260,7 +260,7 @@ export async function handleStreamError(
   await stream.writeSSE({
     data: JSON.stringify({
       type: "error",
-      data: `Copilot SDK error: ${errMsg}. Ensure you have a GitHub Copilot subscription or configure BYOK in settings.`,
+      data: `Doth AI error: ${errMsg}. Please try again shortly or contact support.`,
     }),
   });
   await stream.writeSSE({ data: "[DONE]" });

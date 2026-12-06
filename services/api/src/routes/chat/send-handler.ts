@@ -122,10 +122,9 @@ async function assertToolCapableModel(providerId: string | undefined, modelId: s
   }
 }
 
-// modelSource values that mean a model was selected from a CUSTOM / BYOK /
-// workspace / personal / platform-default origin — i.e. NOT the gh-copilot/CLI
-// path. For these, an orphaned model (provider removed → provider_id nulled by
-// ON DELETE SET NULL) must FAIL LOUDLY rather than silently borrow the CLI path.
+// modelSource values that mean a model was selected from a workspace /
+// personal / platform-default / admin origin. For these, an orphaned model
+// (provider removed → provider_id nulled by ON DELETE SET NULL) must FAIL LOUDLY.
 const PROVIDER_BACKED_MODEL_SOURCES = new Set([
   "user_preference",
   "workspace_default",
@@ -138,21 +137,12 @@ const PROVIDER_BACKED_MODEL_SOURCES = new Set([
  * from a provider-backed source actually has a resolved provider. Guards the
  * orphaned-model case (model string left behind after its provider was deleted)
  * that assertToolCapableModel no-ops past because providerId is undefined.
- *
- * IMPORTANT: GitHub Copilot is a legitimate no-BYOK-provider path — a personal
- * or workspace Copilot override resolves a `githubToken` and intentionally has
- * NO `provider` object. Such a model is NOT orphaned, so callers must pass the
- * resolved github token; when present we skip the throw and let the Copilot
- * path proceed. (Without this, every Copilot-backed model from a user/workspace/
- * platform/admin source wrongly failed with "No AI provider configured…".)
  */
 function assertModelHasProvider(
   resolvedModel: string | undefined,
   resolvedProvider: ByokProviderConfig | undefined,
   modelSource: string,
-  resolvedGithubToken: string | undefined,
 ): void {
-  if (resolvedGithubToken) return; // Copilot path — token, not a BYOK provider.
   if (resolvedModel && !resolvedProvider && PROVIDER_BACKED_MODEL_SOURCES.has(modelSource)) {
     throw new Error(`No AI provider configured for the selected model "${resolvedModel}". Open AI Settings and pick a model from a connected provider.`);
   }
@@ -176,7 +166,6 @@ const sendMessageSchema = z.object({
     apiKey: z.string().optional(),
   }).optional(),
   providerId: z.string().uuid().optional(),
-  copilotAccountId: z.string().uuid().optional(),
   attachments: z.array(z.object({
     type: z.string(),
     data: z.string(),
@@ -197,7 +186,7 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
     zValidator("json", sendMessageSchema),
     async (c) => {
       const projectId = c.req.param("id");
-      const { content, displayContent, mode, model, provider, providerId, copilotAccountId, attachments, projectFiles, createIfMissing } = c.req.valid("json");
+      const { content, displayContent, mode, model, provider, providerId, attachments, projectFiles, createIfMissing } = c.req.valid("json");
       const userId = c.get("userId")!;
 
       // Verify project access — must be at least a member (viewers are read-only)
@@ -554,7 +543,7 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
 
           const sessionKey = mode === "visual-edit" ? `${projectId}:visual-edit` : projectId;
           const [aiConfig, workspaceRow] = await Promise.all([
-            resolveAiEngine(projectId, userId, { copilotAccountId, providerId, provider: provider as ByokProviderConfig | undefined, model }),
+            resolveAiEngine(projectId, userId, { providerId, provider: provider as ByokProviderConfig | undefined, model }),
             sql`SELECT workspace_id FROM projects WHERE id = ${projectId}`.catch(() => []),
           ]);
           const {
@@ -571,47 +560,19 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
           // Sibling guard to assertToolCapableModel (which no-ops when
           // providerId is undefined): a non-empty model from a provider-backed
           // source MUST have a resolved provider. Catches the orphaned-model
-          // case regardless of any incidental github token state.
-          assertModelHasProvider(resolvedModel, resolvedProvider, modelSource, resolvedGithubToken);
+          // case.
+          assertModelHasProvider(resolvedModel, resolvedProvider, modelSource);
 
-          state.usageCollector = workspaceId ? createUsageCollector({ userId, workspaceId, projectId, provider: resolvedProvider ? "byok" : "copilot", providerLabel: resolvedProvider?.type ?? "GitHub Copilot", byokProviderId: providerId, mode }) : null;
-          state.traceCollector = workspaceId ? createTraceCollector({ projectId, userId, workspaceId, provider: resolvedProvider ? "byok" : "copilot", providerLabel: resolvedProvider?.type ?? "GitHub Copilot", model: resolvedModel }) : null;
+          state.usageCollector = workspaceId ? createUsageCollector({ userId, workspaceId, projectId, provider: resolvedProvider ? "byok" : "copilot", providerLabel: resolvedProvider?.type ?? "none", byokProviderId: providerId, mode }) : null;
+          state.traceCollector = workspaceId ? createTraceCollector({ projectId, userId, workspaceId, provider: resolvedProvider ? "byok" : "copilot", providerLabel: resolvedProvider?.type ?? "none", model: resolvedModel }) : null;
           state.traceCollector?.onRequestStart(augmentedContent?.length ?? null, mode ?? "agent", !!(attachments?.length));
           state.traceCollector?.onStreamStart();
           state.traceCollector?.recordUserMessage(augmentedContent);
 
-          if (!resolvedProvider && !resolvedGithubToken) {
-            // Fail loudly on an ORPHANED model: a model string resolved from a
-            // custom/BYOK/workspace/personal/platform-default source whose
-            // provider was removed (provider_id nulled by ON DELETE SET NULL).
-            // This must throw EVEN when CLI fallback would be available, so an
-            // orphaned custom model can never silently borrow the gh-CLI path.
-            // Only the genuine copilot/CLI source (modelSource NOT in the
-            // provider-backed set) is allowed to fall through to CLI fallback.
-            if (resolvedModel && PROVIDER_BACKED_MODEL_SOURCES.has(modelSource)) {
-              const orphanMsg = `No AI provider configured for the selected model "${resolvedModel}". Open AI Settings and pick a model from a connected provider.`;
-              state.traceCollector?.onError(orphanMsg, "AUTH", "orphaned_model_no_provider");
-              throw new Error(orphanMsg);
-            }
-            // CLI fallback: only allow the workspace owner to use the local
-            // `gh` CLI auth in dev mode. Other users must have a configured
-            // provider (workspace default, platform default, or personal
-            // override). This prevents registered users from consuming the
-            // admin's personal Copilot quota.
-            let isWorkspaceOwner = false;
-            if (workspaceId) {
-              const [ownerRow] = await sql<{ owner_id: string }[]>`SELECT owner_id FROM workspaces WHERE id = ${workspaceId}`;
-              isWorkspaceOwner = ownerRow?.owner_id === userId;
-            }
-            const hasCLIFallback = process.env.NODE_ENV !== "production" && isWorkspaceOwner;
-            console.log(`[Chat][${projectId.slice(0, 8)}] No provider/token — hasCLIFallback=${hasCLIFallback} (isOwner=${isWorkspaceOwner}, NODE_ENV=${process.env.NODE_ENV})`);
-            if (!hasCLIFallback) {
-              const missingAuthMsg = "AI is not configured for this workspace/user. Connect a GitHub Copilot account or add a custom provider key in Settings > AI.";
-              state.traceCollector?.onError(missingAuthMsg, "AUTH", "missing_auth_or_provider");
-              throw new Error(missingAuthMsg);
-            }
-          } else {
-            console.log(`[Chat][${projectId.slice(0, 8)}] Auth resolved — provider=${!!resolvedProvider}, githubToken=${!!resolvedGithubToken}`);
+          if (!resolvedProvider) {
+            const missingAuthMsg = "AI is not configured for this workspace. A platform admin needs to finish Doth AI setup.";
+            state.traceCollector?.onError(missingAuthMsg, "AUTH", "missing_auth_or_provider");
+            throw new Error(missingAuthMsg);
           }
 
           console.log(`[Chat][${projectId.slice(0, 8)}] Building context + tools...`);

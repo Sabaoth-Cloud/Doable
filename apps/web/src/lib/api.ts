@@ -104,7 +104,6 @@ export {
 } from "./api-templates";
 
 export {
-  type ApiGitHubCopilotAccount,
   type ApiAiProvider,
   type ApiAiSource,
   type ApiWorkspaceAiDefaults,
@@ -112,7 +111,6 @@ export {
   type ApiEnforcementStatus,
   type ApiEffectiveAiConfig,
   type ApiUserAiAllocation,
-  apiListCopilotAccounts,
   apiListAiProviders,
   apiGetAiDefaults,
   apiUpdateAiDefaults,

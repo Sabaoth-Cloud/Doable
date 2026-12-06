@@ -29,51 +29,6 @@ async function getUserOwnedWorkspace(userId: string) {
   return ws?.id ?? null;
 }
 
-async function cloneCopilotAccountToWorkspace(
-  sourceAccountId: string,
-  targetWorkspaceId: string,
-  adminId: string,
-  encKey: string
-): Promise<string | null> {
-  const [source] = await sql<{
-    id: string; workspace_id: string; label: string; github_login: string;
-    github_id: string | null; is_valid: boolean; decrypted_token: string;
-  }[]>`
-    SELECT id, workspace_id, label, github_login, github_id, is_valid,
-           pgp_sym_decrypt(encrypted_token::bytea, ${encKey}) AS decrypted_token
-    FROM github_copilot_accounts
-    WHERE id = ${sourceAccountId}
-  `;
-  if (!source) return null;
-
-  if (source.workspace_id === targetWorkspaceId) return source.id;
-
-  const [existing] = await sql<{ id: string }[]>`
-    SELECT id FROM github_copilot_accounts
-    WHERE workspace_id = ${targetWorkspaceId} AND github_login = ${source.github_login}
-  `;
-  if (existing) {
-    await sql`
-      UPDATE github_copilot_accounts
-      SET encrypted_token = pgp_sym_encrypt(${source.decrypted_token}, ${encKey}),
-          label = ${source.label}, is_valid = ${source.is_valid}
-      WHERE id = ${existing.id}
-    `;
-    return existing.id;
-  }
-
-  const [newAccount] = await sql<{ id: string }[]>`
-    INSERT INTO github_copilot_accounts (
-      workspace_id, label, github_login, github_id, encrypted_token, is_valid, added_by
-    ) VALUES (
-      ${targetWorkspaceId}, ${source.label}, ${source.github_login},
-      ${source.github_id}, pgp_sym_encrypt(${source.decrypted_token}, ${encKey}),
-      ${source.is_valid}, ${adminId}
-    ) RETURNING id
-  `;
-  return newAccount?.id ?? null;
-}
-
 async function cloneProviderToWorkspace(
   sourceProviderId: string,
   targetWorkspaceId: string,
@@ -135,20 +90,11 @@ async function allocateAiToUser(
   targetWorkspaceId: string,
   alloc: {
     source: "copilot" | "custom";
-    copilotAccountId: string | null;
-    copilotModel: string | null;
     providerId: string | null;
     providerModel: string | null;
   }
 ) {
-  let localCopilotId: string | null = null;
   let localProviderId: string | null = null;
-
-  if (alloc.copilotAccountId) {
-    localCopilotId = await cloneCopilotAccountToWorkspace(
-      alloc.copilotAccountId, targetWorkspaceId, adminId, ENCRYPTION_KEY
-    );
-  }
 
   if (alloc.providerId) {
     localProviderId = await cloneProviderToWorkspace(
@@ -160,8 +106,8 @@ async function allocateAiToUser(
     workspaceId: targetWorkspaceId,
     userId: targetUserId,
     source: alloc.source,
-    copilotAccountId: localCopilotId,
-    copilotModel: alloc.copilotModel,
+    copilotAccountId: null,
+    copilotModel: null,
     providerId: localProviderId,
     providerModel: alloc.providerModel,
   });
@@ -169,8 +115,8 @@ async function allocateAiToUser(
   await aiSettings.upsertSettings({
     workspaceId: targetWorkspaceId,
     defaultSource: alloc.source,
-    defaultCopilotAccountId: localCopilotId,
-    defaultCopilotModel: alloc.copilotModel,
+    defaultCopilotAccountId: null,
+    defaultCopilotModel: null,
     defaultProviderId: localProviderId,
     defaultProviderModel: alloc.providerModel,
     updatedBy: adminId,
@@ -199,10 +145,6 @@ adminAiRoutes.get("/users/ai-allocations", async (c) => {
       -- Personal rows are private to the owning user. Don't leak their
       -- id/label/type to other admins; just flag that a personal selection
       -- exists. Migration 072.
-      CASE WHEN gca.scope = 'user' THEN NULL ELSE uap.copilot_account_id END AS copilot_account_id,
-      CASE WHEN gca.scope = 'user' THEN NULL ELSE gca.label END AS copilot_account_label,
-      gca.scope AS copilot_account_scope,
-      uap.copilot_model,
       CASE WHEN ap.scope  = 'user' THEN NULL ELSE uap.provider_id        END AS provider_id,
       CASE WHEN ap.scope  = 'user' THEN NULL ELSE ap.label               END AS provider_label,
       CASE WHEN ap.scope  = 'user' THEN NULL ELSE ap.provider_type::text END AS provider_type,
@@ -218,9 +160,7 @@ adminAiRoutes.get("/users/ai-allocations", async (c) => {
       was.enforce_ai,
       was.enforced_model,
       was.default_source,
-      was.default_copilot_model,
       was.default_provider_model,
-      was.default_copilot_account_id AS ws_default_copilot_account_id,
       was.default_provider_id AS ws_default_provider_id
     FROM users u
     LEFT JOIN LATERAL (
@@ -232,8 +172,6 @@ adminAiRoutes.get("/users/ai-allocations", async (c) => {
     ) own_wm ON true
     LEFT JOIN user_ai_preferences uap
       ON uap.workspace_id = own_wm.workspace_id AND uap.user_id = u.id
-    LEFT JOIN github_copilot_accounts gca
-      ON gca.id = uap.copilot_account_id
     LEFT JOIN ai_providers ap
       ON ap.id = uap.provider_id
     LEFT JOIN credit_balances cb
@@ -243,16 +181,9 @@ adminAiRoutes.get("/users/ai-allocations", async (c) => {
     ORDER BY u.created_at ASC
   `;
 
-  let accounts: Awaited<ReturnType<typeof aiSettings.listCopilotAccounts>> = [];
-  let providers: Awaited<ReturnType<typeof aiSettings.listProviders>> = [];
-  if (adminWorkspaceId) {
-    [accounts, providers] = await Promise.all([
-      aiSettings.listCopilotAccounts(adminWorkspaceId),
-      aiSettings.listProviders(adminWorkspaceId),
-    ]);
-  }
+  const providers = adminWorkspaceId ? await aiSettings.listProviders(adminWorkspaceId) : [];
 
-  return c.json({ data: rows, workspaceId: adminWorkspaceId, accounts, providers });
+  return c.json({ data: rows, workspaceId: adminWorkspaceId, providers });
   } catch (err) {
     console.error("[admin/ai-allocations] Error:", err);
     return c.json({ error: "Internal Server Error" }, 500);
@@ -261,8 +192,6 @@ adminAiRoutes.get("/users/ai-allocations", async (c) => {
 
 const adminAllocateSchema = z.object({
   source: z.enum(["copilot", "custom"]).optional(),
-  copilotAccountId: z.string().uuid().nullable().optional(),
-  copilotModel: z.string().max(100).nullable().optional(),
   providerId: z.string().uuid().nullable().optional(),
   providerModel: z.string().max(100).nullable().optional(),
 });
@@ -279,7 +208,7 @@ adminAiRoutes.put("/users/:userId/ai-allocation", async (c) => {
   if (!targetWorkspaceId) return c.json({ error: "Target user has no workspace" }, 400);
 
   // Note: AI artifacts are cloned into the target user's own workspace
-  // (see allocateAiToUser → cloneCopilotAccountToWorkspace/cloneProviderToWorkspace).
+  // (see allocateAiToUser → cloneProviderToWorkspace).
   // We intentionally do NOT add the target user to the admin's workspace here —
   // doing so silently polluted the admin's member list with every user they touched.
 
@@ -289,9 +218,7 @@ adminAiRoutes.put("/users/:userId/ai-allocation", async (c) => {
 
   await allocateAiToUser(adminId, targetUserId, targetWorkspaceId, {
     source,
-    copilotAccountId: parsed.data.copilotAccountId ?? null,
-    copilotModel: source === "copilot" ? (parsed.data.copilotModel ?? null) : null,
-    providerId: parsed.data.providerId ?? null,
+    providerId: source === "custom" ? (parsed.data.providerId ?? null) : null,
     providerModel: source === "custom" ? (parsed.data.providerModel ?? null) : null,
   });
 
@@ -313,30 +240,18 @@ adminAiRoutes.post("/users/ai-allocations/copy-my-settings", async (c) => {
   if (!adminWorkspaceId) return c.json({ error: "No workspace found for admin" }, 400);
 
   let source: "copilot" | "custom" = "copilot";
-  let copilotAccountId: string | null = null;
-  let copilotModel: string | null = null;
   let providerId: string | null = null;
   let providerModel: string | null = null;
 
   const adminPrefs = await aiSettings.getUserPreferences(adminWorkspaceId, adminId);
-  if (
-    adminPrefs &&
-    (adminPrefs.copilot_account_id ||
-      adminPrefs.provider_id ||
-      adminPrefs.copilot_model ||
-      adminPrefs.provider_model)
-  ) {
+  if (adminPrefs && (adminPrefs.provider_id || adminPrefs.provider_model)) {
     source = adminPrefs.source;
-    copilotAccountId = adminPrefs.copilot_account_id;
-    copilotModel = adminPrefs.copilot_model;
     providerId = adminPrefs.provider_id;
     providerModel = adminPrefs.provider_model;
   } else {
     const wsDefaults = await aiSettings.getSettings(adminWorkspaceId);
     if (wsDefaults) {
       source = wsDefaults.default_source;
-      copilotAccountId = wsDefaults.default_copilot_account_id;
-      copilotModel = wsDefaults.default_copilot_model;
       providerId = wsDefaults.default_provider_id;
       providerModel = wsDefaults.default_provider_model;
     }
@@ -350,8 +265,6 @@ adminAiRoutes.post("/users/ai-allocations/copy-my-settings", async (c) => {
     // Do NOT add target user to admin's workspace — clone happens in target's own workspace.
     await allocateAiToUser(adminId, targetId, targetWsId, {
       source,
-      copilotAccountId,
-      copilotModel,
       providerId,
       providerModel,
     });
@@ -392,8 +305,6 @@ adminAiRoutes.get("/platform-ai-defaults", async (c) => {
 
 const platformDefaultSchema = z.object({
   source: z.enum(["copilot", "custom"]).optional(),
-  copilotAccountId: z.string().uuid().nullable().optional(),
-  copilotModel: z.string().max(100).nullable().optional(),
   providerId: z.string().uuid().nullable().optional(),
   providerModel: z.string().max(100).nullable().optional(),
 });
@@ -416,8 +327,8 @@ adminAiRoutes.put("/platform-ai-defaults/:plan", async (c) => {
   const row = await platformDefaults.upsert({
     plan,
     source,
-    copilotAccountId: source === "copilot" ? (parsed.data.copilotAccountId ?? null) : null,
-    copilotModel: source === "copilot" ? (parsed.data.copilotModel ?? null) : null,
+    copilotAccountId: null,
+    copilotModel: null,
     providerId: source === "custom" ? (parsed.data.providerId ?? null) : null,
     providerModel: source === "custom" ? (parsed.data.providerModel ?? null) : null,
     updatedBy: adminId,
@@ -429,7 +340,7 @@ adminAiRoutes.put("/platform-ai-defaults/:plan", async (c) => {
 
 // POST /admin/platform-ai-defaults/apply-to-existing
 // Retroactively apply platform defaults to all workspaces on a given plan
-// that don't have a copilot account or provider configured yet.
+// that don't have a provider configured yet.
 const applyExistingSchema = z.object({
   plan: z.enum(["free", "pro", "business", "enterprise"]),
   overwrite: z.boolean().default(false),
@@ -501,7 +412,7 @@ adminAiRoutes.post("/platform-ai-defaults/apply-to-existing", async (c) => {
 
   const { plan, overwrite } = parsed.data;
   const defaults = await platformDefaults.getForPlan(plan);
-  if (!defaults || (!defaults.copilot_account_id && !defaults.provider_id)) {
+  if (!defaults?.provider_id) {
     return c.json({ error: `No platform AI default configured for plan '${plan}'` }, 400);
   }
 
@@ -513,9 +424,9 @@ adminAiRoutes.post("/platform-ai-defaults/apply-to-existing", async (c) => {
   let updated = 0;
   for (const ws of workspaces) {
     if (!overwrite) {
-      // Skip workspaces that already have a copilot account or provider configured
+      // Skip workspaces that already have a provider configured
       const [existing] = await sql<{ has_config: boolean }[]>`
-        SELECT (default_copilot_account_id IS NOT NULL OR default_provider_id IS NOT NULL) AS has_config
+        SELECT (default_provider_id IS NOT NULL) AS has_config
         FROM workspace_ai_settings WHERE workspace_id = ${ws.id}
       `;
       if (existing?.has_config) continue;
@@ -523,8 +434,6 @@ adminAiRoutes.post("/platform-ai-defaults/apply-to-existing", async (c) => {
 
     await allocateAiToUser(adminId, ws.owner_id, ws.id, {
       source: defaults.source as "copilot" | "custom",
-      copilotAccountId: defaults.copilot_account_id,
-      copilotModel: defaults.copilot_model,
       providerId: defaults.provider_id,
       providerModel: defaults.provider_model,
     });

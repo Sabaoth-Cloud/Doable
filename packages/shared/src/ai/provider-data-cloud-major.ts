@@ -17,27 +17,6 @@ const CLOUD_CAPS_NO_VISION = {
   vision: false,
 } as const;
 
-const LOCAL_CAPS_FULL = {
-  streaming: true,
-  toolCalling: true,
-  vision: true,
-  imageGeneration: false,
-  video: false,
-  audio: false,
-  mcp: false,
-} as const;
-
-const LOCAL_CAPS_MINIMAL = {
-  streaming: true,
-  toolCalling: false,
-  vision: false,
-  imageGeneration: false,
-  video: false,
-  audio: false,
-  mcp: false,
-} as const;
-
-
 export const CLOUD_MAJOR_PROVIDERS = [
   // ═══════════════════════════════════════════════════════════
   // Tier 1 — Major Cloud (6)
@@ -322,4 +301,4 @@ export const CLOUD_MAJOR_PROVIDERS = [
   // ═══════════════════════════════════════════════════════════
 ] as const satisfies readonly ProviderPreset[];
 
-export { CLOUD_CAPS_FULL, CLOUD_CAPS_NO_VISION, LOCAL_CAPS_FULL, LOCAL_CAPS_MINIMAL };
+export { CLOUD_CAPS_FULL, CLOUD_CAPS_NO_VISION };

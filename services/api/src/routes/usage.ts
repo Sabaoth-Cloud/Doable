@@ -94,28 +94,6 @@ usageRoutes.get("/platform/usage/users", async (c) => {
   }
 });
 
-// ─── GET /platform/usage/copilot-accounts ────────────────
-// All copilot accounts with per-user usage breakdown
-usageRoutes.get("/platform/usage/copilot-accounts", async (c) => {
-  const userId = c.get("userId");
-
-  const err = await requirePlatformAdmin(userId);
-  if (err) return c.json({ error: err }, 403);
-
-  try {
-    const now = new Date();
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const from = parseDateParam(c.req.query("from"), monthStart);
-    const to = parseDateParam(c.req.query("to"), now);
-
-    const accounts = await usageService.getPlatformCopilotAccountUsage(from, to);
-    return c.json({ data: accounts });
-  } catch (e) {
-    console.error("[Usage] GET /platform/usage/copilot-accounts:", e instanceof Error ? e.message : e);
-    return c.json({ error: "Failed to load copilot account usage" }, 500);
-  }
-});
-
 // ─── GET /platform/usage/models ──────────────────────────
 // Platform-wide model usage breakdown with per-user details
 usageRoutes.get("/platform/usage/models", async (c) => {
@@ -391,29 +369,6 @@ usageRoutes.get("/:workspaceId/usage/members/models", async (c) => {
   } catch (e) {
     console.error("[Usage] GET /usage/members/models:", e instanceof Error ? e.message : e);
     return c.json({ error: "Failed to load member model breakdown" }, 500);
-  }
-});
-
-// ─── GET /:workspaceId/usage/copilot-accounts ────────────
-// Copilot account usage breakdown (admin only) - which accounts used by whom
-usageRoutes.get("/:workspaceId/usage/copilot-accounts", async (c) => {
-  const workspaceId = c.req.param("workspaceId");
-  const userId = c.get("userId");
-
-  const err = await requireAdmin(workspaceId, userId);
-  if (err) return c.json({ error: err }, 403);
-
-  try {
-    const now = new Date();
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const from = parseDateParam(c.req.query("from"), monthStart);
-    const to = parseDateParam(c.req.query("to"), now);
-
-    const breakdown = await usageService.getCopilotAccountBreakdown(workspaceId, from, to);
-    return c.json({ data: breakdown });
-  } catch (e) {
-    console.error("[Usage] GET /usage/copilot-accounts:", e instanceof Error ? e.message : e);
-    return c.json({ error: "Failed to load copilot account usage" }, 500);
   }
 });
 

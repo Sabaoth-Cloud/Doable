@@ -432,7 +432,6 @@ async function streamChat(
   attachments?: { type: string; data: string; name: string }[],
   modelOverride?: string,
   providerIdOverride?: string | null,
-  copilotAccountIdOverride?: string | null,
   onClarification?: (questions: ClarificationQuestion[]) => void,
   onPlan?: (plan: Plan) => void,
   onPlanStepUpdate?: (stepId: string, status: string) => void,
@@ -459,7 +458,6 @@ async function streamChat(
         ...(attachments?.length ? { attachments } : {}),
         ...(modelOverride ? { model: modelOverride } : {}),
         ...(providerIdOverride ? { providerId: providerIdOverride } : {}),
-        ...(copilotAccountIdOverride ? { copilotAccountId: copilotAccountIdOverride } : {}),
       }),
       signal,
     });
@@ -1840,24 +1838,12 @@ function EditorPageInner() {
     if (typeof window === "undefined") return null;
     return localStorage.getItem("doable_selected_provider_id") ?? null;
   });
-  const [selectedCopilotAccountId, setSelectedCopilotAccountId] = useState<string | null>(() => {
-    if (typeof window === "undefined") return null;
-    return localStorage.getItem("doable_selected_copilot_account") ?? null;
-  });
   const [availableModels, setAvailableModels] = useState<ModelOption[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        // Fetch copilot models
-        const json = await apiFetch<{ data: { id: string; name: string }[] }>("/ai/models");
-        if (cancelled) return;
-        const fetched = json.data ?? [];
-        const copilotOpts: ModelOption[] = fetched.length > 0
-          ? fetched.map((m) => ({ id: m.id, label: m.name, group: "copilot" as const }))
-          : [];
-
         // Fetch custom provider models if workspace is available
         let providerOpts: ModelOption[] = [];
         if (workspaceId) {
@@ -1867,9 +1853,6 @@ function EditorPageInner() {
               const providers: ApiAiProvider[] = provRes.data ?? [];
               for (const p of providers) {
                 if (!p.is_valid) continue;
-                const isLocal = p.preset_id
-                  ? ["ollama", "lm-studio", "llamacpp", "localai", "jan", "gpt4all", "koboldcpp", "vllm-local", "text-gen-webui"].includes(p.preset_id)
-                  : (p.base_url ?? "").includes("localhost") || (p.base_url ?? "").includes("127.0.0.1");
                 // Use cached models if available, otherwise add provider as a single option
                 const cachedModels = Array.isArray(p.models_cache) ? p.models_cache : [];
                 if (cachedModels.length > 0) {
@@ -1882,7 +1865,6 @@ function EditorPageInner() {
                       providerName: p.label,
                       healthStatus: (p.health_status as ModelOption["healthStatus"]) ?? "unknown",
                       healthLatencyMs: p.health_latency_ms ?? undefined,
-                      isLocal,
                       supportsVision: m.supports_vision ?? p.supports_vision ?? false,
                       supportsTools: m.supports_tools ?? p.supports_tools ?? true,
                     });
@@ -1897,7 +1879,6 @@ function EditorPageInner() {
                     providerName: p.label,
                     healthStatus: (p.health_status as ModelOption["healthStatus"]) ?? "unknown",
                     healthLatencyMs: p.health_latency_ms ?? undefined,
-                    isLocal,
                     supportsVision: p.supports_vision ?? false,
                     supportsTools: p.supports_tools ?? true,
                   });
@@ -1908,24 +1889,21 @@ function EditorPageInner() {
         }
 
         if (!cancelled) {
-          setAvailableModels([...copilotOpts, ...providerOpts]);
+          setAvailableModels(providerOpts);
         }
       } catch { /* use fallback */ }
     })();
     return () => { cancelled = true; };
   }, [workspaceId]);
 
-  const handleModelSelect = useCallback((modelId: string, providerId: string | null, copilotAccountId: string | null) => {
+  const handleModelSelect = useCallback((modelId: string, providerId: string | null) => {
     // Block user changes when AI enforcement is active
     if (effectiveAiConfig?.enforce_ai) return;
     setSelectedModelId(modelId);
     setSelectedProviderId(providerId);
-    setSelectedCopilotAccountId(copilotAccountId);
     localStorage.setItem("doable_selected_model", modelId);
     if (providerId) localStorage.setItem("doable_selected_provider_id", providerId);
     else localStorage.removeItem("doable_selected_provider_id");
-    if (copilotAccountId) localStorage.setItem("doable_selected_copilot_account", copilotAccountId);
-    else localStorage.removeItem("doable_selected_copilot_account");
   }, [effectiveAiConfig?.enforce_ai]);
 
   const [deviceMode, setDeviceMode] = useState<DeviceMode>("desktop");
@@ -2215,62 +2193,25 @@ function EditorPageInner() {
       // Enforced — override all model selection state
       setSelectedModelId(effectiveAiConfig.enforced_model ?? "");
       setSelectedProviderId(effectiveAiConfig.enforced_provider_id ?? null);
-      setSelectedCopilotAccountId(effectiveAiConfig.enforced_copilot_account_id ?? null);
     } else {
-      // Not enforced — pick the active side based on `*_source`. With migration
-      // 042, both copilot and custom configs may be persisted at once; the
-      // active side is determined by the source flag, not by "which is set".
-      // Prefer the user override (if active and populated), else fall back to
-      // the workspace default.
-      const userActive =
-        (effectiveAiConfig.user_source === "copilot" && !!effectiveAiConfig.user_copilot_account_id) ||
-        (effectiveAiConfig.user_source === "custom" && !!effectiveAiConfig.user_provider_id);
-
-      if (userActive) {
-        if (effectiveAiConfig.user_source === "custom") {
-          if (effectiveAiConfig.user_provider_id) {
-            setSelectedProviderId(effectiveAiConfig.user_provider_id);
-            localStorage.setItem("doable_selected_provider_id", effectiveAiConfig.user_provider_id);
-          }
-          setSelectedCopilotAccountId(null);
-          if (effectiveAiConfig.user_provider_model) {
-            setSelectedModelId(effectiveAiConfig.user_provider_model);
-            localStorage.setItem("doable_selected_model", effectiveAiConfig.user_provider_model);
-          }
-        } else {
-          if (effectiveAiConfig.user_copilot_account_id) {
-            setSelectedCopilotAccountId(effectiveAiConfig.user_copilot_account_id);
-            localStorage.setItem("doable_selected_copilot_account", effectiveAiConfig.user_copilot_account_id);
-          }
-          setSelectedProviderId(null);
-          if (effectiveAiConfig.user_copilot_model) {
-            setSelectedModelId(effectiveAiConfig.user_copilot_model);
-            localStorage.setItem("doable_selected_model", effectiveAiConfig.user_copilot_model);
-          }
+      // Not enforced: a custom provider override (user, else workspace default)
+      // selects that provider; the Doth default leaves the choice to the server.
+      const userCustom = effectiveAiConfig.user_source === "custom" && !!effectiveAiConfig.user_provider_id;
+      const providerId = userCustom
+        ? effectiveAiConfig.user_provider_id
+        : effectiveAiConfig.default_source === "custom" ? effectiveAiConfig.default_provider_id : null;
+      const model = userCustom
+        ? effectiveAiConfig.user_provider_model
+        : effectiveAiConfig.default_source === "custom" ? effectiveAiConfig.default_provider_model : null;
+      if (providerId) {
+        setSelectedProviderId(providerId);
+        localStorage.setItem("doable_selected_provider_id", providerId);
+        if (model) {
+          setSelectedModelId(model);
+          localStorage.setItem("doable_selected_model", model);
         }
       } else {
-        // Workspace defaults
-        if (effectiveAiConfig.default_source === "custom") {
-          if (effectiveAiConfig.default_provider_id) {
-            setSelectedProviderId(effectiveAiConfig.default_provider_id);
-            localStorage.setItem("doable_selected_provider_id", effectiveAiConfig.default_provider_id);
-          }
-          setSelectedCopilotAccountId(null);
-          if (effectiveAiConfig.default_provider_model) {
-            setSelectedModelId(effectiveAiConfig.default_provider_model);
-            localStorage.setItem("doable_selected_model", effectiveAiConfig.default_provider_model);
-          }
-        } else {
-          if (effectiveAiConfig.default_copilot_account_id) {
-            setSelectedCopilotAccountId(effectiveAiConfig.default_copilot_account_id);
-            localStorage.setItem("doable_selected_copilot_account", effectiveAiConfig.default_copilot_account_id);
-          }
-          setSelectedProviderId(null);
-          if (effectiveAiConfig.default_copilot_model) {
-            setSelectedModelId(effectiveAiConfig.default_copilot_model);
-            localStorage.setItem("doable_selected_model", effectiveAiConfig.default_copilot_model);
-          }
-        }
+        setSelectedProviderId(null);
       }
     }
   }, [effectiveAiConfig]);
@@ -4165,7 +4106,6 @@ function EditorPageInner() {
         msgAttachments?.map((a) => ({ type: a.mimeType || (a as any).type || "application/octet-stream", data: a.data, name: a.name })),
         selectedModelId || undefined,
         selectedProviderId,
-        selectedCopilotAccountId,
         // Plan mode callbacks
         (questions) => {
           setPendingQuestions(questions);
@@ -4244,7 +4184,7 @@ function EditorPageInner() {
         },
       );
     },
-    [isStreaming, resolvedProjectId, chatMode, handleToolCompleted, handleToolStarted, loadFileTree, selectedFile, loadFileContent, previewUrl, selectedModelId, selectedProviderId, selectedCopilotAccountId]
+    [isStreaming, resolvedProjectId, chatMode, handleToolCompleted, handleToolStarted, loadFileTree, selectedFile, loadFileContent, previewUrl, selectedModelId, selectedProviderId]
   );
 
   // ─── MCP-Apps note ────────────────────────────────────────
@@ -5797,7 +5737,7 @@ function EditorPageInner() {
                           {msg.isError && <XCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />}
                           <div className={msg.isError ? "flex-1 min-w-0 font-medium text-[13px]" : ""}>
                             {msg.content && /AI is not configured/i.test(msg.content) ? (
-                              // Friendly CTA replaces the raw "Copilot SDK error: AI is not configured…"
+                              // Friendly CTA replaces the raw "Doth AI error: AI is not configured"
                               // string from the SSE stream. See BUG-WEB-AI-001.
                               // NOTE: Match runs regardless of msg.isError because in some
                               // streams the SDK error string is concatenated into the
@@ -6498,7 +6438,6 @@ function EditorPageInner() {
                             <EditorModelSelector
                               selectedModelId={selectedModelId}
                               selectedProviderId={selectedProviderId}
-                              selectedCopilotAccountId={selectedCopilotAccountId}
                               onSelect={handleModelSelect}
                               models={availableModels}
                               disabled={effectiveAiConfig?.enforce_ai ?? false}

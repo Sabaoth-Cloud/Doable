@@ -1,16 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Users, DollarSign, Zap, Clock, Hash, Server, Crown, Cpu, Github, ChevronDown, ChevronRight, Trophy } from "lucide-react";
+import { Users, DollarSign, Zap, Clock, Hash, Server, Crown, Cpu, ChevronDown, ChevronRight, Trophy } from "lucide-react";
 import {
   useWorkspaceUsageSummary,
   useWorkspaceMembers,
   useWorkspaceProviders,
   useMemberModelBreakdown,
-  useCopilotAccountUsage,
   useTopTokenConsumers,
   type MemberModelUsage,
-  type CopilotAccountUsage,
   type TopConsumer,
 } from "../hooks/use-usage";
 import {
@@ -40,7 +38,6 @@ export function WorkspaceUsageTab({ workspaceId }: WorkspaceUsageTabProps) {
   const { members, loading: membersLoading } = useWorkspaceMembers(workspaceId);
   const { providers, loading: providersLoading } = useWorkspaceProviders(workspaceId);
   const { data: memberModels, loading: memberModelsLoading } = useMemberModelBreakdown(workspaceId);
-  const { data: copilotAccounts, loading: copilotAccountsLoading } = useCopilotAccountUsage(workspaceId);
   const { data: topConsumers, loading: topConsumersLoading } = useTopTokenConsumers(workspaceId, 10);
 
   const loading = summaryLoading || membersLoading || providersLoading;
@@ -124,24 +121,6 @@ export function WorkspaceUsageTab({ workspaceId }: WorkspaceUsageTabProps) {
           <MemberModelBreakdown members={members} memberModels={memberModels} />
         )}
       </div>
-
-      {/* ── Copilot Account Usage ── */}
-      {copilotAccounts.length > 0 && (
-        <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
-          <h3 className="text-sm font-medium text-foreground mb-5 flex items-center gap-2">
-            <Github className="h-4 w-4 text-foreground" /> Copilot Account Usage
-          </h3>
-          {copilotAccountsLoading ? (
-            <div className="space-y-3">
-              {Array.from({ length: 2 }).map((_, i) => (
-                <Skeleton key={i} className="h-14 w-full rounded-xl" />
-              ))}
-            </div>
-          ) : (
-            <CopilotAccountsList accounts={copilotAccounts} />
-          )}
-        </div>
-      )}
 
       {/* ── Provider Distribution (donut + legend) ── */}
       <div className="bg-card backdrop-blur border border-border rounded-2xl p-5">
@@ -314,75 +293,6 @@ function MemberModelBreakdown({
           </div>
         );
       })}
-    </div>
-  );
-}
-
-// ── Copilot Accounts List ─────────────────────────────────────────────
-function CopilotAccountsList({ accounts }: { accounts: CopilotAccountUsage[] }) {
-  // Group by account
-  const byAccount = new Map<string, { label: string; githubLogin: string; users: CopilotAccountUsage[]; totalTokens: number; totalCostUsd: number }>();
-  
-  for (const acc of accounts) {
-    if (!byAccount.has(acc.copilotAccountId)) {
-      byAccount.set(acc.copilotAccountId, {
-        label: acc.label,
-        githubLogin: acc.githubLogin,
-        users: [],
-        totalTokens: 0,
-        totalCostUsd: 0,
-      });
-    }
-    const entry = byAccount.get(acc.copilotAccountId)!;
-    entry.users.push(acc);
-    entry.totalTokens += acc.totalTokens;
-    entry.totalCostUsd += acc.totalCostUsd;
-  }
-  
-  const accountList = Array.from(byAccount.entries()).sort((a, b) => b[1].totalCostUsd - a[1].totalCostUsd);
-  const maxCost = Math.max(...accountList.map(([, a]) => a.totalCostUsd), 1);
-
-  return (
-    <div className="space-y-4">
-      {accountList.map(([accountId, account], i) => (
-        <div key={accountId} className="rounded-xl bg-muted/50 p-3">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2 min-w-0">
-              <Github className="h-4 w-4 text-muted-foreground shrink-0" />
-              <div className="min-w-0">
-                <div className="text-sm text-foreground font-medium truncate">{account.label}</div>
-                <div className="text-[10px] text-muted-foreground truncate">@{account.githubLogin}</div>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 shrink-0">
-              <span className="text-xs text-muted-foreground tabular-nums">{formatTokenCount(account.totalTokens)}</span>
-              <span className="text-xs text-foreground font-medium tabular-nums">{formatCost(account.totalCostUsd)}</span>
-            </div>
-          </div>
-          
-          {/* Progress bar */}
-          <div className="h-1.5 bg-muted rounded-full overflow-hidden mb-3">
-            <div
-              className="h-full rounded-full bg-primary"
-              style={{ width: `${(account.totalCostUsd / maxCost) * 100}%` }}
-            />
-          </div>
-          
-          {/* Users who used this account */}
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider mb-1.5">Used by</div>
-          <div className="flex flex-wrap gap-2">
-            {account.users.map((u) => (
-              <div
-                key={u.userId}
-                className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-muted text-xs"
-              >
-                <span className="text-foreground">{u.userDisplayName || u.userEmail}</span>
-                <span className="text-muted-foreground">{formatTokenCount(u.totalTokens)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
     </div>
   );
 }

@@ -7,7 +7,6 @@ import type { JSX } from "react";
 
 import {
   PROVIDER_COLORS,
-  OLLAMA_PATH,
   HUGGINGFACE_PATH,
   P,
   TextIcon,
@@ -257,15 +256,6 @@ const icons: Record<string, IconFn> = {
     />
   ),
 
-  // Docker (SimpleIcons)
-  "docker-model-runner": (size) => (
-    <P
-      size={size}
-      fill="#2496ED"
-      d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"
-    />
-  ),
-
   // ═══ Regional / Lettermark Providers ══════════════════════
 
   sambanova: (size) => <TextIcon text="SN" size={size} fill="#F97316" />,
@@ -305,43 +295,6 @@ const icons: Record<string, IconFn> = {
 
   "lepton-ai": (size) => <TextIcon text="L" size={size} fill="#06B6D4" />,
   ovhcloud: (size) => <TextIcon text="OVH" size={size} fill="#000E9C" />,
-
-  // ═══ Local Engines ════════════════════════════════════════
-
-  // Ollama — llama silhouette (SimpleIcons)
-  ollama: (size) => <P size={size} d={OLLAMA_PATH} />,
-
-  "lm-studio": (size) => <TextIcon text="LM" size={size} fill="#3B82F6" />,
-  vllm: (size) => <TextIcon text="vL" size={size} fill="#7C3AED" />,
-  "llama-cpp": (size) => <TextIcon text="C++" size={size} fill="#F97316" />,
-  jan: (size) => <TextIcon text="J" size={size} fill="#2563EB" />,
-  localai: (size) => <TextIcon text="LA" size={size} fill="#22C55E" />,
-  gpt4all: (size) => <TextIcon text="G4" size={size} fill="#16A34A" />,
-  "text-generation-webui": (size) => (
-    <TextIcon text="TG" size={size} fill="#8B5CF6" />
-  ),
-  koboldcpp: (size) => <TextIcon text="KC" size={size} fill="#EF4444" />,
-
-  // TGI / HuggingFace — smiley (SimpleIcons)
-  tgi: (size) => <P size={size} fill="#FFD21E" d={HUGGINGFACE_PATH} />,
-
-  tabbyml: (size) => <TextIcon text="TB" size={size} fill="#F97316" />,
-  llamafile: (size) => <TextIcon text="LF" size={size} fill="#22C55E" />,
-
-  cortex: (size) => <TextIcon text="CX" size={size} fill="#3B82F6" />,
-
-  lmdeploy: (size) => <TextIcon text="LD" size={size} fill="#F97316" />,
-  sglang: (size) => <TextIcon text="SG" size={size} fill="#A855F7" />,
-  tabbyapi: (size) => <TextIcon text="TA" size={size} fill="#EAB308" />,
-  "mlc-llm": (size) => <TextIcon text="ML" size={size} fill="#EF4444" />,
-
-  aphrodite: (size) => <TextIcon text="AE" size={size} fill="#EC4899" />,
-
-  // ═══ Local Frontends ══════════════════════════════════════
-
-  msty: (size) => <TextIcon text="M" size={size} fill="#3B82F6" />,
-  "open-webui": (size) => <TextIcon text="OW" size={size} fill="#14B8A6" />,
-  librechat: (size) => <TextIcon text="LC" size={size} fill="#22C55E" />,
 
   // ═══ Unify AI — text fallback ═════════════════════════════
   "unify-ai": (size) => <TextIcon text="U" size={size} fill="#14B8A6" />,

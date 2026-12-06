@@ -6,9 +6,8 @@
  *  - A workspace changes plan tier (upgrade/downgrade)
  *  - Admin retroactively applies defaults to existing workspaces
  *
- * Clones the admin's Copilot account or BYOK provider into the target
- * workspace and sets it as the workspace default so users have AI
- * access out of the box.
+ * Clones the platform provider into the target workspace and sets it as
+ * the workspace default so users have AI access out of the box.
  */
 
 import { sql } from "../../db/index.js";
@@ -18,63 +17,6 @@ import { getConfig, getEncryptedConfig } from "../../lib/platformConfig.js";
 
 const aiSettings = aiSettingsQueries(sql, ENCRYPTION_KEY);
 const platformDefaults = platformAiDefaultsQueries(sql);
-
-/**
- * Clone a Copilot account into a target workspace (if not already there).
- * Returns the local account ID in the target workspace.
- */
-async function cloneCopilotAccount(
-  sourceAccountId: string,
-  targetWorkspaceId: string,
-): Promise<string | null> {
-  const [source] = await sql<{
-    id: string; workspace_id: string; label: string; github_login: string;
-    github_id: string | null; is_valid: boolean; decrypted_token: string;
-  }[]>`
-    SELECT id, workspace_id, label, github_login, github_id, is_valid,
-           pgp_sym_decrypt(encrypted_token::bytea, ${ENCRYPTION_KEY}) AS decrypted_token
-    FROM github_copilot_accounts
-    WHERE id = ${sourceAccountId}
-  `;
-  if (!source) return null;
-
-  // Already in this workspace
-  if (source.workspace_id === targetWorkspaceId) return source.id;
-
-  // Check if account with same github_login already exists
-  const [existing] = await sql<{ id: string }[]>`
-    SELECT id FROM github_copilot_accounts
-    WHERE workspace_id = ${targetWorkspaceId} AND github_login = ${source.github_login}
-  `;
-  if (existing) {
-    // Update token in case it changed
-    await sql`
-      UPDATE github_copilot_accounts
-      SET encrypted_token = pgp_sym_encrypt(${source.decrypted_token}, ${ENCRYPTION_KEY}),
-          label = ${source.label}, is_valid = ${source.is_valid}
-      WHERE id = ${existing.id}
-    `;
-    return existing.id;
-  }
-
-  // Clone into target workspace using a system-level added_by.
-  // We use the workspace owner since there's no "admin user" in context.
-  const [owner] = await sql<{ owner_id: string }[]>`
-    SELECT owner_id FROM workspaces WHERE id = ${targetWorkspaceId}
-  `;
-  const addedBy = owner?.owner_id ?? source.id; // fallback shouldn't happen
-
-  const [newAccount] = await sql<{ id: string }[]>`
-    INSERT INTO github_copilot_accounts (
-      workspace_id, label, github_login, github_id, encrypted_token, is_valid, added_by
-    ) VALUES (
-      ${targetWorkspaceId}, ${source.label}, ${source.github_login},
-      ${source.github_id}, pgp_sym_encrypt(${source.decrypted_token}, ${ENCRYPTION_KEY}),
-      ${source.is_valid}, ${addedBy}
-    ) RETURNING id
-  `;
-  return newAccount?.id ?? null;
-}
 
 /**
  * Clone a BYOK provider into a target workspace (if not already there).
@@ -141,7 +83,7 @@ async function cloneProvider(
 
 /**
  * Apply platform AI defaults for a given plan to a workspace.
- * Clones the configured provider/account and sets workspace defaults.
+ * Clones the configured provider and sets workspace defaults.
  */
 export async function applyPlatformAiDefault(
   workspaceId: string,
@@ -152,7 +94,7 @@ export async function applyPlatformAiDefault(
   if (!defaults) return false;
 
   // Nothing configured for this tier
-  if (!defaults.copilot_account_id && !defaults.provider_id) {
+  if (!defaults.provider_id) {
     // Special case: seedAiProviderFromEnv wrote provider_model but couldn't
     // create an ai_providers row (no workspace existed at boot time). If
     // platform_config holds a seeded api key, create the provider now in the
@@ -212,22 +154,11 @@ export async function applyPlatformAiDefault(
     return false;
   }
 
-  let localCopilotId: string | null = null;
-  let localProviderId: string | null = null;
+  const localProviderId = await cloneProvider(defaults.provider_id, workspaceId);
 
-  if (defaults.copilot_account_id) {
-    localCopilotId = await cloneCopilotAccount(defaults.copilot_account_id, workspaceId);
-  }
-  if (defaults.provider_id) {
-    localProviderId = await cloneProvider(defaults.provider_id, workspaceId);
-  }
-
-  // Set as workspace default AND mirror to suggestions. Without the suggestion
-  // mirror, the INSERT path in upsertSettings falls through to its `copilot`
-  // default for suggestion_source and leaves suggestion_provider_model NULL,
-  // so auto-suggestions route to the GitHub Copilot path even though the
-  // admin only provisioned a custom provider. The wizard's "use as default
-  // for every plan" checkbox already mirrors these — bootstrap should match.
+  // Mirror to suggestions: otherwise upsertSettings inserts its `copilot`
+  // suggestion_source default with a NULL model and suggestions never reach
+  // the provisioned provider.
   const source = defaults.source as "copilot" | "custom";
   // Never persist a provider model without its provider id. cloneProvider can
   // return null (e.g. source provider gone); writing the model alongside a null
@@ -237,18 +168,14 @@ export async function applyPlatformAiDefault(
   await aiSettings.upsertSettings({
     workspaceId,
     defaultSource: source,
-    defaultCopilotAccountId: localCopilotId,
-    defaultCopilotModel: defaults.copilot_model,
     defaultProviderId: localProviderId,
     defaultProviderModel: providerModel,
     suggestionSource: source,
-    suggestionCopilotAccountId: localCopilotId,
-    suggestionCopilotModel: defaults.copilot_model,
     suggestionProviderId: localProviderId,
     suggestionProviderModel: providerModel,
     updatedBy: ownerId,
   });
 
-  console.log(`[PlatformAI] Applied defaults for plan=${plan} to workspace ${workspaceId.slice(0, 8)} (copilot=${!!localCopilotId}, provider=${!!localProviderId})`);
+  console.log(`[PlatformAI] Applied defaults for plan=${plan} to workspace ${workspaceId.slice(0, 8)} (provider=${!!localProviderId})`);
   return true;
 }
