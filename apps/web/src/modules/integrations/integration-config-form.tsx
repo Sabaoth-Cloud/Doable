@@ -82,7 +82,7 @@ function TestConnectionButton({ integrationId, disabled }: { integrationId: stri
         Test connection
       </button>
       {result && (
-        <span className={cn("text-xs", result.ok ? "text-green-600" : "text-red-600")}>
+        <span className={cn("text-xs", result.ok ? "text-success" : "text-danger")}>
           {result.ok ? "✓" : "✗"} {result.message}
         </span>
       )}
@@ -251,7 +251,7 @@ function OAuthAppForm({
               className="rounded-md border px-2 py-1 hover:bg-muted transition-colors flex items-center gap-1"
             >
               {copied ? (
-                <><Check className="h-3 w-3 text-green-600" /> Copied</>
+                <><Check className="h-3 w-3 text-success" /> Copied</>
               ) : (
                 <><Copy className="h-3 w-3" /> Copy</>
               )}
@@ -261,7 +261,7 @@ function OAuthAppForm({
       </div>
 
       {existing && (
-        <div className="rounded-md border border-blue-500/30 bg-blue-500/5 p-2.5 text-xs text-blue-700 dark:text-blue-400">
+        <div className="rounded-md border border-ring/30 bg-muted/60 p-2.5 text-xs text-foreground">
           {existing.source === "env" ? (
             <>Currently configured via <code className="font-mono">{existing.envSource}</code> env var. Saving here will override that with a DB-stored credential.</>
           ) : (
@@ -413,7 +413,7 @@ function NonOAuthCredentialForm({
       <ProviderHelpBlurb authType={item.authType} setupGuide={setupGuide} />
 
       {existing && (
-        <div className="rounded-md border border-blue-500/30 bg-blue-500/5 p-2.5 text-xs text-blue-700 dark:text-blue-400">
+        <div className="rounded-md border border-ring/30 bg-muted/60 p-2.5 text-xs text-foreground">
           Currently configured{existing.displayHint ? ` (…${existing.displayHint})` : ""}. Submitting will replace the existing credential.
         </div>
       )}
@@ -618,7 +618,7 @@ function SecretInput({
 }
 
 function FormError({ children }: { children: React.ReactNode }) {
-  return <div className="text-xs text-red-600">{children}</div>;
+  return <div className="text-xs text-danger">{children}</div>;
 }
 
 function FormActions({ children }: { children: React.ReactNode }) {

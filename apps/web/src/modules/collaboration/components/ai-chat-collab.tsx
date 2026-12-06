@@ -43,13 +43,13 @@ export function AiStreamOverlay({ onAbort }: AiStreamOverlayProps) {
                   style={{ backgroundColor: color }}
                 />
                 <span className="text-xs font-medium text-foreground">
-                  {displayName} is chatting with AI...
+                  {displayName} is chatting with Doth
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => onAbort?.(messageId)}
-                className="rounded px-2 py-0.5 text-[11px] font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+                className="rounded px-2 py-0.5 text-[11px] font-medium text-danger hover:bg-danger/10 transition-colors"
               >
                 Abort
               </button>
@@ -154,7 +154,7 @@ export function AiQueuePanel({ currentUserId, onCancel }: AiQueuePanelProps) {
 
       {/* Position callout for current user */}
       {ownItem && (
-        <div className="mb-2 rounded bg-blue-600/10 px-2.5 py-1.5 text-[11px] font-medium text-blue-300">
+        <div className="mb-2 rounded bg-muted/60 px-2.5 py-1.5 text-[11px] font-medium text-foreground">
           Your message is #{ownItem.position} in queue
         </div>
       )}
@@ -196,7 +196,7 @@ export function AiQueuePanel({ currentUserId, onCancel }: AiQueuePanelProps) {
                 <button
                   type="button"
                   onClick={() => onCancel?.(item.id)}
-                  className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium text-red-400 hover:bg-red-500/10 transition-colors"
+                  className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium text-danger hover:bg-danger/10 transition-colors"
                 >
                   Cancel
                 </button>
@@ -245,7 +245,7 @@ export function AiMessageAttribution({
       </div>
       <span
         className={`text-[11px] font-medium ${
-          isOwn ? "text-blue-300" : "text-muted-foreground"
+          isOwn ? "text-foreground" : "text-muted-foreground"
         }`}
       >
         {isOwn ? "You" : displayName}

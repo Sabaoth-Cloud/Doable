@@ -261,7 +261,7 @@ export function SupabaseProvisionDialog({
           <DialogTitle>Connect Supabase</DialogTitle>
           <DialogDescription>
             {reason ??
-              "Pick an existing Supabase project from your organization, or let Doable create a brand-new one. Either way the API keys are wired up automatically."}
+              "Pick an existing Supabase project from your organization, or let Doth create a new one. Either way the API keys are wired up automatically."}
           </DialogDescription>
         </DialogHeader>
 
@@ -274,10 +274,10 @@ export function SupabaseProvisionDialog({
         ) : orgsLoading ? (
           <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
-            Loading your Supabase organizations...
+            Loading your Supabase organizations
           </div>
         ) : orgsError ? (
-          <div className="flex items-start gap-2 py-4 text-sm text-red-600">
+          <div className="flex items-start gap-2 py-4 text-sm text-danger">
             <span>{orgsError}</span>
           </div>
         ) : (
@@ -331,7 +331,7 @@ export function SupabaseProvisionDialog({
               {submitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Creating...
+                  Creating
                 </>
               ) : (
                 "Create project"

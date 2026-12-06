@@ -21,10 +21,10 @@ interface PlanProgressProps {
 
 // ─── Step icon ────────────────────────────────────────────────
 function StepIcon({ status }: { status: string }) {
-  if (status === "completed")  return <CheckCircle2 className="h-3 w-3 flex-none text-green-500" />;
-  if (status === "in_progress") return <Loader2 className="h-3 w-3 flex-none text-brand-500 animate-spin" />;
+  if (status === "completed")  return <CheckCircle2 className="h-3 w-3 flex-none text-success" />;
+  if (status === "in_progress") return <Loader2 className="h-3 w-3 flex-none text-primary animate-spin" />;
   if (status === "skipped")    return <SkipForward className="h-3 w-3 flex-none text-muted-foreground" />;
-  if (status === "failed")     return <XCircle className="h-3 w-3 flex-none text-red-400" />;
+  if (status === "failed") return <XCircle className="h-3 w-3 flex-none text-danger" />;
   return <Circle className="h-3 w-3 flex-none text-muted-foreground/40" />;
 }
 
@@ -57,13 +57,13 @@ function StepPill({
         title={title}
         className={`flex h-5 w-5 items-center justify-center rounded-full ring-1 transition-all duration-300 ${
           justCompleted
-            ? "ring-green-500 bg-green-500/20 animate-step-complete"
+            ? "ring-success bg-success/20 animate-step-complete"
             : status === "completed"
-            ? "ring-green-500/40 bg-green-500/10"
+            ? "ring-success/40 bg-success/10"
             : status === "in_progress"
-            ? "ring-brand-500 bg-brand-500/10"
+            ? "ring-ring bg-muted/60"
             : status === "failed"
-            ? "ring-red-400/40 bg-red-400/10"
+            ? "ring-danger/40 bg-danger/10"
             : "ring-border bg-transparent"
         }`}
       >
@@ -72,7 +72,7 @@ function StepPill({
       {!isLast && (
         <div
           className={`h-px w-4 transition-all duration-500 ${
-            status === "completed" ? "bg-green-500/40" : "bg-border"
+            status === "completed" ? "bg-success/40" : "bg-border"
           }`}
         />
       )}
@@ -105,7 +105,7 @@ function CompactPlanProgress({ plan }: { plan: Plan }) {
     <div className="flex items-center gap-3 px-3 py-2">
       {/* Spinner + label */}
       <div className="flex items-center gap-1.5 shrink-0">
-        <Loader2 className="h-3 w-3 text-brand-500 animate-spin" />
+        <Loader2 className="h-3 w-3 text-primary animate-spin" />
         <span className="text-xs font-medium text-foreground">Building</span>
       </div>
 
@@ -164,7 +164,7 @@ export const PlanProgress = memo(function PlanProgress({
     <div className="rounded-lg border border-border bg-muted/30">
       {/* Header */}
       <div className="flex items-center gap-2 px-3 py-2 border-b border-border/50">
-        <Loader2 className="h-3.5 w-3.5 text-brand-500 animate-spin" />
+        <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />
         <span className="text-xs font-semibold text-foreground">Building</span>
         <span className="ml-auto text-xs text-muted-foreground">
           {completedCount}/{plan.steps.length} steps
@@ -190,7 +190,7 @@ export const PlanProgress = memo(function PlanProgress({
         <div className="flex items-center gap-2">
           <div className="h-1.5 flex-1 rounded-full bg-muted overflow-hidden">
             <div
-              className="h-1.5 rounded-full bg-gradient-to-r from-brand-500 to-purple-500 transition-all duration-700 ease-out"
+              className="h-1.5 rounded-full bg-primary transition-all duration-700 ease-out"
               style={{ width: `${percentage}%` }}
             />
           </div>
@@ -208,7 +208,7 @@ export const PlanProgress = memo(function PlanProgress({
             <div
               key={step.id}
               className={`group flex items-center gap-2 rounded px-1.5 py-1 text-xs transition-colors ${
-                isActive ? "bg-brand-500/5" : ""
+                isActive ? "bg-muted/60" : ""
               }`}
             >
               <StepIcon status={step.status} />
@@ -219,7 +219,7 @@ export const PlanProgress = memo(function PlanProgress({
                     : isActive
                     ? "text-foreground font-medium"
                     : (step.status as string) === "failed"
-                    ? "text-red-400"
+                    ? "text-danger"
                     : "text-muted-foreground/60"
                 }`}
               >

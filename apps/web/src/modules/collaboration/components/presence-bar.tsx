@@ -32,7 +32,7 @@ export function PresenceBar() {
               key={user.userId}
               className="relative cursor-pointer transition-transform hover:scale-110 hover:z-10"
               onClick={handleAvatarClick}
-              title={`${user.displayName ?? "User"} — ${user.status}`}
+              title={`${user.displayName ?? "User"}: ${user.status}`}
             >
               <div
                 className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-card text-[9px] font-semibold text-white"
@@ -43,9 +43,9 @@ export function PresenceBar() {
               <span
                 className={`absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-card ${
                   user.status === "active"
-                    ? "bg-green-400"
+                    ? "bg-success"
                     : user.status === "idle"
-                      ? "bg-yellow-400"
+                      ? "bg-warning"
                       : "bg-muted-foreground"
                 }`}
               />
@@ -70,7 +70,7 @@ export function PresenceBar() {
         <MessageCircle className="h-3.5 w-3.5" />
         <span>Chat</span>
         {unreadCount > 0 && (
-          <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-medium text-white">
+          <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}

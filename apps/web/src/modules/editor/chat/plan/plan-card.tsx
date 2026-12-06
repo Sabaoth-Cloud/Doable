@@ -18,9 +18,9 @@ interface PlanCardProps {
 }
 
 const complexityConfig: Record<Plan["complexity"], { label: string; classes: string }> = {
-  simple:   { label: "Simple",   classes: "bg-green-500/10 text-green-400 border-green-500/20" },
-  moderate: { label: "Moderate", classes: "bg-amber-500/10 text-amber-400 border-amber-500/20" },
-  complex:  { label: "Complex",  classes: "bg-red-500/10 text-red-400 border-red-500/20" },
+  simple:   { label: "Simple", classes: "bg-success/10 text-success border-success/20" },
+  moderate: { label: "Moderate", classes: "bg-warning/10 text-warning border-warning/20" },
+  complex:  { label: "Complex",  classes: "bg-danger/10 text-danger border-danger/20" },
 };
 
 export const PlanCard = memo(function PlanCard({
@@ -85,14 +85,11 @@ export const PlanCard = memo(function PlanCard({
   );
 
   return (
-    <div className="rounded-xl border border-white/8 bg-gradient-to-b from-muted/40 to-muted/20 shadow-lg overflow-hidden">
-      {/* ── Premium Header ──────────────────────────────── */}
-      <div className="relative flex items-center gap-2.5 px-3 py-2.5 border-b border-white/6 bg-gradient-to-r from-brand-500/10 via-purple-500/5 to-transparent">
-        {/* Subtle glow orb */}
-        <div className="absolute left-0 top-0 h-full w-24 bg-gradient-to-r from-brand-500/8 to-transparent pointer-events-none" />
-
-        <div className="flex h-5 w-5 items-center justify-center rounded-md bg-brand-500/15 border border-brand-500/20 shrink-0">
-          <ListChecks className="h-3 w-3 text-brand-400" />
+    <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+      {/* Header */}
+      <div className="relative flex items-center gap-2.5 px-3 py-2.5 border-b border-border bg-card">
+        <div className="flex h-5 w-5 items-center justify-center rounded-md bg-muted/60 border border-ring/20 shrink-0">
+          <ListChecks className="h-3 w-3 text-primary" />
         </div>
         <span className="text-xs font-semibold text-foreground">Plan</span>
 
@@ -123,7 +120,7 @@ export const PlanCard = memo(function PlanCard({
             onDragEnd={handleDragEnd}
             className={`transition-all ${
               dragOverIndex === index && draggedIndexRef.current !== index
-                ? "border-t-2 border-brand-500 pt-1"
+                ? "border-t-2 border-ring pt-1"
                 : ""
             }`}
           >
@@ -142,7 +139,7 @@ export const PlanCard = memo(function PlanCard({
         {isEditable && onStepAdd && (
           <button
             onClick={onStepAdd}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-brand-500/20 py-1.5 text-xs text-muted-foreground/60 hover:border-brand-500/40 hover:text-muted-foreground hover:bg-brand-500/5 transition-all duration-200"
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-ring/20 py-1.5 text-xs text-muted-foreground/60 hover:border-ring/40 hover:text-muted-foreground hover:bg-accent transition-all duration-200"
           >
             <Plus className="h-3 w-3" />
             Add a step
@@ -152,11 +149,11 @@ export const PlanCard = memo(function PlanCard({
 
       {/* ── Action Buttons ───────────────────────────────── */}
       {isEditable && plan.status === "draft" && (
-        <div className="flex items-center gap-2 border-t border-white/6 px-3 py-2.5 bg-gradient-to-r from-brand-500/5 to-transparent">
+        <div className="flex items-center gap-2 border-t border-border px-3 py-2.5">
           {onApprove && (
             <button
               onClick={onApprove}
-              className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-brand-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:from-brand-500 hover:to-brand-400 transition-all duration-200 hover:shadow-brand-500/25 hover:shadow-md"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
             >
               <Sparkles className="h-3 w-3" />
               Start Building
@@ -165,7 +162,7 @@ export const PlanCard = memo(function PlanCard({
           {onRefine && (
             <button
               onClick={onRefine}
-              className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent hover:border-brand-500/30 transition-all duration-200"
+              className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent hover:border-ring/30 transition-all duration-200"
             >
               <RefreshCw className="h-3 w-3" />
               Refine

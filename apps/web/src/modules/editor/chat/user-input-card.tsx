@@ -66,7 +66,7 @@ export const UserInputCard = memo(function UserInputCard({
         setSubmitted(true);
         onAnswered(label);
       } catch {
-        setError("Network error — please try again.");
+        setError("Couldn't send your answer. Check your connection and try again.");
         setSubmitting(false);
         setPickedLabel(null);
       }
@@ -83,14 +83,14 @@ export const UserInputCard = memo(function UserInputCard({
   // ── Answered / read-only state ──────────────────────────
   if (submitted) {
     return (
-      <div className="mt-2 rounded-xl border border-brand-500/15 bg-brand-500/[0.04] px-3 py-2.5">
+      <div className="mt-2 rounded-xl border border-ring/15 bg-muted/60 px-3 py-2.5">
         <div className="flex items-center gap-2">
-          <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-green-500/25 bg-green-500/15">
-            <Check className="h-2.5 w-2.5 text-green-400" />
+          <div className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-success/25 bg-success/15">
+            <Check className="h-2.5 w-2.5 text-success" />
           </div>
           <p className="flex-1 truncate text-xs text-muted-foreground">{prompt}</p>
           {pickedLabel && (
-            <span className="shrink-0 rounded-full border border-brand-500/20 bg-brand-500/10 px-2 py-0.5 text-[10px] font-medium text-brand-300">
+            <span className="shrink-0 rounded-full border border-ring/20 bg-muted/60 px-2 py-0.5 text-[10px] font-medium text-primary">
               {pickedLabel}
             </span>
           )}
@@ -101,11 +101,11 @@ export const UserInputCard = memo(function UserInputCard({
 
   // ── Active prompt card ───────────────────────────────────
   return (
-    <div className="mt-3 rounded-xl border border-brand-500/25 bg-gradient-to-br from-brand-500/[0.06] via-purple-500/[0.03] to-transparent p-4 shadow-lg shadow-brand-500/5">
+    <div className="mt-3 rounded-xl border border-ring/25 bg-card p-4">
       {/* Header */}
       <div className="mb-3 flex items-start gap-2.5">
-        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-brand-500/25 bg-brand-500/15">
-          <HelpCircle className="h-3 w-3 text-brand-400" />
+        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-ring/25 bg-muted/60">
+          <HelpCircle className="h-3 w-3 text-primary" />
         </div>
         <p className="flex-1 text-xs font-semibold leading-snug text-foreground">{prompt}</p>
       </div>
@@ -120,14 +120,14 @@ export const UserInputCard = memo(function UserInputCard({
               disabled={submitting}
               className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs transition-all duration-200 disabled:pointer-events-none
                 ${pickedLabel === c.label
-                  ? "border-brand-500/60 bg-brand-500/15 font-medium text-brand-300"
-                  : "border-white/8 bg-white/[0.02] text-muted-foreground hover:border-brand-500/35 hover:bg-brand-500/8 hover:text-foreground"
+                  ? "border-ring bg-muted/60 font-medium text-primary"
+                  : "border-border bg-transparent text-muted-foreground hover:border-ring/35 hover:bg-accent hover:text-foreground"
                 }`}
             >
               {submitting && pickedLabel === c.label ? (
-                <Loader2 className="h-3 w-3 shrink-0 animate-spin text-brand-400" />
+                <Loader2 className="h-3 w-3 shrink-0 animate-spin text-primary" />
               ) : (
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400/60" />
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-muted/60" />
               )}
               {c.label}
             </button>
@@ -145,13 +145,13 @@ export const UserInputCard = memo(function UserInputCard({
             onKeyDown={(e) => e.key === "Enter" && handleFreeSubmit()}
             disabled={submitting}
             placeholder={choices.length > 0 ? "Or type a custom answer…" : "Type your answer…"}
-            className="min-w-0 flex-1 rounded-lg border border-white/8 bg-white/[0.03] px-2.5 py-1.5 text-xs text-foreground transition-all placeholder:text-muted-foreground/40 focus:border-brand-500/40 focus:outline-none focus:ring-1 focus:ring-brand-500/20 disabled:opacity-40"
+            className="min-w-0 flex-1 rounded-lg border border-border bg-transparent px-2.5 py-1.5 text-xs text-foreground transition-all placeholder:text-muted-foreground/40 focus:border-ring/40 focus:outline-none focus:ring-1 focus:ring-ring/40 disabled:opacity-40"
           />
           {freeText.trim() && (
             <button
               onClick={handleFreeSubmit}
               disabled={submitting}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-white transition-colors hover:bg-brand-400 disabled:opacity-40"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
@@ -159,7 +159,7 @@ export const UserInputCard = memo(function UserInputCard({
         </div>
       )}
 
-      {error && <p className="mt-1 text-[10px] text-red-400">{error}</p>}
+      {error && <p className="mt-1 text-[10px] text-danger">{error}</p>}
     </div>
   );
 });

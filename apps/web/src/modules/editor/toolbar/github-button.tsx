@@ -44,14 +44,14 @@ function getStatusIndicator(status: SyncStatus | null): {
 
   switch (status.status) {
     case "synced":
-      return { color: "bg-green-500", label: "Synced" };
+      return { color: "bg-success", label: "Synced" };
     case "ahead":
-      return { color: "bg-blue-500", label: "Ahead" };
+      return { color: "bg-primary", label: "Ahead" };
     case "behind":
-      return { color: "bg-amber-500", label: "Behind" };
+      return { color: "bg-warning", label: "Behind" };
     case "diverged":
     case "conflict":
-      return { color: "bg-red-500", label: "Diverged" };
+      return { color: "bg-destructive", label: "Diverged" };
     default:
       return { color: "bg-gray-400", label: "Disconnected" };
   }
@@ -143,7 +143,7 @@ export function GitHubButton({
 
         {isBusy && (
           <span className="ml-1 text-xs text-muted-foreground">
-            {pushing ? "Pushing..." : "Pulling..."}
+            {pushing ? "Pushing" : "Pulling"}
           </span>
         )}
       </button>
@@ -175,12 +175,12 @@ export function GitHubButton({
             {(status?.aheadCount || status?.behindCount) && (
               <div className="mt-1.5 flex items-center gap-2 text-xs">
                 {(status?.aheadCount ?? 0) > 0 && (
-                  <span className="text-blue-600">
+                  <span className="text-foreground">
                     {status?.aheadCount} ahead
                   </span>
                 )}
                 {(status?.behindCount ?? 0) > 0 && (
-                  <span className="text-amber-600">
+                  <span className="text-warning">
                     {status?.behindCount} behind
                   </span>
                 )}
@@ -190,16 +190,16 @@ export function GitHubButton({
 
           {/* Error message */}
           {error && (
-            <div className="mb-2 rounded-md border border-red-200 bg-red-50 px-3 py-2">
-              <p className="text-xs text-red-800">{error}</p>
+            <div className="mb-2 rounded-md border border-danger bg-danger/10 px-3 py-2">
+              <p className="text-xs text-danger">{error}</p>
             </div>
           )}
 
           {/* Diverged warning */}
           {isDiverged && (
-            <div className="mb-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2">
-              <p className="text-xs text-amber-800">
-                Remote has changes not in your local project. Pull first, or force push to overwrite.
+            <div className="mb-2 rounded-md border border-warning bg-warning/10 px-3 py-2">
+              <p className="text-xs text-warning">
+                GitHub has changes that aren't in this app yet. Pull first, or force push to overwrite.
               </p>
             </div>
           )}
@@ -211,7 +211,7 @@ export function GitHubButton({
                 type="text"
                 value={commitMessage}
                 onChange={(e) => setCommitMessage(e.target.value)}
-                placeholder="Commit message..."
+                placeholder="Commit message"
                 className="w-full rounded-md border px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 autoFocus
                 onKeyDown={(e) => {
@@ -225,11 +225,11 @@ export function GitHubButton({
                   onClick={() => void handlePush()}
                   disabled={!commitMessage.trim() || pushing}
                 >
-                  {pushing ? "Pushing..." : "Push"}
+                  {pushing ? "Pushing" : "Push"}
                 </button>
                 {isDiverged && (
                   <button
-                    className="rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100 disabled:opacity-50"
+                    className="rounded-md border border-warning bg-warning/10 px-3 py-1.5 text-xs font-medium text-warning hover:bg-warning/10 disabled:opacity-50"
                     onClick={() => void handlePush(true)}
                     disabled={!commitMessage.trim() || pushing}
                     title="Force push (overwrites remote)"
@@ -259,7 +259,7 @@ export function GitHubButton({
                 onClick={() => void handlePull()}
                 disabled={isBusy}
               >
-                {pulling ? "Pulling..." : "Pull from GitHub"}
+                {pulling ? "Pulling" : "Pull from GitHub"}
               </button>
             </>
           )}
@@ -267,7 +267,7 @@ export function GitHubButton({
           <div className="my-1 border-t" />
 
           <button
-            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+            className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-danger hover:bg-danger/10"
             onClick={() => {
               onDisconnect();
               setMenuOpen(false);

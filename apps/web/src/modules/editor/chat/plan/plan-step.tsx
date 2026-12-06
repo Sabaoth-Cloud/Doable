@@ -32,21 +32,21 @@ const STATUS_CONFIG = {
   },
   in_progress: {
     icon: <Loader2 className="h-3.5 w-3.5 animate-spin" />,
-    borderColor: "border-brand-500/40",
-    leftBorder: "bg-gradient-to-b from-brand-500 to-brand-400",
-    iconColor: "text-brand-500",
+    borderColor: "border-ring/40",
+    leftBorder: "bg-primary",
+    iconColor: "text-primary",
     badge: (
-      <span className="inline-flex items-center gap-1 rounded-full bg-brand-500/10 border border-brand-500/20 px-1.5 py-0.5 text-[9px] font-medium text-brand-400">
-        <span className="h-1 w-1 rounded-full bg-brand-400 animate-pulse" />
+      <span className="inline-flex items-center gap-1 rounded-full bg-muted/60 border border-ring/20 px-1.5 py-0.5 text-[9px] font-medium text-primary">
+        <span className="h-1 w-1 rounded-full bg-primary animate-pulse" />
         Running
       </span>
     ),
   },
   completed: {
     icon: <CheckCircle2 className="h-3.5 w-3.5" />,
-    borderColor: "border-green-500/30",
-    leftBorder: "bg-gradient-to-b from-green-500 to-green-400",
-    iconColor: "text-green-500",
+    borderColor: "border-success/30",
+    leftBorder: "bg-success",
+    iconColor: "text-success",
     badge: null,
   },
   skipped: {
@@ -105,9 +105,9 @@ export const PlanStepCard = memo(function PlanStepCard({
   return (
     <div
       className={`plan-step-bubble group relative flex items-start gap-0 rounded-lg border transition-all duration-200
-        ${isDragging ? "border-brand-500/60 shadow-md shadow-brand-500/10 scale-[1.01]" : cfg.borderColor}
+        ${isDragging ? "border-ring scale-[1.01]" : cfg.borderColor}
         ${step.status === "skipped" ? "opacity-40" : ""}
-        ${step.status === "completed" ? "bg-green-500/[0.02]" : step.status === "in_progress" ? "bg-brand-500/[0.03]" : "bg-muted/20"}
+        ${step.status === "completed" ? "bg-success/[0.02]" : step.status === "in_progress" ? "bg-muted/60" : "bg-muted/20"}
         overflow-hidden
       `}
       style={{ animationDelay: `${index * 60}ms` }}
@@ -140,15 +140,15 @@ export const PlanStepCard = memo(function PlanStepCard({
                 onChange={(e) => setEditValue(e.target.value)}
                 onBlur={commitEdit}
                 onKeyDown={handleEditKeyDown}
-                className="flex-1 rounded border border-brand-500 bg-background px-1.5 py-0.5 text-xs font-medium text-foreground focus:outline-none"
+                className="flex-1 rounded border border-ring bg-background px-1.5 py-0.5 text-xs font-medium text-foreground focus:outline-none"
               />
             ) : (
               <span
                 className={`text-xs font-medium leading-snug ${
-                  step.status === "in_progress" ? "text-brand-400" :
+                  step.status === "in_progress" ? "text-primary" :
                   step.status === "completed" ? "text-muted-foreground line-through" :
                   "text-foreground"
-                } ${isEditable ? "cursor-pointer hover:text-brand-400 transition-colors" : ""}`}
+                } ${isEditable ? "cursor-pointer hover:text-foreground transition-colors" : ""}`}
                 onClick={() => startEdit("title")}
               >
                 <span className="text-muted-foreground/40 mr-1.5 text-[10px] font-mono">{step.order}.</span>
@@ -166,7 +166,7 @@ export const PlanStepCard = memo(function PlanStepCard({
               onChange={(e) => setEditValue(e.target.value)}
               onBlur={commitEdit}
               onKeyDown={handleEditKeyDown}
-              className="mt-0.5 w-full rounded border border-brand-500 bg-background px-1.5 py-0.5 text-xs text-foreground focus:outline-none"
+              className="mt-0.5 w-full rounded border border-ring bg-background px-1.5 py-0.5 text-xs text-foreground focus:outline-none"
             />
           ) : (
             <p
@@ -215,7 +215,7 @@ export const PlanStepCard = memo(function PlanStepCard({
       {isEditable && onRemove && (
         <button
           onClick={() => onRemove(step.id)}
-          className="absolute right-2 top-2 flex-none text-muted-foreground opacity-0 group-hover:opacity-60 hover:!opacity-100 hover:text-red-400 transition-all"
+          className="absolute right-2 top-2 flex-none text-muted-foreground opacity-0 group-hover:opacity-60 hover:!opacity-100 hover:text-danger transition-all"
           title="Remove step"
         >
           <X className="h-3.5 w-3.5" />

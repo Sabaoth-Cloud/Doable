@@ -85,7 +85,6 @@ import {
   Minimize2,
   CheckCircle2,
   XCircle,
-  Rocket,
   Circle,
   Map,
   Lock,
@@ -6992,40 +6991,42 @@ function EditorPageInner() {
       <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
         <DialogContent className="bg-card border-border text-foreground max-w-md" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
-            <DialogTitle className="text-foreground">Share Project</DialogTitle>
+            <DialogTitle className="text-foreground">Share app</DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Share your project with others or embed it on your website.
+              Invite people to work on this app, or embed it on a website.
             </DialogDescription>
           </DialogHeader>
 
           <div className="mt-4 space-y-4">
-            {/* Link Sharing Toggle — controls whether anyone with the link can collaborate */}
             <div className="flex items-center justify-between rounded-lg bg-secondary border border-border px-4 py-3">
               <div className="flex items-center gap-3">
                 {projectVisibility === "public" ? (
-                  <Users className="h-4 w-4 text-brand-400" />
+                  <Users aria-hidden className="h-4 w-4 text-foreground" />
                 ) : (
-                  <Lock className="h-4 w-4 text-muted-foreground" />
+                  <Lock aria-hidden className="h-4 w-4 text-muted-foreground" />
                 )}
                 <div>
                   <p className="text-sm font-medium text-foreground">
-                    {projectVisibility === "public" ? "Link sharing enabled" : "Private project"}
+                    {projectVisibility === "public" ? "Link sharing is on" : "Private app"}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {projectVisibility === "public"
                       ? "Anyone with the link can join and collaborate"
-                      : "Only invited collaborators can access"}
+                      : "Only invited collaborators can open it"}
                   </p>
                 </div>
               </div>
               <button
                 onClick={handleToggleVisibility}
-                className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors ${
-                  projectVisibility === "public" ? "bg-brand-600" : "bg-muted-foreground/30"
+                role="switch"
+                aria-checked={projectVisibility === "public"}
+                aria-label="Link sharing"
+                className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                  projectVisibility === "public" ? "bg-primary" : "bg-muted-foreground/30"
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition-transform ${
+                  className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-background shadow-sm ring-0 transition-transform ${
                     projectVisibility === "public" ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
@@ -7035,7 +7036,7 @@ function EditorPageInner() {
             {/* Collaborate Link — only shown when link sharing is enabled */}
             {projectVisibility === "public" && (
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Collaboration Link</label>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">Collaboration link</label>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 rounded-md bg-secondary border border-border px-3 py-2 text-sm text-muted-foreground font-mono truncate">
                     {`${typeof window !== "undefined" ? window.location.origin : ""}/editor/${resolvedProjectId}`}
@@ -7048,10 +7049,10 @@ function EditorPageInner() {
                         setTimeout(() => setShareCopied(null), 2000);
                       });
                     }}
-                    className="flex h-9 items-center gap-1.5 rounded-md bg-brand-600 hover:bg-brand-500 px-3 text-sm font-medium text-white transition-colors"
+                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
                     title="Copy collaboration link"
                   >
-                    {shareCopied === "collab" ? <><Check className="h-4 w-4" /> Copied!</> : <><Copy className="h-4 w-4" /> Copy Link</>}
+                    {shareCopied === "collab" ? <><Check aria-hidden className="h-4 w-4" /> Copied</> : <><Copy aria-hidden className="h-4 w-4" /> Copy link</>}
                   </button>
                 </div>
               </div>
@@ -7082,7 +7083,7 @@ function EditorPageInner() {
                 {shareStats.visitors.length > 0 && (
                   <div className="rounded-lg bg-secondary border border-border overflow-hidden">
                     <div className="px-4 py-2 border-b border-border">
-                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">People who viewed this project</p>
+                      <p className="text-xs font-medium text-muted-foreground">People who viewed this app</p>
                     </div>
                     <div className="max-h-48 overflow-y-auto divide-y divide-border">
                       {shareStats.visitors.map((visitor) => (
@@ -7113,7 +7114,7 @@ function EditorPageInner() {
               <div className="px-4 py-2.5 border-b border-border flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Users className="h-3.5 w-3.5 text-muted-foreground" />
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Collaborators{collaborators.length > 0 ? ` (${collaborators.length})` : ""}
                   </p>
                 </div>
@@ -7146,8 +7147,9 @@ function EditorPageInner() {
                             }
                           }}
                           disabled={removingCollabId === collab.user_id}
-                          className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                          className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50"
                           title="Remove collaborator"
+                          aria-label={`Remove ${collab.display_name || collab.email || "collaborator"}`}
                         >
                           {removingCollabId === collab.user_id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -7165,7 +7167,7 @@ function EditorPageInner() {
                   <p className="text-xs text-muted-foreground mt-1">
                     {projectVisibility === "public"
                       ? "Share the link above to invite people"
-                      : "Enable link sharing to let others join"}
+                      : "Turn on link sharing to let others join"}
                   </p>
                 </div>
               )}
@@ -7175,7 +7177,7 @@ function EditorPageInner() {
 
             {/* Preview URL */}
             <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">Preview URL</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Preview link</label>
               <div className="flex items-center gap-2">
                 <div className="flex-1 rounded-md bg-secondary border border-border px-3 py-2 text-sm text-muted-foreground font-mono truncate">
                   {previewUrl ?? "Not available yet"}
@@ -7183,19 +7185,18 @@ function EditorPageInner() {
                 <button
                   onClick={handleCopyPreviewUrl}
                   disabled={!previewUrl}
-                  className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
-                  title="Copy URL"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+                  title="Copy link"
+                  aria-label={shareCopied === "preview" ? "Copied" : "Copy preview link"}
                 >
-                  {shareCopied === "preview" ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+                  {shareCopied === "preview" ? <Check aria-hidden className="h-4 w-4 text-success" /> : <Copy aria-hidden className="h-4 w-4" />}
                 </button>
               </div>
             </div>
 
-            {/* (Visibility toggle moved to top of dialog as Link Sharing control) */}
-
             {/* Embed Code */}
             <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">Embed Code</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Embed code</label>
               <div className="flex items-center gap-2">
                 <div className="flex-1 rounded-md bg-secondary border border-border px-3 py-2 text-xs text-muted-foreground font-mono truncate">
                   {previewUrl
@@ -7205,10 +7206,11 @@ function EditorPageInner() {
                 <button
                   onClick={handleCopyEmbedCode}
                   disabled={!previewUrl}
-                  className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
                   title="Copy embed code"
+                  aria-label={shareCopied === "embed" ? "Copied" : "Copy embed code"}
                 >
-                  {shareCopied === "embed" ? <Check className="h-4 w-4 text-emerald-400" /> : <Code className="h-4 w-4" />}
+                  {shareCopied === "embed" ? <Check aria-hidden className="h-4 w-4 text-success" /> : <Code aria-hidden className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -7217,7 +7219,7 @@ function EditorPageInner() {
           <DialogFooter className="mt-6">
             <button
               onClick={() => setShareDialogOpen(false)}
-              className="rounded-md bg-secondary border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+              className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
             >
               Close
             </button>
@@ -7230,11 +7232,11 @@ function EditorPageInner() {
         <DialogContent className="bg-card border-border text-foreground max-w-md" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
             <DialogTitle className="text-foreground flex items-center gap-2">
-              <Rocket className="h-5 w-5 text-blue-400" />
-              Deploy Project
+              <CloudUpload aria-hidden className="h-5 w-5 text-muted-foreground" />
+              Publish app
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Push your project to a public URL.
+              Put your app on a public link.
             </DialogDescription>
           </DialogHeader>
 
@@ -7243,79 +7245,81 @@ function EditorPageInner() {
             {publishStatus === "idle" && (
               <>
                 <div>
-                  <label className="text-sm font-medium text-foreground mb-2 block">Environment</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <p className="text-sm font-medium text-foreground mb-2">Where to publish</p>
+                  <div role="group" aria-label="Where to publish" className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => setPublishEnv("production")}
-                      className={`flex flex-col items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition-all ${
+                      aria-pressed={publishEnv === "production"}
+                      className={`flex flex-col items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition-colors ${
                         publishEnv === "production"
-                          ? "border-blue-500 bg-blue-500/10 text-blue-300"
-                          : "border-border bg-secondary text-muted-foreground hover:border-border"
+                          ? "border-ring bg-accent text-foreground"
+                          : "border-border text-muted-foreground hover:bg-accent hover:text-foreground"
                       }`}
                     >
-                      <Globe className="h-5 w-5" />
+                      <Globe aria-hidden className="h-5 w-5" />
                       <span className="font-medium">Live</span>
-                      <span className="text-xs opacity-70">Production deploy</span>
+                      <span className="text-xs opacity-70">Your public site</span>
                     </button>
                     <button
                       onClick={() => setPublishEnv("preview")}
-                      className={`flex flex-col items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition-all ${
+                      aria-pressed={publishEnv === "preview"}
+                      className={`flex flex-col items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition-colors ${
                         publishEnv === "preview"
-                          ? "border-blue-500 bg-blue-500/10 text-blue-300"
-                          : "border-border bg-secondary text-muted-foreground hover:border-border"
+                          ? "border-ring bg-accent text-foreground"
+                          : "border-border text-muted-foreground hover:bg-accent hover:text-foreground"
                       }`}
                     >
-                      <Eye className="h-5 w-5" />
+                      <Eye aria-hidden className="h-5 w-5" />
                       <span className="font-medium">Test</span>
-                      <span className="text-xs opacity-70">Preview deploy</span>
+                      <span className="text-xs opacity-70">A separate test link</span>
                     </button>
                   </div>
                 </div>
 
                 <button
                   onClick={handlePublish}
-                  className="w-full flex items-center justify-center gap-2 rounded-md bg-[#1E52F1] px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                  <Rocket className="h-4 w-4" />
-                  Deploy to {publishEnv === "production" ? "Live" : "Test"}
+                  <CloudUpload aria-hidden className="h-4 w-4" />
+                  Publish to {publishEnv === "production" ? "Live" : "Test"}
                 </button>
               </>
             )}
 
             {/* Building / Deploying progress */}
             {(publishStatus === "building" || publishStatus === "deploying") && (
-              <div className="flex flex-col items-center py-8 text-center">
-                <Loader2 className="h-10 w-10 animate-spin text-blue-400 mb-4" />
+              <div role="status" className="flex flex-col items-center py-8 text-center">
+                <Loader2 aria-hidden className="h-10 w-10 animate-spin text-muted-foreground mb-4" />
                 <h3 className="text-sm font-medium text-foreground mb-1">
-                  {publishStatus === "building" ? "Building project..." : "Deploying..."}
+                  {publishStatus === "building" ? "Building your app" : "Publishing"}
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  This may take a moment. Please don&apos;t close this dialog.
+                  This can take a minute. Keep this window open.
                 </p>
                 {/* Progress steps */}
                 <div className="mt-6 w-full max-w-xs space-y-2">
                   <div className="flex items-center gap-2 text-sm">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                    <CheckCircle2 aria-hidden className="h-4 w-4 text-success" />
                     <span className="text-foreground">Preparing files</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     {publishStatus === "building" ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
+                      <Loader2 aria-hidden className="h-4 w-4 animate-spin text-muted-foreground" />
                     ) : (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                      <CheckCircle2 aria-hidden className="h-4 w-4 text-success" />
                     )}
-                    <span className={publishStatus === "building" ? "text-blue-300" : "text-foreground"}>
-                      Building project
+                    <span className={publishStatus === "building" ? "font-medium text-foreground" : "text-foreground"}>
+                      Building the app
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     {publishStatus === "deploying" ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
+                      <Loader2 aria-hidden className="h-4 w-4 animate-spin text-muted-foreground" />
                     ) : (
                       <div className="h-4 w-4 rounded-full border border-border" />
                     )}
-                    <span className={publishStatus === "deploying" ? "text-blue-300" : "text-muted-foreground"}>
-                      Deploying to {publishEnv === "production" ? "production" : "preview"}
+                    <span className={publishStatus === "deploying" ? "font-medium text-foreground" : "text-muted-foreground"}>
+                      Publishing to {publishEnv === "production" ? "Live" : "Test"}
                     </span>
                   </div>
                 </div>
@@ -7325,44 +7329,46 @@ function EditorPageInner() {
             {/* Success state */}
             {publishStatus === "success" && (
               <div className="flex flex-col items-center py-6 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 mb-4">
-                  <CheckCircle2 className="h-8 w-8 text-emerald-400" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-success/10 mb-4">
+                  <CheckCircle2 aria-hidden className="h-8 w-8 text-success" />
                 </div>
-                <h3 className="text-sm font-semibold text-foreground mb-1">Live!</h3>
+                <h3 className="text-sm font-semibold text-foreground mb-1">Your app is live</h3>
                 <p className="text-xs text-muted-foreground mb-4">
-                  Your project is now live at:
+                  Anyone with this link can open it.
                 </p>
                 {publishedUrl && (
                   <div className="flex items-center gap-2 w-full">
-                    <div className="flex-1 rounded-md bg-secondary border border-border px-3 py-2 text-sm text-blue-400 font-mono truncate">
+                    <div className="flex-1 min-w-0 rounded-md bg-secondary border border-border px-3 py-2 text-sm text-foreground font-mono truncate">
                       {publishedUrl}
                     </div>
                     <button
                       onClick={() => {
                         navigator.clipboard.writeText(publishedUrl);
                       }}
-                      className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                      title="Copy URL"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                      title="Copy link"
+                      aria-label="Copy link"
                     >
-                      <Copy className="h-4 w-4" />
+                      <Copy aria-hidden className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => window.open(publishedUrl, "_blank")}
-                      className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                       title="Open in new tab"
+                      aria-label="Open in a new tab"
                     >
-                      <ExternalLink className="h-4 w-4" />
+                      <ExternalLink aria-hidden className="h-4 w-4" />
                     </button>
                   </div>
                 )}
                 <button
                   onClick={handleUnpublish}
                   disabled={unpublishing}
-                  className="mt-5 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-red-400 transition-colors disabled:opacity-50"
+                  className="mt-5 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-danger disabled:opacity-50"
                   title="Remove the live site and free the URL"
                 >
                   {unpublishing ? (
-                    <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Taking down…</>
+                    <><Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" /> Taking it down</>
                   ) : (
                     <><XCircle className="h-3.5 w-3.5" /> Take down this site</>
                   )}
@@ -7373,17 +7379,17 @@ function EditorPageInner() {
             {/* Error state */}
             {publishStatus === "error" && (
               <div className="flex flex-col items-center py-6 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-500/10 mb-4">
-                  <XCircle className="h-8 w-8 text-red-400" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-danger/10 mb-4">
+                  <XCircle aria-hidden className="h-8 w-8 text-danger" />
                 </div>
-                <h3 className="text-sm font-semibold text-red-300 mb-1">Deploy failed</h3>
+                <h3 className="text-sm font-semibold text-foreground mb-1">Couldn&apos;t publish</h3>
                 <p className="text-xs text-muted-foreground mb-4 max-w-sm">
-                  {publishError ?? "Something went wrong during deployment."}
+                  {publishError ?? "Something went wrong while publishing."}
                 </p>
                 {publishBuildLog && (
                   <details className="w-full text-left mb-4">
                     <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
-                      View build log
+                      Show build log
                     </summary>
                     <pre className="mt-2 max-h-40 overflow-auto rounded-md bg-card border border-border p-3 text-[11px] text-muted-foreground font-mono">
                       {publishBuildLog}
@@ -7396,7 +7402,7 @@ function EditorPageInner() {
                       setPublishStatus("idle");
                       setPublishError(null);
                     }}
-                    className="rounded-md bg-secondary border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                    className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
                   >
                     Try again
                   </button>
@@ -7405,9 +7411,9 @@ function EditorPageInner() {
                       setPublishModalOpen(false);
                       sendMessage("The publish/deploy failed with this error: " + (publishError ?? "unknown error") + ". Please help me fix it.");
                     }}
-                    className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 transition-colors"
+                    className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
                   >
-                    Try to Fix
+                    Ask Doth to fix it
                   </button>
                 </div>
               </div>
@@ -7418,7 +7424,7 @@ function EditorPageInner() {
             <DialogFooter className="mt-4">
               <button
                 onClick={() => setPublishModalOpen(false)}
-                className="rounded-md bg-secondary border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
               >
                 {publishStatus === "success" ? "Done" : "Cancel"}
               </button>
@@ -7432,11 +7438,11 @@ function EditorPageInner() {
         <DialogContent className="bg-card border-border text-foreground max-w-sm" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
             <DialogTitle className="text-foreground flex items-center gap-2">
-              <Trash2 className="h-5 w-5 text-red-400" />
-              Delete Project
+              <Trash2 aria-hidden className="h-5 w-5 text-danger" />
+              Delete app
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Are you sure you want to delete <strong className="text-foreground">{projectName}</strong>? This action cannot be undone.
+              Delete <strong className="text-foreground">{projectName}</strong>? You can&apos;t undo this.
             </DialogDescription>
           </DialogHeader>
 
@@ -7444,19 +7450,19 @@ function EditorPageInner() {
             <button
               onClick={() => setDeleteConfirmOpen(false)}
               disabled={isDeleting}
-              className="flex-1 rounded-md bg-secondary border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+              className="flex-1 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               onClick={handleDeleteProject}
               disabled={isDeleting}
-              className="flex-1 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 transition-colors disabled:opacity-50"
+              className="flex-1 rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground transition-colors hover:bg-destructive/90 disabled:opacity-50"
             >
               {isDeleting ? (
                 <span className="flex items-center justify-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Deleting...
+                  <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+                  Deleting
                 </span>
               ) : (
                 "Delete"
@@ -7495,8 +7501,8 @@ function EditorPageInner() {
         <DialogContent className="bg-card border-border text-foreground max-w-md" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
             <DialogTitle className="text-foreground flex items-center gap-2">
-              <Keyboard className="h-5 w-5 text-muted-foreground" />
-              Keyboard Shortcuts
+              <Keyboard aria-hidden className="h-5 w-5 text-muted-foreground" />
+              Keyboard shortcuts
             </DialogTitle>
           </DialogHeader>
 
@@ -7504,11 +7510,11 @@ function EditorPageInner() {
             {[
               { keys: "Enter", desc: "Send message" },
               { keys: "Shift + Enter", desc: "New line in chat" },
-              { keys: "Ctrl + /", desc: "Toggle sidebar" },
-              { keys: "Ctrl + B", desc: "Toggle code view" },
-              { keys: "Ctrl + P", desc: "Toggle preview" },
-              { keys: "Ctrl + Shift + P", desc: "Deploy project" },
-              { keys: "F11", desc: "Toggle fullscreen" },
+              { keys: "Ctrl + /", desc: "Show or hide chat" },
+              { keys: "Ctrl + B", desc: "Show or hide code" },
+              { keys: "Ctrl + P", desc: "Show or hide preview" },
+              { keys: "Ctrl + Shift + P", desc: "Publish app" },
+              { keys: "F11", desc: "Full screen" },
               { keys: "Esc", desc: "Close dialog" },
             ].map(({ keys, desc }) => (
               <div key={keys} className="flex items-center justify-between py-2 px-1">
@@ -7530,7 +7536,7 @@ function EditorPageInner() {
           <DialogFooter className="mt-4">
             <button
               onClick={() => setShortcutsDialogOpen(false)}
-              className="rounded-md bg-secondary border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+              className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
             >
               Close
             </button>
