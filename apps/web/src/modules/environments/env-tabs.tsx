@@ -61,7 +61,7 @@ export function KnowledgeTab({
         <div className="rounded-md border bg-muted/20 p-2.5 space-y-2">
           <input type="text" value={filename} onChange={(e) => setFilename(e.target.value)} placeholder="knowledge.md" autoFocus
             className="w-full rounded border bg-background px-2 py-1.5 text-xs outline-none focus:ring-1 focus:ring-ring" />
-          <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="# Knowledge&#10;&#10;Add context about your project..." rows={6}
+          <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="# Knowledge&#10;&#10;Add context about your app" rows={6}
             className="w-full rounded border bg-background px-2 py-1.5 text-xs font-mono outline-none focus:ring-1 focus:ring-ring resize-none" />
           <div className="flex justify-end gap-1">
             <button onClick={() => setAdding(false)} className="rounded border px-2 py-1 text-xs hover:bg-muted">Cancel</button>
@@ -75,7 +75,7 @@ export function KnowledgeTab({
         <div className="flex flex-col items-center py-8 text-center">
           <Brain className="h-8 w-8 text-muted-foreground/30 mb-2" />
           <p className="text-xs text-muted-foreground">No knowledge files yet</p>
-          <p className="text-[11px] text-muted-foreground/60 mt-1">Add files to give your AI context about this project.</p>
+          <p className="text-[11px] text-muted-foreground/60 mt-1">Add files to give Doth AI context about this app.</p>
         </div>
       )}
       <div className="space-y-1">
@@ -191,7 +191,7 @@ export function SettingsTab({
                 <EnvAvatar icon="\u{1F310}" />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold">Workspace Default</span>
+                    <span className="text-sm font-semibold">Workspace default</span>
                     <Badge variant="default" className="text-[10px] px-1.5 py-0 bg-primary/20 text-primary border-primary/30">Auto</Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">Inheriting workspace skills, rules & connectors</p>
@@ -204,7 +204,7 @@ export function SettingsTab({
             <button onClick={() => void handleAssign(null)} disabled={loadingAssign}
               className={cn("flex w-full items-center gap-3 rounded-md p-2 text-left transition-colors", !projectEnvId ? "bg-primary/10" : "hover:bg-muted/60")}>
               <EnvAvatar icon="\u{1F310}" size="sm" />
-              <div className="flex-1 min-w-0"><span className="text-xs font-medium">Workspace Default</span><p className="text-[10px] text-muted-foreground">Inherit all workspace items</p></div>
+              <div className="flex-1 min-w-0"><span className="text-xs font-medium">Workspace default</span><p className="text-[10px] text-muted-foreground">Inherit all workspace items</p></div>
               {!projectEnvId && <Check className="h-3.5 w-3.5 text-primary shrink-0" />}
             </button>
             {allEnvs.filter(e => e.scope !== 'project').map((env) => (

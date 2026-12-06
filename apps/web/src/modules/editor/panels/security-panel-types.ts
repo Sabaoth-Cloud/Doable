@@ -87,10 +87,10 @@ export const SEVERITY_CONFIG: Record<
 };
 
 export const SCAN_PHASES: { phase: ScanPhase; label: string; duration: number }[] = [
-  { phase: "dependencies", label: "Scanning dependencies...", duration: 1200 },
-  { phase: "secrets", label: "Checking for secrets...", duration: 900 },
-  { phase: "code-quality", label: "Analyzing code quality...", duration: 800 },
-  { phase: "https", label: "Verifying HTTPS config...", duration: 600 },
+  { phase: "dependencies", label: "Scanning dependencies", duration: 1200 },
+  { phase: "secrets", label: "Checking for secrets", duration: 900 },
+  { phase: "code-quality", label: "Analyzing code quality", duration: 800 },
+  { phase: "https", label: "Checking HTTPS", duration: 600 },
   { phase: "complete", label: "Scan complete", duration: 0 },
 ];
 
@@ -140,7 +140,7 @@ export function buildCategories(findings: Finding[]): ScanCategory[] {
     },
     {
       id: "secrets",
-      label: "Secrets Detection",
+      label: "Secrets detection",
       icon: KeyRound,
       status: secrets.length > 0 ? "fail" : "pass",
       summary: secrets.length > 0
@@ -152,7 +152,7 @@ export function buildCategories(findings: Finding[]): ScanCategory[] {
     },
     {
       id: "code-quality",
-      label: "Code Quality",
+      label: "Code quality",
       icon: Code2,
       status: codeQuality.some((f) => f.severity === "high" || f.severity === "critical")
         ? "fail"

@@ -91,7 +91,7 @@ export function InlineCreateForm({
             className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
           >
             <option value="workspace">Workspace</option>
-            <option value="project">Project</option>
+            <option value="project">App</option>
             <option value="user">User</option>
           </select>
         </div>
@@ -105,7 +105,7 @@ export function InlineCreateForm({
                 type="text"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Use when building React components with accessibility..."
+                placeholder="Use when building accessible React components"
                 className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 placeholder:text-muted-foreground"
               />
             </div>
@@ -270,7 +270,7 @@ export function SkillCard({
                       setEditDescription(e.target.value);
                       setDirty(editContent !== itemContent || e.target.value !== itemDescription || editAutoInvoke !== itemAutoInvoke);
                     }}
-                    placeholder="When to use this skill..."
+                    placeholder="When to use this skill"
                     className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 placeholder:text-muted-foreground"
                   />
                 </div>
@@ -298,8 +298,8 @@ export function SkillCard({
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-mono outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1 resize-y placeholder:text-muted-foreground"
               placeholder={
                 type === "skill"
-                  ? "---\nname: my-skill\ntrigger: auto\n---\n\nSkill content in markdown..."
-                  : "Rule content..."
+                  ? "---\nname: my-skill\ntrigger: auto\n---\n\nSkill content in Markdown"
+                  : "Rule content"
               }
             />
           </div>
@@ -330,8 +330,8 @@ export function SkillCard({
               className={cn(
                 "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
                 confirmDelete
-                  ? "bg-red-600 text-white hover:bg-red-700"
-                  : "text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20"
+                  ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  : "text-muted-foreground hover:text-danger hover:bg-danger/10 dark:hover:bg-danger/20"
               )}
             >
               {confirmDelete ? (

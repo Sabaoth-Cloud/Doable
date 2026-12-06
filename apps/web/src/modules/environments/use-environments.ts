@@ -123,7 +123,7 @@ export function useEnvironments(workspaceId: string, opts?: { scope?: 'workspace
       );
       setEnvironments(res.data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load environments");
+      setError(err instanceof Error ? err.message : "Couldn't load environments");
     } finally {
       setLoading(false);
     }

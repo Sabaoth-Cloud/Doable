@@ -100,14 +100,14 @@ export function SpeedPanel({ projectId, onClose, onSendMessage }: Props) {
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <Zap className="h-4.5 w-4.5 text-amber-400" />
+          <Zap className="h-4.5 w-4.5 text-warning" />
           <h2 className="text-sm font-semibold text-foreground">Speed</h2>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={runAudit}
             disabled={isAuditing}
-            className="flex h-7 items-center gap-1.5 rounded-md bg-[#1E52F1] px-3 text-xs font-medium text-[#F0F6FF] hover:brightness-110 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex h-7 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             style={{
               boxShadow:
                 "rgba(255,255,255,0.2) 0px 0.5px 0px 0px inset, rgba(255,255,255,0.1) 0px 0px 0px 0.5px inset, rgba(0,0,0,0.05) 0px 1px 2px 0px",
@@ -118,7 +118,7 @@ export function SpeedPanel({ projectId, onClose, onSendMessage }: Props) {
             ) : (
               <Play className="h-3.5 w-3.5" />
             )}
-            {isAuditing ? "Running..." : "Run audit"}
+            {isAuditing ? "Running" : "Run audit"}
           </button>
           <button
             onClick={onClose}
@@ -137,19 +137,19 @@ export function SpeedPanel({ projectId, onClose, onSendMessage }: Props) {
           <div className="flex flex-col items-center justify-center h-full text-center px-8">
             {auditError ? (
               <>
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10 mb-4">
-                  <AlertCircle className="h-8 w-8 text-red-400" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-danger/10 mb-4">
+                  <AlertCircle className="h-8 w-8 text-danger" />
                 </div>
                 <h3 className="text-sm font-medium text-foreground mb-1">Audit failed</h3>
                 <p className="text-[13px] text-muted-foreground max-w-[300px] mb-5">{auditError}</p>
               </>
             ) : (
               <>
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-500/10 mb-4">
-                  <Zap className="h-8 w-8 text-amber-400" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-warning/10 mb-4">
+                  <Zap className="h-8 w-8 text-warning" />
                 </div>
                 <h3 className="text-sm font-medium text-foreground mb-1">
-                  Performance Audit
+                  Performance audit
                 </h3>
                 <p className="text-[13px] text-muted-foreground max-w-[300px] mb-5">
                   Analyze your page speed, transfer size, bundle breakdown, and get
@@ -159,7 +159,7 @@ export function SpeedPanel({ projectId, onClose, onSendMessage }: Props) {
             )}
             <button
               onClick={runAudit}
-              className="flex items-center gap-2 rounded-lg bg-[#1E52F1] px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 transition-colors"
+              className="flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
               style={{
                 boxShadow:
                   "rgba(255,255,255,0.2) 0px 0.5px 0px 0px inset, rgba(255,255,255,0.1) 0px 0px 0px 0.5px inset, rgba(0,0,0,0.05) 0px 1px 2px 0px",
@@ -187,7 +187,7 @@ export function SpeedPanel({ projectId, onClose, onSendMessage }: Props) {
               </div>
               <div className="absolute inset-0 flex items-center justify-center">
                 <div className="h-[88px] w-[88px] rounded-full bg-background flex items-center justify-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#1E52F1]" />
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
                 </div>
               </div>
             </div>
@@ -208,9 +208,9 @@ export function SpeedPanel({ projectId, onClose, onSendMessage }: Props) {
                     <div
                       className={`h-2 w-2 rounded-full flex-shrink-0 transition-colors ${
                         isDone
-                          ? "bg-emerald-400"
+                          ? "bg-success"
                           : isCurrent
-                            ? "bg-[#1E52F1] animate-pulse"
+                            ? "bg-primary animate-pulse"
                             : "bg-border"
                       }`}
                     />
@@ -226,7 +226,7 @@ export function SpeedPanel({ projectId, onClose, onSendMessage }: Props) {
                       {PHASE_LABELS[p]}
                     </span>
                     {isDone && (
-                      <CheckCircle2 className="h-3 w-3 text-emerald-400 ml-auto flex-shrink-0" />
+                      <CheckCircle2 className="h-3 w-3 text-success ml-auto flex-shrink-0" />
                     )}
                   </div>
                 );
@@ -236,7 +236,7 @@ export function SpeedPanel({ projectId, onClose, onSendMessage }: Props) {
             {/* Progress bar */}
             <div className="w-64 mt-4 h-1 rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#1E52F1] transition-all duration-500"
+                className="h-full rounded-full bg-primary transition-all duration-500"
                 style={{ width: `${phaseProgress}%` }}
               />
             </div>

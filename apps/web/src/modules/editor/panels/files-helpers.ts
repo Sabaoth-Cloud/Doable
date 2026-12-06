@@ -52,7 +52,7 @@ export async function apiListFiles(projectId: string): Promise<string[]> {
   const res = await fetch(`${API_URL}/projects/${projectId}/files`, {
     headers: authHeaders(),
   });
-  if (!res.ok) throw new Error(`Failed to list files (${res.status})`);
+  if (!res.ok) throw new Error(`Couldn't list files (${res.status})`);
   const json = (await res.json()) as { data: string[] };
   return json.data;
 }
@@ -65,7 +65,7 @@ export async function apiReadFile(
     `${API_URL}/projects/${projectId}/files/${encodeURIComponent(filePath)}`,
     { headers: authHeaders() }
   );
-  if (!res.ok) throw new Error(`Failed to read file (${res.status})`);
+  if (!res.ok) throw new Error(`Couldn't read file (${res.status})`);
   const json = (await res.json()) as {
     data: { path: string; content: string };
   };
@@ -85,7 +85,7 @@ export async function apiCreateFile(
       body: JSON.stringify({ content }),
     }
   );
-  if (!res.ok) throw new Error(`Failed to create file (${res.status})`);
+  if (!res.ok) throw new Error(`Couldn't create file (${res.status})`);
 }
 
 export async function apiUpdateFile(
@@ -101,7 +101,7 @@ export async function apiUpdateFile(
       body: JSON.stringify({ content }),
     }
   );
-  if (!res.ok) throw new Error(`Failed to update file (${res.status})`);
+  if (!res.ok) throw new Error(`Couldn't update file (${res.status})`);
 }
 
 export async function apiDeleteFile(
@@ -115,7 +115,7 @@ export async function apiDeleteFile(
       headers: authHeaders(),
     }
   );
-  if (!res.ok) throw new Error(`Failed to delete file (${res.status})`);
+  if (!res.ok) throw new Error(`Couldn't delete file (${res.status})`);
 }
 
 // ─── File Icon Mapping ──────────────────────────────────────

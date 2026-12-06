@@ -11,7 +11,7 @@ export function ReferrersSection({ referrers }: { referrers: ReferrerData[] }) {
     return (
       <div className="rounded-lg border border-border bg-card">
         <div className="border-b border-border px-4 py-3">
-          <h3 className="text-sm font-semibold text-foreground">Traffic Sources</h3>
+          <h3 className="text-sm font-semibold text-foreground">Traffic sources</h3>
         </div>
         <p className="p-4 text-center text-xs text-muted-foreground">No referrer data available yet.</p>
       </div>
@@ -20,16 +20,16 @@ export function ReferrersSection({ referrers }: { referrers: ReferrerData[] }) {
 
   const typeBadgeColor: Record<string, string> = {
     direct: "bg-blue-500/10 text-blue-400",
-    search: "bg-emerald-500/10 text-emerald-400",
-    social: "bg-brand-500/10 text-brand-400",
-    referral: "bg-amber-500/10 text-amber-400",
+    search: "bg-success/10 text-success",
+    social: "bg-secondary text-secondary-foreground",
+    referral: "bg-warning/10 text-warning",
     other: "bg-muted text-muted-foreground",
   };
 
   return (
     <div className="rounded-lg border border-border bg-card">
       <div className="border-b border-border px-4 py-3">
-        <h3 className="text-sm font-semibold text-foreground">Traffic Sources</h3>
+        <h3 className="text-sm font-semibold text-foreground">Traffic sources</h3>
       </div>
       <div className="p-4 space-y-3">
         {referrers.map((ref) => (
@@ -52,7 +52,7 @@ export function ReferrersSection({ referrers }: { referrers: ReferrerData[] }) {
             </div>
             <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-400 transition-all duration-500"
+                className="h-full rounded-full bg-primary transition-all duration-500"
                 style={{ width: `${ref.percent}%` }}
               />
             </div>
@@ -70,7 +70,7 @@ export function DeviceBreakdownChart({ devices }: { devices: DeviceData[] }) {
     return (
       <div className="rounded-lg border border-border bg-card">
         <div className="border-b border-border px-4 py-3">
-          <h3 className="text-sm font-semibold text-foreground">Device Breakdown</h3>
+          <h3 className="text-sm font-semibold text-foreground">Device breakdown</h3>
         </div>
         <p className="p-4 text-center text-xs text-muted-foreground">No device data available yet.</p>
       </div>
@@ -111,7 +111,7 @@ export function DeviceBreakdownChart({ devices }: { devices: DeviceData[] }) {
   return (
     <div className="rounded-lg border border-border bg-card">
       <div className="border-b border-border px-4 py-3">
-        <h3 className="text-sm font-semibold text-foreground">Device Breakdown</h3>
+        <h3 className="text-sm font-semibold text-foreground">Device breakdown</h3>
       </div>
       <div className="flex items-center gap-6 p-4">
         <div
@@ -178,7 +178,7 @@ export function HorizontalBarSection({
             </div>
             <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-400 transition-all duration-500"
+                className="h-full rounded-full bg-primary transition-all duration-500"
                 style={{ width: `${(item.percent / maxPercent) * 100}%` }}
               />
             </div>
@@ -217,8 +217,8 @@ export function RealtimeSection({
     <div className="rounded-lg border border-border bg-card">
       <div className="border-b border-border px-4 py-3 flex items-center gap-2">
         <span className="relative flex h-2.5 w-2.5">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success" />
         </span>
         <h3 className="text-sm font-semibold text-foreground">Real-time</h3>
       </div>

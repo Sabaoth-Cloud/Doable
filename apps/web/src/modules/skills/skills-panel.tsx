@@ -119,7 +119,7 @@ export const SkillsPanel = ({ workspaceId, projectId }: SkillsPanelProps) => {
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <div className="flex items-center gap-2">
           <BookOpen className="h-4 w-4 text-muted-foreground" />
-          <h3 className="text-sm font-semibold">Skills & Rules</h3>
+          <h3 className="text-sm font-semibold">Skills and rules</h3>
         </div>
         <button
           onClick={() => void refresh()}
@@ -134,7 +134,7 @@ export const SkillsPanel = ({ workspaceId, projectId }: SkillsPanelProps) => {
 
       {/* Error */}
       {error && (
-        <div className="px-4 py-2 text-xs text-red-600 bg-red-50 dark:bg-red-950/30 border-b">
+        <div className="px-4 py-2 text-xs text-danger bg-danger/10 border-b">
           {error}
         </div>
       )}
@@ -145,7 +145,7 @@ export const SkillsPanel = ({ workspaceId, projectId }: SkillsPanelProps) => {
           {/* Loading state */}
           {loading && skills.length === 0 && rules.length === 0 && (
             <div className="flex items-center justify-center h-32 text-sm text-muted-foreground">
-              Loading...
+              Loading
             </div>
           )}
 
@@ -168,7 +168,7 @@ export const SkillsPanel = ({ workspaceId, projectId }: SkillsPanelProps) => {
               {showSkillForm && (
                 <InlineCreateForm
                   label="Skill"
-                  placeholder={"---\nname: my-skill\ntrigger: auto\n---\n\nSkill content here..."}
+                  placeholder={"---\nname: my-skill\ntrigger: auto\n---\n\nSkill content in Markdown"}
                   onSubmit={handleCreateSkill}
                   onCancel={() => setShowSkillForm(false)}
                 />
@@ -198,7 +198,7 @@ export const SkillsPanel = ({ workspaceId, projectId }: SkillsPanelProps) => {
                 <div className="flex flex-col items-center py-6 text-center">
                   <Lightbulb className="h-6 w-6 text-muted-foreground/30 mb-2" />
                   <p className="text-xs text-muted-foreground">
-                    No skills yet. Skills give your AI reusable capabilities.
+                    No skills yet. Skills teach Doth AI how to handle a kind of task.
                   </p>
                 </div>
               )}
@@ -257,7 +257,7 @@ export const SkillsPanel = ({ workspaceId, projectId }: SkillsPanelProps) => {
                 <div className="flex flex-col items-center py-6 text-center">
                   <Shield className="h-6 w-6 text-muted-foreground/30 mb-2" />
                   <p className="text-xs text-muted-foreground">
-                    No rules yet. Rules guide how your AI behaves.
+                    No rules yet. Rules set what Doth AI must follow.
                   </p>
                 </div>
               )}

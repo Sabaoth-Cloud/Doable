@@ -44,18 +44,18 @@ export function StepLadder(): ReactElement {
   }, [status, startedAt, setElapsed]);
 
   return (
-    <div className="flex flex-col gap-2 border-b border-neutral-800 px-3 py-2">
+    <div className="flex flex-col gap-2 border-b border-border px-3 py-2">
       <div className="flex flex-wrap items-center gap-2">
         {phases.map((p) => {
           const active = p.id === currentPhase;
           const colour =
             p.status === "failed"
-              ? "border-red-500 text-red-400"
+              ? "border-danger text-danger"
               : p.status === "done"
-                ? "border-emerald-600 text-emerald-300"
+                ? "border-success text-success"
                 : active
-                  ? "border-blue-500 text-blue-300"
-                  : "border-neutral-700 text-neutral-500";
+                  ? "border-ring text-foreground"
+                  : "border-border text-muted-foreground";
           return (
             <span
               key={p.id}
@@ -64,7 +64,7 @@ export function StepLadder(): ReactElement {
               <span aria-hidden="true">{statusGlyph(p.status)}</span>
               <span>{p.label}</span>
               {active ? (
-                <span className="ml-1 font-mono text-[10px] text-neutral-400">
+                <span className="ml-1 font-mono text-[10px] text-muted-foreground">
                   {formatElapsed(elapsedMs)}
                 </span>
               ) : null}
@@ -73,7 +73,7 @@ export function StepLadder(): ReactElement {
         })}
       </div>
       {currentPhase ? (
-        <div className="text-xs text-neutral-400">
+        <div className="text-xs text-muted-foreground">
           {phases.find((p) => p.id === currentPhase)?.subLine ?? null}
         </div>
       ) : null}

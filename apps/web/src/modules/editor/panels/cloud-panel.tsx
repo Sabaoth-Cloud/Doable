@@ -145,7 +145,7 @@ export function CloudPanel({ projectId, onClose }: CloudPanelProps) {
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <Database className="h-4 w-4 text-brand-400" />
+            <Database className="h-4 w-4 text-primary" />
             <h2 className="text-sm font-semibold text-foreground">Cloud</h2>
           </div>
           <button
@@ -163,7 +163,7 @@ export function CloudPanel({ projectId, onClose }: CloudPanelProps) {
             <div className="flex items-center gap-2">
               <span
                 className={`h-2 w-2 rounded-full ${
-                  connected ? "bg-emerald-500" : "bg-muted-foreground"
+                  connected ? "bg-success" : "bg-muted-foreground"
                 }`}
               />
               <span className="text-xs text-muted-foreground">
@@ -180,7 +180,7 @@ export function CloudPanel({ projectId, onClose }: CloudPanelProps) {
                 </button>
                 <button
                   onClick={handleDisconnect}
-                  className="rounded-md px-2 py-1 text-[11px] text-red-500/70 hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                  className="rounded-md px-2 py-1 text-[11px] text-danger/70 hover:bg-danger/10 hover:text-danger transition-colors"
                 >
                   Disconnect
                 </button>
@@ -188,7 +188,7 @@ export function CloudPanel({ projectId, onClose }: CloudPanelProps) {
             ) : (
               <button
                 onClick={() => setShowDialog(true)}
-                className="flex items-center gap-1.5 rounded-md bg-brand-600 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-brand-500 transition-colors"
+                className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[11px] font-medium text-primary-foreground hover:opacity-90 transition-opacity"
               >
                 <Database className="h-3 w-3" />
                 Connect Supabase
@@ -222,7 +222,7 @@ export function CloudPanel({ projectId, onClose }: CloudPanelProps) {
           </div>
 
           <div className="border-b border-border">
-            <SectionHeader icon={Zap} title="Edge Functions" expanded={expandedSections.has("functions")} onToggle={() => toggleSection("functions")} badge={connected ? `${functions.filter((f) => f.status === "active").length} active` : undefined} statusColor={connected ? functions.some((f) => f.status === "active") ? "green" : "amber" : "zinc"} />
+            <SectionHeader icon={Zap} title="Edge functions" expanded={expandedSections.has("functions")} onToggle={() => toggleSection("functions")} badge={connected ? `${functions.filter((f) => f.status === "active").length} active` : undefined} statusColor={connected ? functions.some((f) => f.status === "active") ? "green" : "amber" : "zinc"} />
             {expandedSections.has("functions") && <EdgeFunctionsSection connected={connected} functions={functions} />}
           </div>
         </div>
@@ -232,8 +232,8 @@ export function CloudPanel({ projectId, onClose }: CloudPanelProps) {
           <div className="flex items-center justify-between">
             <span className="text-[10px] text-muted-foreground">Powered by Supabase</span>
             {connected && (
-              <span className="flex items-center gap-1 text-[10px] text-emerald-500/70">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="flex items-center gap-1 text-[10px] text-success/70">
+                <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
                 Live
               </span>
             )}

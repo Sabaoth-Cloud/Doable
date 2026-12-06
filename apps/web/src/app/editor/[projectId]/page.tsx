@@ -148,7 +148,6 @@ const MonacoEditorWrapper = dynamic<MonacoEditorWrapperProps>(
 );
 
 // ─── Dynamic panel imports ──────────────────────────────────
-const CodePanel = dynamic(() => import("@/modules/editor/panels/code-panel").then(m => ({ default: m.CodePanel })), { ssr: false });
 const DesignPanel = dynamic(() => import("@/modules/editor/panels/design-panel").then(m => ({ default: m.DesignPanel })), { ssr: false });
 const FilesPanel = dynamic(() => import("@/modules/editor/panels/files-panel").then(m => ({ default: m.FilesPanel })), { ssr: false });
 const CloudPanel = dynamic(() => import("@/modules/editor/panels/cloud-panel").then(m => ({ default: m.CloudPanel })), { ssr: false });
@@ -4472,7 +4471,7 @@ function EditorPageInner() {
             }}
             className={`flex w-full items-center gap-1.5 px-2 py-1 text-left text-[13px] hover:bg-accent transition-colors ${
               isSelected && !isFolder
-                ? "bg-brand-500/10 text-brand-700 dark:text-brand-300"
+                ? "bg-secondary text-secondary-foreground"
                 : "text-muted-foreground"
             }`}
             style={{ paddingLeft: `${depth * 16 + 8}px` }}
@@ -6616,10 +6615,10 @@ function EditorPageInner() {
         {showCode && (
           <div className="flex flex-1 overflow-hidden bg-card">
             {/* File tree sidebar */}
-            <div className="w-56 flex-shrink-0 overflow-y-auto border-r border-border bg-card py-2">
+            <div className={cn("w-full overflow-y-auto border-border bg-card py-2 lg:w-56 lg:flex-shrink-0 lg:border-r", selectedFile && "max-lg:hidden")}>
               <div className="mb-1 px-3 flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Explorer
+                <span className="text-xs font-medium text-muted-foreground">
+                  Files
                 </span>
                 {fileTreeLoading && (
                   <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
@@ -6628,29 +6627,29 @@ function EditorPageInner() {
               {scaffoldStatus !== "ready" ? (
                 <div className="px-3 py-4 text-center">
                   {scaffoldStatus === "error" ? (
-                    <p className="text-[12px] text-red-400">Failed to load</p>
+                    <p className="text-[12px] text-danger">Couldn&apos;t load files</p>
                   ) : (
                     <div className="flex flex-col items-center gap-2">
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                      <p className="text-[12px] text-muted-foreground">Loading files...</p>
+                      <p className="text-[12px] text-muted-foreground">Loading files</p>
                     </div>
                   )}
                 </div>
               ) : fileTreeError ? (
                 <div className="px-3 py-4 text-center">
-                  <p className="text-[12px] text-red-400 mb-2">{fileTreeError}</p>
+                  <p className="text-[12px] text-danger mb-2">{fileTreeError}</p>
                   <button
                     onClick={loadFileTree}
-                    className="text-[11px] text-brand-400 hover:text-brand-300"
+                    className="text-[11px] text-foreground underline underline-offset-2 hover:no-underline"
                   >
-                    Retry
+                    Try again
                   </button>
                 </div>
               ) : fileTree.length === 0 ? (
                 <div className="px-3 py-4 text-center">
                   <p className="text-[12px] text-muted-foreground">No files yet</p>
                   <p className="text-[11px] text-muted-foreground mt-1">
-                    Ask the AI to create some files
+                    Ask Doth to build something first
                   </p>
                 </div>
               ) : (
@@ -6659,9 +6658,16 @@ function EditorPageInner() {
             </div>
 
             {/* Code display with Monaco editor */}
-            <div className="flex flex-1 flex-col overflow-hidden">
+            <div className={cn("flex flex-1 flex-col overflow-hidden", !selectedFile && "max-lg:hidden")}>
               {/* Multi-tab bar */}
               <div className="flex h-9 items-center overflow-x-auto border-b border-border bg-background">
+                <button
+                  onClick={() => setSelectedFile(null)}
+                  aria-label="Back to files"
+                  className="flex h-full w-9 flex-none items-center justify-center border-r border-border text-muted-foreground hover:text-foreground lg:hidden"
+                >
+                  <ArrowLeft aria-hidden className="h-3.5 w-3.5" />
+                </button>
                 {openFileTabs.length > 0 ? (
                   openFileTabs.map((tab) => {
                     const isActiveTab = tab.path === selectedFile;
@@ -6687,17 +6693,18 @@ function EditorPageInner() {
                         <span className="truncate max-w-[120px]">{tab.name}</span>
                         <FileTabPresenceDots filePath={tab.path} currentUserId={authUser?.id ?? ""} />
                         {tab.isDirty && (
-                          <Circle className="h-2 w-2 flex-none fill-current text-brand-400" />
+                          <Circle aria-label="Unsaved changes" className="h-2 w-2 flex-none fill-current text-primary" />
                         )}
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             closeFileTab(tab.path);
                           }}
-                          className="flex h-4 w-4 flex-none items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-muted transition-all"
+                          className="flex h-4 w-4 flex-none items-center justify-center rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-lg:opacity-100 hover:bg-muted transition-opacity"
                           title="Close (Ctrl+W)"
+                          aria-label={`Close ${tab.name}`}
                         >
-                          <X className="h-3 w-3" />
+                          <X aria-hidden className="h-3 w-3" />
                         </button>
                       </div>
                     );
@@ -6714,10 +6721,12 @@ function EditorPageInner() {
                     onClick={() => setShowMinimap((v) => !v)}
                     className={`flex h-6 w-6 items-center justify-center rounded transition-colors ${
                       showMinimap
-                        ? "text-brand-400 bg-secondary"
-                        : "text-muted-foreground hover:text-muted-foreground"
+                        ? "text-foreground bg-secondary"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                     title={showMinimap ? "Hide minimap" : "Show minimap"}
+                    aria-label={showMinimap ? "Hide minimap" : "Show minimap"}
+                    aria-pressed={showMinimap}
                   >
                     <Map className="h-3 w-3" />
                   </button>
@@ -6741,12 +6750,9 @@ function EditorPageInner() {
                       <Code2 className="h-6 w-6 text-muted-foreground" />
                     </div>
                     <p className="text-sm text-muted-foreground mb-1">
-                      Select a file from the explorer
+                      Pick a file to view it
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      Click on any file to view its content
-                    </p>
-                    <div className="mt-4 flex flex-col gap-1 text-[11px] text-muted-foreground">
+                    <div className="mt-4 hidden flex-col gap-1 text-[11px] text-muted-foreground lg:flex">
                       <span>Ctrl+S to save</span>
                       <span>Ctrl+F to search</span>
                       <span>Ctrl+H to replace</span>
@@ -6757,20 +6763,20 @@ function EditorPageInner() {
               ) : fileContentLoading ? (
                 <div className="flex flex-1 items-center justify-center bg-background">
                   <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="h-6 w-6 animate-spin text-brand-400" />
-                    <p className="text-sm text-muted-foreground">Loading file...</p>
+                    <Loader2 aria-hidden className="h-6 w-6 animate-spin text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">Loading file</p>
                   </div>
                 </div>
               ) : fileContentError ? (
                 <div className="flex flex-1 items-center justify-center bg-background">
                   <div className="text-center px-8">
-                    <AlertCircle className="h-8 w-8 text-red-400 mx-auto mb-3" />
-                    <p className="text-sm text-red-300 mb-2">{fileContentError}</p>
+                    <AlertCircle aria-hidden className="h-8 w-8 text-danger mx-auto mb-3" />
+                    <p className="text-sm text-danger mb-2">{fileContentError}</p>
                     <button
                       onClick={() => loadFileContent(selectedFile)}
-                      className="text-sm text-brand-400 hover:text-brand-300"
+                      className="text-sm text-foreground underline underline-offset-2 hover:no-underline"
                     >
-                      Retry
+                      Try again
                     </button>
                   </div>
                 </div>
@@ -6794,11 +6800,10 @@ function EditorPageInner() {
                       <Code2 className="h-6 w-6 text-muted-foreground" />
                     </div>
                     <p className="text-sm text-muted-foreground mb-1">
-                      Code will appear here as the AI generates files
+                      Code shows up here as Doth writes files
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Start a conversation in the Chat tab to generate your
-                      project
+                      Ask Doth in the chat to build your app.
                     </p>
                   </div>
                 </div>

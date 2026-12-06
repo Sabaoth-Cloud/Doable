@@ -76,27 +76,27 @@ export function ConnectionDialog({
         </div>
         <div className="space-y-4 px-5 py-4">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Supabase Project URL</label>
-            <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://your-project.supabase.co" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30" />
+            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Supabase project URL</label>
+            <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://your-project.supabase.co" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-ring focus:ring-1 focus:ring-ring/30" />
           </div>
           <div>
             <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Anon / Public Key</label>
-            <input type="text" value={anonKey} onChange={(e) => setAnonKey(e.target.value)} placeholder="eyJhbGciOiJIUzI1NiIs..." className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground font-mono outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30" />
+            <input type="text" value={anonKey} onChange={(e) => setAnonKey(e.target.value)} placeholder="eyJhbGciOiJIUzI1NiIs..." className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground font-mono outline-none focus:border-ring focus:ring-1 focus:ring-ring/30" />
           </div>
           <div>
             <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              Service Role Key
-              <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-400">Secret</span>
+              Service role key
+              <span className="rounded bg-warning/10 px-1.5 py-0.5 text-[10px] text-warning">Secret</span>
             </label>
             <div className="relative">
-              <input type={showServiceKey ? "text" : "password"} value={serviceRoleKey} onChange={(e) => setServiceRoleKey(e.target.value)} placeholder="eyJhbGciOiJIUzI1NiIs..." className="w-full rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm text-foreground placeholder:text-muted-foreground font-mono outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30" />
+              <input type={showServiceKey ? "text" : "password"} value={serviceRoleKey} onChange={(e) => setServiceRoleKey(e.target.value)} placeholder="eyJhbGciOiJIUzI1NiIs..." className="w-full rounded-md border border-input bg-background px-3 py-2 pr-10 text-sm text-foreground placeholder:text-muted-foreground font-mono outline-none focus:border-ring focus:ring-1 focus:ring-ring/30" />
               <button onClick={() => setShowServiceKey((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground" type="button">
                 {showServiceKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
               </button>
             </div>
           </div>
           {testResult && (
-            <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-xs ${testResult === "success" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-400" : "border-red-500/30 bg-red-500/10 text-red-400"}`}>
+            <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-xs ${testResult === "success" ? "border-success/30 bg-success/10 text-success" : "border-danger/30 bg-danger/10 text-danger"}`}>
               {testResult === "success" ? <Check className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
               {testResult === "success" ? "Connection successful!" : "Connection failed. Check your credentials."}
             </div>
@@ -105,11 +105,11 @@ export function ConnectionDialog({
         <div className="flex items-center justify-between border-t border-border px-5 py-3">
           <button onClick={handleTest} disabled={testing || !url.trim()} className="flex items-center gap-1.5 rounded-md border border-input px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
             {testing ? <Loader2 className="h-3 w-3 animate-spin" /> : <RefreshCw className="h-3 w-3" />}
-            Test Connection
+            Test connection
           </button>
           <div className="flex items-center gap-2">
             <button onClick={onClose} className="rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors">Cancel</button>
-            <button onClick={handleSave} disabled={saving || !url.trim() || !anonKey.trim()} className="flex items-center gap-1.5 rounded-md bg-brand-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-brand-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            <button onClick={handleSave} disabled={saving || !url.trim() || !anonKey.trim()} className="flex items-center gap-1.5 rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-opacity">
               {saving && <Loader2 className="h-3 w-3 animate-spin" />}
               Save & Connect
             </button>

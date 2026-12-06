@@ -41,34 +41,34 @@ export function VersionItem({
 }: VersionItemProps) {
   return (
     <div className="relative flex gap-3 pb-1 group">
-      {/* Timeline dot — color/icon varies by version type */}
+      {/* Timeline dot: colour and icon follow the version type */}
       <div
         className={`relative z-[5] mt-2 flex h-5 w-5 flex-none items-center justify-center rounded-full border-2 transition-colors ${
           isCurrent
             ? "border-primary bg-primary shadow-sm shadow-primary/25"
             : version.bookmarked
-              ? "border-amber-400 bg-amber-50"
+              ? "border-warning bg-warning/10"
               : version.type === "ai"
-                ? "border-purple-400 bg-purple-50 dark:bg-purple-950"
+                ? "border-foreground/40 bg-muted"
                 : version.type === "sync"
-                  ? "border-green-400 bg-green-50 dark:bg-green-950"
+                  ? "border-success bg-success/10"
                   : version.type === "restore"
-                    ? "border-amber-400 bg-amber-50 dark:bg-amber-950"
+                    ? "border-warning bg-warning/10"
                     : "border-border bg-background group-hover:border-muted-foreground"
         }`}
       >
         {isCurrent ? (
           <div className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />
         ) : version.bookmarked ? (
-          <Star className="h-2 w-2 text-amber-500 fill-amber-500" />
+          <Star className="h-2 w-2 text-warning fill-warning" />
         ) : version.type === "ai" ? (
-          <Sparkles className="h-2.5 w-2.5 text-purple-500" />
+          <Sparkles className="h-2.5 w-2.5 text-foreground" />
         ) : version.type === "user" ? (
-          <Pencil className="h-2.5 w-2.5 text-blue-500" />
+          <Pencil className="h-2.5 w-2.5 text-muted-foreground" />
         ) : version.type === "sync" ? (
-          <Cloud className="h-2.5 w-2.5 text-green-500" />
+          <Cloud className="h-2.5 w-2.5 text-success" />
         ) : version.type === "restore" ? (
-          <RotateCcw className="h-2.5 w-2.5 text-amber-500" />
+          <RotateCcw className="h-2.5 w-2.5 text-warning" />
         ) : version.type === "migration" || version.type === "legacy" ? (
           <Archive className="h-2.5 w-2.5 text-muted-foreground" />
         ) : (
@@ -114,7 +114,7 @@ export function VersionItem({
             }}
             className={`flex-none p-0.5 rounded transition-colors ${
               version.bookmarked
-                ? "text-amber-500 hover:text-amber-600"
+                ? "text-warning hover:text-warning"
                 : "text-muted-foreground/40 hover:text-muted-foreground opacity-0 group-hover:opacity-100"
             }`}
             title={
@@ -158,9 +158,9 @@ export function VersionItem({
                 {version.filesChanged} file{version.filesChanged !== 1 ? "s" : ""}
                 {(version.insertions || version.deletions) && (
                   <span className="text-[10px]">
-                    {version.insertions ? <span className="text-green-600">+{version.insertions}</span> : null}
+                    {version.insertions ? <span className="text-success">+{version.insertions}</span> : null}
                     {version.insertions && version.deletions ? " " : null}
-                    {version.deletions ? <span className="text-red-600">-{version.deletions}</span> : null}
+                    {version.deletions ? <span className="text-danger">-{version.deletions}</span> : null}
                   </span>
                 )}
               </span>
