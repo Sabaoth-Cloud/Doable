@@ -31,7 +31,6 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { BRAND_THEMES, type BrandTheme } from "@/hooks/use-brand-theme";
 import { SettingsSection } from "./settings-helpers";
 import { MfaSection } from "./mfa-section";
 
@@ -234,17 +233,13 @@ export function SecuritySection({
 
 export function AppearanceSection({
   theme,
-  brandTheme,
   onThemeChange,
-  onBrandThemeChange,
 }: {
   theme: "dark" | "light" | "system";
-  brandTheme: string;
   onThemeChange: (t: "dark" | "light" | "system") => void;
-  onBrandThemeChange: (v: BrandTheme) => void;
 }) {
   return (
-    <SettingsSection icon={Palette} title="Appearance" description="Customize how Doable looks">
+    <SettingsSection icon={Palette} title="Appearance" description="Customize how Doth looks">
       <div className="space-y-5">
         <div className="space-y-3">
           <Label className="text-foreground">Theme</Label>
@@ -273,27 +268,6 @@ export function AppearanceSection({
                 </button>
               );
             })}
-          </div>
-        </div>
-        <div className="space-y-3">
-          <Label className="text-foreground">Brand Color</Label>
-          <div className="flex flex-wrap gap-3">
-            {BRAND_THEMES.map((bt) => (
-              <button
-                key={bt.value}
-                type="button"
-                onClick={() => onBrandThemeChange(bt.value)}
-                className={`flex items-center gap-2 rounded-lg border px-3 py-2 transition-colors ${
-                  brandTheme === bt.value
-                    ? "border-brand-600 bg-brand-600/10 text-foreground"
-                    : "border-border bg-secondary text-muted-foreground hover:border-border hover:text-foreground"
-                }`}
-              >
-                <span className="h-4 w-4 rounded-full" style={{ backgroundColor: bt.preview }} />
-                <span className="text-xs font-medium">{bt.label}</span>
-                {brandTheme === bt.value && <Check className="h-3.5 w-3.5 text-brand-600" />}
-              </button>
-            ))}
           </div>
         </div>
       </div>
