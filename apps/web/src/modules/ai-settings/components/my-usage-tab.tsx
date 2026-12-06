@@ -161,14 +161,12 @@ function BreakdownTable({
   items,
   loading,
   formatKey,
-  accent = "#3b82f6",
 }: {
   title: string;
   keyHeader: string;
   items: { key: string; label?: string; requestCount: number; totalTokens: number; totalCostUsd: number }[];
   loading: boolean;
   formatKey?: (item: { key: string; label?: string }) => string;
-  accent?: string;
 }) {
   const displayKey = formatKey ?? ((item: { key: string; label?: string }) => item.label || item.key);
   const maxTokens = Math.max(...items.map((i) => i.totalTokens), 1);
@@ -216,7 +214,7 @@ function BreakdownTable({
               <div className="h-1.5 bg-muted rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full transition-all duration-700 ease-out"
-                  style={{ width: `${pct}%`, backgroundColor: accent }}
+                  style={{ width: `${pct}%`, backgroundColor: "hsl(var(--brand-500))" }}
                 />
               </div>
               <div className="flex justify-between mt-1">
@@ -361,14 +359,12 @@ export function MyUsageTab({ workspaceId }: MyUsageTabProps) {
           items={breakdown?.byProject ?? []}
           loading={breakdownLoading}
           formatKey={(item) => item.label || "Unknown Project"}
-          accent="#3b82f6"
         />
         <BreakdownTable
           title="By Model"
           keyHeader="Model"
           items={breakdown?.byModel ?? []}
           loading={breakdownLoading}
-          accent="#8b5cf6"
         />
         <BreakdownTable
           title="By Mode"
@@ -376,7 +372,6 @@ export function MyUsageTab({ workspaceId }: MyUsageTabProps) {
           items={breakdown?.byMode ?? []}
           loading={breakdownLoading}
           formatKey={(item) => item.key.charAt(0).toUpperCase() + item.key.slice(1)}
-          accent="#f59e0b"
         />
       </div>
     </div>

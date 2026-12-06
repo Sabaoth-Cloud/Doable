@@ -54,17 +54,18 @@ const CANVAS_DEFAULT = 1000;
 const MIN_RECT_W = 2; // smallest visible rect
 
 function colorFor(span: Span): string {
-  if (span.status_code === "ERROR") return "#ef4444"; // red-500
+  // Every fill stays dark in both themes so the white span labels remain readable.
+  if (span.status_code === "ERROR") return "hsl(var(--destructive))";
   switch (span.kind) {
     case "server":
-      return "#3b82f6"; // blue-500
+      return "hsl(var(--brand-800))";
     case "client":
-      return "#22c55e"; // green-500
+      return "hsl(var(--brand-500))";
     case "producer":
     case "consumer":
-      return "#a855f7"; // purple-500
+      return "hsl(var(--brand-400))";
     default:
-      return "#6b7280"; // gray-500
+      return "hsl(var(--brand-950))";
   }
 }
 
@@ -138,7 +139,7 @@ export function FlameGraph({
                 height={ROW_H - 4}
                 fill={fill}
                 fillOpacity={isSelected ? 1 : 0.85}
-                stroke={isSelected ? "#fbbf24" : "rgba(0,0,0,0.2)"}
+                stroke={isSelected ? "hsl(var(--doth-chartreuse))" : "rgba(0,0,0,0.2)"}
                 strokeWidth={isSelected ? 2 : 1}
                 rx={2}
               />
