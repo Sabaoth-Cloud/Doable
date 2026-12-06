@@ -20,8 +20,11 @@ import { createPermissionHandler } from "../../ai/docore-bridge.js";
 import { materializeSkillsForSession } from "../../ai/skills-materializer.js";
 import type { AuthEnv } from "../../middleware/auth.js";
 import { projectSessions } from "./session-state.js";
+import { chatAccessError } from "./access.js";
 import { creditQueries } from "@doable/db/queries/credits";
-import { sql as dbSql } from "../../db/index.js";
+import { createUsageCollector } from "../../ai/usage-collector.js";
+import { creditsForCost } from "../../lib/credit-pricing.js";
+import { NO_RESERVATION_BUCKETS, reserveTurnCredits, settleTurnCredits, type TurnReservation } from "../../lib/credit-reservation.js";
 
 const fixErrorSchema = z.object({
   error: z.string().min(1).max(16_000),
@@ -38,6 +41,14 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
       const projectId = c.req.param("id");
       const { error, context } = c.req.valid("json");
       const userId = c.get("userId")!;
+
+      const [proj] = await sql<[{ workspace_id: string }?]>`
+        SELECT workspace_id FROM projects WHERE id = ${projectId}
+      `;
+      if (!proj) return c.json({ error: "Project not found" }, 404);
+      const workspaceId = proj.workspace_id;
+      const accessError = await chatAccessError(workspaceId, projectId, userId);
+      if (accessError) return c.json({ error: accessError }, 403);
 
       if (!isProjectScaffolded(projectId)) {
         return c.json({ error: "Project is not scaffolded." }, 400);
@@ -90,8 +101,40 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
 
       const engine = await manager.getEngine(projectId);
 
+      // Same hold as a chat turn: refuse on an empty balance, settle to cost after.
+      let reservation: TurnReservation = { userId, workspaceId, reserved: 0, buckets: NO_RESERVATION_BUCKETS };
+      try {
+        reservation = await reserveTurnCredits(userId, workspaceId);
+        if (reservation.reserved === 0) {
+          const balance = await creditQueries(sql).getCreditBalance(userId, workspaceId);
+          return c.json(
+            {
+              error: "Credit balance exhausted",
+              code: "INSUFFICIENT_CREDITS",
+              daily_remaining: balance.daily_remaining,
+              monthly_remaining: balance.monthly_remaining,
+              rollover_credits: balance.rollover_credits,
+              total_available: balance.total_available,
+            },
+            429,
+          );
+        }
+      } catch (err) {
+        console.warn("[Chat] fix-error credit reservation failed:", err instanceof Error ? err.message : err);
+      }
+
+      const usage = createUsageCollector({
+        userId,
+        workspaceId,
+        projectId,
+        provider: aiConfig.provider ? "byok" : "copilot",
+        providerLabel: aiConfig.provider?.type ?? "none",
+        mode: "fix-error",
+      });
+
       return streamSSE(c, async (stream) => {
         let hadToolCalls = false;
+        let fixCredits = 0;
 
         try {
           const fixMessage =
@@ -113,6 +156,7 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
 
           const pendingToolNames: string[] = [];
           await engine.sendMessage(sessionId, fixMessage, undefined, (event: import("@github/copilot-sdk").SessionEvent) => {
+            usage.onUsageEvent(event);
             const sseData = mapEventToSSE(event);
             if (sseData) {
               if (sseData.type === "tool_call") {
@@ -130,6 +174,8 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
             }
           });
 
+          fixCredits = creditsForCost(usage.getAccumulatedUsage().estimatedCostUsd);
+
           await stream.writeSSE({
             data: JSON.stringify({ type: "status", data: { phase: "verifying", message: "Verifying the fix..." } }),
           });
@@ -144,7 +190,7 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
           }
         } catch (err) {
           const msg = err instanceof Error ? err.message : String(err);
-          await stream.writeSSE({ data: JSON.stringify({ type: "error", data: msg }) });
+          await stream.writeSSE({ data: JSON.stringify({ type: "error", data: msg }) }).catch(() => {});
         }
 
         if (hadToolCalls && isProjectScaffolded(projectId)) {
@@ -165,20 +211,19 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
           scheduleThumbnailCapture(projectId);
         }
 
-        // Consume 1 credit after fix-error completion
+        // A failed fix charges nothing and returns the hold.
         try {
-          const [proj] = await dbSql<[{ workspace_id: string }?]>`
-            SELECT workspace_id FROM projects WHERE id = ${projectId}
-          `;
-          if (proj?.workspace_id) {
-            const credits = creditQueries(dbSql);
-            await credits.consumeCredits(userId, proj.workspace_id, 1, {
-              actionType: "ai_fix",
-              projectId,
-            });
-          }
+          await usage.flush();
+          const totals = usage.getAccumulatedUsage();
+          await settleTurnCredits(reservation, fixCredits, {
+            actionType: "ai_fix",
+            projectId,
+            promptTokens: totals.promptTokens,
+            completionTokens: totals.completionTokens,
+            model: totals.model || undefined,
+          });
         } catch (err) {
-          console.warn("[Chat] Failed to consume credit for fix-error:", err instanceof Error ? err.message : err);
+          console.warn("[Chat] Failed to settle credits for fix-error:", err instanceof Error ? err.message : err);
         }
 
         await stream.writeSSE({ data: "[DONE]" });

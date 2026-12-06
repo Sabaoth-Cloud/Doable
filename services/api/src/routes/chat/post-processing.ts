@@ -66,6 +66,7 @@ export async function handleAutoFixPreview(
           buildAutoFixPrompt(previewError.message),
           undefined,
           (event: import("@github/copilot-sdk").SessionEvent) => {
+            state.usageCollector?.onUsageEvent(event);
             const sseData = mapEventToSSE(event);
             if (sseData) stream.writeSSE({ data: JSON.stringify(sseData) }).catch(() => {});
           },
