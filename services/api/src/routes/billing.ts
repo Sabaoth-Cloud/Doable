@@ -168,7 +168,7 @@ billingRoutes.post("/webhook", async (c) => {
 // ─── Authenticated routes below ────────────────────────────
 billingRoutes.use("/*", authMiddleware);
 
-// ─── Top-up packages (hardcoded, used in bypass + Stripe modes) ──
+// ─── Top-up packages (hardcoded) ──
 const TOPUP_PACKAGES = [
   { id: "small",   credits: 100,  priceCents: 500,   bonus: 0 },
   { id: "medium",  credits: 500,  priceCents: 2000,  bonus: 50 },
@@ -223,64 +223,6 @@ billingRoutes.get("/balance", async (c) => {
 // ─── GET /billing/topup/packages ───────────────────────────
 billingRoutes.get("/topup/packages", (c) => {
   return c.json({ data: TOPUP_PACKAGES });
-});
-
-// ─── POST /billing/topup ───────────────────────────────────
-// Bypass mode (STRIPE_SECRET_KEY empty): grants rollover credits directly.
-// Stripe mode: delegates to /top-up (existing checkout) — clients should use that.
-const topupBodySchema = z.object({
-  workspaceId: z.string().uuid(),
-  packageId: z.enum(["small", "medium", "large", "xlarge"]),
-});
-billingRoutes.post("/topup", async (c) => {
-  const body = await c.req.json().catch(() => ({}));
-  const parsed = topupBodySchema.safeParse(body);
-  if (!parsed.success) {
-    return c.json({ error: "Invalid request", details: parsed.error.flatten().fieldErrors }, 400);
-  }
-  const { workspaceId, packageId } = parsed.data;
-  const userId = c.get("userId");
-  // BUG-BILLING-002 audit: same as /top-up — top-up packages grant real
-  // money-equivalent credits to the target workspace.
-  if (!(await isWorkspaceMember(workspaceId, userId))) {
-    return c.json({ error: "Not a member of this workspace" }, 403);
-  }
-  const pkg = TOPUP_PACKAGES.find((p) => p.id === packageId);
-  if (!pkg) return c.json({ error: "Unknown packageId" }, 400);
-
-  const stripeEnabled = !!process.env.STRIPE_SECRET_KEY;
-  if (!stripeEnabled) {
-    // Bypass mode — grant immediately
-    const granted = pkg.credits + pkg.bonus;
-    await creditsDb.addRolloverCredits(workspaceId, granted);
-    return c.json({
-      data: {
-        mode: "bypass",
-        granted,
-        packageId,
-        transactionType: "topup_grant_bypass",
-      },
-    });
-  }
-
-  // Stripe mode — create checkout session for the package amount
-  let subscription = await billing.getSubscription(workspaceId);
-  let customerId = subscription?.stripe_customer_id;
-  if (!customerId) {
-    const userEmail = c.get("userEmail");
-    const customer = await createCustomer({ email: userEmail, workspaceId });
-    customerId = customer.id;
-  }
-  const origin = c.req.header("origin") ?? "http://localhost:3000";
-  const session = await createTopUpSession({
-    customerId,
-    amount: pkg.priceCents,
-    credits: pkg.credits + pkg.bonus,
-    workspaceId,
-    successUrl: `${origin}/billing?topup=success`,
-    cancelUrl: `${origin}/billing?topup=canceled`,
-  });
-  return c.json({ data: { mode: "stripe", url: session.url, packageId } });
 });
 
 // ─── GET /billing/invoices ─────────────────────────────────
