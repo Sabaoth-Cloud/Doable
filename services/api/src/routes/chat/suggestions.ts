@@ -126,7 +126,7 @@ export function registerSuggestionsRoute(app: Hono<AuthEnv>) {
         for (const config of runnableConfigs) {
           const configStartMs = Date.now();
           try {
-            const suggestions = await manager.withAutoRetry("suggestions", undefined, async (engine) => {
+            const suggestions = await manager.withAutoRetry("suggestions", async (engine) => {
               const sessionId = await engine.createSession({
                 projectId: "suggestions",
                 userId: "system",

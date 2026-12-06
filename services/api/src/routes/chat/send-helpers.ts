@@ -150,10 +150,9 @@ export function emitConfigTraces(
   traceCollector: TraceCollector | null,
   resolvedModel: string | undefined, modelSource: string,
   resolvedProvider: ByokProviderConfig | undefined, providerSource: string,
-  resolvedGithubToken: string | undefined,
   systemPrompt: string, projectContext: string,
 ) {
-  traceCollector?.onConfigResolved({ model: resolvedModel ?? null, modelSource, provider: resolvedProvider?.type ?? null, providerSource, systemPromptLength: systemPrompt?.length ?? 0, hasCustomSystemPrompt: projectContext.length > 0, githubTokenPresent: !!resolvedGithubToken });
+  traceCollector?.onConfigResolved({ model: resolvedModel ?? null, modelSource, provider: resolvedProvider?.type ?? null, providerSource, systemPromptLength: systemPrompt?.length ?? 0, hasCustomSystemPrompt: projectContext.length > 0 });
   if (resolvedProvider) {
     traceCollector?.onProviderResolved({ type: resolvedProvider.type ?? null, baseUrl: resolvedProvider.baseUrl ?? null, hasApiKey: !!resolvedProvider.apiKey, hasBearerToken: !!resolvedProvider.bearerToken, wireApi: resolvedProvider.wireApi, source: providerSource });
   }

@@ -121,7 +121,6 @@ export interface ChatStreamYield {
 type ChatExecutor = (
   ctx: {
     provider: ByokProviderConfig | undefined;
-    githubToken: string | undefined;
     model: string;
     messages: ChatMessage[];
     max_tokens: number;
@@ -141,7 +140,6 @@ type SettingsResolver = (projectId: string) => Promise<ProjectAiSettings>;
 type EngineResolver = (projectId: string, userId: string) => Promise<{
   model?: string;
   provider?: ByokProviderConfig;
-  githubToken?: string;
 } | null>;
 type EmbeddingResolver = (
   projectId: string,
@@ -472,13 +470,12 @@ function flagAbuseAsync(projectId: string, totalTokens: number): void {
  */
 async function* defaultChatExecutor(ctx: {
   provider: ByokProviderConfig | undefined;
-  githubToken: string | undefined;
   model: string;
   messages: ChatMessage[];
   max_tokens: number;
   stream: boolean;
 }): AsyncGenerator<ChatStreamYield, void, undefined> {
-  if (!ctx.provider && !ctx.githubToken) {
+  if (!ctx.provider) {
     yield { type: "error", data: "No AI provider configured for this workspace" };
     return;
   }
@@ -805,7 +802,6 @@ aiProxyRoutes.post("/__doable/ai/chat", async (c) => {
 
   const shouldStream = parsed.stream !== false;
   const provider = aiConfig?.provider;
-  const githubToken = aiConfig?.githubToken;
   // thinking-visibility = "hide" → strip <think>…</think> server-side using
   // the same util the SDK ships, so the app never sees the reasoning even in
   // DevTools. "hide" is the OOB DEFAULT: generated chatbot apps never leak the
@@ -822,7 +818,7 @@ aiProxyRoutes.post("/__doable/ai/chat", async (c) => {
     let completionTokens = 0;
     let err: string | null = null;
     try {
-      for await (const ev of chatExecutor({ provider, githubToken, model, messages, max_tokens: maxTokens, stream: false })) {
+      for await (const ev of chatExecutor({ provider, model, messages, max_tokens: maxTokens, stream: false })) {
         if (ev.type === "text_delta" && typeof ev.data === "string") content += ev.data;
         else if (ev.type === "done" && ev.data && typeof ev.data === "object") {
           const u = (ev.data as { usage?: { prompt_tokens?: number; completion_tokens?: number } }).usage;
@@ -880,7 +876,7 @@ aiProxyRoutes.post("/__doable/ai/chat", async (c) => {
     // the client renders the disclosure.
     const stripper = hideThinking ? createThinkingStripper() : null;
     try {
-      for await (const ev of chatExecutor({ provider, githubToken, model, messages, max_tokens: maxTokens, stream: true })) {
+      for await (const ev of chatExecutor({ provider, model, messages, max_tokens: maxTokens, stream: true })) {
         if (ev.type === "text_delta" && typeof ev.data === "string") {
           content += ev.data;
           let toSend = ev.data;

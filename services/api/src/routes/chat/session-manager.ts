@@ -161,7 +161,6 @@ export async function resolveSession(
   modeChanged: boolean,
   resolvedModel: string | undefined,
   resolvedProvider: ByokProviderConfig | undefined,
-  resolvedGithubToken: string | undefined,
   projectPath: string,
   systemPrompt: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -192,7 +191,7 @@ export async function resolveSession(
       `;
       if (dbRow?.copilot_session_id) {
         resumeCopilotSessionId = dbRow.copilot_session_id;
-        sessionId = await manager.withAutoRetry(projectId, resolvedGithubToken, async (eng) => {
+        sessionId = await manager.withAutoRetry(projectId, async (eng) => {
           return eng.resumeSession(dbRow.copilot_session_id, {
             // BUG-RESUME-PROVIDER: resume must pass the SAME provider+model as
             // the create path, otherwise the resumed CLI session has no model
@@ -220,7 +219,7 @@ export async function resolveSession(
   }
 
   if (!resumed) {
-    sessionId = await manager.withAutoRetry(projectId, resolvedGithubToken, async (eng) => {
+    sessionId = await manager.withAutoRetry(projectId, async (eng) => {
       return eng.createSession({
         projectId,
         userId,
@@ -304,7 +303,6 @@ export async function recreateSession(
   mode: string,
   resolvedModel: string | undefined,
   resolvedProvider: ByokProviderConfig | undefined,
-  resolvedGithubToken: string | undefined,
   projectPath: string,
   systemPrompt: string,
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -315,7 +313,7 @@ export async function recreateSession(
   skillDirectories: string[] | undefined,
 ) {
   const manager = getCopilotManager();
-  const currentEngine = await manager.getEngine(projectId, resolvedGithubToken);
+  const currentEngine = await manager.getEngine(projectId);
   const freshTools = await createAllTools(projectId, workspaceId, userId);
   const recreationTools = await filterToolsForMode(freshTools, mode);
   const sessionId = await currentEngine.createSession({

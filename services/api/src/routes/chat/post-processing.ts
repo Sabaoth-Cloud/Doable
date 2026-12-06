@@ -27,7 +27,6 @@ export async function handleAutoFixPreview(
   stream: SSEStreamingApi,
   state: ChatStreamState,
   projectId: string,
-  resolvedGithubToken: string | undefined,
   sessionId: string,
 ): Promise<void> {
   if (!state.hadToolCalls || !isProjectScaffolded(projectId)) return;
@@ -61,7 +60,7 @@ export async function handleAutoFixPreview(
       });
 
       try {
-        const fixEngine = await getCopilotManager().getEngine(projectId, resolvedGithubToken);
+        const fixEngine = await getCopilotManager().getEngine(projectId);
         await fixEngine.sendMessage(
           sessionId,
           buildAutoFixPrompt(previewError.message),
