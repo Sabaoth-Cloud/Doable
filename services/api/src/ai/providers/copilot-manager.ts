@@ -6,7 +6,6 @@
  * User A's request on Project X never blocks User B on Project Y.
  *
  * - Each project gets a dedicated CopilotClient + CLI subprocess
- * - The githubToken is used for auth when creating the engine
  * - Idle engines are stopped after 10 minutes (faster cleanup for more engines)
  * - ALL engines are recycled after 60 minutes (max age)
  * - Hard cap of 20 concurrent engines (~50-100MB each, 4GB server)
@@ -23,7 +22,6 @@ const MAX_ENGINES     = 20;              // Hard cap — ~1-2GB at full capacity
 interface PoolEntry {
   engine: CopilotEngine;
   projectId: string;
-  githubToken: string | undefined;
   lastUsed: number;
   createdAt: number;
   activeRequests: number;
@@ -55,9 +53,8 @@ export class CopilotEngineManager {
   /**
    * Get a CopilotEngine for the given project.
    * Each project gets its own dedicated CLI subprocess for true concurrency.
-   * The githubToken is used for authentication when creating the engine.
    */
-  async getEngine(projectId: string, githubToken?: string): Promise<CopilotEngine> {
+  async getEngine(projectId: string): Promise<CopilotEngine> {
     const existing = this.pool.get(projectId);
     if (existing) {
       // Wait for startup if still in progress
@@ -86,7 +83,7 @@ export class CopilotEngineManager {
       }
     }
 
-    return this.createEngine(projectId, githubToken);
+    return this.createEngine(projectId);
   }
 
   /** Mark an engine as having an active request (prevents recycling) */
@@ -109,17 +106,16 @@ export class CopilotEngineManager {
    */
   async withAutoRetry<T>(
     projectId: string,
-    githubToken: string | undefined,
     operation: (engine: CopilotEngine) => Promise<T>,
   ): Promise<T> {
-    const engine = await this.getEngine(projectId, githubToken);
+    const engine = await this.getEngine(projectId);
     try {
       return await operation(engine);
     } catch (err) {
       if (isAuthError(err)) {
         console.log(`[CopilotManager] Auth error detected for ${projectId.slice(0, 8)}…, evicting and retrying...`);
         await this.evictEngine(projectId);
-        const freshEngine = await this.getEngine(projectId, githubToken);
+        const freshEngine = await this.getEngine(projectId);
         return await operation(freshEngine);
       }
       throw err;
@@ -192,19 +188,17 @@ export class CopilotEngineManager {
     }));
   }
 
-  private async createEngine(projectId: string, githubToken?: string): Promise<CopilotEngine> {
+  private async createEngine(projectId: string): Promise<CopilotEngine> {
     const engine = new CopilotEngine({
       model: process.env.COPILOT_DEFAULT_MODEL,
       cliPath: process.env.COPILOT_CLI_PATH,
       cliUrl: process.env.COPILOT_CLI_URL,
-      ...(githubToken ? { githubToken } : {}),
     });
 
     const now = Date.now();
     const entry: PoolEntry = {
       engine,
       projectId,
-      githubToken,
       lastUsed: now,
       createdAt: now,
       activeRequests: 0,

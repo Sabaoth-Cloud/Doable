@@ -18,8 +18,6 @@ export interface CopilotEngineConfig {
   cliUrl?: string;
   /** Default model to use */
   model?: string;
-  /** GitHub OAuth token — when set, authenticates as this user instead of gh CLI */
-  githubToken?: string;
 }
 
 /** BYOK provider configuration — passed directly to the Copilot SDK */

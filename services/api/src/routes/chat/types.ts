@@ -3,8 +3,6 @@
  */
 import type { TraceCollector } from "../../ai/trace-collector.js";
 import type { createUsageCollector } from "../../ai/usage-collector.js";
-import type { ByokProviderConfig } from "../../ai/providers/copilot.js";
-import type { SSEStreamingApi } from "hono/streaming";
 
 /** Mutable state bag shared across all stream phases. */
 export interface ChatStreamState {
@@ -54,38 +52,6 @@ export interface ChatStreamState {
   leadingTextBuffer: string;
   /** Whether the leading-text reasoning check has completed (tool call seen or clear text emitted). */
   leadingTextFlushed: boolean;
-}
-
-/** Resolved AI configuration passed to stream phases. */
-export interface ResolvedAiConfig {
-  model: string | undefined;
-  provider: ByokProviderConfig | undefined;
-  githubToken: string | undefined;
-  modelSource: string;
-  providerSource: string;
-}
-
-/** Context for the SSE stream handler. */
-export interface ChatContext {
-  stream: SSEStreamingApi;
-  state: ChatStreamState;
-  projectId: string;
-  userId: string;
-  mode: string;
-  sessionKey: string;
-  messageId: string;
-  content: string;
-  augmentedContent: string;
-  fileAttachments: Array<{ type: "file"; path: string; displayName?: string }>;
-  aiConfig: ResolvedAiConfig;
-  workspaceId: string | undefined;
-  dbSessionId: string | undefined;
-  systemPrompt: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  sessionTools: any[];
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  allTools: any[];
-  projectPath: string;
 }
 
 export function createInitialState(): ChatStreamState {

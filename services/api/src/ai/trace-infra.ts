@@ -138,7 +138,7 @@ export function logTraceEvent(pid: string, ms: number, type: string, data: unkno
       console.log(`[Trace:${pid}] +${ms}ms TOOL_MANIFEST ${(d as any)?.filteredToolCount ?? (d as any)?.filteredTools} tools (mode=${(d as any)?.mode}) names=[${((d as any)?.toolNames ?? []).join(", ")}] mcp=${(d as any)?.mcpToolCount ?? 0} integration=${(d as any)?.integrationToolCount ?? 0} builtin=${(d as any)?.builtinToolCount ?? 0}`);
       break;
     case "config_resolved":
-      console.log(`[Trace:${pid}] +${ms}ms CONFIG_RESOLVED model=${(d as any)?.model} source=${(d as any)?.modelSource} provider=${(d as any)?.provider} providerSource=${(d as any)?.providerSource} githubToken=${(d as any)?.githubTokenPresent}`);
+      console.log(`[Trace:${pid}] +${ms}ms CONFIG_RESOLVED model=${(d as any)?.model} source=${(d as any)?.modelSource} provider=${(d as any)?.provider} providerSource=${(d as any)?.providerSource}`);
       break;
     case "provider_resolved":
       console.log(`[Trace:${pid}] +${ms}ms PROVIDER_RESOLVED type=${(d as any)?.type} baseUrl=${(d as any)?.baseUrl} hasKey=${(d as any)?.hasApiKey} source=${(d as any)?.source}`);

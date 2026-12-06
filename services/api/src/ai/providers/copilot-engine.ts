@@ -209,9 +209,7 @@ export class CopilotEngine {
       clientOptions: {
         ...(this.config.cliPath ? { cliPath: this.config.cliPath } : {}),
         ...(this.config.cliUrl ? { cliUrl: this.config.cliUrl } : {}),
-        ...(this.config.githubToken
-          ? { githubToken: this.config.githubToken }
-          : { useLoggedInUser: true }),
+        useLoggedInUser: true,
       },
       poolSize: 1,
     });
@@ -643,13 +641,6 @@ export class CopilotEngine {
     await engine.connect();
     this.engines.set(engine.sessionId!, engine);
     return engine;
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  static async validateToken(githubToken: string): Promise<{ models: any[] }> {
-    const e = new CopilotEngine({ githubToken });
-    try { await e.start(); const models = await e.listModels(); return { models }; }
-    finally { await e.stop(); }
   }
 }
 

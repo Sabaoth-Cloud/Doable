@@ -552,7 +552,6 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
           const {
             model: resolvedModel,
             provider: resolvedProvider,
-            githubToken: resolvedGithubToken,
             providerId: resolvedProviderId,
             modelSource,
             providerSource,
@@ -595,7 +594,7 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
           ]);
           const systemPrompt = await buildSystemPrompt(mode, projectId, projectContext);
           const projectPath = getProjectPath(projectId);
-          emitConfigTraces(state.traceCollector, resolvedModel, modelSource, resolvedProvider, providerSource, resolvedGithubToken, systemPrompt, projectContext);
+          emitConfigTraces(state.traceCollector, resolvedModel, modelSource, resolvedProvider, providerSource, systemPrompt, projectContext);
 
           const sessionTools = await filterToolsForMode(allTools, mode);
           logToolManifest(allTools, sessionTools, mode, projectId, state.traceCollector);
@@ -616,7 +615,7 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
             }
           }
 
-          let sessionId = await resolveSession(projectId, userId, sessionKey, mode, modeChanged, resolvedModel, resolvedProvider, resolvedGithubToken, projectPath, systemPrompt, sessionTools, toolProgress, state.traceCollector, stream, skillDirectories);
+          let sessionId = await resolveSession(projectId, userId, sessionKey, mode, modeChanged, resolvedModel, resolvedProvider, projectPath, systemPrompt, sessionTools, toolProgress, state.traceCollector, stream, skillDirectories);
           // persistSessionToDb now THROWS on real DB failures (see R11 fix —
           // it used to swallow errors and return undefined, which caused the
           // entire user/assistant message pair to be silently dropped). A
@@ -655,8 +654,8 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
 
           try {
             const manager = getCopilotManager();
-            console.log(`[Chat][${projectId.slice(0, 8)}] Getting engine (githubToken=${!!resolvedGithubToken})...`);
-            let currentEngine = await manager.getEngine(projectId, resolvedGithubToken);
+            console.log(`[Chat][${projectId.slice(0, 8)}] Getting engine...`);
+            let currentEngine = await manager.getEngine(projectId);
             console.log(`[Chat][${projectId.slice(0, 8)}] Engine acquired, preparing to send...`);
             if (mode === "plan" && sessionId) {
               try { await currentEngine.setSessionMode(sessionId, "plan"); state.traceCollector?.onSessionModeSwitch(sessionId, "interactive", "plan"); } catch (err) { console.warn(`[Chat] setSessionMode(plan) failed:`, err instanceof Error ? err.message : err); }
@@ -677,7 +676,7 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
                 console.log(`[Chat] Session/engine lost for ${projectId}: ${msg.slice(0, 80)}`);
                 state.traceCollector?.onSessionEvict(sessionId!, `session_lost:${msg.slice(0, 80)}`);
                 stream.writeSSE({ data: JSON.stringify({ type: "status", data: { phase: "reconnecting", message: "Reconnecting to AI..." } }) }).catch(() => {});
-                const recreated = await recreateSession(projectId, userId, sessionKey, mode, resolvedModel, resolvedProvider, resolvedGithubToken, projectPath, systemPrompt, toolProgress, state.traceCollector, workspaceId, dbSessionId, skillDirectories);
+                const recreated = await recreateSession(projectId, userId, sessionKey, mode, resolvedModel, resolvedProvider, projectPath, systemPrompt, toolProgress, state.traceCollector, workspaceId, dbSessionId, skillDirectories);
                 sessionId = recreated.sessionId;
                 currentEngine = recreated.engine;
                 await currentEngine.sendMessage(sessionId, augmentedContent, fileAttachments.length > 0 ? fileAttachments : undefined, processEvent);
@@ -825,7 +824,7 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
           // content to fix/version/save.
           if (!thinkingLoopAborted) {
             await tracePhase(state, "auto_fix_preview", () =>
-              handleAutoFixPreview(stream, state, projectId, resolvedGithubToken, sessionId!),
+              handleAutoFixPreview(stream, state, projectId, sessionId!),
             );
             await tracePhase(state, "version_and_memory", () =>
               handleVersionAndMemory(stream, state, projectId, userId, content, messageId),

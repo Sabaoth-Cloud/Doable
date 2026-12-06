@@ -336,7 +336,6 @@ export function createTraceCollector(ctx: TraceCollectorContext) {
   function onConfigResolved(config: {
     model: string | null; modelSource: string; provider: string | null;
     providerSource: string; systemPromptLength: number; hasCustomSystemPrompt: boolean;
-    githubTokenPresent: boolean;
   }): void { push("config_resolved", config); }
 
   function onToolManifest(manifest: {

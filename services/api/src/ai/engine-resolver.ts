@@ -38,8 +38,6 @@ export async function resolveAiEngine(
 ): Promise<{
   model?: string;
   provider?: ByokProviderConfig;
-  /** Copilot SDK auth; Doth always runs on the platform provider, so never set. */
-  githubToken?: string;
   providerId?: string;
   modelSource: string;
   providerSource: string;

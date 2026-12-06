@@ -71,7 +71,7 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
               console.warn(`[Chat] fix-error skill materialization failed:`, err instanceof Error ? err.message : err);
             }
 
-            sessionId = await manager.withAutoRetry(projectId, aiConfig.githubToken, async (eng) => {
+            sessionId = await manager.withAutoRetry(projectId, async (eng) => {
               return eng.resumeSession(dbRow.copilot_session_id, { tools: sessionTools, onPermissionRequest: createPermissionHandler(userId, projectPath), skillDirectories });
             });
             if (sessionId) {
@@ -88,7 +88,7 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
         return c.json({ error: "No active chat session for this project. Send a chat message first." }, 400);
       }
 
-      const engine = await manager.getEngine(projectId, aiConfig.githubToken);
+      const engine = await manager.getEngine(projectId);
 
       return streamSSE(c, async (stream) => {
         let hadToolCalls = false;
