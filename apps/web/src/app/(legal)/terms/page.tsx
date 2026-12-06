@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | Doable",
+  title: "Terms of Service | Doth",
   description:
-    "Terms of Service for Doable, an AI-powered web development platform operated by Doable Works LLC.",
+    "Terms of Service for Doth, an AI-powered web development platform operated by Sabaoth Tech Ltd.",
 };
 
 export default function TermsPage() {
@@ -16,9 +16,9 @@ export default function TermsPage() {
 
       <p>
         These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use
-        of the Doable platform and any related websites, applications, APIs, and
+        of the Doth platform and any related websites, applications, APIs, and
         services (collectively, the &ldquo;Service&rdquo;) operated by{" "}
-        <strong>Doable Works LLC</strong> (&ldquo;Doable,&rdquo; &ldquo;we,&rdquo;
+        <strong>Sabaoth Tech Ltd</strong> (&ldquo;Doth,&rdquo; &ldquo;we,&rdquo;
         &ldquo;us,&rdquo; or &ldquo;our&rdquo;). By accessing or using the
         Service, you agree to be bound by these Terms. If you do not agree, do
         not use the Service.
@@ -40,12 +40,12 @@ export default function TermsPage() {
         credentials confidential. You are responsible for all activity that
         occurs under your account. Notify us immediately of any unauthorized
         access at{" "}
-        <a href="mailto:security@doable.me">security@doable.me</a>.
+        <a href="mailto:security@sabaothcloud.com">security@sabaothcloud.com</a>.
       </p>
 
       <h2>3. Subscriptions and Billing</h2>
       <p>
-        Doable offers free and paid plans. Paid plans are billed in advance on a
+        Doth offers free and paid plans. Paid plans are billed in advance on a
         recurring basis (monthly or annually) until you cancel. Charges are
         non-refundable except as required by law or as expressly stated in these
         Terms. You authorize us and our payment processor (Stripe) to charge your
@@ -61,7 +61,7 @@ export default function TermsPage() {
       <p>
         You retain all rights to the code, prompts, designs, and other materials
         you create or upload using the Service (&ldquo;User Content&rdquo;). You
-        grant Doable a worldwide, non-exclusive, royalty-free license to host,
+        grant Doth a worldwide, non-exclusive, royalty-free license to host,
         store, reproduce, and display User Content solely as necessary to operate
         and improve the Service.
       </p>
@@ -117,7 +117,7 @@ export default function TermsPage() {
 
       <h2>7. Open Source</h2>
       <p>
-        The Doable software is also available as open source under the MIT
+        Doth is built on Doth, open-source software available under the MIT
         License at{" "}
         <a
           href="https://github.com/doable-me/doable"
@@ -128,7 +128,7 @@ export default function TermsPage() {
         </a>
         . Use of the open-source codebase is governed by the MIT License, not
         these Terms. These Terms apply to your use of the hosted Service at
-        doable.me and dev.doable.me.
+        sabaothcloud.com.
       </p>
 
       <h2>8. Third-Party Services</h2>
@@ -142,8 +142,8 @@ export default function TermsPage() {
 
       <h2>9. Intellectual Property</h2>
       <p>
-        The Service, including its branding, logos, and trademarks (&ldquo;Doable&rdquo;
-        and the Doable logo), are owned by Doable Works LLC. Except for the
+        The Service, including its branding, logos, and trademarks (&ldquo;Doth&rdquo;
+        and the Doth logo), are owned by Sabaoth Tech Ltd. Except for the
         rights expressly granted under these Terms or the MIT License for the
         open-source codebase, no rights are granted to you.
       </p>
@@ -168,7 +168,7 @@ export default function TermsPage() {
 
       <h2>12. Limitation of Liability</h2>
       <p>
-        TO THE MAXIMUM EXTENT PERMITTED BY LAW, DOABLE WORKS LLC AND ITS
+        TO THE MAXIMUM EXTENT PERMITTED BY LAW, SABAOTH TECH LTD AND ITS
         AFFILIATES, OFFICERS, EMPLOYEES, AGENTS, AND PARTNERS WILL NOT BE LIABLE
         FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE
         DAMAGES, OR ANY LOSS OF PROFITS, REVENUE, DATA, OR GOODWILL, ARISING OUT
@@ -183,7 +183,7 @@ export default function TermsPage() {
 
       <h2>13. Indemnification</h2>
       <p>
-        You agree to indemnify and hold harmless Doable Works LLC from any
+        You agree to indemnify and hold harmless Sabaoth Tech Ltd from any
         claims, damages, liabilities, and expenses (including reasonable
         attorneys&rsquo; fees) arising out of your use of the Service, your User
         Content, or your violation of these Terms.
@@ -210,13 +210,13 @@ export default function TermsPage() {
       <h2>16. Contact</h2>
       <p>
         Questions about these Terms? Contact us at{" "}
-        <a href="mailto:legal@doable.me">legal@doable.me</a> or via our{" "}
+        <a href="mailto:legal@sabaothcloud.com">legal@sabaothcloud.com</a> or via our{" "}
         <a href="/contact">contact page</a>.
       </p>
       <p>
-        <strong>Doable Works LLC</strong>
+        <strong>Sabaoth Tech Ltd</strong>
         <br />
-        Email: <a href="mailto:legal@doable.me">legal@doable.me</a>
+        Email: <a href="mailto:legal@sabaothcloud.com">legal@sabaothcloud.com</a>
       </p>
     </>
   );

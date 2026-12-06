@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Acceptable Use Policy | Doable",
-  description: "Rules for using the Doable platform responsibly.",
+  title: "Acceptable Use Policy | Doth",
+  description: "Rules for using the Doth platform responsibly.",
 };
 
 export default function AcceptableUsePage() {
@@ -15,32 +15,32 @@ export default function AcceptableUsePage() {
 
       <p>
         This Acceptable Use Policy (&ldquo;AUP&rdquo;) describes activities that
-        are not permitted on Doable, operated by{" "}
-        <strong>Doable Works LLC</strong>. It supplements our{" "}
+        are not permitted on Doth, operated by{" "}
+        <strong>Sabaoth Tech Ltd</strong>. It supplements our{" "}
         <a href="/terms">Terms of Service</a>. Violations may result in
         suspension or termination of your account without refund and, where
         appropriate, referral to law enforcement.
       </p>
 
       <h2>Prohibited content and behavior</h2>
-      <p>You may not use Doable to create, deploy, host, or distribute:</p>
+      <p>You may not use Doth to create, deploy, host, or distribute:</p>
       <ul>
         <li>
-          <strong>Illegal content</strong> &mdash; anything that violates
+          <strong>Illegal content</strong>: anything that violates
           applicable law in any jurisdiction where the content is accessed
         </li>
         <li>
-          <strong>Malware</strong> &mdash; viruses, worms, trojans, ransomware,
+          <strong>Malware</strong>: viruses, worms, trojans, ransomware,
           spyware, keyloggers, cryptojackers, or any code designed to harm or
           gain unauthorized access to systems
         </li>
         <li>
-          <strong>Phishing or fraud</strong> &mdash; pages designed to
+          <strong>Phishing or fraud</strong>: pages designed to
           impersonate other services, harvest credentials, or deceive users
           into transferring assets
         </li>
         <li>
-          <strong>Child sexual abuse material (CSAM)</strong> &mdash; absolutely
+          <strong>Child sexual abuse material (CSAM)</strong>: absolutely
           prohibited; reported to NCMEC and law enforcement
         </li>
         <li>
@@ -48,15 +48,15 @@ export default function AcceptableUsePage() {
           sexualizes minors in any form
         </li>
         <li>
-          <strong>Targeted harassment</strong> &mdash; content directed at
+          <strong>Targeted harassment</strong>: content directed at
           individuals with the intent to threaten, intimidate, dox, or stalk
         </li>
         <li>
-          <strong>Hate speech and incitement</strong> &mdash; content promoting
+          <strong>Hate speech and incitement</strong>: content promoting
           violence against people based on protected characteristics
         </li>
         <li>
-          <strong>Terrorism and violent extremism</strong> &mdash; recruitment,
+          <strong>Terrorism and violent extremism</strong>: recruitment,
           glorification, or operational planning
         </li>
         <li>
@@ -64,11 +64,11 @@ export default function AcceptableUsePage() {
           unlicensed financial services
         </li>
         <li>
-          <strong>Spam</strong> &mdash; unsolicited bulk messaging, link
+          <strong>Spam</strong>: unsolicited bulk messaging, link
           farming, or SEO manipulation networks
         </li>
         <li>
-          <strong>IP infringement</strong> &mdash; pirated software, media, or
+          <strong>IP infringement</strong>: pirated software, media, or
           materials that infringe copyrights, trademarks, or patents
         </li>
       </ul>
@@ -97,7 +97,7 @@ export default function AcceptableUsePage() {
         </li>
         <li>
           Distributing private API keys, internal tokens, or credentials
-          belonging to Doable Works LLC or other users
+          belonging to Sabaoth Tech Ltd or other users
         </li>
         <li>
           Interfering with the integrity, performance, or availability of the
@@ -129,9 +129,9 @@ export default function AcceptableUsePage() {
       <h2>Reporting violations</h2>
       <p>
         If you become aware of a violation of this AUP, please report it to{" "}
-        <a href="mailto:abuse@doable.me">abuse@doable.me</a>. For copyright
+        <a href="mailto:abuse@sabaothcloud.com">abuse@sabaothcloud.com</a>. For copyright
         complaints, see our <a href="/dmca">DMCA Policy</a>. For security
-        vulnerabilities, see <a href="mailto:security@doable.me">security@doable.me</a>.
+        vulnerabilities, see <a href="mailto:security@sabaothcloud.com">security@sabaothcloud.com</a>.
       </p>
 
       <h2>Enforcement</h2>
