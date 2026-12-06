@@ -1,7 +1,7 @@
 import type postgres from "postgres";
 import { PLAN_LIMITS } from "@doable/shared";
 import type { WorkspacePlan } from "@doable/shared";
-import type { CreditBalanceSummary, CreditBalanceRow, ConsumeCreditsMetadata, CreditUsageLogRow } from "./credits-types.js";
+import type { CreditBalanceSummary, CreditBalanceRow, ConsumeCreditsMetadata, CreditUsageLogRow, CreditBuckets } from "./credits-types.js";
 export * from "./credits-types.js";
 
 // ─── Queries ─────────────────────────────────────────────────
@@ -68,7 +68,7 @@ export function creditQueries(sql: postgres.Sql) {
       workspaceId: string,
       amount: number,
       metadata: ConsumeCreditsMetadata
-    ): Promise<{ success: boolean; remaining: number; charged: number }> {
+    ): Promise<{ success: boolean; remaining: number; charged: number; buckets: CreditBuckets }> {
       if (!Number.isSafeInteger(amount) || amount <= 0) {
         throw new Error(`consumeCredits: amount must be a positive integer, got ${amount}`);
       }
@@ -110,7 +110,7 @@ export function creditQueries(sql: postgres.Sql) {
         }
 
         if (!balance) {
-          return { success: false, remaining: 0, charged: 0 };
+          return { success: false, remaining: 0, charged: 0, buckets: { daily: 0, monthly: 0, rollover: 0 } };
         }
 
         // Auto-reset daily if needed
@@ -145,7 +145,7 @@ export function creditQueries(sql: postgres.Sql) {
         // takes what is left; the pre-request check then blocks the next one.
         const charged = Math.min(amount, Math.max(0, totalAvailable));
         if (charged === 0) {
-          return { success: false, remaining: totalAvailable, charged: 0 };
+          return { success: false, remaining: totalAvailable, charged: 0, buckets: { daily: 0, monthly: 0, rollover: 0 } };
         }
 
         // Deduct from daily first, then monthly, then rollover
@@ -188,8 +188,7 @@ export function creditQueries(sql: postgres.Sql) {
           WHERE user_id = ${userId} AND workspace_id = ${workspaceId}
         `;
 
-        // Log usage
-        await tx`
+        if (!metadata.skipLog) await tx`
           INSERT INTO credit_usage_log (
             user_id, workspace_id, project_id, credits_consumed,
             action_type, prompt_tokens, completion_tokens, model
@@ -205,8 +204,42 @@ export function creditQueries(sql: postgres.Sql) {
           )
         `;
 
-        return { success: charged === amount, remaining: totalAvailable - charged, charged };
+        return {
+          success: charged === amount,
+          remaining: totalAvailable - charged,
+          charged,
+          buckets: { daily: dailyUsedInc, monthly: monthlyUsedInc, rollover: rolloverDec },
+        };
       });
+    },
+
+    /** Returns credits taken by consumeCredits to the buckets they came from. */
+    async refundCredits(userId: string, workspaceId: string, buckets: CreditBuckets): Promise<void> {
+      await sql`
+        UPDATE credit_balances
+        SET daily_credits_used = GREATEST(0, daily_credits_used - ${buckets.daily}),
+            monthly_credits_used = GREATEST(0, monthly_credits_used - ${buckets.monthly}),
+            rollover_credits = rollover_credits + ${buckets.rollover}
+        WHERE user_id = ${userId} AND workspace_id = ${workspaceId}
+      `;
+    },
+
+    async logCreditUsage(
+      userId: string,
+      workspaceId: string,
+      amount: number,
+      metadata: ConsumeCreditsMetadata
+    ): Promise<void> {
+      await sql`
+        INSERT INTO credit_usage_log (
+          user_id, workspace_id, project_id, credits_consumed,
+          action_type, prompt_tokens, completion_tokens, model
+        ) VALUES (
+          ${userId}, ${workspaceId}, ${metadata.projectId ?? null}, ${amount},
+          ${metadata.actionType}, ${metadata.promptTokens ?? null},
+          ${metadata.completionTokens ?? null}, ${metadata.model ?? null}
+        )
+      `;
     },
 
     /**

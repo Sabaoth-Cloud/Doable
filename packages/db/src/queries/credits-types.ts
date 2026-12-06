@@ -47,4 +47,13 @@ export interface ConsumeCreditsMetadata {
   promptTokens?: number;
   completionTokens?: number;
   model?: string;
+  /** Leave credit_usage_log alone (a reservation or top-up logged once at settle). */
+  skipLog?: boolean;
+}
+
+/** Credits taken from each bucket by one deduction, so a refund can return them. */
+export interface CreditBuckets {
+  daily: number;
+  monthly: number;
+  rollover: number;
 }

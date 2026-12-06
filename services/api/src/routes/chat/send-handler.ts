@@ -19,6 +19,7 @@ import { createUsageCollector } from "../../ai/usage-collector.js";
 import { createTraceCollector, type TraceCollector } from "../../ai/trace-collector.js";
 import { creditQueries } from "@doable/db/queries/credits";
 import { creditsForCost } from "../../lib/credit-pricing.js";
+import { NO_RESERVATION_BUCKETS, reserveTurnCredits, settleTurnCredits, type TurnReservation } from "../../lib/credit-reservation.js";
 // US-011: per-project builtin data connector registration
 import { ensureDataConnectorForProject } from "../../mcp/builtin/data/register.js";
 import { getProjectPath } from "../../projects/file-manager.js";
@@ -269,18 +270,20 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
         );
       }
 
-      // BUG-AI-020: enforce zero-balance before streaming begins. Previously
-      // the credit pre-check did not exist, so workspaces with monthlyMax=0
-      // (or fully-consumed balances) could still trigger a full chat stream
-      // and burn server resources. We pull total_available via the existing
-      // creditQueries helper which already initializes a balance row + handles
-      // daily/monthly auto-reset. Unlimited plans (Number.isFinite=false on
-      // PLAN_LIMITS) bypass this gate; in that case the balance row stores
-      // MAX_INT and total_available remains effectively unbounded.
+      // Hold credits before streaming, under the balance row lock, so parallel
+      // sends cannot all pass a check against the same balance. Settled to the
+      // turn's real cost when the stream ends. On a DB error the turn still runs
+      // and is charged at settle (reserved 0).
+      let reservation: TurnReservation = {
+        userId,
+        workspaceId: chatProject.workspace_id,
+        reserved: 0,
+        buckets: NO_RESERVATION_BUCKETS,
+      };
       try {
-        const credits = creditQueries(sql);
-        const balance = await credits.getCreditBalance(userId, chatProject.workspace_id);
-        if (balance.total_available <= 0) {
+        reservation = await reserveTurnCredits(userId, chatProject.workspace_id);
+        if (reservation.reserved === 0) {
+          const balance = await creditQueries(sql).getCreditBalance(userId, chatProject.workspace_id);
           return c.json(
             {
               error: "Credit balance exhausted",
@@ -295,11 +298,9 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
         }
       } catch (err) {
         console.warn(
-          "[Chat] pre-stream credit check failed:",
+          "[Chat] credit reservation failed:",
           err instanceof Error ? err.message : err,
         );
-        // Fall through — do not block on DB hiccups; deduction post-stream
-        // still guards the bulk of the cost.
       }
 
       let augmentedContent = content;
@@ -416,6 +417,8 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
         };
 
         const state = createInitialState();
+        // Credits for this turn, set only when it finishes with real work.
+        let turnCredits = 0;
 
         // Register this stream as the channel for blocking "ask the user"
         // prompts (tools that pause mid-turn for a human decision). The tool
@@ -849,25 +852,7 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
             !!state.assistantThinking ||
             state.hadToolCalls;
           if (workspaceId && didRealWork && !thinkingLoopAborted) {
-            try {
-              const credits = creditQueries(sql);
-              const usage = state.usageCollector?.getAccumulatedUsage();
-              const amount = creditsForCost(usage?.estimatedCostUsd ?? 0);
-              const result = await credits.consumeCredits(userId, workspaceId, amount, {
-                actionType: "chat_message",
-                projectId,
-                promptTokens: usage?.promptTokens,
-                completionTokens: usage?.completionTokens,
-                model: usage?.model || undefined,
-              });
-              if (!result.success) {
-                console.warn(
-                  `[Chat] Charged ${result.charged} of ${amount} credits (balance exhausted) for user=${userId.slice(0, 8)} ws=${workspaceId.slice(0, 8)}`,
-                );
-              }
-            } catch (err) {
-              console.warn("[Chat] Failed to consume credit:", err instanceof Error ? err.message : err);
-            }
+            turnCredits = creditsForCost(state.usageCollector?.getAccumulatedUsage().estimatedCostUsd ?? 0);
           }
         } catch (err) {
           const errMsg = err instanceof Error ? err.message : String(err);
@@ -877,6 +862,25 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
           await handleStreamError(stream, state, err, projectId, keepAlive, softHeartbeat);
           // Mark buffer as done + record error so resume clients can surface it.
           flushBuffer(true, errMsg);
+        } finally {
+          // A failed or aborted turn charges nothing and returns the hold.
+          const usage = state.usageCollector?.getAccumulatedUsage();
+          try {
+            const charged = await settleTurnCredits(reservation, turnCredits, {
+              actionType: "chat_message",
+              projectId,
+              promptTokens: usage?.promptTokens,
+              completionTokens: usage?.completionTokens,
+              model: usage?.model || undefined,
+            });
+            if (charged < turnCredits) {
+              console.warn(
+                `[Chat] Charged ${charged} of ${turnCredits} credits (balance exhausted) for user=${userId.slice(0, 8)} ws=${reservation.workspaceId.slice(0, 8)}`,
+              );
+            }
+          } catch (err) {
+            console.warn("[Chat] Failed to settle credits:", err instanceof Error ? err.message : err);
+          }
         }
       });
     },
