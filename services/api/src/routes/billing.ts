@@ -5,6 +5,7 @@ import { authMiddleware } from "../middleware/auth.js";
 import { sql } from "../db/index.js";
 import { billingQueries } from "@doable/db/queries/billing";
 import { createPaymentIntent, fulfilPaymentIntent } from "../lib/payment-intents.js";
+import { verifyPaystackSignature } from "../lib/paystack.js";
 import { creditQueries } from "@doable/db/queries/credits";
 import { workspaceQueries } from "@doable/db/queries/workspaces";
 import {
@@ -162,6 +163,46 @@ billingRoutes.post("/webhook", async (c) => {
     return c.json({ error: "processing_failed" }, 500);
   }
 
+  return c.json({ received: true });
+});
+
+// ─── Paystack webhook (no auth, raw body) ──────────────────
+billingRoutes.post("/paystack/webhook", async (c) => {
+  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+  if (!secretKey) return c.json({ error: "paystack_disabled" }, 503);
+
+  const rawBody = Buffer.from(await c.req.arrayBuffer());
+  if (!verifyPaystackSignature(rawBody, c.req.header("x-paystack-signature"), secretKey)) {
+    return c.json({ error: "Invalid signature" }, 401);
+  }
+
+  let event: {
+    event?: string;
+    data?: { status?: string; reference?: string; amount?: number; currency?: string };
+  };
+  try {
+    event = JSON.parse(rawBody.toString("utf8"));
+  } catch {
+    return c.json({ error: "Invalid JSON" }, 400);
+  }
+  if (event.event !== "charge.success" || event.data?.status !== "success") {
+    return c.json({ received: true });
+  }
+
+  const reference = event.data.reference ?? "";
+  try {
+    const result = await fulfilPaymentIntent(reference, "paystack", {
+      amountMinor: event.data.amount,
+      currency: event.data.currency,
+    });
+    if (result !== "fulfilled" && result !== "already_fulfilled") {
+      console.error(`[Paystack Webhook] charge ${reference.slice(0, 64)} not fulfilled: ${result}`);
+    }
+  } catch (err) {
+    console.error("[Paystack Webhook] Event processing error:", err);
+    // Non-2xx makes Paystack redeliver; fulfilment is idempotent, so retries are safe.
+    return c.json({ error: "processing_failed" }, 500);
+  }
   return c.json({ received: true });
 });
 
