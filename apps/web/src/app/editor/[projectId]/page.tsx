@@ -25,7 +25,6 @@ import { useGitHub } from "@/modules/editor/hooks/use-github";
 import { GitHubConnectDialog } from "@/modules/editor/components/github-connect-dialog";
 import { GitHubButton } from "@/modules/editor/toolbar/github-button";
 import { DothMark } from "@/components/brand/brand";
-import { RuntimePanel } from "@/modules/editor/components/runtime-panel";
 import { CollabChatTyping } from "@/modules/collaboration/components/collab-chat-typing";
 import { useAttachments, ACCEPTED_EXTENSIONS, type Attachment } from "@/hooks/use-attachments";
 import { EditorModelSelector, type ModelOption } from "@/modules/ai-settings/components/editor-model-selector";
@@ -2322,18 +2321,15 @@ function EditorPageInner() {
       // a cold dev-server boot. See R11 r11-trace-finding.md.
       const startTime = Date.now();
       let phase: "scaffolding" | "preview-boot" = "scaffolding";
-      setScaffoldProgressMsg("Creating project files…");
+      setScaffoldProgressMsg("Creating app files");
       const ticker = setInterval(() => {
         const elapsed = Math.round((Date.now() - startTime) / 1000);
         if (phase === "preview-boot") {
-          setScaffoldProgressMsg(`Loading preview… (${elapsed}s)`);
+          setScaffoldProgressMsg(`Starting the preview (${elapsed}s)`);
           return;
         }
-        if (elapsed < 5) setScaffoldProgressMsg("Creating project files…");
-        else if (elapsed < 15) setScaffoldProgressMsg(`Downloading packages… (${elapsed}s)`);
-        else if (elapsed < 40) setScaffoldProgressMsg(`Installing dependencies… (${elapsed}s)`);
-        else if (elapsed < 90) setScaffoldProgressMsg(`Linking packages… (${elapsed}s)`);
-        else setScaffoldProgressMsg(`Almost there… (${elapsed}s)`);
+        if (elapsed < 5) setScaffoldProgressMsg("Creating app files");
+        else setScaffoldProgressMsg(`Installing packages (${elapsed}s)`);
       }, 2000);
 
       try {
@@ -2344,7 +2340,7 @@ function EditorPageInner() {
         // the scaffold POST returns, instead of waiting up to 2 s for the
         // next ticker tick.
         phase = "preview-boot";
-        setScaffoldProgressMsg(`Loading preview… (${Math.round((Date.now() - startTime) / 1000)}s)`);
+        setScaffoldProgressMsg(`Starting the preview (${Math.round((Date.now() - startTime) / 1000)}s)`);
 
         if (scaffoldUrl) {
           clearInterval(ticker);
@@ -4527,19 +4523,16 @@ function EditorPageInner() {
       const ticker = setInterval(() => {
         const elapsed = Math.round((Date.now() - startTime) / 1000);
         if (phase === "preview-boot") {
-          setScaffoldProgressMsg(`Loading preview… (${elapsed}s)`);
+          setScaffoldProgressMsg(`Starting the preview (${elapsed}s)`);
           return;
         }
-        if (elapsed < 5) setScaffoldProgressMsg("Creating project files…");
-        else if (elapsed < 15) setScaffoldProgressMsg(`Downloading packages… (${elapsed}s)`);
-        else if (elapsed < 40) setScaffoldProgressMsg(`Installing dependencies… (${elapsed}s)`);
-        else if (elapsed < 90) setScaffoldProgressMsg(`Linking packages… (${elapsed}s)`);
-        else setScaffoldProgressMsg(`Almost there… (${elapsed}s)`);
+        if (elapsed < 5) setScaffoldProgressMsg("Creating app files");
+        else setScaffoldProgressMsg(`Installing packages (${elapsed}s)`);
       }, 2000);
       try {
         const scaffoldUrl = await scaffoldProject(resolvedProjectId);
         phase = "preview-boot";
-        setScaffoldProgressMsg(`Loading preview… (${Math.round((Date.now() - startTime) / 1000)}s)`);
+        setScaffoldProgressMsg(`Starting the preview (${Math.round((Date.now() - startTime) / 1000)}s)`);
 
         if (scaffoldUrl) {
           clearInterval(ticker);
@@ -4828,8 +4821,8 @@ function EditorPageInner() {
       const cleanErr = rawErr.replace(/\x1b\[[0-9;]*m/g, "");
       const exitMatch = cleanErr.match(/exit(?:ed)?\s+(?:with\s+code\s+)?(-?\d+)/i);
       const summary = exitMatch
-        ? `Preview failed to start (exit code ${exitMatch[1]}).`
-        : "Preview failed to start.";
+        ? `The preview process stopped with exit code ${exitMatch[1]}.`
+        : "The preview process stopped before it was ready.";
       const hasLogs = cleanErr.trim().length > 0;
       const copyLogs = () => {
         if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -4838,11 +4831,11 @@ function EditorPageInner() {
       };
       return (
         <div className="flex flex-col items-center justify-center h-full text-center px-8">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-600/10 mb-4">
-            <AlertCircle className="h-7 w-7 text-red-400" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger/10 mb-4">
+            <AlertCircle aria-hidden className="h-6 w-6 text-danger" />
           </div>
-          <h3 className="text-sm font-medium text-red-300 mb-2">
-            Failed to start project
+          <h3 className="text-sm font-semibold text-foreground mb-1.5">
+            Couldn&apos;t start the preview
           </h3>
           <p className="text-[13px] text-muted-foreground max-w-sm mb-4">
             {summary}
@@ -4850,7 +4843,7 @@ function EditorPageInner() {
           {hasLogs && (
             <details className="mb-4 w-full max-w-xl text-left">
               <summary className="cursor-pointer text-[12px] text-muted-foreground hover:text-foreground select-none">
-                View install logs
+                Show install logs
               </summary>
               <div className="mt-2 rounded-lg border border-border bg-muted/40">
                 <div className="flex items-center justify-end border-b border-border px-2 py-1">
@@ -4859,7 +4852,7 @@ function EditorPageInner() {
                     onClick={copyLogs}
                     className="flex items-center gap-1 rounded px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                   >
-                    <Copy className="h-3 w-3" />
+                    <Copy aria-hidden className="h-3 w-3" />
                     Copy logs
                   </button>
                 </div>
@@ -4871,10 +4864,10 @@ function EditorPageInner() {
           )}
           <button
             onClick={retryScaffold}
-            className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 transition-colors"
+            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <RotateCcw className="h-4 w-4" />
-            Retry
+            <RotateCcw aria-hidden className="h-4 w-4" />
+            Try again
           </button>
         </div>
       );
@@ -4883,22 +4876,22 @@ function EditorPageInner() {
     // Loading states with friendly messaging
     const statusMsg =
       scaffoldStatus === "scaffolding"
-        ? "Setting up your workspace..."
+        ? "Setting up your app"
         : scaffoldStatus === "starting"
-          ? "Preparing live preview..."
-          : "Getting things ready...";
+          ? "Starting the preview"
+          : "Getting ready";
 
     const subtitleMsg = liveStatus
       || scaffoldProgressMsg
       || (scaffoldStatus === "scaffolding"
-        ? "Installing dependencies..."
-        : "Starting the live preview so you can see changes instantly.");
+        ? "Installing packages"
+        : "The preview updates as Doth makes changes.");
 
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center px-8">
+      <div role="status" className="flex flex-col items-center justify-center h-full text-center px-8">
         <div className="relative mb-5">
-          <div className="h-10 w-10 rounded-full border-2 border-border border-t-brand-700 dark:border-t-brand-400 animate-spin" />
-          <Sparkles className="absolute inset-0 m-auto h-4 w-4 text-brand-700 dark:text-brand-400" />
+          <div className="h-10 w-10 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin" />
+          <Sparkles aria-hidden className="absolute inset-0 m-auto h-4 w-4 text-primary" />
         </div>
         <h3 className="text-sm font-medium text-foreground mb-1.5">{statusMsg}</h3>
         <p className="text-[13px] text-muted-foreground max-w-[280px] transition-all">
@@ -6842,36 +6835,23 @@ function EditorPageInner() {
                   ref={previewContainerRef}
                   className={`relative h-full overflow-hidden bg-white transition-all duration-300 ${
                     deviceMode === "mobile"
-                      ? "w-[375px] rounded-[24px] shadow-2xl shadow-md"
+                      ? "w-[375px] max-h-[calc(100%-16px)] rounded-[24px] border-4 border-doth-obsidian shadow-xl"
                       : deviceMode === "tablet"
-                        ? "w-[768px] rounded-2xl shadow-xl shadow-md"
-                        : "w-full rounded-2xl"
+                        ? "w-[768px] max-w-full rounded-2xl border-[3px] border-doth-obsidian shadow-lg"
+                        : "w-full rounded-xl border border-border"
                   }`}
-                  style={
-                    deviceMode === "mobile"
-                      ? {
-                          maxHeight: "calc(100% - 16px)",
-                          border: "4px solid #1e1e2e",
-                        }
-                      : deviceMode === "tablet"
-                        ? {
-                            maxWidth: "100%",
-                            border: "3px solid #1e1e2e",
-                          }
-                        : {}
-                  }
                 >
                   {/* Mobile notch mockup */}
                   {deviceMode === "mobile" && (
                     <div className="absolute top-0 left-1/2 z-20 -translate-x-1/2">
-                      <div className="h-[22px] w-[120px] rounded-b-xl bg-[#1e1e2e]" />
+                      <div className="h-[22px] w-[120px] rounded-b-xl bg-doth-obsidian" />
                     </div>
                   )}
                   <iframe
                     ref={iframeRef}
                     src={previewUrl}
                     className="h-full w-full border-0"
-                    title="App Preview"
+                    title="App preview"
                     // allow-same-origin is required: without it the iframe gets
                     // an opaque origin and accessing window.localStorage throws
                     // SecurityError, which crashes any user app that touches
@@ -6881,64 +6861,53 @@ function EditorPageInner() {
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
                     allow="microphone; autoplay; clipboard-write"
                   />
-                  {/* BUG-R27-010 — auto-fix kill-switch banner. Surfaces when
-                      the same error has retried 3× in 5min (hard) or the AI
-                      streamed without a tool call (soft 2min cooldown). */}
+                  {/* Auto-fix stops after 3 tries on one error in 5 minutes (hard), or for 2 minutes after a try that edited no files (soft). */}
                   {autoFixPausedReason && (
                     <div className="pointer-events-auto absolute left-3 right-3 top-3 z-40">
-                      <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-md dark:border-amber-700 dark:bg-amber-950/80 dark:text-amber-100">
+                      <div role="status" className="flex items-start gap-3 rounded-lg border border-warning/40 bg-popover px-4 py-3 text-sm text-popover-foreground shadow-md">
+                        <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                         <div className="flex-1">
                           <div className="font-medium">
                             {autoFixPausedReason.kind === "hard"
-                              ? `Auto-fix paused — the AI couldn't fix this error after ${autoFixPausedReason.attempts} attempts.`
-                              : "Auto-fix paused — the AI didn't edit any files on the last attempt."}
+                              ? `Auto-fix paused. Doth couldn't fix this error after ${autoFixPausedReason.attempts} tries.`
+                              : "Auto-fix paused. Doth didn't change any files on the last try."}
                           </div>
-                          <div className="mt-0.5 text-xs opacity-90">
+                          <div className="mt-0.5 text-xs text-muted-foreground">
                             {autoFixPausedReason.kind === "hard"
-                              ? "Open the chat to fix it manually, or click Reset Preview."
-                              : "Will retry automatically in 2 minutes, or resume now."}
+                              ? "Describe the problem in the chat, or reload the preview."
+                              : "Doth tries again in 2 minutes, or you can resume now."}
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={resumeAutoFix}
-                          className="shrink-0 rounded-md border border-amber-400 bg-white px-2.5 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-600 dark:bg-amber-900/60 dark:text-amber-50 dark:hover:bg-amber-900"
+                          className="shrink-0 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                         >
                           Resume auto-fix
                         </button>
                       </div>
                     </div>
                   )}
-                  {/* Runtime metrics overlay — bottom-right of preview pane.
-                      Reads from /projects/:id/runtime/metrics; degrades to
-                      "unavailable" copy on dev hosts (no systemd/cgroup). */}
-                  {false && resolvedProjectId && scaffoldStatus === "ready" && !isFirstGeneration && (
-                    <div className="pointer-events-auto absolute bottom-3 right-3 z-30 w-[280px] opacity-80 hover:opacity-100 transition-opacity">
-                      <RuntimePanel projectId={resolvedProjectId} />
-                    </div>
-                  )}
-                  {/* Building overlay — covers preview during scaffold setup,
-                      first generation, or any active AI building with tool calls.
-                      Shows live status as the AI works. Disappears when generation ends. */}
+                  {/* Covers the preview while it is set up, on the first build, and while tools run. */}
                   {(isFirstGeneration || scaffoldStatus !== "ready" || hasActiveToolCalls) && (
-                    <div className={`absolute inset-0 z-10 flex flex-col items-center justify-center transition-opacity duration-500 ${
+                    <div role="status" className={`absolute inset-0 z-10 flex flex-col items-center justify-center transition-opacity duration-300 ${
                       scaffoldStatus !== "ready" || isFirstGeneration
                         ? "bg-background/90 backdrop-blur-sm"
                         : "bg-background/75 backdrop-blur-[2px]"
                     }`}>
                       <div className="relative mb-5">
-                        <div className="h-10 w-10 rounded-full border-2 border-border border-t-brand-400 animate-spin" />
-                        <Sparkles className="absolute inset-0 m-auto h-4 w-4 text-brand-400" />
+                        <div className="h-10 w-10 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin" />
+                        <Sparkles aria-hidden className="absolute inset-0 m-auto h-4 w-4 text-primary" />
                       </div>
                       <h3 className="text-sm font-medium text-foreground mb-1">
                         {scaffoldStatus !== "ready"
-                          ? "Setting up workspace..."
+                          ? "Setting up your app"
                           : planPhase === "building"
-                            ? "Building from plan..."
-                            : "Building your app..."}
+                            ? "Building from the plan"
+                            : "Building your app"}
                       </h3>
                       <p className="text-xs text-muted-foreground max-w-[260px] text-center">
-                        {liveStatus || scaffoldProgressMsg || (scaffoldStatus !== "ready" ? "Installing dependencies" : "AI is writing code")}
+                        {liveStatus || scaffoldProgressMsg || (scaffoldStatus !== "ready" ? "Installing packages" : "Doth is writing code")}
                       </p>
                     </div>
                   )}
@@ -6954,7 +6923,6 @@ function EditorPageInner() {
                   />
                 </div>
               )}
-              {/* First generation watermark is now merged into the building overlay above */}
               {/* ─── Visual Edit Floating Toolbar ────────────── */}
               {isDesignMode && visualEdit.selectedElement && (
                 <VisualEditToolbar

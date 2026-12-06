@@ -105,7 +105,7 @@ export function VisualEditToolbar({
 
   return (
     <div
-      className="fixed z-[9999] flex items-center gap-1 rounded-xl border border-border bg-popover px-1.5 shadow-md backdrop-blur-md transition-all duration-150 ease-out"
+      className="fixed z-[9999] flex items-center gap-1 rounded-xl border border-border bg-popover px-1.5 shadow-md transition-[top,left] duration-150 ease-out"
       style={{
         top: position.top,
         left: position.left,
@@ -123,9 +123,10 @@ export function VisualEditToolbar({
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={hasPendingChanges ? "Save first" : "Ask Doable..."}
+          placeholder={hasPendingChanges ? "Save first" : "Describe the change"}
+          aria-label="Describe the change to this element"
           disabled={hasPendingChanges}
-          className="h-7 w-full rounded-lg bg-secondary px-2.5 text-[12px] text-foreground outline-none placeholder:text-muted-foreground focus:bg-muted transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="h-7 w-full rounded-lg bg-muted px-2.5 text-[12px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         />
       </div>
 
@@ -134,10 +135,11 @@ export function VisualEditToolbar({
         type="button"
         onClick={handleSubmit}
         disabled={!prompt.trim()}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-brand-400 disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
-        title="Send prompt"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-muted-foreground"
+        title="Send"
+        aria-label="Send"
       >
-        <ArrowUp className="h-3.5 w-3.5" />
+        <ArrowUp aria-hidden className="h-3.5 w-3.5" />
       </button>
 
       {/* Divider */}
@@ -149,8 +151,9 @@ export function VisualEditToolbar({
         onClick={onSelectParent}
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         title="Select parent element"
+        aria-label="Select parent element"
       >
-        <CornerRightUp className="h-3.5 w-3.5" />
+        <CornerRightUp aria-hidden className="h-3.5 w-3.5" />
       </button>
 
       {/* View Code Button */}
@@ -158,19 +161,21 @@ export function VisualEditToolbar({
         type="button"
         onClick={onViewCode}
         className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        title="View source code"
+        title="View code"
+        aria-label="View code"
       >
-        <Code2 className="h-3.5 w-3.5" />
+        <Code2 aria-hidden className="h-3.5 w-3.5" />
       </button>
 
       {/* Delete Button */}
       <button
         type="button"
         onClick={onDelete}
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-red-400"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger"
         title="Delete element"
+        aria-label="Delete element"
       >
-        <Trash2 className="h-3.5 w-3.5" />
+        <Trash2 aria-hidden className="h-3.5 w-3.5" />
       </button>
     </div>
   );

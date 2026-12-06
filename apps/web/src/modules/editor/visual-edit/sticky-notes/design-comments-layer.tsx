@@ -100,12 +100,13 @@ export function DesignCommentsLayer({
           onClick={dc.toggleCommentMode}
           className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-all backdrop-blur-sm ${
             dc.commentMode
-              ? "bg-brand-500 text-white shadow-md"
+              ? "bg-primary text-primary-foreground shadow-md"
               : "bg-muted/80 text-muted-foreground hover:text-foreground hover:bg-muted"
           }`}
           title={dc.commentMode ? "Cancel (Esc)" : "Add comment"}
+          aria-pressed={dc.commentMode}
         >
-          <MessageCircle className="w-3.5 h-3.5" />
+          <MessageCircle aria-hidden className="w-3.5 h-3.5" />
           <span>{dc.commentMode ? "Click to place" : commentCount > 0 ? `${commentCount}` : "Comment"}</span>
         </button>
       </div>
