@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Doth | Describe it. Doth builds it.",
   description:
-    "Describe your app in plain English. Doth builds it, runs it and hosts it, from idea to a live app in minutes.",
+    "Describe your app in plain English. Doth builds it, runs it and puts it on the web.",
   keywords: ["AI", "app builder", "code generation", "full-stack", "no-code"],
   icons: {
     icon: [{ url: "/icon", type: "image/png", sizes: "32x32" }],

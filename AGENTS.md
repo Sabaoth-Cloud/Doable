@@ -24,8 +24,9 @@ Workspaces: `apps/web` (Next.js 16, React 19, Tailwind v4), `services/api` (Hono
 
 ## Brand: Botanical Signal
 
-- Tokens live in `apps/web/src/app/globals.css` (HSL `--brand-*` scale, semantic light/dark tokens, `--doth-chartreuse`). Use tokens and Tailwind classes, never raw hex in components.
-- Fonts come from `next/font/google` in `apps/web/src/app/layout.tsx`: `font-display` (Bricolage Grotesque), `font-sans` (Plus Jakarta Sans), `font-mono` (IBM Plex Mono).
+- Tokens live in `apps/web/src/app/globals.css` (HSL `--brand-*` scale, semantic light/dark tokens, `--doth-chartreuse`). Use tokens, Tailwind classes and the `doth` palette (`tailwind.config.ts`); raw hex belongs only in `components/brand/` (SVG fills of the logo and ribbon).
+- Fonts come from `next/font/google`. The product (`apps/web/src/app/layout.tsx`): `font-display` (Bricolage Grotesque), `font-sans` (Plus Jakarta Sans), `font-mono` (IBM Plex Mono). Marketing surfaces (landing, auth, legal) re-point the same variables to Funnel Display and Funnel Sans through `marketingFonts` in `components/marketing/fonts.ts`.
+- Landing figures are generated: edit `apps/web/scripts/art/build-landing.mjs` and run it; never hand-edit `components/marketing/landing-art.ts`.
 - Acid Chartreuse is a fill (with chartreuse-ink text) or text on dark pine only, never text on light surfaces.
 - Copy: the product is "Doth"; the company is "SabaothCloud", one word. No em dashes, no emoji or Unicode symbols in UI (use `lucide-react`), no unverifiable claims (uptime, regions).
 - Check every page you touch at 360px width and on desktop.

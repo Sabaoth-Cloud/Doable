@@ -1,6 +1,10 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { AuthProvider } from "@/providers/auth-provider";
+import { DothLogo, HorizonRibbon } from "@/components/brand/brand";
+import { marketingFonts } from "@/components/marketing/fonts";
 
 export default function AuthLayout({
   children,
@@ -9,51 +13,39 @@ export default function AuthLayout({
 }) {
   return (
     <AuthProvider>
-      <div className="relative flex min-h-screen items-center justify-center bg-[hsl(var(--background))]">
-        {/* Decorative blurred circles */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="animate-float-slow absolute -left-40 -top-40 h-80 w-80 rounded-full bg-brand-400/10 blur-3xl" />
-          <div className="animate-float-medium absolute -bottom-40 -right-40 h-80 w-80 rounded-full bg-brand-400/5 blur-3xl" />
-        </div>
+      <div className={`${marketingFonts} grid min-h-screen bg-background lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]`}>
+        <aside className="relative flex flex-col overflow-hidden bg-doth-obsidian text-doth-alabaster">
+          <div className="flex items-center justify-between px-5 py-5 lg:px-12 lg:py-10">
+            <Link href="/" aria-label="Doth home">
+              <DothLogo />
+            </Link>
+          </div>
+          <div className="hidden flex-1 flex-col justify-center px-12 lg:flex">
+            <p className="text-[15px] font-semibold text-doth-chartreuse">by SabaothCloud</p>
+            <p className="mt-4 max-w-md font-display text-[clamp(2rem,3vw,2.75rem)] font-medium leading-[1.08] tracking-[-0.025em]">
+              Describe it. Doth builds it, runs it and hosts it.
+            </p>
+            <Image src="/art/auth.svg" alt="" width={480} height={500} className="mt-8 w-full max-w-sm xl:max-w-md" />
+          </div>
+          <HorizonRibbon notches className="mt-auto h-3 sm:h-4 lg:h-11" />
+        </aside>
 
-        <div className="relative z-10 w-full max-w-md px-4 py-12">
-          {/* Branding */}
-          <div className="mb-8 text-center">
-            <a href="/" className="inline-flex items-center gap-1">
-              <span className="text-3xl font-bold tracking-tight text-[hsl(var(--foreground))]">
-                Doable
-              </span>
-              <span className="inline-block h-2.5 w-2.5 rounded-full bg-brand-700" />
-            </a>
-            <p className="mt-2 text-sm text-[hsl(var(--muted-foreground))]">
-              AI-powered application builder
+        <main className="flex items-center justify-center px-4 py-10 sm:py-16">
+          <div className="w-full max-w-md">
+            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">{children}</div>
+            <p className="mt-6 text-center text-xs text-muted-foreground">
+              By continuing, you agree to our{" "}
+              <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">
+                Terms of Service
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+                Privacy Policy
+              </Link>
+              .
             </p>
           </div>
-
-          {/* Card */}
-          <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-8 shadow-lg shadow-black/5">
-            {children}
-          </div>
-
-          {/* Footer */}
-          <p className="mt-6 text-center text-xs text-[hsl(var(--muted-foreground))]">
-            By continuing, you agree to our{" "}
-            <a
-              href="/terms"
-              className="underline hover:text-[hsl(var(--foreground))]"
-            >
-              Terms of Service
-            </a>{" "}
-            and{" "}
-            <a
-              href="/privacy"
-              className="underline hover:text-[hsl(var(--foreground))]"
-            >
-              Privacy Policy
-            </a>
-            .
-          </p>
-        </div>
+        </main>
       </div>
     </AuthProvider>
   );

@@ -38,5 +38,14 @@ Each component is used in accordance with its respective open-source license.
 
 ---
 
+## anatomy
+
+- **Repository:** https://github.com/wheresryan22/anatomy (commit 1482e84)
+- **License:** MIT (copy in `apps/web/scripts/art/anatomy/LICENSE`)
+- **Role in Doth:** The isometric drawing kit (`iso-kit.mjs`) vendored to
+  generate the marketing site's isometric figures at build time.
+
+---
+
 Full license texts are available in each dependency's repository or in the
 `node_modules` directory after running `pnpm install`.
