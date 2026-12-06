@@ -7,7 +7,6 @@ import type { XrayCallHandle } from "./xray.js";
 export interface FetchContext {
   tracedFetch: typeof globalThis.fetch;
   xrayHandle: XrayCallHandle | null;
-  supabaseApiKey: string | null;
 }
 
 export const fetchCtx = new AsyncLocalStorage<FetchContext>();
@@ -17,16 +16,7 @@ const _originalFetch = globalThis.fetch;
 
 globalThis.fetch = function patchedFetch(input: any, init?: RequestInit): Promise<Response> {
   const ctx = fetchCtx.getStore();
-  if (ctx) {
-    if (ctx.supabaseApiKey) {
-      const headers = new Headers(init?.headers);
-      if (!headers.has("apikey")) {
-        headers.set("apikey", ctx.supabaseApiKey);
-      }
-      return ctx.tracedFetch(input, { ...init, headers });
-    }
-    return ctx.tracedFetch(input, init);
-  }
+  if (ctx) return ctx.tracedFetch(input, init);
   return _originalFetch(input, init);
 } as typeof globalThis.fetch;
 

@@ -8,7 +8,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? process.env.PUBLIC_URL ?? "ht
 const API_URL = process.env.API_URL ?? "http://127.0.0.1:4000";
 
 // Public-facing API origin used to build redirect_uri values. Many OAuth
-// providers (Supabase, Google for non-localhost flows) require HTTPS, so the
+// providers (Google for non-localhost flows) require HTTPS, so the
 // loopback API_URL above is unsuitable as a redirect target on production
 // installs. Prefer the explicit public URL when present.
 const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL ?? (API_URL.startsWith("http://127.") || API_URL.startsWith("http://localhost") ? null : API_URL) ?? API_URL;

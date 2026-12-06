@@ -222,7 +222,7 @@ integrationEnhancedAuthRoutes.get("/integrations/enhanced-auth/callback", async 
     if (!module) throw new Error("Enhanced auth module not found");
 
     // Persist the raw OAuth token as the mgmt-API sibling NOW — before the user
-    // picks a resource. Provisioner flows (e.g. Supabase "Create project": list
+    // picks a resource. Provisioner flows ("Create project": list
     // orgs / create a brand-new project) need only this management token, not a
     // pre-existing resource. Without an early store, a fresh account with ZERO
     // existing resources dead-ended at "No resources found": the token was saved
@@ -240,7 +240,7 @@ integrationEnhancedAuthRoutes.get("/integrations/enhanced-auth/callback", async 
 
     const resources = await module.listResources(accessToken);
 
-    // No existing resource to select (e.g. brand-new Supabase account). The mgmt
+    // No existing resource to select (e.g. a brand-new account). The mgmt
     // token is already stored above, so signal success + close the popup instead
     // of dead-ending — the opener (provisioner dialog) then lists orgs and lets
     // the user create a fresh project.

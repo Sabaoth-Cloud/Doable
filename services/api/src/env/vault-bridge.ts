@@ -34,9 +34,9 @@ function hasClientPrefix(name: string): boolean {
 }
 
 export interface IntegrationEnvManifest {
-  /** Integration ID, e.g. "supabase" */
+  /** Integration ID, e.g. "stripe" */
   integrationId: string;
-  /** Display name from the registry, e.g. "Supabase" */
+  /** Display name from the registry, e.g. "Stripe" */
   displayName: string;
   /** Registry-provided description (used as a fallback runtime hint). */
   description?: string;
@@ -47,7 +47,7 @@ export interface IntegrationEnvManifest {
   clientEnvVars: string[];
   /** Server-only env var names. NO VALUES. */
   serverEnvVars: string[];
-  /** Tool names the AI can call for this integration, e.g. "supabase_create_row". */
+  /** Tool names the AI can call for this integration, e.g. "stripe_create_customer". */
   toolPrefixes: string[];
   /** Raw registry action IDs (unmodified, e.g. "elevenlabs-text-to-speech") —
    *  this is the EXACT `actionName` string useIntegration()/doable.integrations.run()

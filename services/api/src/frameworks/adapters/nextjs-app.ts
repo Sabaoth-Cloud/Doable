@@ -221,7 +221,7 @@ export const nextjsAppAdapter: FrameworkAdapter = {
         DOABLE_BASE_PATH: ctx.basePath,
         // Safety net: cap server-side fetch timeouts so that SSR doesn't hang
         // indefinitely when env vars point to unreachable services (e.g.
-        // SUPABASE_URL undefined → fetch("undefined/...") hangs on DNS).
+        // an API_URL left undefined → fetch("undefined/...") hangs on DNS).
         // The preload script patches globalThis.fetch with a 15s AbortSignal.
         // Prefer IPv4 to avoid IPv6 resolution issues in sandboxed environments.
         NODE_OPTIONS: [

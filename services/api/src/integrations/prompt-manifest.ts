@@ -12,45 +12,13 @@
  *   - Block format must match the plan exactly so the model's training
  *     priors on similar manifest formats kick in.
  *   - Failure is non-fatal: log warn and return empty string.
- *
- * Phase 2B addition: when an integration has a virtual MCP preset (Supabase
- * today), append the well-known MCP tool names to its manifest line so the
- * AI knows `mcp_supabase_execute_sql` et al. are available. The tool list is
- * hardcoded in the preset file (not discovered from the live server) because
- * the manifest runs BEFORE MCP tool loading on every chat turn.
  */
 
 import { resolveVaultEnv } from "../env/vault-bridge.js";
-import { SUPABASE_MCP_FULL_TOOL_NAMES } from "../mcp/presets/supabase.js";
 import { sql } from "../db/index.js";
 import { connectorQueries } from "@doable/db";
 import { BUILTIN_MCP_APPS } from "../mcp/builtin-connectors.js";
 import { ensureMcpCacheFresh } from "../mcp/cache-warmer.js";
-
-/**
- * MCP tool-line extensions, keyed by integration id. Each entry returns a
- * single preformatted suffix appended after the Activepieces tool list. The
- * function receives the manifest entry in case we want to gate on runtime
- * hints in the future.
- *
- * Note: tool names here are stable because the virtual preset passes a fixed
- * connector `name` to the tool-bridge (see `supabase.ts:CONNECTOR_NAME`). If a
- * future preset makes the connector name dynamic, the manifest line must be
- * regenerated from the live tool set instead.
- */
-const MCP_TOOL_LINES: Record<string, () => string> = {
-  supabase: () => {
-    const reads = SUPABASE_MCP_FULL_TOOL_NAMES.filter((t) => !t.write)
-      .map((t) => t.fullName)
-      .join(", ");
-    const writes = SUPABASE_MCP_FULL_TOOL_NAMES.filter((t) => t.write)
-      .map((t) => t.fullName)
-      .join(", ");
-    // Writes appear in the list but are flagged — the preset keeps them
-    // disabled unless `metadata.mcp_writes_enabled` is set on the connection.
-    return ` MCP tools: ${reads} (read-only), ${writes} (writes, opt-in).`;
-  },
-};
 
 /**
  * Build the `<connected-integrations>` system-prompt block for a scope.
@@ -107,11 +75,7 @@ export async function buildConnectedIntegrationsContext(
         ? ` SDK tools (useIntegration, NOT doable.mcp.call): ${shown}, +${extra} more.`
         : ` SDK tools (useIntegration, NOT doable.mcp.call): ${shown}.`;
     }
-    // Phase 2B: append virtual MCP tool names when a preset exists for this
-    // integration. Hardcoded per-integration — the preset's tool list is
-    // stable across minor releases of the upstream MCP server.
-    const mcpLine = MCP_TOOL_LINES[entry.integrationId]?.() ?? "";
-    return `- ${entry.integrationId} (${entry.displayName}): ${hint}${client}${server}${tools}${mcpLine}`;
+    return `- ${entry.integrationId} (${entry.displayName}): ${hint}${client}${server}${tools}`;
   });
 
   return [

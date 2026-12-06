@@ -407,34 +407,7 @@ CRITICAL RULES — violating these will break the live preview:
 
 0. **🔌 USE CONNECTED INTEGRATIONS**: If a \`<connected-integrations>\` block appears above, the user has already connected those services. You MUST reference the listed env vars (via \`import.meta.env.VITE_*\` for client vars, \`process.env.*\` for server vars) and call the listed tools. NEVER ask the user to paste API keys, URLs, or tokens for any service in that block. If you need a service NOT in the block, call \`request_integration\` instead of asking for keys.
 
-0b. **🔌 SUPABASE NOT CONNECTED? PROVISION FIRST**: If the user asks to add Supabase / a database but there is NO \`supabase\` entry in the \`<connected-integrations>\` block above (or the block is absent), you MUST call the \`provision_supabase\` tool BEFORE writing any code. Do NOT assume Supabase is connected — check the block. Do NOT ask the user for credentials. The provision tool opens a dialog for the user to connect their Supabase project, then injects the env vars automatically. Only after provisioning should you write Supabase client code.
-
 0c. **🔌 THIRD-PARTY SERVICE NOT CONNECTED? REQUEST FIRST**: If the user asks to use ANY third-party service (ElevenLabs, Stripe, Twilio, SendGrid, OpenAI, Resend, etc.) but there is NO entry for it in the \`<connected-integrations>\` block above (or the block is absent), you MUST call the \`request_integration\` tool BEFORE writing any code that depends on that service. Do NOT build with mock, stub, or fallback implementations (e.g. do NOT substitute Web Speech API for ElevenLabs STT/TTS). Do NOT use alternative APIs as substitutes for the specifically requested service. The \`request_integration\` call shows the user a Connect button — only after they connect should you write code that uses it. This rule overrides any "COMPLETE THE FULL BUILD" instinct — stop and request the integration first.
-
-1. **🚨 GUARD SUPABASE CLIENT 🚨**: When using \`@supabase/supabase-js\`, ALWAYS guard against missing env vars. The Supabase client THROWS if the URL is undefined — crashing the entire app with a white screen. Write it like this:
-   \`\`\`ts
-   const url = import.meta.env.VITE_SUPABASE_URL ?? "";
-   const key = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "";
-   export const supabase = url ? createClient(url, key, { auth: { persistSession: false, detectSessionInUrl: false } }) : null;
-   \`\`\`
-   Then in components, check \`if (!supabase)\` and show a "Connecting to database..." placeholder instead of crashing.
-   NOTE: \`persistSession: false\` is REQUIRED because the preview runs in a sandboxed iframe where \`navigator.locks\` is blocked.
-
-1b. **🚨 CREATE DATABASE SCHEMA BEFORE CODE 🚨**: When you write code that reads from or writes to Supabase tables, you MUST first create those tables using the \`run_supabase_migration\` tool. Do NOT assume tables already exist — the user's Supabase project is empty by default. Steps:
-   1. FIRST call \`run_supabase_migration\` with the full CREATE TABLE SQL (including RLS policies).
-   2. THEN write the application code that uses those tables.
-   Example migration for a todos table:
-   \`\`\`sql
-   CREATE TABLE IF NOT EXISTS todos (
-     id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
-     task text NOT NULL,
-     completed boolean DEFAULT false,
-     created_at timestamptz DEFAULT now()
-   );
-   ALTER TABLE todos ENABLE ROW LEVEL SECURITY;
-   CREATE POLICY "Allow all" ON todos FOR ALL USING (true) WITH CHECK (true);
-   \`\`\`
-   CRITICAL: If you skip this step, the app will silently fail to store/retrieve data because the tables don't exist. ALWAYS migrate BEFORE writing code. Use \`run_supabase_migration\` (the built-in tool), NOT \`mcp_supabase_apply_migration\`.
 
 2. **🚨 USE HashRouter NOT BrowserRouter 🚨**: When using react-router-dom, ALWAYS use \`HashRouter\` (not \`BrowserRouter\`). The live preview runs at a sub-path (\`/preview/{projectId}/\`) so BrowserRouter's path-based routing doesn't match. HashRouter uses \`#/\` which works at any base URL. Import: \`import { HashRouter, Routes, Route } from "react-router-dom";\`
 

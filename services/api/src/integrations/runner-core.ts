@@ -111,7 +111,7 @@ export async function runAction(params: RunActionParams): Promise<RunActionResul
 
       xr.phase("action_run");
       const output = await fetchCtx.run(
-        { tracedFetch: createTracedFetch(httpTraces, params.projectId, xr), xrayHandle: xr, supabaseApiKey: null },
+        { tracedFetch: createTracedFetch(httpTraces, params.projectId, xr), xrayHandle: xr },
         () => customAction.run(params, auth),
       );
 
@@ -190,13 +190,9 @@ export async function runAction(params: RunActionParams): Promise<RunActionResul
 
     const httpTraces: HttpTraceEntry[] = [];
 
-    const supabaseApiKey = (params.integrationId === "supabase" && auth && typeof auth === "object" && "apiKey" in auth)
-      ? (auth as Record<string, unknown>).apiKey as string
-      : null;
-
     xr.phase("action_run");
     const output = await fetchCtx.run(
-      { tracedFetch: createTracedFetch(httpTraces, params.projectId, xr), xrayHandle: xr, supabaseApiKey },
+      { tracedFetch: createTracedFetch(httpTraces, params.projectId, xr), xrayHandle: xr },
       () => action.run(context),
     );
 

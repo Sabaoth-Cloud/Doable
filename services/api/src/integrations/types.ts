@@ -94,8 +94,8 @@ export interface EnvKeyMapping {
 // ─── Enhanced Auth Types ────────────────────────────────
 
 /**
- * A resource the user can select after OAuth (e.g., a Supabase project,
- * a Vercel team, a Stripe account).
+ * A resource the user can select after OAuth (e.g., a Vercel team or a
+ * Stripe account).
  */
 export interface EnhancedAuthResource {
   id: string;
@@ -111,11 +111,11 @@ export interface EnhancedAuthResource {
  * an "easy connect" button alongside the manual form.
  */
 export interface EnhancedAuthConfig {
-  /** Unique key matching the module filename, e.g. "supabase" */
+  /** Unique key matching the module filename in enhanced-auth/ */
   providerKey: string;
-  /** Human-readable label for the button, e.g. "Sign in with Supabase" */
+  /** Human-readable label for the button, e.g. "Sign in with Vercel" */
   connectLabel: string;
-  /** OAuth integration ID for the management OAuth flow (e.g., "supabase-mgmt") */
+  /** OAuth integration ID for the management OAuth flow (e.g., "vercel-mgmt") */
   oauthIntegrationKey: string;
   /** OAuth2 config for the management/admin OAuth flow */
   oauth2Config: OAuth2Config;
@@ -126,8 +126,7 @@ export interface EnhancedAuthConfig {
   /**
    * Optional platform-managed provisioner (Phase 2A).
    * When `enabled`, the integration definition advertises support for the
-   * "create a brand-new resource under the user's own account" flow — e.g.
-   * Lovable-style one-click Supabase project creation. The OAuth grant must
+   * "create a brand-new resource under the user's own account" flow. The OAuth grant must
    * include every entry in `requiredScopes` for the provisioner to succeed.
    */
   provisioner?: {

@@ -21,7 +21,7 @@ import {
  * In-editor "Connect <integration>" modal shown when the AI calls
  * request_integration for a service that isn't connected yet (e.g. ElevenLabs).
  *
- * Mirrors the Supabase provision dialog's UX: the user enters credentials
+ * The user enters credentials
  * (API key / region / etc.) and connects WITHOUT leaving the editor. On
  * success the chat turn is re-prompted so the AI keeps building.
  *
@@ -110,7 +110,7 @@ export function IntegrationConnectDialog({
         else onDismiss();
       }}
       onConnect={async (integrationId, data) => {
-        // Store at project scope (like Supabase) so it's wired into this
+        // Store at project scope so it's wired into this
         // project; fall back to user scope when there's no project context.
         const res = await connect(integrationId, {
           ...data,

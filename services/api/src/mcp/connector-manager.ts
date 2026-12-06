@@ -329,97 +329,90 @@ export class ConnectorManager {
     // cached client can be recycled before it goes stale). undefined = unknown.
     let oauthExpiresAtMs: number | undefined;
 
-    // Phase 2B: virtual connectors (preset-synthesized) carry their env map
-    // inline and have NO DB row, so calling `connectors.getDecrypted(config.id)`
-    // would return null and silently drop their env. Short-circuit here.
-    if (config.inlineServerEnv) {
-      stdioEnv = config.inlineServerEnv;
-    } else {
-      // Stdio transports may need server env vars even without auth headers,
-      // so always fetch the decrypted row for stdio. HTTP transports only need
-      // a decrypt round-trip when an auth scheme is configured.
-      const needsDecrypt =
-        config.transportType === "stdio" ||
-        (config.authType && config.authType !== "none");
+    // Stdio transports may need server env vars even without auth headers,
+    // so always fetch the decrypted row for stdio. HTTP transports only need
+    // a decrypt round-trip when an auth scheme is configured.
+    const needsDecrypt =
+      config.transportType === "stdio" ||
+      (config.authType && config.authType !== "none");
 
-      if (needsDecrypt) {
-        const decrypted = await connectors.getDecrypted(config.id);
-        const creds = (decrypted?.credentials ?? {}) as Record<string, unknown>;
-        stdioEnv = decrypted?.serverEnv ?? undefined;
+    if (needsDecrypt) {
+      const decrypted = await connectors.getDecrypted(config.id);
+      const creds = (decrypted?.credentials ?? {}) as Record<string, unknown>;
+      stdioEnv = decrypted?.serverEnv ?? undefined;
 
-        switch (config.authType) {
-          case "bearer_token":
-            if (creds.token) {
-              headers["Authorization"] = `Bearer ${String(creds.token)}`;
-            }
-            break;
-          case "api_key": {
-            const headerName =
-              (creds.header as string | undefined) ?? "X-API-Key";
-            if (creds.apiKey) {
-              headers[headerName] = String(creds.apiKey);
-            }
-            break;
+      switch (config.authType) {
+        case "bearer_token":
+          if (creds.token) {
+            headers["Authorization"] = `Bearer ${String(creds.token)}`;
           }
-          case "oauth2": {
-            // OAuth2 access tokens are short-lived. The previous code used the
-            // stored access_token verbatim with no expiry check or refresh — so
-            // once it expired the MCP server returned 401 and every runtime call
-            // (preview AND deployed app) silently returned no data. Refresh the
-            // token using the stored refresh_token when it's expired (or about to
-            // be), then persist the rotated credentials. Generic RFC-6749 flow —
-            // works for any OAuth2 MCP server.
-            let accessToken = creds.access_token as string | undefined;
-            const refreshToken = creds.refresh_token as string | undefined;
-            const tokenEndpoint = creds.token_endpoint as string | undefined;
-            const clientId = creds.client_id as string | undefined;
-            const obtainedAt = Number(creds.obtained_at) || 0;
-            const expiresIn = Number(creds.expires_in) || 0;
-            // Refresh 60s before actual expiry. If the AS didn't advertise an
-            // expiry (expiresAtMs === 0) we can't proactively detect staleness;
-            // the call then surfaces a clear re-auth error rather than hanging.
-            const expiresAtMs = obtainedAt && expiresIn ? obtainedAt + expiresIn * 1000 : 0;
-            const isExpired = expiresAtMs > 0 && Date.now() >= expiresAtMs - 60_000;
-            oauthExpiresAtMs = expiresAtMs || undefined;
-            if ((isExpired || opts?.forceRefresh || !accessToken) && refreshToken && tokenEndpoint) {
-              try {
-                console.log(`[ConnectorManager] Refreshing expired OAuth token for ${config.name}`);
-                const refreshed = await refreshMcpAccessToken(tokenEndpoint, refreshToken, clientId);
-                accessToken = refreshed.access_token;
-                const newExpIn = refreshed.expires_in ?? expiresIn;
-                oauthExpiresAtMs = newExpIn ? Date.now() + newExpIn * 1000 : undefined;
-                await connectors.updateConnector(config.id, {
-                  credentials: {
-                    access_token: refreshed.access_token,
-                    // Some authorization servers rotate the refresh token on use;
-                    // keep the new one when present, else retain the existing one.
-                    refresh_token: refreshed.refresh_token ?? refreshToken,
-                    token_type: refreshed.token_type ?? creds.token_type,
-                    expires_in: refreshed.expires_in ?? expiresIn,
-                    scope: refreshed.scope ?? creds.scope,
-                    obtained_at: Date.now(),
-                    token_endpoint: tokenEndpoint,
-                    client_id: clientId,
-                  },
-                });
-              } catch (refreshErr) {
-                console.error(
-                  `[ConnectorManager] OAuth token refresh failed for ${config.name}:`,
-                  refreshErr instanceof Error ? refreshErr.message : refreshErr,
-                );
-                // Fall through with the (stale) token — the call surfaces a clear
-                // 401 → "re-authenticate" rather than a confusing empty result.
-              }
-            }
-            if (accessToken) {
-              headers["Authorization"] = `Bearer ${String(accessToken)}`;
-            } else {
-              throw new Error("OAuth credentials missing or expired. Please re-authenticate by connecting via OAuth again.");
-            }
-            break;
+          break;
+        case "api_key": {
+          const headerName =
+            (creds.header as string | undefined) ?? "X-API-Key";
+          if (creds.apiKey) {
+            headers[headerName] = String(creds.apiKey);
           }
-          // 'none' or unknown — leave headers empty (existing behavior)
+          break;
         }
+        case "oauth2": {
+          // OAuth2 access tokens are short-lived. The previous code used the
+          // stored access_token verbatim with no expiry check or refresh — so
+          // once it expired the MCP server returned 401 and every runtime call
+          // (preview AND deployed app) silently returned no data. Refresh the
+          // token using the stored refresh_token when it's expired (or about to
+          // be), then persist the rotated credentials. Generic RFC-6749 flow —
+          // works for any OAuth2 MCP server.
+          let accessToken = creds.access_token as string | undefined;
+          const refreshToken = creds.refresh_token as string | undefined;
+          const tokenEndpoint = creds.token_endpoint as string | undefined;
+          const clientId = creds.client_id as string | undefined;
+          const obtainedAt = Number(creds.obtained_at) || 0;
+          const expiresIn = Number(creds.expires_in) || 0;
+          // Refresh 60s before actual expiry. If the AS didn't advertise an
+          // expiry (expiresAtMs === 0) we can't proactively detect staleness;
+          // the call then surfaces a clear re-auth error rather than hanging.
+          const expiresAtMs = obtainedAt && expiresIn ? obtainedAt + expiresIn * 1000 : 0;
+          const isExpired = expiresAtMs > 0 && Date.now() >= expiresAtMs - 60_000;
+          oauthExpiresAtMs = expiresAtMs || undefined;
+          if ((isExpired || opts?.forceRefresh || !accessToken) && refreshToken && tokenEndpoint) {
+            try {
+              console.log(`[ConnectorManager] Refreshing expired OAuth token for ${config.name}`);
+              const refreshed = await refreshMcpAccessToken(tokenEndpoint, refreshToken, clientId);
+              accessToken = refreshed.access_token;
+              const newExpIn = refreshed.expires_in ?? expiresIn;
+              oauthExpiresAtMs = newExpIn ? Date.now() + newExpIn * 1000 : undefined;
+              await connectors.updateConnector(config.id, {
+                credentials: {
+                  access_token: refreshed.access_token,
+                  // Some authorization servers rotate the refresh token on use;
+                  // keep the new one when present, else retain the existing one.
+                  refresh_token: refreshed.refresh_token ?? refreshToken,
+                  token_type: refreshed.token_type ?? creds.token_type,
+                  expires_in: refreshed.expires_in ?? expiresIn,
+                  scope: refreshed.scope ?? creds.scope,
+                  obtained_at: Date.now(),
+                  token_endpoint: tokenEndpoint,
+                  client_id: clientId,
+                },
+              });
+            } catch (refreshErr) {
+              console.error(
+                `[ConnectorManager] OAuth token refresh failed for ${config.name}:`,
+                refreshErr instanceof Error ? refreshErr.message : refreshErr,
+              );
+              // Fall through with the (stale) token — the call surfaces a clear
+              // 401 → "re-authenticate" rather than a confusing empty result.
+            }
+          }
+          if (accessToken) {
+            headers["Authorization"] = `Bearer ${String(accessToken)}`;
+          } else {
+            throw new Error("OAuth credentials missing or expired. Please re-authenticate by connecting via OAuth again.");
+          }
+          break;
+        }
+        // 'none' or unknown — leave headers empty (existing behavior)
       }
     }
 

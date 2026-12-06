@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useEditorStore, type ChatMessage } from "./use-editor-store";
 import type { Attachment } from "@/hooks/use-attachments";
 import { API_BASE, generateId } from "./use-chat-types";
-import type { SupabaseProvisionRequest, PendingIntegrationRequest } from "./use-chat-types";
+import type { PendingIntegrationRequest } from "./use-chat-types";
 import { dispatchSSEEvent, type SSEContext } from "./use-chat-sse";
 import { useChatLifecycle } from "./use-chat-lifecycle";
 import {
@@ -12,7 +12,7 @@ import {
   type AgentPhase,
 } from "./use-agent-progress";
 
-export type { SupabaseProvisionRequest, PendingIntegrationRequest } from "./use-chat-types";
+export type { PendingIntegrationRequest } from "./use-chat-types";
 
 export function useChat(
   projectId: string | null,
@@ -28,9 +28,6 @@ export function useChat(
   // Track current agent phase outside state so stale-detection can read it
   const currentPhaseRef = useRef<AgentPhase>("thinking");
 
-  // Supabase provisioning request
-  const [supabaseProvisionRequest, setSupabaseProvisionRequest] =
-    useState<SupabaseProvisionRequest | null>(null);
 
   // Integration Connect card
   const [pendingIntegrationRequest, setPendingIntegrationRequest] =
@@ -212,7 +209,6 @@ export function useChat(
         const sseCtx: SSEContext = {
           assistantId,
           updateMessageFields,
-          setSupabaseProvisionRequest,
           setPendingIntegrationRequest,
           setStreaming,
           addClarificationMessage: (q) => {
@@ -425,7 +421,6 @@ export function useChat(
       setStreaming,
       setActiveAgentProgress,
       clearAgentTimeline,
-      setSupabaseProvisionRequest,
       setPendingIntegrationRequest,
     ]
   );
@@ -512,7 +507,6 @@ export function useChat(
     hasMore,
     loadingMore,
     clearChat,
-    dismissSupabaseProvision,
     dismissIntegrationRequest,
   } = useChatLifecycle({
     projectId,
@@ -524,7 +518,6 @@ export function useChat(
     clearMessages,
     ownMessageIds,
     remoteStreamMap,
-    setSupabaseProvisionRequest,
     setPendingIntegrationRequest,
     sendMessage,
   });
@@ -542,8 +535,6 @@ export function useChat(
     answerClarification,
     approvePlan,
     abandonPlan,
-    supabaseProvisionRequest,
-    dismissSupabaseProvision,
     pendingIntegrationRequest,
     dismissIntegrationRequest,
     lastUserMessage: lastUserMessageRef,

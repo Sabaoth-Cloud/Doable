@@ -123,18 +123,6 @@ export async function handleAutoContinue(
     return;
   }
 
-  // If `provision_supabase` opened the Connect-Supabase dialog this turn, the
-  // DB connection is not live until the user completes it. Auto-continuing here
-  // nudges the model to keep building while Supabase is still unconnected — at
-  // which point the race-guard blocks @supabase/supabase-js but NOT @doable/data,
-  // so the model falls back to the per-app PGlite DB and builds the whole app in
-  // the wrong database. End the turn and wait for the editor's "Supabase
-  // provisioning complete" re-prompt, which fires once the connection exists.
-  if (state.awaitingSupabaseProvision) {
-    console.log(`[Chat][${projectId.slice(0, 8)}] auto-continue skipped — awaiting Supabase provision dialog`);
-    return;
-  }
-
   // If `request_integration` opened the Connect-integration dialog this turn,
   // the third-party credential is not live until the user completes the popup.
   // Auto-continuing here nudges the model to keep building against an empty

@@ -40,15 +40,6 @@ export interface ChatStreamState {
   /** True if an MCP interactive widget was shown — auto-continue must NOT fire. */
   awaitingMcpWidget: boolean;
   /**
-   * True once `provision_supabase` opened the Connect-Supabase dialog this turn.
-   * The DB connection does not exist until the user completes that dialog, so
-   * auto-continue must NOT fire — otherwise the nudged model races ahead and,
-   * finding Supabase still unconnected, falls back to the per-app PGlite DB
-   * (`@doable/data`) and builds the whole app there. The turn must end and wait
-   * for the editor's "Supabase provisioning complete" re-prompt instead.
-   */
-  awaitingSupabaseProvision: boolean;
-  /**
    * True once `request_integration` opened the Connect-integration dialog this
    * turn. The credential does not exist until the user completes that dialog,
    * so auto-continue must NOT fire — otherwise the model races ahead against
@@ -122,7 +113,6 @@ export function createInitialState(): ChatStreamState {
     friendlyLastTool: undefined,
     deferredError: undefined,
     awaitingMcpWidget: false,
-    awaitingSupabaseProvision: false,
     awaitingIntegrationConnect: false,
     pendingArtifacts: new Map(),
     leadingTextBuffer: "",

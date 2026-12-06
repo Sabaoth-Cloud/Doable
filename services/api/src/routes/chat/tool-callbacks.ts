@@ -360,30 +360,14 @@ export function createToolProgressCallbacks(
             },
           };
           stream.writeSSE({ data: JSON.stringify(sseData) }).catch(() => {});
-          // Mirror awaitingSupabaseProvision: request_integration only OPENS the
-          // Connect dialog and returns; the credential isn't live until the user
-          // completes it. Flag the turn so handleAutoContinue does NOT nudge the
+          // request_integration only OPENS the Connect dialog and returns; the
+          // credential isn't live until the user completes it. Flag the turn so handleAutoContinue does NOT nudge the
           // model to keep building — otherwise the model races ahead against an
           // empty <connected-integrations> block and guesses actionNames
           // (e.g. `text_to_speech` instead of `elevenlabs-text-to-speech`).
           // The editor re-prompts once the connection exists.
           state.awaitingIntegrationConnect = true;
         }
-      }
-      if (toolName === "provision_supabase") {
-        const a = (args as Record<string, unknown>) ?? {};
-        const name = typeof a.name === "string" ? a.name : "";
-        // The provision tool only OPENS the Connect-Supabase dialog and returns;
-        // the DB connection isn't live until the user completes it. Flag the turn
-        // so handleAutoContinue does NOT nudge the model to keep building — that
-        // nudge is what made it race ahead and fall back to per-app PGlite while
-        // Supabase was still unconnected. The editor re-prompts ("Supabase
-        // provisioning complete") once the connection exists.
-        state.awaitingSupabaseProvision = true;
-        stream.writeSSE({ data: JSON.stringify({
-          type: "provision_supabase_required",
-          data: { name, reason: "" },
-        }) }).catch(() => {});
       }
     },
     onToolEnd: async (toolName: string, rawEndArgs: unknown, result: unknown) => {
@@ -478,19 +462,6 @@ export function createToolProgressCallbacks(
             }
           }
         } catch { /* non-critical */ }
-      }
-      if (toolName === "provision_supabase") {
-        try {
-          const payload = extractSseHintPayload(result, "provision_supabase_required");
-          if (payload) {
-            stream.writeSSE({ data: JSON.stringify({
-              type: "provision_supabase_required",
-              data: { name: payload.name ?? "", reason: payload.reason ?? "" },
-            }) }).catch(() => {});
-          }
-        } catch (e) {
-          console.warn("[Chat] provision_supabase SSE forward threw:", e);
-        }
       }
       {
         const integrationPayload = extractSseHintPayload(result, "integration_required");

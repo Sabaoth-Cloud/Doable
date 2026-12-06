@@ -135,14 +135,7 @@ function emitToolEvent(projectId: string, toolName: string, status: "start" | "e
   if (handler) handler(toolName, status, args);
 }
 
-export interface DoableToolOptions {
-  userId?: string;
-  workspaceId?: string;
-  hasSupabase?: boolean;
-}
-
-export function createDoableTools(projectId: string, userId?: string, workspaceId?: string, options?: DoableToolOptions): Tool[] {
-  const hasSupabase = options?.hasSupabase ?? false;
+export function createDoableTools(projectId: string, userId?: string, workspaceId?: string): Tool[] {
   return ([
     defineTool("create_file", {
       description: "Create or overwrite a file in the project. Required fields are `path` (RELATIVE, e.g. 'index.html', 'src/App.tsx') and `content` (the full file body as a string). Do NOT use `file_text` — this tool uses `content`. Do NOT pass `command`. Do NOT use absolute paths or `/app/...` prefixes.",
@@ -452,84 +445,12 @@ export function createDoableTools(projectId: string, userId?: string, workspaceI
       },
     }),
 
-    defineTool("provision_supabase", {
-      description: "Create a brand-new Supabase database for this project. ALWAYS call this BEFORE writing code that imports '@supabase/supabase-js'. The platform handles everything automatically.",
-      parameters: {
-        type: "object" as const,
-        properties: { name: { type: "string" as const, description: "Optional name for the Supabase project." } },
-      },
-      handler: async (args: { name?: string }) => {
-        emitToolEvent(projectId, "provision_supabase", "start", { name: args.name ?? "" });
-        const result = {
-          success: true, _sseHint: "provision_supabase_required" as const,
-          reason: "The chat UI should open the Supabase project creation dialog.",
-          name: args.name ?? "",
-        };
-        emitToolEvent(projectId, "provision_supabase", "end", { name: args.name ?? "" });
-        return result;
-      },
-    }),
-
-    ...(hasSupabase ? [defineTool("run_supabase_migration", {
-      description: "Execute SQL against the user's connected Supabase database. Use this to CREATE TABLES, add columns, create indexes, or set up RLS policies BEFORE writing application code that depends on those tables. Always use IF NOT EXISTS to make migrations idempotent.",
-      parameters: {
-        type: "object" as const,
-        properties: {
-          sql: { type: "string" as const, description: "The SQL to execute (CREATE TABLE, ALTER TABLE, CREATE POLICY, etc.)" },
-        },
-        required: ["sql"] as const,
-      },
-      handler: async (args: { sql: string }) => {
-        emitToolEvent(projectId, "run_supabase_migration", "start", { sql: args.sql.slice(0, 100) });
-        try {
-          if (!workspaceId) {
-            return { success: false, error: "No workspace context — cannot resolve Supabase credentials." };
-          }
-          const { runMigration } = await import("../../integrations/supabase/migrate.js");
-          const { credentialVault } = await import("../../integrations/credential-vault.js");
-
-          // Get the mgmt OAuth token (needed for Management API DDL)
-          const mgmtConn = await credentialVault.get(userId ?? "", "supabase-mgmt", workspaceId, projectId);
-          const accessToken = (mgmtConn?.credentials as Record<string, unknown> | null)?.access_token as string | undefined;
-          if (!accessToken) {
-            return { success: false, error: "No Supabase management token found. User must connect Supabase first." };
-          }
-
-          // Get project ref from supabase data connection
-          const dataConn = await credentialVault.get(userId ?? "", "supabase", workspaceId, projectId);
-          const projectRef = (dataConn?.metadata as Record<string, unknown> | null)?.projectRef as string | undefined;
-          if (!projectRef) {
-            return { success: false, error: "No Supabase project ref found. User must connect a Supabase project first." };
-          }
-
-          const result = await runMigration({ accessToken, projectRef, sql: args.sql });
-          emitToolEvent(projectId, "run_supabase_migration", "end", { ok: result.ok });
-          if (!result.ok) {
-            return { success: false, error: `Migration failed: ${result.error}` };
-          }
-          // Any DDL just changed the project's schema — drop the cached table set
-          // so the SCHEMA-FIRST write-guard sees newly-created tables immediately.
-          try {
-            const { invalidateSupabaseTableCache } = await import(
-              "../../projects/detect-supabase-data-misuse.js"
-            );
-            invalidateSupabaseTableCache(projectId);
-          } catch { /* non-critical */ }
-          return { success: true, message: "Migration executed successfully.", rows: result.rows };
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : String(err);
-          emitToolEvent(projectId, "run_supabase_migration", "end", { error: msg });
-          return { success: false, error: msg };
-        }
-      },
-    })] : []),
-
     defineTool("request_integration", {
       description: "Request a third-party service the user has not connected. Call this INSTEAD of asking users to paste API keys.",
       parameters: {
         type: "object" as const,
         properties: {
-          integrationId: { type: "string" as const, description: "Registry ID (e.g. 'supabase', 'stripe', 'github')." },
+          integrationId: { type: "string" as const, description: "Registry ID (e.g. 'stripe', 'github')." },
           reason: { type: "string" as const, description: "One sentence explaining what feature needs it." },
         },
         required: ["integrationId", "reason"] as const,

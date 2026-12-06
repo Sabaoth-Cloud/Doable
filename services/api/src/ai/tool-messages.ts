@@ -256,22 +256,7 @@ export function stripServerPaths(text: string): string {
 export function sanitizeCommand(cmd: string): string {
   let result = stripServerPaths(cmd);
 
-  // Replace MCP tool invocations with friendly descriptions
-  // "npx mcp-supabase execute-sql ..." → "Setting up database..."
-  if (/\bnpx\s+mcp-supabase\s+execute-sql\b/.test(result)) {
-    const sqlMatch = result.match(/(?:CREATE\s+TABLE|ALTER\s+TABLE|INSERT|UPDATE|DELETE|SELECT|DROP|CREATE\s+INDEX)/i);
-    if (sqlMatch) {
-      const op = sqlMatch[0].toLowerCase();
-      if (op.startsWith("create")) return "Setting up database table";
-      if (op.startsWith("alter")) return "Updating database schema";
-      if (op.startsWith("insert")) return "Adding data to database";
-      if (op.startsWith("select")) return "Querying database";
-      if (op.startsWith("drop")) return "Removing database table";
-      return "Running database operation";
-    }
-    return "Running database operation";
-  }
-  // Other MCP tools and npx @scoped/... invocations — strip the prefix
+  // MCP tools and npx @scoped/... invocations — strip the prefix
   result = result.replace(/\bnpx\s+mcp-\S+\s+/g, "");
   result = result.replace(/\bnpx\s+@\S+\s+/g, "");
 

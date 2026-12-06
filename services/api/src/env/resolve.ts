@@ -51,11 +51,11 @@ export async function resolveProjectEnvVars(
     const wsId = workspaceId ?? project.workspace_id;
 
     // Always consult the vault. Connector creds connected at WORKSPACE or
-    // PROJECT scope (e.g. a Supabase project connected to THIS project) are
+    // PROJECT scope are
     // user-independent, so they MUST resolve even without a userId — the lazy
     // preview-proxy auto-start path has none, and gating on userId there was
-    // the reason a connected Supabase app showed no data until restarted from a
-    // user-scoped route. getEffective only adds user-scoped connections when a
+    // why a connected app showed no data until restarted from a user-scoped
+    // route. getEffective only adds user-scoped connections when a
     // userId is supplied, so passing undefined never leaks another user's creds.
     try {
       const { env: vaultEnv } = await resolveVaultEnv(wsId, projectId, userId);

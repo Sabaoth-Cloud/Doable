@@ -19,7 +19,7 @@ async function requireMember(workspaceId: string, userId: string): Promise<strin
 }
 
 const EA_API_URL = process.env.API_URL ?? "http://127.0.0.1:4000";
-// Public-facing API origin (HTTPS) — Supabase + Google reject http:// redirect
+// Public-facing API origin (HTTPS) — providers such as Google reject http:// redirect
 // targets that aren't localhost. Prefer NEXT_PUBLIC_API_URL on production
 // installs and only fall back to API_URL for dev when no public host is set.
 const EA_PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL
@@ -128,7 +128,7 @@ integrationOAuthRoutes.get("/integrations/enhanced-auth/:id/authorize", authMidd
 
   const ea = def.enhancedAuth;
 
-  // Resolve OAuth app for the management OAuth (e.g., "supabase-mgmt")
+  // Resolve OAuth app for the management OAuth
   let clientId: string | undefined;
   let clientSecret: string | undefined;
 

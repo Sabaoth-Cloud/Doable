@@ -18,14 +18,13 @@ export function useChatLifecycle(opts: {
   clearMessages: () => void;
   ownMessageIds: React.MutableRefObject<Set<string>>;
   remoteStreamMap: React.MutableRefObject<Map<string, string>>;
-  setSupabaseProvisionRequest: (r: any) => void;
   setPendingIntegrationRequest: (r: any) => void;
   sendMessage: (content: string) => void;
 }) {
   const {
     projectId, collabSubscribe, addMessage, prependMessages, updateMessage,
     updateMessageFields, clearMessages, ownMessageIds, remoteStreamMap,
-    setSupabaseProvisionRequest, setPendingIntegrationRequest, sendMessage,
+    setPendingIntegrationRequest, sendMessage,
   } = opts;
 
   const [hasMore, setHasMore] = useState(false);
@@ -298,20 +297,6 @@ export function useChatLifecycle(opts: {
     clearMessages();
   }, [projectId, clearMessages]);
 
-  const dismissSupabaseProvision = useCallback(
-    (andContinue?: boolean) => {
-      setSupabaseProvisionRequest(null);
-      if (andContinue) {
-        setTimeout(() => {
-          sendMessage(
-            "The new Supabase project is ready and the credentials are connected. Please continue building now. Use the Supabase env vars per this project's framework conventions (see your env-var rules above), and keep SUPABASE_SERVICE_ROLE_KEY server-side only.",
-          );
-        }, 100);
-      }
-    },
-    [sendMessage, setSupabaseProvisionRequest],
-  );
-
   const dismissIntegrationRequest = useCallback(
     (andContinue?: boolean) => {
       setPendingIntegrationRequest(null);
@@ -326,5 +311,5 @@ export function useChatLifecycle(opts: {
     [sendMessage, setPendingIntegrationRequest],
   );
 
-  return { loadHistory, loadMore, hasMore, loadingMore, clearChat, dismissSupabaseProvision, dismissIntegrationRequest };
+  return { loadHistory, loadMore, hasMore, loadingMore, clearChat, dismissIntegrationRequest };
 }

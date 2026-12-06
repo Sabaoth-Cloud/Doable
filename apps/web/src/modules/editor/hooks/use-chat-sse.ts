@@ -1,5 +1,5 @@
 import { useEditorStore, type ChatMessage } from "./use-editor-store";
-import type { SupabaseProvisionRequest, PendingIntegrationRequest } from "./use-chat-types";
+import type { PendingIntegrationRequest } from "./use-chat-types";
 import {
   inferPhaseFromTool,
   extractFilePath,
@@ -9,7 +9,6 @@ import {
 export interface SSEContext {
   assistantId: string;
   updateMessageFields: (id: string, fields: Partial<ChatMessage>) => void;
-  setSupabaseProvisionRequest: (r: SupabaseProvisionRequest | null) => void;
   setPendingIntegrationRequest: (r: PendingIntegrationRequest | null) => void;
   setStreaming: (s: boolean) => void;
   /** Inject a clarification question bubble into the chat */
@@ -208,14 +207,6 @@ export function dispatchSSEEvent(
       ctx.updateMessageFields(ctx.assistantId, { agentProgress: progress });
       store.setActiveAgentProgress(progress);
     }
-    return {};
-  }
-
-  // ─── Supabase provisioning required ──────────────────────
-  if (parsed.type === "provision_supabase_required") {
-    const name = (parsed.data?.name as string | undefined) ?? "";
-    const reason = (parsed.data?.reason as string | undefined) ?? "";
-    ctx.setSupabaseProvisionRequest({ name, reason });
     return {};
   }
 
