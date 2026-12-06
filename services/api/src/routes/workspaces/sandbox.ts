@@ -1,6 +1,5 @@
 /**
- * Workspace sandbox HTTP endpoints — consumed by the doable-CLI per
- * SandboxAgnosticSandboxingPRD ch 10.
+ * Workspace sandbox HTTP endpoints (SandboxAgnosticSandboxingPRD ch 10).
  *
  *   GET    /workspaces/:wsId/sandbox/settings           — read defaults
  *   PUT    /workspaces/:wsId/sandbox/settings           — update defaults (admin)

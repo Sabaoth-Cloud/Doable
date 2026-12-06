@@ -34,7 +34,7 @@ export async function resolveBackend(
   // 2. Workspace override
   // TODO: look up `workspace_sandbox_settings.sandbox_backend` for
   // ctx.workspaceId and apply it here. Requires a queries.ts addition
-  // and a UI knob in the doable-CLI TUI; deferred to chapter-10 wave.
+  // and an admin UI knob.
 
   // 3. Registry resolves (env preferred → priority desc → first available).
   let backend: SandboxBackend;

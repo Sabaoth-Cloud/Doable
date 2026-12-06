@@ -22,7 +22,6 @@ FINDINGS.md
 # Dev/QA scaffolding — not part of the runtime image
 testcases
 deployment/apparmor/                  # server-side apparmor profiles, not for the image
-deployment/platforms/                  # PaaS-specific manifests (fly/, k8s/) — not needed in image
 deployment/server-setup.sh             # VPS provisioning, not for the image
 deployment/README.md                   # operator docs
 .github/
@@ -52,13 +51,6 @@ clear-migrations.mjs
 reset-db.mjs
 check-migrations.mjs
 
-# Platform manifests — useful in repo, not needed in image
-.do/
-railway.json
-render.yaml
-fly/
-k8s/
-app.json
 
 # Runtime data dirs (mounted as volumes in real deploys)
 services/api/projects
