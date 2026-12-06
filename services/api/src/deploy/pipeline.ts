@@ -66,10 +66,6 @@ export function getAdapter(name: string): DeployAdapter {
   return adapter;
 }
 
-export function registerAdapter(adapter: DeployAdapter): void {
-  adapters[adapter.name] = adapter;
-}
-
 // ─── Deploy Pipeline ───────────────────────────────────────
 export interface PipelineInput {
   projectId: string;
