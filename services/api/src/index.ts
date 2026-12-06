@@ -75,6 +75,7 @@ import { tracingMiddleware } from "./tracing/middleware.js";
 import { startTracingRetention } from "./tracing/retention.js";
 import { startThumbnailBackfillSweeper } from "./ai/thumbnail.js";
 import { sandboxBootProbe } from "./sandbox/boot-probe.js";
+import { shouldJail, getHardeningLevel } from "./runtime/hardening-level.js";
 
 // ─── Visual Edit Bridge Script ───────────────────────────────
 // This script is loaded by preview iframes at /visual-edit-bridge.js
@@ -407,6 +408,11 @@ if (_hardening === "prod" || _hardening === "staging") {
       }`,
     );
   }
+}
+if (!shouldJail()) {
+  console.warn(
+    `[hardening] WARNING: generated apps run without a sandbox (platform=${process.platform}, DOABLE_HARDENING=${getHardeningLevel()}). Local development only.`,
+  );
 }
 
 // ─── Lovable /api/chat top-level bridge ──────────────────────

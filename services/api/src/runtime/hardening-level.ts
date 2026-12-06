@@ -27,6 +27,9 @@ export function shouldJail(): boolean {
   // Without this, vault.spawn(... full hardening ...) causes long-lived
   // dev-server processes (next-server) to exit cleanly within seconds
   // of becoming ready, leaving the user stuck on "Starting preview…".
-  if (process.platform === "win32") return false;
+  // macOS: dovault's sandbox-exec profile can't read a Node installed outside
+  // the system paths (nvm, Homebrew) and denies inbound connections, so every
+  // jailed dev server aborts before it is ready. Same local-only treatment.
+  if (process.platform === "win32" || process.platform === "darwin") return false;
   return getHardeningLevel() !== "off";
 }
