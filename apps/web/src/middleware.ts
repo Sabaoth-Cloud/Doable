@@ -1,7 +1,7 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 
-const TOKEN_COOKIE = "doable_access_token";
+const TOKEN_COOKIE = "doth_access_token";
 
 interface AuthMeResponse {
   user?: { id?: string; email?: string; isPlatformAdmin?: boolean };

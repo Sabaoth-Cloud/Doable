@@ -25,7 +25,7 @@ export function AiSettingsPage() {
   useEffect(() => {
     apiListWorkspaces().then(({ data }) => {
       setWorkspaces(data);
-      const persisted = localStorage.getItem("doable_active_workspace_id");
+      const persisted = localStorage.getItem("doth_active_workspace_id");
       const found = data.find((w) => w.id === persisted);
       setActiveWorkspaceId(found ? found.id : data[0]?.id ?? null);
       setLoaded(true);

@@ -35,15 +35,15 @@ export default function CookiesPage() {
       </p>
       <ul>
         <li>
-          <code>doable_access_token</code> &mdash; short-lived authentication
+          <code>doth_access_token</code> &mdash; short-lived authentication
           token (localStorage)
         </li>
         <li>
-          <code>doable_refresh_token</code> &mdash; refresh token for renewing
+          <code>doth_refresh_token</code> &mdash; refresh token for renewing
           your session (localStorage)
         </li>
         <li>
-          <code>doable_theme</code> &mdash; remembers your light/dark theme
+          <code>doth_theme</code> &mdash; remembers your light/dark theme
           preference (localStorage)
         </li>
         <li>OAuth state nonce &mdash; CSRF protection during OAuth login</li>

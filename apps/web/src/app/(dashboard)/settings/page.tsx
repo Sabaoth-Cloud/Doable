@@ -33,7 +33,7 @@ export default function SettingsPage() {
 
   const [theme, setTheme] = useState<"dark" | "light" | "system">(() => {
     if (typeof window === "undefined") return "dark";
-    const stored = localStorage.getItem("doable_theme") as "dark" | "light" | "system" | null;
+    const stored = localStorage.getItem("doth_theme") as "dark" | "light" | "system" | null;
     return stored ?? "system";
   });
 
@@ -97,7 +97,7 @@ export default function SettingsPage() {
 
   function handleThemeChange(newTheme: "dark" | "light" | "system") {
     setTheme(newTheme);
-    localStorage.setItem("doable_theme", newTheme);
+    localStorage.setItem("doth_theme", newTheme);
     const root = document.documentElement;
     const resolved =
       newTheme === "system"

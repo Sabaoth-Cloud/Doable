@@ -3,21 +3,17 @@
 import { useState, useEffect, useCallback } from "react";
 
 /**
- * Theme hook backed by the canonical `doable_theme` key
+ * Theme hook backed by the canonical `doth_theme` key
  * (values: "dark" | "light" | "system"). Toggling cycles
- * between dark and light. The legacy `doable_dark_mode` key
- * is no longer written, but old values are migrated on read.
+ * between dark and light.
  */
-const THEME_KEY = "doable_theme";
+const THEME_KEY = "doth_theme";
 
 function resolveTheme(): "dark" | "light" {
   if (typeof window === "undefined") return "dark";
   const t = localStorage.getItem(THEME_KEY);
   if (t === "light") return "light";
   if (t === "dark") return "dark";
-  const legacy = t === "system" ? null : localStorage.getItem("doable_dark_mode");
-  if (legacy === "false") return "light";
-  if (legacy === "true") return "dark";
   // "system", or no choice yet: follow the OS.
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }

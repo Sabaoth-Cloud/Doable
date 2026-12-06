@@ -33,4 +33,4 @@ export const PROJECT_JWT_SECRET =
   process.env.PROJECT_JWT_SECRET ?? JWT_SECRET;
 
 /** JWT issuer claim. */
-export const JWT_ISSUER = process.env.JWT_ISSUER ?? "doable";
+export const JWT_ISSUER = process.env.JWT_ISSUER ?? "doth";

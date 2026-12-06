@@ -93,7 +93,7 @@ services:
       DATABASE_URL: postgres://doable_app:${DOABLE_APP_PASSWORD:?DOABLE_APP_PASSWORD is required — run ./deployment/docker/setup.sh to generate}@postgres:5432/${POSTGRES_DB:-doable}
       DATABASE_POOL_SIZE: 20
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deployment/docker/.env}
-      JWT_ISSUER: doable
+      JWT_ISSUER: doth
       JWT_ACCESS_TOKEN_EXPIRES_IN: 15m
       JWT_REFRESH_TOKEN_EXPIRES_IN: 7d
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set ENCRYPTION_KEY in deployment/docker/.env}

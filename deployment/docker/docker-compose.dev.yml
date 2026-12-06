@@ -65,7 +65,7 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-doable}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in deployment/docker/.env — run ./deployment/docker/setup.sh to generate}@postgres:5432/${POSTGRES_DB:-doable}
       DATABASE_POOL_SIZE: 20
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in deployment/docker/.env}
-      JWT_ISSUER: doable
+      JWT_ISSUER: doth
       JWT_ACCESS_TOKEN_EXPIRES_IN: 15m
       JWT_REFRESH_TOKEN_EXPIRES_IN: 7d
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set ENCRYPTION_KEY in deployment/docker/.env}

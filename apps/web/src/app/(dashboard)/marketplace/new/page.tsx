@@ -44,7 +44,7 @@ export default function MarketplaceNewPage() {
       try {
         const res = await apiListWorkspaces();
         // Honor the sidebar's active workspace so the picker shows its environments.
-        const activeId = localStorage.getItem("doable_active_workspace_id");
+        const activeId = localStorage.getItem("doth_active_workspace_id");
         const active = activeId ? res.data.find((w) => w.id === activeId) : null;
         setWorkspace(active ?? res.data[0] ?? null);
       } catch {
