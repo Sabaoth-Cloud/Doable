@@ -23,7 +23,7 @@ const PLACES = [
     icon: Store,
     title: "List on Marketplace",
     lead: <>Packages your <strong>AI setup</strong> as a bundle others can install.</>,
-    points: ["Skills, rules, knowledge and MCP connectors", "Installs into anyone's workspace", "You can update or remove the listing later"],
+    points: ["Skills, rules and knowledge files", "Anyone can install a copy in their workspace", "You can remove the listing later"],
   },
 ];
 
@@ -31,7 +31,7 @@ const GLOSSARY = [
   ["App", "Everything you build in the editor: its code, pages and components."],
   ["Environment", "The AI setup around your editor: skills (instructions), rules (always-on context), knowledge files and MCP connectors."],
   ["Remix", "A copy of someone else's app in your account. The copy is yours to change."],
-  ["Install", "Adds a Marketplace environment to one of your workspaces. Installs are versioned, and you can update or remove one at any time."],
+  ["Install", "Adds a copy of a Marketplace environment to one of your workspaces. MCP connectors aren't copied."],
   ["MCP connector", "Lets the AI use another service, such as Slack, GitHub or a database, through the Model Context Protocol standard."],
 ];
 

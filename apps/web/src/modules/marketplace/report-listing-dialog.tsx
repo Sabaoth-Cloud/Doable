@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Flag, Loader2, CheckCircle2, X, AlertTriangle } from "lucide-react";
+import { Loader2, Check, AlertCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogContent,
@@ -22,10 +23,10 @@ import { apiFetch } from "@/lib/api";
 
 const REASONS = [
   { id: "spam", label: "Spam or low effort" },
-  { id: "malware", label: "Malware / malicious behaviour" },
+  { id: "malware", label: "Harmful or malicious" },
   { id: "broken", label: "Broken or non-functional" },
   { id: "inappropriate", label: "Inappropriate content" },
-  { id: "copyright", label: "Copyright / trademark violation" },
+  { id: "copyright", label: "Copyright or trademark problem" },
   { id: "other", label: "Other" },
 ] as const;
 
@@ -63,7 +64,6 @@ export function ReportListingDialog({
     try {
       await apiFetch(`/marketplace/listings/${listingId}/report`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reason, detail: detail.trim() || undefined }),
       });
       setDone(true);
@@ -72,7 +72,7 @@ export function ReportListingDialog({
         reset();
       }, 800);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to file report");
+      setError(err instanceof Error ? err.message : "Couldn't send the report. Try again.");
     } finally {
       setBusy(false);
     }
@@ -88,32 +88,30 @@ export function ReportListingDialog({
     >
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Flag className="h-5 w-5 text-destructive" />
-            Report this listing
-          </DialogTitle>
+          <DialogTitle>Report this listing</DialogTitle>
           <DialogDescription>
-            Tell us what's wrong with &ldquo;{listingTitle}&rdquo;. Reports are reviewed by moderators.
+            Tell us what&apos;s wrong with {listingTitle}. A moderator reviews every report.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-3 py-2">
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1">Reason</label>
-            <div className="grid grid-cols-1 gap-1">
+            <p id="report-reason" className="mb-1 block text-xs font-medium text-muted-foreground">Reason</p>
+            <div role="group" aria-labelledby="report-reason" className="grid grid-cols-1 gap-1">
               {REASONS.map((r) => {
                 const active = reason === r.id;
                 return (
                   <button
                     key={r.id}
                     onClick={() => setReason(r.id)}
-                    className={`text-left rounded-md border px-3 py-2 text-sm transition-colors ${
-                      active
-                        ? "border-brand-500/50 bg-brand-500/10 text-brand-200"
-                        : "border-border bg-card text-muted-foreground hover:text-foreground hover:bg-accent"
-                    }`}
+                    aria-pressed={active}
+                    className={cn(
+                      "flex items-center justify-between rounded-md border px-3 py-2 text-left text-sm transition-colors",
+                      active ? "border-foreground/40 bg-secondary text-foreground" : "border-border text-muted-foreground hover:bg-accent hover:text-foreground",
+                    )}
                   >
                     {r.label}
+                    {active && <Check aria-hidden className="h-3.5 w-3.5" />}
                   </button>
                 );
               })}
@@ -121,43 +119,44 @@ export function ReportListingDialog({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-muted-foreground mb-1">
-              Details <span className="text-muted-foreground/70">(optional)</span>
+            <label htmlFor="report-detail" className="mb-1 block text-xs font-medium text-muted-foreground">
+              Details (optional)
             </label>
             <Textarea
+              id="report-detail"
               rows={3}
               value={detail}
               onChange={(e) => setDetail(e.target.value)}
-              placeholder="Anything that helps moderators triage…"
+              placeholder="Anything that helps a moderator check it"
               maxLength={2000}
             />
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
-            </div>
+            <p role="alert" className="flex items-start gap-2 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+              <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+              {error}
+            </p>
           )}
           {done && (
-            <div className="flex items-center gap-2 rounded-md border border-emerald-500/40 bg-emerald-500/5 p-3 text-sm text-emerald-400">
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Report received — thanks.</span>
-            </div>
+            <p role="status" className="flex items-center gap-2 rounded-lg bg-success/10 px-3 py-2 text-sm text-success">
+              <Check aria-hidden className="h-4 w-4" />
+              Thanks. We got your report.
+            </p>
           )}
         </div>
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
-            <X className="mr-1 h-3.5 w-3.5" /> Cancel
+            Cancel
           </Button>
-          <Button onClick={submit} disabled={busy || done} variant="destructive">
+          <Button onClick={submit} disabled={busy || done}>
             {busy ? (
-              <><Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Sending...</>
+              <><Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> Sending</>
             ) : done ? (
-              <><CheckCircle2 className="mr-1.5 h-3.5 w-3.5" /> Sent</>
+              "Sent"
             ) : (
-              <><Flag className="mr-1.5 h-3.5 w-3.5" /> Submit report</>
+              "Send report"
             )}
           </Button>
         </DialogFooter>

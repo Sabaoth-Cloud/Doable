@@ -98,6 +98,7 @@ export function useMarketplaceBrowse(opts?: {
   const [categories, setCategories] = useState<MarketplaceCategory[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const refreshCategories = useCallback(async () => {
     try {
@@ -108,6 +109,7 @@ export function useMarketplaceBrowse(opts?: {
 
   const refresh = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const params = new URLSearchParams();
       if (opts?.category) params.set("category", opts.category);
@@ -119,8 +121,9 @@ export function useMarketplaceBrowse(opts?: {
       );
       setListings(res.data);
       setTotal(res.total);
-    } catch {
+    } catch (err) {
       setListings([]);
+      setError(err instanceof Error ? err.message : "Couldn't load the Marketplace.");
     } finally {
       setLoading(false);
     }
@@ -129,7 +132,7 @@ export function useMarketplaceBrowse(opts?: {
   useEffect(() => { void refreshCategories(); }, [refreshCategories]);
   useEffect(() => { void refresh(); }, [refresh]);
 
-  return { listings, categories, total, loading, refresh };
+  return { listings, categories, total, loading, error, refresh };
 }
 
 // ─── Listing Detail Hook ────────────────────────────────
@@ -225,13 +228,16 @@ export function useMarketplaceInstalls(workspaceId: string) {
 export function useMyListings() {
   const [listings, setListings] = useState<MarketplaceListing[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
+    setError(null);
     try {
       const res = await apiFetch<{ data: MarketplaceListing[] }>("/marketplace/my-listings");
       setListings(res.data);
-    } catch {
+    } catch (err) {
       setListings([]);
+      setError(err instanceof Error ? err.message : "Couldn't load your listings.");
     } finally {
       setLoading(false);
     }
@@ -264,9 +270,10 @@ export function useMyListings() {
   );
 
   const publishListing = useCallback(
-    async (listingId: string) => {
-      await apiFetch(`/marketplace/listings/${listingId}/publish`, { method: "POST" });
+    async (listingId: string): Promise<MarketplaceListing["status"]> => {
+      const res = await apiFetch<{ data: MarketplaceListing }>(`/marketplace/listings/${listingId}/publish`, { method: "POST" });
       await refresh();
+      return res.data.status;
     },
     [refresh],
   );
@@ -279,7 +286,7 @@ export function useMyListings() {
     [refresh],
   );
 
-  return { listings, loading, createListing, publishListing, deleteListing, refresh };
+  return { listings, loading, error, createListing, publishListing, deleteListing, refresh };
 }
 
 // ─── Export / Import ────────────────────────────────────
