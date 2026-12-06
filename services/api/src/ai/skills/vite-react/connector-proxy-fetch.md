@@ -1,7 +1,7 @@
 # Calling Connected Integrations from a Vite + React SPA
 
 A Vite-built static SPA has no server runtime, so it cannot read connector
-secrets (Slack tokens, Notion keys, etc.) directly. Instead it calls Doable's
+secrets (Slack tokens, Notion keys, etc.) directly. Instead it calls Doth's
 connector-bridge proxy through the `@doable/sdk` package.
 
 ## Recommended: Use `@doable/sdk`
@@ -53,7 +53,7 @@ function ChannelList() {
 ## Auth — handled automatically
 
 The SDK handles authentication transparently:
-- **In preview**: Token arrives via `postMessage` from the Doable editor (no setup needed)
+- **In preview**: Token arrives via `postMessage` from the Doth editor (no setup needed)
 - **When deployed**: Uses `VITE_DOABLE_PROJECT_KEY` env var (auto-provisioned at deploy)
 
 ## Allowlist — deny by default (if file exists)
