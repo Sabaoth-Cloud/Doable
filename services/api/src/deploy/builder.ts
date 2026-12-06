@@ -544,7 +544,7 @@ export async function runBuild(
   let proc: ChildProcess;
   if (!shouldJail()) {
     console.log(
-      `[builder] DOABLE_HARDENING=${getHardeningLevel()} — skipping vault.spawn jail`,
+      `[builder] skipping vault.spawn jail (platform=${process.platform}, DOABLE_HARDENING=${getHardeningLevel()})`,
     );
     proc = rawSpawn();
   } else {

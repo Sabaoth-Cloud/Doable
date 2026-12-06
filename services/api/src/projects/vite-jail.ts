@@ -306,7 +306,7 @@ export async function spawnJailedVite(opts: SpawnJailedViteOpts): Promise<Jailed
   // and runtime layers in lockstep (debug only).
   if (!shouldJail()) {
     console.log(
-      `[vite-jail] DOABLE_HARDENING=${getHardeningLevel()} — skipping vault.spawn jail`,
+      `[vite-jail] skipping vault.spawn jail (platform=${process.platform}, DOABLE_HARDENING=${getHardeningLevel()})`,
     );
     return rawSpawnFallback();
   }
