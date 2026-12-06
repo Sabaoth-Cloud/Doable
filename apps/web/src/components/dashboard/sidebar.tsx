@@ -223,6 +223,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
   const activeWorkspace = workspaces.find((w) => w.id === activeWorkspaceId) ?? null;
   const workspaceName = activeWorkspace?.name ?? `${displayName}'s workspace`;
   const workspacePlan = activeWorkspace?.plan ?? "free";
+  const canChangePlan = activeWorkspace?.userRole === "owner" || activeWorkspace?.userRole === "admin";
   const memberCount = (activeWorkspace as ApiWorkspace)?.memberCount ?? 1;
   const credits = (activeWorkspace as ApiWorkspace)?.credits;
   const planDefault = workspacePlan === "free" ? 5 : workspacePlan === "pro" ? 50 : 200;
@@ -345,7 +346,7 @@ export function DashboardSidebar({ onNavigate }: { onNavigate?: () => void } = {
               </p>
             )}
             <button onClick={() => { router.push("/billing"); onNavigate?.(); }} className="mt-2 text-xs font-semibold text-foreground underline-offset-2 hover:underline">
-              {workspacePlan === "free" ? "Upgrade plan" : "Add credits"}
+              {workspacePlan === "free" && canChangePlan ? "Upgrade plan" : "Add credits"}
             </button>
           </div>
           <DropdownMenu>
