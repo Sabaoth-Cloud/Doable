@@ -24,6 +24,7 @@ import { CollabAiSync } from "@/modules/collaboration/components/collab-ai-sync"
 import { useGitHub } from "@/modules/editor/hooks/use-github";
 import { GitHubConnectDialog } from "@/modules/editor/components/github-connect-dialog";
 import { GitHubButton } from "@/modules/editor/toolbar/github-button";
+import { DothMark } from "@/components/brand/brand";
 import { RuntimePanel } from "@/modules/editor/components/runtime-panel";
 import { CollabChatTyping } from "@/modules/collaboration/components/collab-chat-typing";
 import { useAttachments, ACCEPTED_EXTENSIONS, type Attachment } from "@/hooks/use-attachments";
@@ -278,7 +279,7 @@ const MORE_MENU_ITEMS: MoreMenuItem[] = [
   { key: "security", icon: Shield, label: "Security" },
   { key: "speed", icon: Gauge, label: "Speed" },
   { key: "environment", icon: Boxes, label: "Environment" },
-  { key: "skills", icon: Sparkles, label: "Skills & Rules" },
+  { key: "skills", icon: Sparkles, label: "Skills and rules" },
   { key: "build", icon: Hammer, label: "Build" },
 ];
 
@@ -2009,6 +2010,9 @@ function EditorPageInner() {
   );
   const [showCreditsBar, setShowCreditsBar] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
+  // Below 1024px only one pane shows: the chat, or the stage (preview, code or a panel).
+  const [mobilePane, setMobilePane] = useState<"chat" | "stage">("chat");
+  useEffect(() => { if (activeTab !== "chat" && activeTab !== "preview") setMobilePane("stage"); }, [activeTab]);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [pinnedItems, setPinnedItems] = useState<ActiveTab[]>(() => loadPinnedItems());
   const moreMenuRef = useRef<HTMLDivElement>(null);
@@ -5123,17 +5127,17 @@ function EditorPageInner() {
     />
     <div className="flex h-screen flex-col bg-card text-foreground">
       {/* ─── Top Bar ──────────────────────────────────────────── */}
-      <header className="flex h-12 flex-shrink-0 items-center justify-between border-b border-border bg-card px-2 md:px-3">
+      <header className="flex h-12 flex-shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-2 md:px-3">
         {/* Left: Logo + Back arrow + Project name with dropdown */}
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Doable logo icon */}
           <button
             onClick={() => router.push("/dashboard")}
-            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-brand-100 border border-brand-600 dark:bg-gradient-to-br dark:from-brand-600 dark:to-brand-700 dark:border-transparent shadow-sm shadow-brand-700/20 dark:shadow-brand-900/30 hover:brightness-95 transition-all"
+            aria-label="Back to dashboard"
             title="Back to dashboard"
+            className="flex-shrink-0 rounded-[9px] transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="text-sm font-bold text-brand-700 dark:text-white self-end mb-0.5">D</span>
-            <span className="h-1.5 w-1.5 rounded-full bg-violet-700 dark:bg-violet-400 self-end mb-1.5 ml-0.5 shrink-0" />
+            <DothMark className="h-7 w-7" />
           </button>
 
           {/* Editable project name with dropdown chevron + status subtitle */}
@@ -5160,7 +5164,8 @@ function EditorPageInner() {
                     setIsEditingName(false);
                     apiUpdateProject(resolvedProjectId, { name: nameInput }).catch(() => {});
                   }}
-                  className="bg-background border border-input rounded px-2 py-0.5 text-sm text-foreground outline-none focus:border-brand-500 w-48"
+                  aria-label="App name"
+                  className="bg-background border border-input rounded px-2 py-0.5 text-sm text-foreground outline-none focus:border-ring w-48"
                 />
                 <button
                   onClick={() => {
@@ -5168,6 +5173,7 @@ function EditorPageInner() {
                     setIsEditingName(false);
                     apiUpdateProject(resolvedProjectId, { name: nameInput }).catch(() => {});
                   }}
+                  aria-label="Save name"
                   className="p-1 text-muted-foreground hover:text-foreground"
                 >
                   <Check className="h-3.5 w-3.5" />
@@ -5176,20 +5182,24 @@ function EditorPageInner() {
             ) : (
               <button
                 onClick={() => setIsEditingName(true)}
-                className="group flex items-center gap-1 text-sm font-semibold text-foreground hover:text-foreground truncate"
+                title="Rename"
+                className="group flex items-center gap-1.5 text-sm font-semibold text-foreground truncate"
               >
-                {projectName}
-                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                <span className="truncate">{projectName}</span>
+                <Pencil aria-hidden className="h-3 w-3 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 flex-shrink-0" />
               </button>
             )}
             {/* Preview status subtitle */}
-            <span className="text-[11px] text-[#9b9a97] leading-tight truncate flex items-center gap-1.5">
+            <span className="text-[11px] text-muted-foreground leading-tight truncate flex items-center gap-1.5">
               {isStreaming && liveStatus ? (
                 <>
-                  <span className="truncate">{liveStatus}{streamIdleSeconds != null ? ` · ${streamIdleSeconds}s` : ""}</span>
-                  <span className="font-mono tabular-nums text-[#9b9a77]/70 text-[10px] flex-shrink-0">{chatElapsedSec}s</span>
+                  <span className="truncate">{liveStatus}</span>
+                  <span className="font-mono tabular-nums text-muted-foreground/70 text-[10px] flex-shrink-0">{chatElapsedSec}s</span>
+                  {streamIdleSeconds != null && (
+                    <span className="tabular-nums text-muted-foreground/70 text-[10px] flex-shrink-0">{streamIdleSeconds}s idle</span>
+                  )}
                   {chatElapsedSec >= 60 && (
-                    <span className="italic text-[#9b9a77]/60 text-[10px] flex-shrink-0">Taking longer than usual</span>
+                    <span className="text-muted-foreground text-[10px] flex-shrink-0">Taking longer than usual</span>
                   )}
                 </>
               ) : (
@@ -5197,23 +5207,41 @@ function EditorPageInner() {
                   ? "Previewing last saved version"
                   : scaffoldStatus === "error"
                     ? "Preview unavailable"
-                    : "Loading Live Preview..."
+                    : "Starting preview"
               )}
             </span>
           </div>
 
           {/* Scaffold status indicator */}
           {scaffoldStatus !== "ready" && scaffoldStatus !== "idle" && scaffoldStatus !== "error" && (
-            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground flex-shrink-0">
-              <Loader2 className="h-3 w-3 animate-spin text-brand-700 dark:text-brand-400" />
-              {scaffoldStatus === "scaffolding" ? "Getting ready..." : "Starting..."}
+            <div className="hidden items-center gap-1.5 text-[11px] text-muted-foreground flex-shrink-0 sm:flex">
+              <Loader2 aria-hidden className="h-3 w-3 animate-spin text-primary" />
+              {scaffoldStatus === "scaffolding" ? "Getting ready" : "Starting"}
             </div>
           )}
         </div>
 
-        {/* Center: View toggle icon buttons */}
+        <div role="group" aria-label="Show" className="flex min-w-0 items-center rounded-lg border border-border bg-muted p-0.5 lg:hidden">
+          {(["chat", "stage"] as const).map((pane) => (
+            <button
+              key={pane}
+              onClick={() => {
+                setMobilePane(pane);
+                if (pane === "chat") { setShowSidebar(true); if (activeTab === "code") setActiveTab("chat"); }
+              }}
+              aria-pressed={mobilePane === pane}
+              className={`max-w-[7.5rem] truncate rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                mobilePane === pane ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {pane === "chat" ? "Chat" : activeTab === "history" ? "History" : showCode ? "Code" : MORE_MENU_ITEMS.find((m) => m.key === activeTab && isPanelView)?.label ?? "Preview"}
+            </button>
+          ))}
+        </div>
+
+        {/* Center: view buttons (the More menu stays on phones) */}
         <div className="flex items-center gap-0.5 rounded-xl bg-muted border border-border p-0.5">
-          <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-none">
+          <div className="hidden items-center gap-0.5 overflow-x-auto scrollbar-none lg:flex">
           {/* Core toolbar buttons */}
           {([
             { key: "history" as ActiveTab, icon: Clock, label: "History", isToggle: false },
@@ -5234,10 +5262,12 @@ function EditorPageInner() {
                 }}
                 className={`flex items-center justify-center text-[13px] font-medium transition-all rounded-md ${
                   isActive
-                    ? "gap-1.5 bg-brand-500/15 text-brand-700 dark:text-brand-400 px-2.5 py-1"
+                    ? "gap-1.5 bg-background text-foreground shadow-sm px-2.5 py-1"
                     : "text-muted-foreground hover:text-foreground hover:bg-accent p-1.5"
                 }`}
                 title={label}
+                aria-label={label}
+                aria-pressed={isToggle ? showSidebar : isActive}
               >
                 <Icon className="h-4 w-4" />
                 {isActive && <span className="text-xs">{label}</span>}
@@ -5257,10 +5287,12 @@ function EditorPageInner() {
                 onClick={() => setActiveTab(tabKey)}
                 className={`flex items-center justify-center text-[13px] font-medium transition-all rounded-md ${
                   isActive
-                    ? "gap-1.5 bg-brand-500/15 text-brand-700 dark:text-brand-400 px-2.5 py-1"
+                    ? "gap-1.5 bg-background text-foreground shadow-sm px-2.5 py-1"
                     : "text-muted-foreground hover:text-foreground hover:bg-accent p-1.5"
                 }`}
                 title={item.label}
+                aria-label={item.label}
+                aria-pressed={isActive}
               >
                 <IconComp className="h-4 w-4" />
                 {isActive && <span className="text-xs">{item.label}</span>}
@@ -5275,19 +5307,34 @@ function EditorPageInner() {
               onClick={() => setShowMoreMenu((v) => !v)}
               className={`flex items-center justify-center text-[13px] font-medium transition-all rounded-md p-1.5 ${
                 showMoreMenu
-                  ? "bg-brand-500/15 text-brand-700 dark:text-brand-400"
+                  ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground hover:bg-accent"
               }`}
-              title="More views"
+              title="More"
+              aria-label="More"
+              aria-expanded={showMoreMenu}
             >
               <MoreHorizontal className="h-4 w-4" />
             </button>
 
             {/* Dropdown */}
             {showMoreMenu && (
-              <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-52 rounded-lg border border-border bg-muted shadow-xl shadow-md py-1 z-50">
+              <div className="z-50 max-h-[calc(100svh-4rem)] overflow-y-auto rounded-lg border border-border bg-popover py-1 text-popover-foreground shadow-xl max-lg:fixed max-lg:inset-x-2 max-lg:top-12 lg:absolute lg:left-1/2 lg:top-full lg:mt-1 lg:w-52 lg:-translate-x-1/2">
                 {/* View tabs with pin/unpin */}
-                <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Views</div>
+                <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground">Views</div>
+                {([
+                  { key: "history" as ActiveTab, icon: Clock, label: "History" },
+                  { key: "code" as ActiveTab, icon: Code2, label: "Code" },
+                ]).map(({ key, icon: MenuIcon, label }) => (
+                  <button
+                    key={key}
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-foreground transition-colors hover:bg-accent lg:hidden"
+                    onClick={() => { setActiveTab(key); setShowMoreMenu(false); }}
+                  >
+                    <MenuIcon className="h-4 w-4 flex-shrink-0" />
+                    <span>{label}</span>
+                  </button>
+                ))}
                 {MORE_MENU_ITEMS.map(({ key, icon: MenuIcon, label }) => {
                   const isActive = activeTab === key;
                   const isPinned = pinnedItems.includes(key);
@@ -5296,7 +5343,7 @@ function EditorPageInner() {
                       key={key}
                       className={`flex items-center justify-between px-3 py-2 text-sm cursor-pointer transition-colors ${
                         isActive
-                          ? "bg-brand-500/10 text-brand-700 dark:text-brand-400"
+                          ? "bg-accent text-foreground"
                           : "text-foreground hover:bg-accent"
                       }`}
                     >
@@ -5315,12 +5362,13 @@ function EditorPageInner() {
                           e.stopPropagation();
                           togglePin(key);
                         }}
-                        className={`flex-shrink-0 p-1 rounded transition-colors ${
+                        className={`flex-shrink-0 p-1 rounded transition-colors max-lg:hidden ${
                           isPinned
-                            ? "text-[#4D91FF] hover:text-blue-300"
+                            ? "text-primary"
                             : "text-muted-foreground hover:text-foreground"
                         }`}
                         title={isPinned ? "Unpin from toolbar" : "Pin to toolbar"}
+                        aria-label={isPinned ? `Unpin ${label}` : `Pin ${label}`}
                       >
                         {isPinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
                       </button>
@@ -5330,7 +5378,7 @@ function EditorPageInner() {
                 {/* Separator */}
                 <div className="my-1 border-t border-border" />
                 {/* Project actions */}
-                <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Project</div>
+                <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground">App</div>
                 <button
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                   onClick={() => { router.push(`/projects/${resolvedProjectId}/settings`); setShowMoreMenu(false); }}
@@ -5343,21 +5391,21 @@ function EditorPageInner() {
                   onClick={() => { handleDownloadZip(); setShowMoreMenu(false); }}
                 >
                   <Download className="h-4 w-4 flex-shrink-0" />
-                  <span>Download project</span>
+                  <span>Download code</span>
                 </button>
                 <button
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                   onClick={() => { handleDuplicateProject(); setShowMoreMenu(false); }}
                 >
                   <CopyPlus className="h-4 w-4 flex-shrink-0" />
-                  <span>{isDuplicating ? "Duplicating..." : "Duplicate project"}</span>
+                  <span>{isDuplicating ? "Duplicating" : "Duplicate app"}</span>
                 </button>
                 <button
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                   onClick={() => { handleCopyProjectLink(); setShowMoreMenu(false); }}
                 >
                   <Link className="h-4 w-4 flex-shrink-0" />
-                  <span>Copy project link</span>
+                  <span>Copy app link</span>
                 </button>
                 <button
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
@@ -5369,11 +5417,11 @@ function EditorPageInner() {
                 {/* Separator */}
                 <div className="my-1 border-t border-border" />
                 <button
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-red-950/50 hover:text-red-300 transition-colors"
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-danger hover:bg-danger/10 transition-colors"
                   onClick={() => { setDeleteConfirmOpen(true); setShowMoreMenu(false); }}
                 >
                   <Trash2 className="h-4 w-4 flex-shrink-0" />
-                  <span>Delete project</span>
+                  <span>Delete app</span>
                 </button>
               </div>
             )}
@@ -5381,10 +5429,10 @@ function EditorPageInner() {
         </div>
 
         {/* Preview controls inline in top bar */}
-        <div className="flex items-center gap-1">
+        <div className="hidden items-center gap-1 lg:flex">
           {isEditingRoute ? (
             <form
-              className="flex items-center gap-1 rounded-full bg-muted border border-[#4D91FF] px-2.5 py-1"
+              className="flex items-center gap-1 rounded-full bg-muted border border-ring px-2.5 py-1"
               onSubmit={(e) => {
                 e.preventDefault();
                 const route = routeInputValue.startsWith("/") ? routeInputValue : `/${routeInputValue}`;
@@ -5402,7 +5450,7 @@ function EditorPageInner() {
                 }
               }}
             >
-              <Globe className="h-3 w-3 text-[#4D91FF]" />
+              <Globe aria-hidden className="h-3 w-3 text-foreground" />
               <input
                 ref={routeInputRef}
                 type="text"
@@ -5415,6 +5463,7 @@ function EditorPageInner() {
                     setIsEditingRoute(false);
                   }
                 }}
+                aria-label="Preview route"
                 className="bg-transparent text-[11px] text-foreground font-mono outline-none w-24 placeholder:text-muted-foreground"
                 placeholder="/path"
                 autoFocus
@@ -5428,7 +5477,8 @@ function EditorPageInner() {
                 setTimeout(() => routeInputRef.current?.select(), 0);
               }}
               className="flex items-center gap-1 rounded-full bg-muted border border-border px-2.5 py-1 hover:border-border transition-colors cursor-text"
-              title="Click to navigate to a route"
+              title="Change the preview route"
+              aria-label={`Preview route ${previewRoute}. Change it`}
             >
               <Globe className="h-3 w-3 text-muted-foreground" />
               <span className="text-[11px] text-muted-foreground font-mono">{previewRoute}</span>
@@ -5438,7 +5488,7 @@ function EditorPageInner() {
             {([
               { mode: "desktop" as DeviceMode, Icon: Monitor, label: "Desktop" },
               { mode: "tablet" as DeviceMode, Icon: Tablet, label: "Tablet (768px)" },
-              { mode: "mobile" as DeviceMode, Icon: Smartphone, label: "Mobile (375px)" },
+              { mode: "mobile" as DeviceMode, Icon: Smartphone, label: "Phone (375px)" },
             ]).map(({ mode, Icon, label }) => (
               <button
                 key={mode}
@@ -5449,6 +5499,8 @@ function EditorPageInner() {
                     : "text-muted-foreground hover:text-foreground"
                 }`}
                 title={label}
+                aria-label={label}
+                aria-pressed={deviceMode === mode}
               >
                 <Icon className="h-3 w-3" />
               </button>
@@ -5461,7 +5513,8 @@ function EditorPageInner() {
               }
             }}
             className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            title="Refresh preview"
+            title="Reload preview"
+            aria-label="Reload preview"
             disabled={!previewUrl}
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -5472,6 +5525,7 @@ function EditorPageInner() {
             }}
             className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             title="Open in new tab"
+            aria-label="Open preview in a new tab"
             disabled={!previewUrl}
           >
             <ExternalLink className="h-3.5 w-3.5" />
@@ -5479,7 +5533,8 @@ function EditorPageInner() {
           <button
             onClick={handleToggleFullscreen}
             className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            title={isFullscreen ? "Exit full screen" : "Full screen"}
+            aria-label={isFullscreen ? "Exit full screen" : "Full screen"}
           >
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
@@ -5488,17 +5543,19 @@ function EditorPageInner() {
         {/* Right: Share + GitHub + Upgrade + Publish */}
         <div className="flex items-center gap-1 md:gap-1.5">
           {/* Collaboration presence avatars */}
-          <CollabHeaderItems />
+          <div className="hidden sm:contents"><CollabHeaderItems /></div>
 
           {/* Share: pill with muted bg, h-7 */}
           <button
             onClick={() => setShareDialogOpen(true)}
-            className="flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-sm text-[#FCFBF8] hover:bg-[#333] transition-colors"
+            aria-label="Share"
+            className="flex h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-sm text-foreground transition-colors hover:bg-accent"
           >
-            <UserPlus className="h-4 w-4" />
+            <UserPlus aria-hidden className="h-4 w-4" />
             <span className="hidden lg:inline">Share</span>
           </button>
           {/* GitHub sync button with status */}
+          <div className="hidden md:block">
           <GitHubButton
             status={github.status}
             pushing={github.pushing}
@@ -5510,12 +5567,13 @@ function EditorPageInner() {
             error={github.error}
             onClearError={() => github.clearError()}
           />
+          </div>
           {/* Upgrade */}
           <button
             onClick={() => router.push("/billing")}
-            className="flex h-7 items-center gap-1.5 rounded-lg bg-accent border border-border px-2.5 text-sm text-foreground hover:bg-accent hover:text-foreground transition-all"
+            className="hidden h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-sm text-foreground transition-colors hover:bg-accent md:flex"
           >
-            <Crown className="h-4 w-4 text-amber-600 dark:text-amber-400" /><span className="hidden md:inline">Upgrade</span>
+            <Crown aria-hidden className="h-4 w-4 text-muted-foreground" />Upgrade
           </button>
           {/* Deploy */}
           <button
@@ -5524,11 +5582,10 @@ function EditorPageInner() {
               setPublishError(null);
               setPublishModalOpen(true);
             }}
-            className="flex h-7 items-center gap-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-brand-500 px-3 text-sm font-medium text-white shadow-lg shadow-brand-900/30 hover:brightness-110 transition-all"
-            title="Deploy to a public URL"
+            className="flex h-8 flex-shrink-0 items-center gap-1.5 rounded-lg bg-doth-chartreuse px-3 text-sm font-semibold text-doth-chartreuse-ink transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <CloudUpload className="h-4 w-4 md:hidden" />
-            <span className="hidden md:inline">Deploy</span>
+            <CloudUpload aria-hidden className="hidden h-4 w-4 sm:block" />
+            Publish
           </button>
         </div>
       </header>
@@ -5538,11 +5595,8 @@ function EditorPageInner() {
         {/* ─── Chat Panel ───────────────────────────────────── */}
         {showChat && (
           <div
-            className="flex flex-col border-r border-border bg-card"
-            style={{
-              width: (showPreview || isPanelView) ? `${splitPos}%` : "100%",
-              minWidth: "260px",
-            }}
+            className={cn("flex w-full flex-col border-border bg-card lg:w-[var(--chat-w)] lg:min-w-[260px] lg:border-r", mobilePane === "stage" && (showPreview || isPanelView) && "max-lg:hidden")}
+            style={{ "--chat-w": (showPreview || isPanelView) ? `${splitPos}%` : "100%" } as React.CSSProperties}
           >
             {/* ─── Design Mode: Show DesignPanel ─────────────── */}
             {isDesignMode ? (
@@ -6812,14 +6866,14 @@ function EditorPageInner() {
         {/* ─── Resize Handle ────────────────────────────────── */}
         {showChat && (showPreview || isPanelView) && (
           <div
-            className="group relative z-20 w-1 flex-shrink-0 cursor-col-resize"
+            className="group relative z-20 hidden w-1 flex-shrink-0 cursor-col-resize lg:block"
             onMouseDown={handleMouseDown}
           >
             <div
               className={`absolute inset-y-0 -left-px w-[3px] transition-colors ${
                 isDragging
-                  ? "bg-brand-500"
-                  : "bg-transparent group-hover:bg-brand-500/40"
+                  ? "bg-ring"
+                  : "bg-transparent group-hover:bg-ring/40"
               }`}
             />
           </div>
@@ -6827,7 +6881,7 @@ function EditorPageInner() {
 
         {/* ─── Preview Panel ────────────────────────────────── */}
         {showPreview && !showCode && (
-          <div className="flex flex-1 flex-col overflow-hidden bg-card">
+          <div className={cn("flex flex-1 flex-col overflow-hidden bg-card", mobilePane === "chat" && showChat && "max-lg:hidden")}>
             {/* Preview iframe or loading state */}
             <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-background p-2">
               {!previewUrl ? (
@@ -6978,7 +7032,7 @@ function EditorPageInner() {
 
         {/* ─── Full Panel Views (Cloud, Analytics, Files, Security, Speed) ── */}
         {isPanelView && (
-          <div className="flex flex-1 flex-col overflow-hidden bg-card">
+          <div className={cn("flex flex-1 flex-col overflow-hidden bg-card", mobilePane === "chat" && showChat && "max-lg:hidden")}>
             {activeTab === "history" && (
               <HistoryPanel projectId={resolvedProjectId} onClose={handlePanelClose} />
             )}
