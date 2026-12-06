@@ -20,7 +20,7 @@ import { createUsageCollector } from "../../ai/usage-collector.js";
 import { createTraceCollector, type TraceCollector } from "../../ai/trace-collector.js";
 import { creditQueries } from "@doable/db/queries/credits";
 import { creditsForCost } from "../../lib/credit-pricing.js";
-import { NO_RESERVATION_BUCKETS, reserveTurnCredits, settleTurnCredits, type TurnReservation } from "../../lib/credit-reservation.js";
+import { NO_RESERVATION_BUCKETS, extendTurnHold, reserveTurnCredits, settleTurnCredits, type TurnReservation } from "../../lib/credit-reservation.js";
 // US-011: per-project builtin data connector registration
 import { ensureDataConnectorForProject } from "../../mcp/builtin/data/register.js";
 import { getProjectPath } from "../../projects/file-manager.js";
@@ -403,6 +403,7 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
         const state = createInitialState();
         // Credits for this turn, set only when it finishes with real work.
         let turnCredits = 0;
+        let holdQueue = Promise.resolve();
 
         // Register this stream as the channel for blocking "ask the user"
         // prompts (tools that pause mid-turn for a human decision). The tool
@@ -606,6 +607,23 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
           // returned value here is always a non-empty uuid.
           const dbSessionId = await persistSessionToDb(projectId, userId, mode, sessionId);
           state.usageCollector?.setSessionId(dbSessionId);
+          // Grow the hold as cost comes in; stop the turn when the balance cannot cover it.
+          state.usageCollector?.setOnCost((totalUsd) => {
+            holdQueue = holdQueue.then(async () => {
+              if (state.creditsExhausted) return;
+              try {
+                if (await extendTurnHold(reservation, creditsForCost(totalUsd))) return;
+              } catch (err) {
+                console.warn("[Chat] credit hold top-up failed:", err instanceof Error ? err.message : err);
+                return;
+              }
+              state.creditsExhausted = true;
+              await stream.writeSSE({
+                data: JSON.stringify({ type: "error", data: "You've run out of credits, so this response was stopped. Add credits to continue." }),
+              }).catch(() => {});
+              await getCopilotManager().tryGetEngine(projectId)?.abortSession(sessionId).catch(() => {});
+            });
+          });
 
           const { displayName, color } = await resolveUserDisplay(userId);
           await saveUserMessage(dbSessionId, displayContent ?? content, userId, displayName, color, attachments);
@@ -834,7 +852,7 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
             !!state.assistantContent ||
             !!state.assistantThinking ||
             state.hadToolCalls;
-          if (workspaceId && didRealWork && !thinkingLoopAborted) {
+          if (workspaceId && (didRealWork || state.creditsExhausted) && !thinkingLoopAborted) {
             turnCredits = creditsForCost(state.usageCollector?.getAccumulatedUsage().estimatedCostUsd ?? 0);
           }
         } catch (err) {
@@ -847,8 +865,11 @@ export function registerSendHandler(app: Hono<AuthEnv>) {
           flushBuffer(true, errMsg);
         } finally {
           // A failed or aborted turn charges nothing and returns the hold.
-          const usage = state.usageCollector?.getAccumulatedUsage();
           try {
+            await state.usageCollector?.flush();
+            state.usageCollector?.setOnCost(() => {});
+            await holdQueue;
+            const usage = state.usageCollector?.getAccumulatedUsage();
             const charged = await settleTurnCredits(reservation, turnCredits, {
               actionType: "chat_message",
               projectId,
