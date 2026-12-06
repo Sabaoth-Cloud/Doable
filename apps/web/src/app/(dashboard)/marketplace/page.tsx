@@ -1,27 +1,27 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, use } from "react";
 import { apiListWorkspaces, type ApiWorkspace } from "@/lib/api";
 import { MarketplacePanel } from "@/modules/marketplace/marketplace-panel";
 import { Loader2 } from "lucide-react";
 
-export default function MarketplacePage() {
+export default function MarketplacePage({ searchParams }: { searchParams: Promise<{ search?: string | string[] }> }) {
+  const { search } = use(searchParams);
   const [workspace, setWorkspace] = useState<ApiWorkspace | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
         const res = await apiListWorkspaces();
-        if (res.data.length > 0) {
-          // Honor the workspace the sidebar has active so installs land
-          // in the workspace the user expects.
-          const activeId = typeof window !== "undefined"
-            ? localStorage.getItem("doable_active_workspace_id")
-            : null;
-          const active = activeId ? res.data.find((w) => w.id === activeId) : null;
-          setWorkspace(active ?? res.data[0] ?? null);
-        }
+        // Honor the workspace the sidebar has active so installs land
+        // in the workspace the user expects.
+        const activeId = localStorage.getItem("doable_active_workspace_id");
+        const active = activeId ? res.data.find((w) => w.id === activeId) : null;
+        setWorkspace(active ?? res.data[0] ?? null);
+      } catch {
+        setError(true);
       } finally {
         setLoading(false);
       }
@@ -30,19 +30,19 @@ export default function MarketplacePage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-full">
-        <Loader2 className="w-6 h-6 text-zinc-500 animate-spin" />
+      <div className="flex h-full items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   if (!workspace) {
     return (
-      <div className="flex items-center justify-center h-full text-zinc-500">
-        No workspace found
+      <div className="flex h-full items-center justify-center px-4 text-center text-sm text-muted-foreground">
+        {error ? "Couldn't load your workspaces. Refresh to try again." : "You need a workspace to use the Marketplace."}
       </div>
     );
   }
 
-  return <MarketplacePanel workspaceId={workspace.id} />;
+  return <MarketplacePanel workspaceId={workspace.id} initialSearch={typeof search === "string" ? search : ""} />;
 }

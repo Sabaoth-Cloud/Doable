@@ -46,6 +46,12 @@
     --input: 120 10% 84%;
     --ring: 160 84% 39%;        /* #10B981 Signal Emerald */
     --radius: 0.625rem;
+
+    /* Status text and tints (DESIGN-SYSTEM.md, semantic status colours). Use as text or with an opacity
+       modifier for soft fills; filled destructive buttons keep --destructive. */
+    --success: 163 94% 24%;     /* #047857 */
+    --warning: 23 83% 31%;      /* #92400E */
+    --danger: 0 70% 35%;        /* #991B1B */
   }
 
   /* ─── Dark theme ───────────────────────────────────── */
@@ -69,6 +75,9 @@
     --border: 158 55% 17%;      /* #144533 Pine Hairline */
     --input: 158 55% 17%;
     --ring: var(--doth-chartreuse);
+    --success: 156 72% 67%;
+    --warning: 46 97% 65%;
+    --danger: 0 94% 82%;
   }
 
   /* ─── Light-mode neutral palette remap ──────────────────
@@ -360,67 +369,6 @@
 
 .animate-float-fast {
   animation: float-fast 10s ease-in-out infinite;
-}
-
-/* Animated gradient pulse drift - slowly moving gradient background */
-@keyframes pulse-drift {
-  0% {
-    transform: translateX(0%) translateY(0%) scale(1);
-    background-position: 50% 0%;
-  }
-  25% {
-    transform: translateX(5%) translateY(-3%) scale(1.03);
-    background-position: 40% 40%;
-  }
-  50% {
-    transform: translateX(-3%) translateY(4%) scale(0.97);
-    background-position: 60% 100%;
-  }
-  75% {
-    transform: translateX(-5%) translateY(-2%) scale(1.02);
-    background-position: 50% 60%;
-  }
-  100% {
-    transform: translateX(0%) translateY(0%) scale(1);
-    background-position: 50% 0%;
-  }
-}
-
-.animate-pulse-drift {
-  animation: pulse-drift 20s ease-in-out infinite;
-}
-
-/* Dashboard hero gradient — dark mode uses deep brand shades, light mode uses soft tints */
-.dashboard-hero-gradient {
-  background-image: linear-gradient(160deg,
-    hsl(var(--background)) 0%,
-    hsl(var(--background)) 10%,
-    hsl(var(--brand-950)) 18%,
-    hsl(var(--brand-700)) 32%,
-    hsl(var(--brand-500)) 44%,
-    hsl(var(--brand-400)) 54%,
-    hsl(var(--brand-300)) 64%,
-    hsl(var(--brand-500)) 76%,
-    hsl(var(--brand-400)) 88%,
-    hsl(var(--background)) 100%
-  );
-  background-size: 200% 200%;
-}
-
-.light .dashboard-hero-gradient {
-  background-image: linear-gradient(160deg,
-    hsl(var(--background)) 0%,
-    hsl(var(--background)) 10%,
-    hsl(var(--brand-100)) 18%,
-    hsl(var(--brand-200)) 32%,
-    hsl(var(--brand-300)) 44%,
-    hsl(var(--brand-200)) 54%,
-    hsl(var(--brand-100)) 64%,
-    hsl(var(--brand-200)) 76%,
-    hsl(var(--brand-100)) 88%,
-    hsl(var(--background)) 100%
-  );
-  background-size: 200% 200%;
 }
 
 /* Gradient text utility */

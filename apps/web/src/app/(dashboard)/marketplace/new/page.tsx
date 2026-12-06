@@ -3,38 +3,28 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import {
-  Loader2,
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Box,
-  ShieldAlert,
-  Sparkles,
-  Shield,
-  BookOpen,
-  Plug,
-  Tag,
-  Eye,
-  AlertTriangle,
-  Rocket,
-} from "lucide-react";
+import { Loader2, ArrowLeft, ArrowRight, Check, Box, Sparkles, Shield, BookOpen, Plug, AlertCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { apiListWorkspaces, apiFetch, type ApiWorkspace } from "@/lib/api";
 import { useEnvironments, type Environment } from "@/modules/environments/use-environments";
-import { useMyListings } from "@/modules/marketplace/use-marketplace";
+import { ScopeBadge } from "@/modules/environments/env-shared";
+import { useMyListings, type MarketplaceCategory, type MarketplaceListing } from "@/modules/marketplace/use-marketplace";
 
 type Step = "environment" | "metadata" | "preview" | "publish";
+type Submit = "idle" | "creating" | "publishing" | "error";
 
-const STEPS: { id: Step; label: string; description: string }[] = [
-  { id: "environment", label: "Pick environment", description: "Choose what to package" },
-  { id: "metadata", label: "Listing details", description: "Title, description, category" },
-  { id: "preview", label: "Preview & permissions", description: "What installers will see" },
-  { id: "publish", label: "List", description: "Publish to the marketplace" },
+const STEPS: { id: Step; label: string }[] = [
+  { id: "environment", label: "Environment" },
+  { id: "metadata", label: "Details" },
+  { id: "preview", label: "Preview" },
+  { id: "publish", label: "Publish" },
 ];
+
+const FIELD = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1";
 
 function slugify(s: string): string {
   return s
@@ -53,14 +43,12 @@ export default function MarketplaceNewPage() {
     (async () => {
       try {
         const res = await apiListWorkspaces();
-        // Honor the workspace the sidebar has active. The wizard used to
-        // pick res.data[0] blindly, which on accounts with multiple
-        // workspaces meant the picker showed envs from the wrong one.
-        const activeId = typeof window !== "undefined"
-          ? localStorage.getItem("doable_active_workspace_id")
-          : null;
+        // Honor the sidebar's active workspace so the picker shows its environments.
+        const activeId = localStorage.getItem("doable_active_workspace_id");
         const active = activeId ? res.data.find((w) => w.id === activeId) : null;
         setWorkspace(active ?? res.data[0] ?? null);
+      } catch {
+        setWorkspace(null);
       } finally {
         setWsLoading(false);
       }
@@ -69,19 +57,19 @@ export default function MarketplaceNewPage() {
 
   if (wsLoading) {
     return (
-      <div className="flex items-center justify-center h-full py-20">
-        <Loader2 className="w-6 h-6 text-muted-foreground animate-spin" />
+      <div className="flex h-full items-center justify-center py-20">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
 
   if (!workspace) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <p className="text-muted-foreground">You need a workspace before listing on the marketplace.</p>
-        <Link href="/dashboard" className="mt-3 text-sm text-brand-400 hover:text-brand-300">
-          Go to dashboard
-        </Link>
+      <div className="flex flex-col items-center justify-center px-4 py-20 text-center">
+        <p className="text-sm text-muted-foreground">You need a workspace before you can list an environment.</p>
+        <Button variant="outline" size="sm" className="mt-3" asChild>
+          <Link href="/dashboard">Go to dashboard</Link>
+        </Button>
       </div>
     );
   }
@@ -93,25 +81,24 @@ function Wizard({ workspace, onCancel }: { workspace: ApiWorkspace; onCancel: ()
   const router = useRouter();
   const [step, setStep] = useState<Step>("environment");
 
-  // Pull every environment in the workspace — both workspace-scoped envs
-  // (curated bundles like "Testing") AND project-scoped envs (auto-created
-  // per project, which is what most users actually customise). The default
-  // listForWorkspace query excludes project-scoped envs ("those are accessed
-  // via their projects" — see packages/db/src/queries/environments-core.ts:34),
-  // so we explicitly merge both scopes here. The publish step snapshots the
-  // env into a marketplace artifact, so the source scope is irrelevant once
-  // the listing is live.
+  // listForWorkspace leaves out project-scoped environments (the ones most people customise),
+  // so both scopes are fetched and merged here.
   const { environments: workspaceEnvs, loading: workspaceEnvsLoading } = useEnvironments(workspace.id);
   const [projectEnvs, setProjectEnvs] = useState<Environment[]>([]);
   const [projectEnvsLoading, setProjectEnvsLoading] = useState(true);
+  const [categories, setCategories] = useState<MarketplaceCategory[]>([]);
   useEffect(() => {
-    if (!workspace.id) { setProjectEnvsLoading(false); return; }
     setProjectEnvsLoading(true);
     apiFetch<{ data: Environment[] }>(`/workspaces/${workspace.id}/environments?scope=project`)
       .then((res) => setProjectEnvs(res.data))
       .catch(() => setProjectEnvs([]))
       .finally(() => setProjectEnvsLoading(false));
   }, [workspace.id]);
+  useEffect(() => {
+    apiFetch<{ data: MarketplaceCategory[] }>("/marketplace/categories")
+      .then((res) => setCategories(res.data))
+      .catch(() => setCategories([]));
+  }, []);
   const environments = useMemo(() => [...workspaceEnvs, ...projectEnvs], [workspaceEnvs, projectEnvs]);
   const envsLoading = workspaceEnvsLoading || projectEnvsLoading;
   const { createListing, publishListing } = useMyListings();
@@ -123,13 +110,13 @@ function Wizard({ workspace, onCancel }: { workspace: ApiWorkspace; onCancel: ()
   const [longDesc, setLongDesc] = useState("");
   const [tagsInput, setTagsInput] = useState("");
   const [category, setCategory] = useState("");
-  const [submitting, setSubmitting] = useState<"idle" | "creating" | "publishing" | "done" | "error">("idle");
+  const [submitting, setSubmitting] = useState<Submit>("idle");
   const [error, setError] = useState<string | null>(null);
   const [createdListingId, setCreatedListingId] = useState<string | null>(null);
+  const [finalStatus, setFinalStatus] = useState<MarketplaceListing["status"] | null>(null);
 
   const env = useMemo(() => environments.find((e) => e.id === envId) ?? null, [environments, envId]);
 
-  // Auto-derive slug + title once an environment is picked.
   useEffect(() => {
     if (!env) return;
     setTitle((cur) => cur || env.name);
@@ -144,94 +131,68 @@ function Wizard({ workspace, onCancel }: { workspace: ApiWorkspace; onCancel: ()
         .map((t) => t.trim())
         .filter(Boolean)
         .slice(0, 10),
-    [tagsInput]
+    [tagsInput],
   );
 
   const stepIdx = STEPS.findIndex((s) => s.id === step);
-
-  const canAdvance = useMemo(() => {
-    if (step === "environment") return !!envId;
-    if (step === "metadata") return title.trim().length > 0 && /^[a-z0-9-]+$/.test(slug);
-    return true;
-  }, [step, envId, title, slug]);
+  const canAdvance = step === "environment" ? !!envId : step === "metadata" ? title.trim().length > 0 && /^[a-z0-9-]+$/.test(slug) : true;
+  const busy = submitting === "creating" || submitting === "publishing";
 
   async function handleSubmit() {
     if (!envId) return;
-    setSubmitting("creating");
     setError(null);
     try {
-      const created = await createListing({
-        environmentId: envId,
-        title: title.trim(),
-        slug,
-        shortDesc: shortDesc.trim() || undefined,
-        longDesc: longDesc.trim() || undefined,
-        tags: tags.length > 0 ? tags : undefined,
-        categoryId: category || undefined,
-      });
-      setCreatedListingId(created.id);
+      // A retry after a failed publish reuses the draft instead of creating a second one (the slug is taken).
+      let id = createdListingId;
+      if (!id) {
+        setSubmitting("creating");
+        const created = await createListing({
+          environmentId: envId,
+          title: title.trim(),
+          slug,
+          shortDesc: shortDesc.trim() || undefined,
+          longDesc: longDesc.trim() || undefined,
+          tags: tags.length > 0 ? tags : undefined,
+          categoryId: category || undefined,
+        });
+        id = created.id;
+        setCreatedListingId(id);
+      }
       setSubmitting("publishing");
-      await publishListing(created.id);
-      setSubmitting("done");
+      setFinalStatus(await publishListing(id));
+      setSubmitting("idle");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create listing");
+      setError(err instanceof Error ? err.message : "Couldn't publish this listing. Try again.");
       setSubmitting("error");
     }
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8">
-      <div className="mb-6 flex items-center gap-3">
-        <Button variant="ghost" size="sm" onClick={onCancel} className="-ml-2">
-          <ArrowLeft className="mr-1 h-4 w-4" /> Marketplace
-        </Button>
-        <h1 className="text-2xl font-semibold text-foreground">List on the Marketplace</h1>
-      </div>
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <Link href="/marketplace" className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+        <ArrowLeft aria-hidden className="h-3.5 w-3.5" /> Marketplace
+      </Link>
+      <h1 className="mb-6 text-3xl font-semibold tracking-tight text-foreground">New listing</h1>
 
-      <Stepper steps={STEPS} active={step} />
+      <Stepper active={stepIdx} />
 
-      <div className="mt-6 rounded-xl border border-border bg-card p-6">
-        {step === "environment" && (
-          <PickEnvironmentStep
-            environments={environments}
-            envId={envId}
-            onPick={setEnvId}
-            loading={envsLoading}
-          />
-        )}
+      <div className="mt-6 rounded-xl border border-border bg-card p-4 sm:p-6">
+        {step === "environment" && <PickEnvironmentStep environments={environments} envId={envId} onPick={setEnvId} loading={envsLoading} />}
 
         {step === "metadata" && (
           <MetadataStep
-            title={title}
-            setTitle={setTitle}
-            slug={slug}
-            setSlug={setSlug}
-            shortDesc={shortDesc}
-            setShortDesc={setShortDesc}
-            longDesc={longDesc}
-            setLongDesc={setLongDesc}
-            tagsInput={tagsInput}
-            setTagsInput={setTagsInput}
-            category={category}
-            setCategory={setCategory}
+            {...{ title, setTitle, slug, setSlug, shortDesc, setShortDesc, longDesc, setLongDesc, tagsInput, setTagsInput, category, setCategory, categories }}
           />
         )}
 
-        {step === "preview" && env && (
-          <PreviewStep
-            env={env}
-            title={title}
-            shortDesc={shortDesc}
-            tags={tags}
-          />
-        )}
+        {step === "preview" && env && <PreviewStep env={env} title={title} shortDesc={shortDesc} tags={tags} />}
 
         {step === "publish" && (
           <PublishStep
             submitting={submitting}
+            finalStatus={finalStatus}
             error={error}
-            createdListingId={createdListingId}
-            slug={slug}
+            draftSaved={!!createdListingId}
             onPublish={handleSubmit}
             onViewListing={() => router.push(`/marketplace/${slug}`)}
             onManage={() => router.push("/marketplace/my-listings")}
@@ -239,76 +200,54 @@ function Wizard({ workspace, onCancel }: { workspace: ApiWorkspace; onCancel: ()
         )}
       </div>
 
-      <div className="mt-6 flex items-center justify-between">
-        <Button
-          variant="outline"
-          onClick={() => {
-            if (stepIdx === 0) onCancel();
-            else setStep(STEPS[stepIdx - 1]!.id);
-          }}
-          disabled={submitting === "creating" || submitting === "publishing"}
-        >
-          <ArrowLeft className="mr-1 h-4 w-4" />
-          {stepIdx === 0 ? "Cancel" : "Back"}
-        </Button>
-
-        {step !== "publish" && (
-          <Button
-            onClick={() => setStep(STEPS[stepIdx + 1]!.id)}
-            disabled={!canAdvance}
-          >
-            Continue <ArrowRight className="ml-1 h-4 w-4" />
+      {!finalStatus && (
+        <div className="mt-6 flex items-center justify-between">
+          <Button variant="outline" onClick={() => (stepIdx === 0 ? onCancel() : setStep(STEPS[stepIdx - 1]!.id))} disabled={busy}>
+            <ArrowLeft className="mr-1 h-4 w-4" />
+            {stepIdx === 0 ? "Cancel" : "Back"}
           </Button>
-        )}
-      </div>
+          {step !== "publish" && (
+            <Button onClick={() => setStep(STEPS[stepIdx + 1]!.id)} disabled={!canAdvance}>
+              Continue <ArrowRight className="ml-1 h-4 w-4" />
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
-// ─── Step renderers ─────────────────────────────────────────
-
-function Stepper({ steps, active }: { steps: typeof STEPS; active: Step }) {
-  const activeIdx = steps.findIndex((s) => s.id === active);
+function Stepper({ active }: { active: number }) {
   return (
-    <ol className="flex items-center gap-2 text-xs">
-      {steps.map((s, idx) => {
-        const done = idx < activeIdx;
-        const current = idx === activeIdx;
-        return (
-          <li key={s.id} className="flex items-center gap-2">
-            <span
-              className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-medium transition-colors ${
-                done
-                  ? "bg-emerald-500 text-white"
-                  : current
-                    ? "bg-brand-600 text-white"
-                    : "bg-muted text-muted-foreground"
-              }`}
-            >
-              {done ? <Check className="h-3 w-3" /> : idx + 1}
-            </span>
-            <span className={current ? "text-foreground font-medium" : "text-muted-foreground"}>
-              {s.label}
-            </span>
-            {idx < steps.length - 1 && <span className="mx-1 text-muted-foreground">→</span>}
-          </li>
-        );
-      })}
-    </ol>
+    <>
+      <p className="text-sm text-muted-foreground sm:hidden">
+        Step {active + 1} of {STEPS.length}: <span className="font-medium text-foreground">{STEPS[active]!.label}</span>
+      </p>
+      <ol className="hidden items-center gap-3 text-xs sm:flex">
+        {STEPS.map((s, idx) => {
+          const done = idx < active;
+          const current = idx === active;
+          return (
+            <li key={s.id} aria-current={current ? "step" : undefined} className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-medium",
+                  done || current ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+                )}
+              >
+                {done ? <Check aria-hidden className="h-3 w-3" /> : idx + 1}
+              </span>
+              <span className={current ? "font-medium text-foreground" : "text-muted-foreground"}>{s.label}</span>
+              {idx < STEPS.length - 1 && <span aria-hidden className="h-px w-6 bg-border" />}
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
 
-function PickEnvironmentStep({
-  environments,
-  envId,
-  onPick,
-  loading,
-}: {
-  environments: ReturnType<typeof useEnvironments>["environments"];
-  envId: string | null;
-  onPick: (id: string) => void;
-  loading: boolean;
-}) {
+function PickEnvironmentStep({ environments, envId, onPick, loading }: { environments: Environment[]; envId: string | null; onPick: (id: string) => void; loading: boolean }) {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-10 text-muted-foreground">
@@ -320,61 +259,50 @@ function PickEnvironmentStep({
   if (environments.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-10 text-center">
-        <Box className="mb-2 h-8 w-8 text-muted-foreground" />
-        <p className="text-foreground font-medium">No environments to publish yet</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Create a workspace environment first — environments bundle skills, rules, knowledge, and connectors together.
-        </p>
-        <Link href="/workspace-settings?tab=environments" className="mt-4 text-sm text-brand-400 hover:text-brand-300">
-          Open environments
-        </Link>
+        <Box aria-hidden className="mb-2 h-8 w-8 text-muted-foreground" />
+        <p className="font-medium text-foreground">No environments yet</p>
+        <p className="mt-1 text-sm text-muted-foreground">An environment groups skills, rules and knowledge files. Create one first.</p>
+        <Button variant="outline" size="sm" className="mt-4" asChild>
+          <Link href="/workspace-settings?tab=environments">Open environments</Link>
+        </Button>
       </div>
     );
   }
 
   return (
     <div>
-      <h2 className="text-base font-semibold text-foreground mb-1">Pick the environment to package</h2>
-      <p className="text-sm text-muted-foreground mb-4">
-        Only the contents of the selected environment will be published. Secrets and connector credentials are never included.
+      <h2 className="mb-1 text-base font-semibold text-foreground">Choose an environment</h2>
+      <p className="mb-4 text-sm text-muted-foreground">
+        Its skills, rules and knowledge files are copied into the listing. MCP connectors and their credentials are never included.
       </p>
-      <div className="grid gap-2">
-        {environments.map((env) => (
-          <button
-            key={env.id}
-            onClick={() => onPick(env.id)}
-            className={`flex items-start gap-3 rounded-lg border p-3 text-left transition-colors ${
-              envId === env.id
-                ? "border-brand-500 bg-brand-500/5"
-                : "border-border hover:bg-accent"
-            }`}
-          >
-            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-secondary text-sm">
-              <Box className="h-4 w-4 text-muted-foreground" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-medium text-foreground truncate">{env.name}</span>
-                <span
-                  className={`text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded ${
-                    env.scope === "workspace"
-                      ? "bg-blue-500/15 text-blue-400"
-                      : env.scope === "project"
-                        ? "bg-emerald-500/15 text-emerald-400"
-                        : "bg-zinc-500/15 text-zinc-400"
-                  }`}
-                  title={env.scope === "project" ? "Auto-created for a single project" : env.scope === "workspace" ? "Shared across the whole workspace" : "Personal to you"}
-                >
-                  {env.scope}
-                </span>
-                {envId === env.id && <Check className="h-4 w-4 text-brand-400" />}
-              </div>
-              {env.description && (
-                <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{env.description}</p>
+      <div role="radiogroup" aria-label="Environment" className="grid gap-2">
+        {environments.map((env) => {
+          const selected = envId === env.id;
+          return (
+            <button
+              key={env.id}
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onPick(env.id)}
+              className={cn(
+                "flex items-start gap-3 rounded-lg border p-3 text-left transition-colors",
+                selected ? "border-foreground/40 bg-secondary" : "border-border hover:bg-accent",
               )}
-            </div>
-          </button>
-        ))}
+            >
+              <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted">
+                <Box aria-hidden className="h-4 w-4 text-muted-foreground" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2">
+                  <span className="truncate font-medium text-foreground">{env.name}</span>
+                  <ScopeBadge scope={env.scope} />
+                </span>
+                {env.description && <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{env.description}</span>}
+              </span>
+              {selected && <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-foreground" />}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -393,15 +321,14 @@ function MetadataStep(props: {
   setTagsInput: (v: string) => void;
   category: string;
   setCategory: (v: string) => void;
+  categories: MarketplaceCategory[];
 }) {
   const slugValid = /^[a-z0-9-]+$/.test(props.slug);
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-base font-semibold text-foreground mb-1">Listing details</h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          What installers will see in the Marketplace catalog.
-        </p>
+        <h2 className="mb-1 text-base font-semibold text-foreground">Listing details</h2>
+        <p className="text-sm text-muted-foreground">What people see in the Marketplace.</p>
       </div>
 
       <div className="space-y-1.5">
@@ -411,144 +338,91 @@ function MetadataStep(props: {
           value={props.title}
           onChange={(e) => {
             props.setTitle(e.target.value);
-            // Auto-update slug if user hasn't customised it
+            // Keep the slug in step until it's edited by hand.
             if (props.slug === slugify(props.title)) props.setSlug(slugify(e.target.value));
           }}
           maxLength={100}
-          placeholder="Beautiful, descriptive name"
         />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="slug">Slug</Label>
-        <Input
-          id="slug"
-          value={props.slug}
-          onChange={(e) => props.setSlug(slugify(e.target.value))}
-          maxLength={100}
-          placeholder="lower-case-dashes-only"
-        />
-        <p className="text-xs text-muted-foreground">
-          Used in the URL: <code className="text-foreground">/marketplace/{props.slug || "your-slug"}</code>
-          {!slugValid && props.slug.length > 0 && (
-            <span className="ml-2 text-destructive">Only lowercase letters, numbers, and dashes.</span>
-          )}
+        <Label htmlFor="slug">Address</Label>
+        <Input id="slug" value={props.slug} onChange={(e) => props.setSlug(slugify(e.target.value))} maxLength={100} aria-describedby="slug-help" />
+        <p id="slug-help" className="break-all text-xs text-muted-foreground">
+          /marketplace/{props.slug || "your-listing"}
+          {!slugValid && props.slug.length > 0 && <span className="ml-2 text-danger">Use lowercase letters, numbers and dashes.</span>}
         </p>
       </div>
 
+      {props.categories.length > 0 && (
+        <div className="space-y-1.5">
+          <Label htmlFor="category">Category</Label>
+          <select id="category" value={props.category} onChange={(e) => props.setCategory(e.target.value)} className={FIELD}>
+            <option value="">None</option>
+            {props.categories.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
       <div className="space-y-1.5">
         <Label htmlFor="short">Short description</Label>
-        <Input
-          id="short"
-          value={props.shortDesc}
-          onChange={(e) => props.setShortDesc(e.target.value)}
-          maxLength={200}
-          placeholder="One sentence shown on cards"
-        />
+        <Input id="short" value={props.shortDesc} onChange={(e) => props.setShortDesc(e.target.value)} maxLength={200} placeholder="One sentence for the listing card" />
         <p className="text-xs text-muted-foreground">{props.shortDesc.length}/200</p>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="long">Long description (markdown)</Label>
+        <Label htmlFor="long">Full description</Label>
         <Textarea
           id="long"
           value={props.longDesc}
           onChange={(e) => props.setLongDesc(e.target.value)}
           rows={6}
           maxLength={5000}
-          placeholder="What does this environment do? Who's it for? How is it set up?"
+          placeholder="What does this environment do, and who is it for?"
         />
         <p className="text-xs text-muted-foreground">{props.longDesc.length}/5000</p>
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="tags">Tags</Label>
-        <Input
-          id="tags"
-          value={props.tagsInput}
-          onChange={(e) => props.setTagsInput(e.target.value)}
-          placeholder="react, ai, design  (comma-separated, max 10)"
-        />
+        <Input id="tags" value={props.tagsInput} onChange={(e) => props.setTagsInput(e.target.value)} placeholder="react, design, testing" aria-describedby="tags-help" />
+        <p id="tags-help" className="text-xs text-muted-foreground">Separate tags with commas. Up to 10.</p>
       </div>
     </div>
   );
 }
 
-function PreviewStep({
-  env,
-  title,
-  shortDesc,
-  tags,
-}: {
-  env: { id: string; name: string; description: string };
-  title: string;
-  shortDesc: string;
-  tags: string[];
-}) {
+function PreviewStep({ env, title, shortDesc, tags }: { env: Environment; title: string; shortDesc: string; tags: string[] }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-base font-semibold text-foreground mb-1">Preview & permissions</h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          This is roughly what installers will see. Permissions are derived automatically from your environment.
-        </p>
+        <h2 className="mb-1 text-base font-semibold text-foreground">Preview</h2>
+        <p className="text-sm text-muted-foreground">Roughly how your listing appears in the Marketplace.</p>
       </div>
 
-      <div className="rounded-lg border border-border bg-background p-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-500/15 text-brand-400">
-            <Box className="h-5 w-5" />
+      <div className="rounded-xl border border-border bg-background p-4">
+        <h3 className="break-words font-semibold text-foreground">{title || env.name}</h3>
+        <p className="mt-0.5 text-sm text-muted-foreground">{shortDesc || env.description || "No description yet."}</p>
+        {tags.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {tags.map((t) => (
+              <span key={t} className="rounded bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">{t}</span>
+            ))}
           </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-foreground">{title || env.name}</h3>
-            <p className="text-sm text-muted-foreground mt-0.5">{shortDesc || env.description}</p>
-            {tags.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {tags.map((t) => (
-                  <span
-                    key={t}
-                    className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
-                  >
-                    <Tag className="h-2.5 w-2.5" />
-                    {t}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        )}
       </div>
 
-      <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-        <div className="flex items-start gap-2 text-sm">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-          <div>
-            <p className="font-medium text-foreground">Permissions installers will be asked to grant</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              The exact permissions list is computed from your environment at install time. The previewer below shows
-              the categories — installers always see the full breakdown before clicking Install.
-            </p>
-            <ul className="mt-3 space-y-1.5 text-xs">
-              <li className="flex items-center gap-2 text-muted-foreground">
-                <Sparkles className="h-3 w-3 text-violet-400" /> Adds skills to the user's AI
-              </li>
-              <li className="flex items-center gap-2 text-muted-foreground">
-                <Shield className="h-3 w-3 text-emerald-400" /> Adds rules that auto-attach to matching files
-              </li>
-              <li className="flex items-center gap-2 text-muted-foreground">
-                <BookOpen className="h-3 w-3 text-sky-400" /> Adds knowledge files to the user's context
-              </li>
-              <li className="flex items-center gap-2 text-muted-foreground">
-                <Plug className="h-3 w-3 text-orange-400" /> If your env contains MCP connectors, they may require user-supplied credentials
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-        <Eye className="inline-block h-3 w-3 mr-1" />
-        Tip: After publishing, you can iterate quickly via Marketplace → My listings.
+      <div className="rounded-xl border border-border p-4">
+        <p className="text-sm font-medium text-foreground">What people get when they install it</p>
+        <p className="mt-1 text-xs text-muted-foreground">Before installing, people see the exact counts.</p>
+        <ul className="mt-3 space-y-1.5 text-xs text-muted-foreground">
+          <li className="flex items-center gap-2"><Sparkles aria-hidden className="h-3 w-3" /> Your skills, added to their Doth AI</li>
+          <li className="flex items-center gap-2"><Shield aria-hidden className="h-3 w-3" /> Your rules, applied to matching files</li>
+          <li className="flex items-center gap-2"><BookOpen aria-hidden className="h-3 w-3" /> Your knowledge files, as context</li>
+          <li className="flex items-center gap-2"><Plug aria-hidden className="h-3 w-3" /> Not your MCP connectors. They aren&apos;t copied.</li>
+        </ul>
       </div>
     </div>
   );
@@ -556,36 +430,39 @@ function PreviewStep({
 
 function PublishStep({
   submitting,
+  finalStatus,
   error,
-  createdListingId,
-  slug,
+  draftSaved,
   onPublish,
   onViewListing,
   onManage,
 }: {
-  submitting: "idle" | "creating" | "publishing" | "done" | "error";
+  submitting: Submit;
+  finalStatus: MarketplaceListing["status"] | null;
   error: string | null;
-  createdListingId: string | null;
-  slug: string;
+  draftSaved: boolean;
   onPublish: () => void;
   onViewListing: () => void;
   onManage: () => void;
 }) {
-  if (submitting === "done") {
+  if (finalStatus) {
+    const live = finalStatus === "published";
     return (
-      <div className="text-center py-8">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
-          <Check className="h-6 w-6" />
+      <div role="status" className="py-8 text-center">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-success/10 text-success">
+          <Check aria-hidden className="h-6 w-6" />
         </div>
-        <h3 className="text-lg font-semibold text-foreground">Listed on the Marketplace</h3>
+        <h3 className="text-lg font-semibold text-foreground">{live ? "Your listing is live" : "Submitted for review"}</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Your environment is live. Anyone can find and install it.
+          {live ? "Anyone can find it in the Marketplace and install it." : "A moderator checks it before it appears in the Marketplace."}
         </p>
-        <div className="mt-5 flex justify-center gap-2">
-          <Button variant="outline" onClick={onManage}>Manage listings</Button>
-          <Button onClick={onViewListing}>
-            View listing <ArrowRight className="ml-1 h-4 w-4" />
-          </Button>
+        <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
+          <Button variant="outline" onClick={onManage}>My listings</Button>
+          {live && (
+            <Button onClick={onViewListing}>
+              View listing <ArrowRight className="ml-1 h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
     );
@@ -593,42 +470,28 @@ function PublishStep({
 
   return (
     <div className="space-y-4">
-      <h2 className="text-base font-semibold text-foreground">Ready to list?</h2>
-      <p className="text-sm text-muted-foreground">
-        We'll create the listing as a draft and immediately publish it. You can unpublish or edit later from
-        Marketplace → My listings.
-      </p>
+      <h2 className="text-base font-semibold text-foreground">Ready to publish?</h2>
+      <p className="text-sm text-muted-foreground">You can delete the listing later from My listings.</p>
 
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <Button
-        onClick={onPublish}
-        disabled={submitting === "creating" || submitting === "publishing"}
-        className="w-full"
-      >
-        {submitting === "creating" ? (
-          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Creating listing...</>
-        ) : submitting === "publishing" ? (
-          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Publishing...</>
-        ) : (
-          <><Rocket className="mr-2 h-4 w-4" /> List on Marketplace</>
-        )}
-      </Button>
-
-      {createdListingId && submitting === "error" && (
-        <p className="text-xs text-muted-foreground">
-          Draft created with ID <code>{createdListingId}</code>. You can finish publishing from{" "}
-          <Link href="/marketplace/my-listings" className="text-brand-400 hover:text-brand-300">
-            My listings
-          </Link>
-          .
+        <p role="alert" className="flex items-start gap-2 rounded-lg bg-danger/10 px-3 py-2 text-sm text-danger">
+          <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            {error}
+            {draftSaved && " Your draft is saved, so you can try again here or publish it from My listings."}
+          </span>
         </p>
       )}
+
+      <Button onClick={onPublish} disabled={submitting === "creating" || submitting === "publishing"} className="w-full">
+        {submitting === "creating" ? (
+          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Creating listing</>
+        ) : submitting === "publishing" ? (
+          <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Publishing</>
+        ) : (
+          "Publish listing"
+        )}
+      </Button>
     </div>
   );
 }

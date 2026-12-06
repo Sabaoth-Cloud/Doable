@@ -35,7 +35,7 @@ interface DashboardToolbarProps {
 
 const TABS = [
   { key: "recent" as const, label: "Recently viewed" },
-  { key: "projects" as const, label: "My projects" },
+  { key: "projects" as const, label: "All apps" },
   { key: "templates" as const, label: "Templates" },
 ];
 
@@ -49,7 +49,7 @@ export function DashboardToolbar({
   folders, onBulkMoveToFolder, onBulkDeleteConfirm,
 }: DashboardToolbarProps) {
   return (
-    <div className="flex flex-col gap-3 mb-6">
+    <div data-tour="projects" className="flex flex-col gap-3 mb-6">
       {/* Row 1: Tab Bar */}
       <div className="flex items-center gap-1 overflow-x-auto scrollbar-none pl-1 md:pl-0">
         {TABS.map((tab) => (
@@ -84,7 +84,7 @@ export function DashboardToolbar({
           <input
             ref={searchRef}
             type="text"
-            placeholder="Search projects..."
+            placeholder="Search apps"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="h-9 w-full rounded-lg border border-input bg-background pl-9 pr-8 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring transition-colors"
@@ -112,13 +112,13 @@ export function DashboardToolbar({
                 All status
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setStatusFilter("published")}>
-                <Globe className="mr-2 h-3.5 w-3.5 text-emerald-400" /> Published
+                <Globe className="mr-2 h-3.5 w-3.5 text-muted-foreground" /> Live
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setStatusFilter("draft")}>
                 <FileCode className="mr-2 h-3.5 w-3.5 text-muted-foreground" /> Draft
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setStatusFilter("error")}>
-                <AlertCircle className="mr-2 h-3.5 w-3.5 text-red-400" /> Error
+                <AlertCircle className="mr-2 h-3.5 w-3.5 text-destructive" /> Error
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

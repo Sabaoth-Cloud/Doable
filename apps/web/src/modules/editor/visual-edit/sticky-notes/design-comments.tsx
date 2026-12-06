@@ -152,8 +152,9 @@ export function CommentThread({
             <button
               type="button"
               onClick={onUnresolve}
-              className="p-1 rounded text-green-400 hover:bg-muted transition-colors"
-              title="Re-open comment"
+              className="p-1 rounded text-success hover:bg-muted transition-colors"
+              title="Reopen comment"
+              aria-label="Reopen comment"
             >
               <Check className="w-3.5 h-3.5" />
             </button>
@@ -161,8 +162,9 @@ export function CommentThread({
             <button
               type="button"
               onClick={onResolve}
-              className="p-1 rounded text-muted-foreground hover:text-green-400 hover:bg-muted transition-colors"
+              className="p-1 rounded text-muted-foreground hover:text-success hover:bg-muted transition-colors"
               title="Resolve comment"
+              aria-label="Resolve comment"
             >
               <Check className="w-3.5 h-3.5" />
             </button>
@@ -171,8 +173,9 @@ export function CommentThread({
             <button
               type="button"
               onClick={() => onDelete(comment.id)}
-              className="p-1 rounded text-muted-foreground hover:text-red-400 hover:bg-muted transition-colors"
+              className="p-1 rounded text-muted-foreground hover:text-danger hover:bg-muted transition-colors"
               title="Delete comment"
+              aria-label="Delete comment"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -220,8 +223,9 @@ export function CommentThread({
                       <button
                         type="button"
                         onClick={() => onDelete(reply.id)}
-                        className="ml-auto p-0.5 rounded text-muted-foreground hover:text-red-400 transition-colors"
+                        className="ml-auto p-0.5 rounded text-muted-foreground hover:text-danger transition-colors"
                         title="Delete reply"
+                        aria-label="Delete reply"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -252,8 +256,9 @@ export function CommentThread({
               type="button"
               onClick={handleSubmit}
               disabled={!replyText.trim()}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-brand-400 disabled:opacity-30"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-30"
               title="Send reply"
+              aria-label="Send reply"
             >
               <Send className="w-3.5 h-3.5" />
             </button>
@@ -278,8 +283,8 @@ export function CommentPlacementCursor({ x, y }: CommentPlacementCursorProps) {
       style={{ left: x - 12, top: y - 12 }}
     >
       <div className="relative">
-        <MessageCircle className="w-6 h-6 text-brand-400 fill-brand-400/20" />
-        <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-brand-400 border border-white" />
+        <MessageCircle className="w-6 h-6 text-doth-pine fill-doth-chartreuse" />
+        <div className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-doth-chartreuse border border-doth-pine" />
       </div>
     </div>
   );
@@ -328,7 +333,7 @@ export function NewCommentInput({ x, y, onSubmit, onCancel }: NewCommentInputPro
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center gap-2 px-3 py-2 border-b border-border">
-        <MessageCircle className="w-3.5 h-3.5 text-brand-400" />
+        <MessageCircle aria-hidden className="w-3.5 h-3.5 text-muted-foreground" />
         <span className="text-xs font-medium text-foreground">Add comment</span>
       </div>
       <div className="px-3 py-2">
@@ -337,9 +342,10 @@ export function NewCommentInput({ x, y, onSubmit, onCancel }: NewCommentInputPro
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Leave a comment..."
+          placeholder="Leave a comment"
+          aria-label="Comment"
           rows={2}
-          className="w-full resize-none rounded-lg bg-secondary px-2.5 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground focus:bg-muted transition-colors"
+          className="w-full resize-none rounded-lg bg-muted px-2.5 py-1.5 text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring transition-colors"
         />
       </div>
       <div className="flex items-center justify-end gap-1.5 px-3 py-1.5 border-t border-border">
@@ -354,7 +360,7 @@ export function NewCommentInput({ x, y, onSubmit, onCancel }: NewCommentInputPro
           type="button"
           onClick={handleSubmit}
           disabled={!text.trim()}
-          className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-brand-400 text-white hover:bg-brand-500 disabled:opacity-40 transition-colors"
+          className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-40 transition-colors"
         >
           Comment
         </button>

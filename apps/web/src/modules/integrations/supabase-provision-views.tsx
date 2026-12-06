@@ -25,7 +25,7 @@ export function OAuthRequiredSection({
   return (
     <div className="flex flex-col items-start gap-3 py-4">
       <div className="flex items-start gap-2">
-        <AlertCircle className="h-5 w-5 text-amber-500 mt-0.5 shrink-0" />
+        <AlertCircle className="h-5 w-5 text-warning mt-0.5 shrink-0" />
         <p className="text-sm">
           Sign in with Supabase so Doable can create projects on your behalf.
           You&apos;ll be redirected briefly to Supabase to authorize, then come
@@ -43,7 +43,7 @@ export function OAuthRequiredSection({
         )}
       </Button>
       {signInError ? (
-        <div className="flex items-start gap-2 text-xs text-red-600">
+        <div className="flex items-start gap-2 text-xs text-danger">
           <AlertCircle className="h-3.5 w-3.5 mt-0.5" />
           <span>{signInError}</span>
         </div>
@@ -102,7 +102,7 @@ export function ExistingProjectsSection({
         })}
       </div>
       {connectExistingError ? (
-        <div className="flex items-start gap-2 text-xs text-red-600">
+        <div className="flex items-start gap-2 text-xs text-danger">
           <AlertCircle className="h-3.5 w-3.5 mt-0.5" />
           <span>{connectExistingError}</span>
         </div>
@@ -196,7 +196,7 @@ export function CreateNewFormSection({
             return (
               <div key={`${p.phase}-${i}`} className="flex items-center gap-2">
                 {isDone ? (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success" />
                 ) : isLast && submitting ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
@@ -210,7 +210,7 @@ export function CreateNewFormSection({
       ) : null}
 
       {error ? (
-        <div className="flex items-start gap-2 text-sm text-red-600">
+        <div className="flex items-start gap-2 text-sm text-danger">
           <AlertCircle className="h-4 w-4 mt-0.5" />
           <span>{error}</span>
         </div>

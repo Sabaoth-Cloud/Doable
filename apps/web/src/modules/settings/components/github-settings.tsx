@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
+import { apiFetch } from "@/lib/api";
 
 // ─── Types ──────────────────────────────────────────────────
 
@@ -26,19 +27,11 @@ interface CommitEntry {
 
 interface GitHubSettingsProps {
   projectId: string;
-  accessToken: string;
-  apiBase?: string;
 }
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 // ─── Component ──────────────────────────────────────────────
 
-export function GitHubSettings({
-  projectId,
-  accessToken,
-  apiBase = API_URL,
-}: GitHubSettingsProps) {
+export function GitHubSettings({ projectId }: GitHubSettingsProps) {
   const [status, setStatus] = useState<SyncStatus | null>(null);
   const [commits, setCommits] = useState<CommitEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,20 +42,9 @@ export function GitHubSettings({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const fetchJson = useCallback(
-    async <T,>(url: string, init?: RequestInit): Promise<T> => {
-      const res = await fetch(`${apiBase}${url}`, {
-        ...init,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${accessToken}`,
-          ...((init?.headers as Record<string, string>) ?? {}),
-        },
-      });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.message ?? json.error ?? "Request failed");
-      return json.data as T;
-    },
-    [apiBase, accessToken]
+    async <T,>(path: string, init?: RequestInit): Promise<T> =>
+      (await apiFetch<{ data: T }>(`/projects/${projectId}/github${path}`, init)).data,
+    [projectId]
   );
 
   // ─── Load status ──────────────────────────────────────────
@@ -70,7 +52,7 @@ export function GitHubSettings({
   const loadStatus = useCallback(async () => {
     try {
       const data = await fetchJson<SyncStatus>(
-        `/${projectId}/github/status`
+        "/status"
       );
       setStatus(data);
     } catch {
@@ -88,7 +70,7 @@ export function GitHubSettings({
       const data = await fetchJson<{
         commits: CommitEntry[];
         total: number;
-      }>(`/${projectId}/github/commits`);
+      }>("/commits");
       setCommits(data.commits);
     } catch {
       // Silently fail
@@ -111,7 +93,7 @@ export function GitHubSettings({
 
     try {
       const result = await fetchJson<{ filesChanged: number; commitSha: string }>(
-        `/${projectId}/github/push`,
+        "/push",
         {
           method: "POST",
           body: JSON.stringify({
@@ -124,7 +106,7 @@ export function GitHubSettings({
 
       setCommitMessage("");
       setSuccessMessage(
-        `Pushed ${result.filesChanged} files (${result.commitSha.slice(0, 7)})`
+        `Pushed ${result.filesChanged} files (${result.commitSha.slice(0, 7)}).`
       );
       await loadStatus();
       await loadCommits();
@@ -145,7 +127,7 @@ export function GitHubSettings({
 
     try {
       const result = await fetchJson<{ filesChanged: number }>(
-        `/${projectId}/github/pull`,
+        "/pull",
         {
           method: "POST",
           body: JSON.stringify({
@@ -154,7 +136,7 @@ export function GitHubSettings({
         }
       );
 
-      setSuccessMessage(`Pulled ${result.filesChanged} files`);
+      setSuccessMessage(`Pulled ${result.filesChanged} files.`);
       await loadStatus();
       await loadCommits();
     } catch (err) {
@@ -167,14 +149,15 @@ export function GitHubSettings({
   // ─── Disconnect ───────────────────────────────────────────
 
   const handleDisconnect = useCallback(async () => {
+    if (!window.confirm("Disconnect this app from its GitHub repository?")) return;
     setError(null);
     try {
-      await fetchJson(`/${projectId}/github/connect`, {
+      await fetchJson("/connect", {
         method: "DELETE",
       });
       setStatus(null);
       setCommits([]);
-      setSuccessMessage("Disconnected from GitHub");
+      setSuccessMessage("Disconnected from GitHub.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Disconnect failed");
     }
@@ -184,8 +167,8 @@ export function GitHubSettings({
 
   if (loading) {
     return (
-      <div className="rounded-lg border p-6">
-        <p className="text-sm text-muted-foreground">Loading GitHub settings...</p>
+      <div className="rounded-lg border border-border p-6">
+        <p className="text-sm text-muted-foreground">Loading</p>
       </div>
     );
   }
@@ -193,80 +176,70 @@ export function GitHubSettings({
   const isDiverged = status?.status === "diverged" || status?.status === "conflict";
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h3 className="text-lg font-semibold">GitHub Integration</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Connect your project to GitHub for version control and collaboration.
-        </p>
-      </div>
-
+    <div className="space-y-4">
       {/* Status messages */}
       {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 p-3">
-          <p className="text-sm text-red-800">{error}</p>
+        <div role="alert" className="rounded-md border border-danger/30 bg-danger/10 p-3">
+          <p className="text-sm text-danger">{error}</p>
           {isDiverged && (
             <button
-              className="mt-2 rounded-md border border-red-300 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+              className="mt-2 rounded-md border border-danger/40 px-3 py-1 text-xs font-medium text-danger hover:bg-danger/10"
               onClick={() => void handlePush(true)}
               disabled={pushing || !commitMessage.trim()}
             >
-              Force Push (overwrite remote)
+              Force push (replaces the code on GitHub)
             </button>
           )}
         </div>
       )}
 
       {successMessage && (
-        <div className="rounded-md border border-green-200 bg-green-50 p-3">
-          <p className="text-sm text-green-800">{successMessage}</p>
+        <div role="status" className="rounded-md border border-success/30 bg-success/10 p-3">
+          <p className="text-sm text-success">{successMessage}</p>
         </div>
       )}
 
       {!status?.connected ? (
         /* Not connected state */
-        <div className="rounded-lg border border-dashed p-8 text-center">
-          <h4 className="text-sm font-medium">Not connected to GitHub</h4>
+        <div className="rounded-lg border border-dashed border-border p-6 text-center sm:p-8">
+          <h4 className="text-sm font-medium text-foreground">Not connected</h4>
           <p className="mt-1 text-xs text-muted-foreground">
-            Connect to push and pull code, track changes, and collaborate.
-          </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Use the GitHub button in the editor toolbar to connect this project.
+            Connect this app from the GitHub button in the editor toolbar.
           </p>
         </div>
       ) : (
         /* Connected state */
         <>
           {/* Connection info */}
-          <div className="rounded-lg border p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium">Connected Repository</p>
+          <div className="rounded-lg border border-border p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-foreground">Connected repository</p>
                 {status.repoUrl && (
                   <a
                     href={status.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 text-sm text-primary hover:underline"
+                    className="mt-1 block break-all text-sm text-foreground underline underline-offset-2"
                   >
                     {status.repoOwner}/{status.repoName}
                   </a>
                 )}
               </div>
-              <div className="text-right">
-                <div className="flex items-center gap-2">
+              <div className="sm:text-right">
+                <div className="flex items-center gap-2 sm:justify-end">
                   <span
                     className={`h-2 w-2 rounded-full ${
                       status.status === "synced"
-                        ? "bg-green-500"
+                        ? "bg-success"
                         : status.status === "behind"
-                          ? "bg-amber-500"
+                          ? "bg-warning"
                           : status.status === "diverged" || status.status === "conflict"
-                            ? "bg-red-500"
-                            : "bg-gray-400"
+                            ? "bg-danger"
+                            : "bg-muted-foreground"
                     }`}
                   />
-                  <span className="text-xs font-medium capitalize">
+                  <span className="text-xs font-medium capitalize text-foreground">
                     {status.status}
                   </span>
                 </div>
@@ -278,21 +251,22 @@ export function GitHubSettings({
 
             {status.lastSyncedAt && (
               <p className="mt-2 text-xs text-muted-foreground">
-                Last synced: {new Date(status.lastSyncedAt).toLocaleString()}
+                Last synced {new Date(status.lastSyncedAt).toLocaleString()}
               </p>
             )}
           </div>
 
           {/* Push */}
-          <div className="rounded-lg border p-4">
-            <h4 className="text-sm font-medium">Push to GitHub</h4>
-            <div className="mt-3 flex gap-2">
+          <div className="rounded-lg border border-border p-4">
+            <h4 className="text-sm font-medium text-foreground">Push to GitHub</h4>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <input
                 type="text"
                 value={commitMessage}
                 onChange={(e) => setCommitMessage(e.target.value)}
-                placeholder="Commit message..."
-                className="flex-1 rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                aria-label="Commit message"
+                placeholder="Describe what changed"
+                className="min-w-0 flex-1 rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 onKeyDown={(e) => {
                   if (e.key === "Enter") void handlePush();
                 }}
@@ -302,34 +276,34 @@ export function GitHubSettings({
                 onClick={() => void handlePush()}
                 disabled={pushing || !commitMessage.trim()}
               >
-                {pushing ? "Pushing..." : "Push"}
+                {pushing ? "Pushing" : "Push"}
               </button>
             </div>
           </div>
 
           {/* Pull */}
-          <div className="rounded-lg border p-4">
-            <div className="flex items-center justify-between">
+          <div className="rounded-lg border border-border p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h4 className="text-sm font-medium">Pull from GitHub</h4>
+                <h4 className="text-sm font-medium text-foreground">Pull from GitHub</h4>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Download the latest changes from the remote repository.
+                  Bring in the latest changes from the repository.
                 </p>
               </div>
               <button
-                className="rounded-md border px-4 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
+                className="self-start rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-accent disabled:opacity-50"
                 onClick={() => void handlePull()}
                 disabled={pulling}
               >
-                {pulling ? "Pulling..." : "Pull"}
+                {pulling ? "Pulling" : "Pull"}
               </button>
             </div>
           </div>
 
           {/* Commit history */}
           {commits.length > 0 && (
-            <div className="rounded-lg border p-4">
-              <h4 className="mb-3 text-sm font-medium">Recent Sync History</h4>
+            <div className="rounded-lg border border-border p-4">
+              <h4 className="mb-3 text-sm font-medium text-foreground">Recent syncs</h4>
               <div className="space-y-1">
                 {commits.map((c) => (
                   <div
@@ -337,17 +311,17 @@ export function GitHubSettings({
                     className="flex items-center justify-between rounded-md bg-muted/30 px-3 py-2"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm">{c.message}</p>
+                      <p className="truncate text-sm text-foreground">{c.message}</p>
                       <p className="text-xs text-muted-foreground">
-                        {c.sha.slice(0, 7)} by {c.author} &middot;{" "}
+                        {c.sha.slice(0, 7)} by {c.author},{" "}
                         {new Date(c.createdAt).toLocaleString()}
                       </p>
                     </div>
                     <span
                       className={`ml-2 shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
                         c.direction === "push"
-                          ? "bg-blue-100 text-blue-800"
-                          : "bg-green-100 text-green-800"
+                          ? "bg-primary/10 text-primary"
+                          : "bg-muted text-muted-foreground"
                       }`}
                     >
                       {c.direction}
@@ -359,17 +333,17 @@ export function GitHubSettings({
           )}
 
           {/* Disconnect */}
-          <div className="flex items-center justify-between rounded-lg border border-red-200 p-4">
+          <div className="flex flex-col gap-3 rounded-lg border border-danger/30 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h4 className="text-sm font-medium text-red-800">
-                Disconnect Repository
+              <h4 className="text-sm font-medium text-foreground">
+                Disconnect repository
               </h4>
               <p className="mt-1 text-xs text-muted-foreground">
-                Removes the connection. Your code will not be deleted.
+                Removes the link only. Your code stays where it is.
               </p>
             </div>
             <button
-              className="rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+              className="self-start rounded-md border border-danger/40 px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10"
               onClick={() => void handleDisconnect()}
             >
               Disconnect

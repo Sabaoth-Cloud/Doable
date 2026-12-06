@@ -118,7 +118,7 @@ export function TeamChatPanel({ messages, typingUsers, members, onSend, onTyping
                 <div
                   className={`rounded-lg px-3 py-1.5 text-sm ${
                     isMe
-                      ? "bg-blue-600/20 text-blue-100"
+                      ? "bg-muted/60 text-foreground"
                       : "bg-secondary text-foreground"
                   }`}
                 >
@@ -135,7 +135,7 @@ export function TeamChatPanel({ messages, typingUsers, members, onSend, onTyping
       {typingNames.length > 0 && (
         <div className="px-4 py-1">
           <span className="text-[11px] text-muted-foreground italic">
-            {typingNames.join(", ")} {typingNames.length === 1 ? "is" : "are"} typing...
+            {typingNames.join(", ")} {typingNames.length === 1 ? "is" : "are"} typing
           </span>
         </div>
       )}
@@ -148,7 +148,7 @@ export function TeamChatPanel({ messages, typingUsers, members, onSend, onTyping
             value={input}
             onChange={(e) => handleInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Message your team..."
+            placeholder="Message your team"
             rows={1}
             className="flex-1 resize-none rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none focus:ring-0"
             style={{ maxHeight: "100px" }}
@@ -156,7 +156,7 @@ export function TeamChatPanel({ messages, typingUsers, members, onSend, onTyping
           <button
             onClick={handleSend}
             disabled={!input.trim()}
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             <Send className="h-4 w-4" />
           </button>

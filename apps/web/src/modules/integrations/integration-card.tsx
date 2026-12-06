@@ -1,108 +1,73 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import { useState } from "react";
 import { Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { CATEGORY_LABELS, type CatalogItem } from "./use-integration-catalog";
+import { categoryLabel as labelFor, type CatalogItem } from "./use-integration-catalog";
 
-// ─── Integration Card ──────────────────────────────────────
+export function IntegrationLogo({ item, size = "md" }: { item: CatalogItem; size?: "md" | "lg" }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className={cn("flex shrink-0 items-center justify-center overflow-hidden bg-muted", size === "lg" ? "h-12 w-12 rounded-xl" : "h-10 w-10 rounded-lg")}>
+      {item.logoUrl && !failed ? (
+        <img src={item.logoUrl} alt="" className={size === "lg" ? "h-7 w-7 object-contain" : "h-6 w-6 object-contain"} onError={() => setFailed(true)} />
+      ) : (
+        <span aria-hidden className="text-sm font-bold text-muted-foreground">{item.displayName.charAt(0).toUpperCase()}</span>
+      )}
+    </div>
+  );
+}
 
-interface IntegrationCardProps {
+export function IntegrationCard({
+  item,
+  onSelect,
+  onConnect,
+}: {
   item: CatalogItem;
   onSelect: (item: CatalogItem) => void;
   onConnect: (item: CatalogItem) => void;
-}
-
-export function IntegrationCard({ item, onSelect, onConnect }: IntegrationCardProps) {
-  const categoryLabel = CATEGORY_LABELS[item.category] ?? item.category;
+}) {
+  const categoryLabel = labelFor(item.category);
 
   return (
-    <div
-      className={cn(
-        "group relative flex flex-col rounded-xl border bg-background p-4 transition-all",
-        "hover:border-foreground/20 hover:shadow-sm cursor-pointer"
-      )}
-      onClick={() => onSelect(item)}
-    >
-      {/* Header: Logo + Status */}
-      <div className="flex items-start justify-between mb-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted shrink-0 overflow-hidden">
-          {item.logoUrl ? (
-            <img
-              src={item.logoUrl}
-              alt={item.displayName}
-              className="h-6 w-6 object-contain"
-              onError={(e) => {
-                // Fallback to first letter on image error
-                const target = e.currentTarget;
-                target.style.display = "none";
-                const parent = target.parentElement;
-                if (parent) {
-                  const span = document.createElement("span");
-                  span.className = "text-sm font-bold text-muted-foreground";
-                  span.textContent = item.displayName.charAt(0).toUpperCase();
-                  parent.appendChild(span);
-                }
-              }}
-            />
-          ) : (
-            <span className="text-sm font-bold text-muted-foreground">
-              {item.displayName.charAt(0).toUpperCase()}
+    <div className="flex flex-col rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/20">
+      <button onClick={() => onSelect(item)} className="flex flex-1 flex-col text-left" aria-label={`${item.displayName} details`}>
+        <div className="mb-3 flex items-start justify-between">
+          <IntegrationLogo item={item} />
+          {item.connected && (
+            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground">
+              <span aria-hidden className="h-2 w-2 rounded-full bg-success" />
+              Connected
             </span>
           )}
         </div>
+        <h3 className="mb-1 truncate text-sm font-semibold text-foreground">{item.displayName}</h3>
+        <p className="mb-3 line-clamp-2 min-h-[2rem] text-xs text-muted-foreground">
+          {item.description || "No description yet."}
+        </p>
+      </button>
 
-        {/* Status dot */}
-        <span
-          className={cn(
-            "mt-1 h-2 w-2 rounded-full shrink-0",
-            item.connected ? "bg-emerald-500" : "bg-muted-foreground/30"
-          )}
-          title={item.connected ? "Connected" : "Available"}
-        />
-      </div>
-
-      {/* Name + Description */}
-      <h3 className="text-sm font-semibold truncate mb-1">{item.displayName}</h3>
-      <p className="text-xs text-muted-foreground line-clamp-2 mb-3 min-h-[2rem]">
-        {item.description || "No description available."}
-      </p>
-
-      {/* Footer: Category + Actions */}
       <div className="mt-auto flex items-center justify-between gap-2">
-        <Badge
-          variant="secondary"
-          className="text-[10px] font-medium px-2 py-0.5 truncate max-w-[120px]"
-        >
-          {categoryLabel}
-        </Badge>
-
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <Badge variant="secondary" className="max-w-[120px] truncate px-2 py-0.5 text-[10px] font-medium">
+            {categoryLabel}
+          </Badge>
           {item.actionCount > 0 && (
-            <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+            <span className="flex items-center gap-1 text-[10px] text-muted-foreground" title={`${item.actionCount} actions`}>
               <Zap className="h-3 w-3" />
               {item.actionCount}
             </span>
           )}
         </div>
-      </div>
-
-      {/* Connect/Manage button overlay */}
-      <div className="absolute inset-x-0 bottom-0 p-4 pt-8 bg-gradient-to-t from-background via-background/80 to-transparent rounded-b-xl opacity-0 group-hover:opacity-100 transition-opacity">
         <button
-          onClick={(e) => {
-            e.stopPropagation();
-            if (item.connected) {
-              onSelect(item);
-            } else {
-              onConnect(item);
-            }
-          }}
+          onClick={() => (item.connected ? onSelect(item) : onConnect(item))}
+          aria-label={`${item.connected ? "Manage" : "Connect"} ${item.displayName}`}
           className={cn(
-            "w-full rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+            "shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
             item.connected
               ? "border border-input text-foreground hover:bg-accent"
-              : "bg-primary text-primary-foreground hover:bg-primary/90"
+              : "bg-primary text-primary-foreground hover:bg-primary/90",
           )}
         >
           {item.connected ? "Manage" : "Connect"}

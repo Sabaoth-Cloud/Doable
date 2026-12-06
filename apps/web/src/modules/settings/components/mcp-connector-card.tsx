@@ -19,26 +19,31 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SCOPE_LABELS } from "@/modules/environments/env-shared";
 import {
   TRANSPORT_LABELS,
   type McpConnector,
   type McpTool,
+  type TestResult,
 } from "../hooks/use-mcp-connectors";
+
+const AUTH_LABELS: Record<string, string> = { none: "None", bearer_token: "Bearer token", api_key: "API key", oauth2: "OAuth" };
 
 // ─── Status Dot ─────────────────────────────────────────────
 
 export function StatusDot({ status }: { status: string }) {
   const colors: Record<string, string> = {
-    active: "bg-emerald-500",
-    connecting: "bg-yellow-500",
-    error: "bg-red-500",
+    active: "bg-success",
+    connecting: "bg-warning",
+    error: "bg-danger",
     inactive: "bg-muted-foreground/40",
   };
+  const labels: Record<string, string> = { active: "Active", connecting: "Connecting", error: "Error", inactive: "Off" };
   return (
-    <span
-      className={cn("h-2 w-2 rounded-full shrink-0", colors[status] ?? colors.inactive)}
-      title={status}
-    />
+    <span className="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium text-muted-foreground">
+      <span aria-hidden className={cn("h-2 w-2 rounded-full", colors[status] ?? colors.inactive)} />
+      {labels[status] ?? status}
+    </span>
   );
 }
 
@@ -69,16 +74,17 @@ export function ConnectorCard({
   connector: McpConnector;
   expanded: boolean;
   onToggle: () => void;
-  onTest: () => void;
-  onToggleActive: () => void;
-  onDelete: () => void;
+  onTest: () => Promise<TestResult>;
+  onToggleActive: () => Promise<void>;
+  onDelete: () => Promise<void>;
   /** Re-run OAuth in place (only meaningful for oauth2 connectors). */
   onReconnect?: () => void;
 }) {
   const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState<{ ok: boolean; message: string; tools?: McpTool[] } | null>(null);
+  const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [toggling, setToggling] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const capTools = connector.capabilities_cache
     ? (connector.capabilities_cache as { tools?: { count?: number; list?: McpTool[] } }).tools
@@ -94,44 +100,48 @@ export function ConnectorCard({
   const handleTest = useCallback(async () => {
     setTesting(true);
     setTestResult(null);
-    try {
-      onTest();
-      await new Promise((r) => setTimeout(r, 600));
-      setTestResult({ ok: true, message: "Connection test initiated" });
-    } catch {
-      setTestResult({ ok: false, message: "Connection failed" });
-    } finally {
-      setTesting(false);
-    }
+    const result = await onTest();
+    setTestResult(
+      result.success
+        ? { ok: true, message: `Connected. ${result.toolCount} ${result.toolCount === 1 ? "tool" : "tools"} found.` }
+        : { ok: false, message: result.error ?? "Couldn't connect to this server." },
+    );
+    setTesting(false);
   }, [onTest]);
+
+  const runAction = useCallback(async (action: () => Promise<void>, failure: string) => {
+    setActionError(null);
+    try {
+      await action();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : failure);
+    }
+  }, []);
 
   const handleToggleActive = useCallback(async () => {
     setToggling(true);
-    try {
-      onToggleActive();
-      await new Promise((r) => setTimeout(r, 300));
-    } finally {
-      setToggling(false);
-    }
-  }, [onToggleActive]);
+    await runAction(onToggleActive, "Couldn't change this server.");
+    setToggling(false);
+  }, [onToggleActive, runAction]);
 
   const handleDelete = useCallback(() => {
     if (!confirmDelete) {
       setConfirmDelete(true);
       return;
     }
-    onDelete();
     setConfirmDelete(false);
-  }, [confirmDelete, onDelete]);
+    void runAction(onDelete, "Couldn't delete this server.");
+  }, [confirmDelete, onDelete, runAction]);
 
   return (
-    <div className="rounded-xl border transition-colors">
+    <div className="rounded-xl border border-border bg-card transition-colors">
       {/* Header */}
       <button
         onClick={onToggle}
-        className="flex items-start gap-3 w-full p-4 text-left hover:bg-muted/30 transition-colors"
+        aria-expanded={expanded}
+        className="flex w-full items-start gap-3 p-4 text-left transition-colors hover:bg-muted/30"
       >
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted shrink-0">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
           {connector.transport_type === "stdio" ? (
             <Terminal className="h-5 w-5" />
           ) : connector.transport_type === "http_sse" ? (
@@ -141,18 +151,18 @@ export function ConnectorCard({
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold truncate">{connector.name}</h3>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className="truncate text-sm font-semibold text-foreground">{connector.name}</h3>
             <StatusDot status={connector.status} />
             <TransportBadge type={connector.transport_type} />
             {toolCount > 0 && (
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-blue-100 dark:bg-blue-950/40 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 dark:text-blue-300">
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
                 <Wrench className="h-2.5 w-2.5" />
-                {toolCount}
+                {toolCount} {toolCount === 1 ? "tool" : "tools"}
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-sm text-muted-foreground truncate">
+          <p className="mt-0.5 truncate text-sm text-muted-foreground">
             {connector.transport_type === "stdio"
               ? connector.server_command
               : connector.server_url}
@@ -169,15 +179,15 @@ export function ConnectorCard({
 
       {/* Expanded details */}
       {expanded && (
-        <div className="border-t">
+        <div className="border-t border-border">
           {connector.description && (
-            <div className="px-4 py-3 border-b">
+            <div className="border-b border-border px-4 py-3">
               <p className="text-xs text-muted-foreground">{connector.description}</p>
             </div>
           )}
 
-          <div className="px-4 py-3 border-b space-y-2">
-            <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs">
+          <div className="space-y-2 border-b border-border px-4 py-3">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-xs text-foreground">
               <span className="text-muted-foreground font-medium">Transport</span>
               <span>{TRANSPORT_LABELS[connector.transport_type].label}</span>
               {connector.server_url && (
@@ -199,14 +209,14 @@ export function ConnectorCard({
                 </>
               )}
               <span className="text-muted-foreground font-medium">Auth</span>
-              <span className="capitalize">{connector.auth_type.replace("_", " ")}</span>
+              <span>{AUTH_LABELS[connector.auth_type] ?? connector.auth_type}</span>
               <span className="text-muted-foreground font-medium">Scope</span>
-              <span className="capitalize">{connector.scope}</span>
+              <span>{SCOPE_LABELS[connector.scope] ?? connector.scope}</span>
             </div>
           </div>
 
           {toolList.length > 0 && (
-            <div className="px-4 py-3 border-b">
+            <div className="border-b border-border px-4 py-3">
               <div className="flex items-center gap-1.5 mb-2">
                 <Wrench className="h-3.5 w-3.5 text-muted-foreground" />
                 <span className="text-xs font-medium text-muted-foreground">
@@ -216,7 +226,7 @@ export function ConnectorCard({
               <div className="grid gap-1">
                 {toolList.map((tool) => (
                   <div key={tool.name} className="flex items-start gap-2 text-xs">
-                    <code className="shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-[11px]">
+                    <code className="shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground">
                       {tool.name}
                     </code>
                     {tool.description && (
@@ -231,9 +241,9 @@ export function ConnectorCard({
           {connector.error_message && (
             <div
               className={cn(
-                "px-4 py-2.5 border-b text-xs flex items-center gap-1.5",
+                "flex items-center gap-1.5 border-b border-border px-4 py-2.5 text-xs",
                 connector.status === "error"
-                  ? "text-red-600 bg-red-50 dark:bg-red-950/20"
+                  ? "bg-danger/10 text-danger"
                   : "text-muted-foreground",
               )}
             >
@@ -244,13 +254,19 @@ export function ConnectorCard({
             </div>
           )}
 
+          {actionError && (
+            <div role="alert" className="flex items-center gap-1.5 border-b border-border bg-danger/10 px-4 py-2.5 text-xs text-danger">
+              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+              {actionError}
+            </div>
+          )}
+
           {testResult && (
             <div
+              role="status"
               className={cn(
-                "px-4 py-2.5 border-b text-xs flex items-center gap-1.5",
-                testResult.ok
-                  ? "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/20"
-                  : "text-red-600 bg-red-50 dark:bg-red-950/20",
+                "flex items-center gap-1.5 border-b border-border px-4 py-2.5 text-xs",
+                testResult.ok ? "bg-success/10 text-success" : "bg-danger/10 text-danger",
               )}
             >
               {testResult.ok ? (
@@ -262,13 +278,13 @@ export function ConnectorCard({
             </div>
           )}
 
-          <div className="flex items-center justify-between px-4 py-2.5">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+            <div className="flex flex-wrap items-center gap-1">
               {connector.auth_type === "oauth2" && onReconnect && (
                 <button
                   onClick={() => onReconnect()}
                   className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                  title="Re-run the OAuth login to refresh this connection (keeps the same server and name)"
+                  title="Sign in to this server again. Keeps the same server and name."
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Reconnect
@@ -284,7 +300,7 @@ export function ConnectorCard({
                 ) : (
                   <Zap className="h-3.5 w-3.5" />
                 )}
-                Test Connection
+                Test connection
               </button>
               <button
                 onClick={() => void handleToggleActive()}
@@ -311,14 +327,14 @@ export function ConnectorCard({
                 className={cn(
                   "flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
                   confirmDelete
-                    ? "bg-red-600 text-white hover:bg-red-700"
-                    : "text-muted-foreground hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20",
+                    ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    : "text-muted-foreground hover:bg-danger/10 hover:text-danger",
                 )}
               >
                 {confirmDelete ? (
                   <>
                     <AlertCircle className="h-3.5 w-3.5" />
-                    Confirm Delete
+                    Confirm delete
                   </>
                 ) : (
                   <>

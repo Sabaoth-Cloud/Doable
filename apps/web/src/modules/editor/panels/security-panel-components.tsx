@@ -23,14 +23,14 @@ import { SEVERITY_CONFIG, SCAN_PHASES } from "./security-panel-types";
 export function EmptyState({ onRunScan }: { onRunScan: () => void }) {
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-blue-500/10 to-cyan-500/10">
-        <ShieldCheck className="h-7 w-7 text-blue-500" />
+      <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+        <ShieldCheck aria-hidden className="h-7 w-7 text-foreground" />
       </div>
       <h3 className="mt-4 text-sm font-semibold text-foreground">
-        Security Scanner
+        Security scanner
       </h3>
       <p className="mt-1.5 max-w-[260px] text-xs leading-relaxed text-muted-foreground">
-        Scan your project for dependency vulnerabilities, hardcoded secrets, code
+        Scan your app for dependency vulnerabilities, hardcoded secrets, code
         quality issues, and HTTPS configuration.
       </p>
       <button
@@ -38,7 +38,7 @@ export function EmptyState({ onRunScan }: { onRunScan: () => void }) {
         className="mt-5 flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
       >
         <Play className="h-3.5 w-3.5" />
-        Run Security Scan
+        Run security scan
       </button>
     </div>
   );
@@ -54,7 +54,7 @@ export function ScanAnimation({
   progress: number;
 }) {
   const phaseLabel =
-    SCAN_PHASES.find((p) => p.phase === phase)?.label ?? "Initializing...";
+    SCAN_PHASES.find((p) => p.phase === phase)?.label ?? "Starting";
 
   return (
     <div className="flex flex-col items-center py-8">
@@ -91,7 +91,7 @@ export function ScanAnimation({
               className={cn(
                 "flex items-center gap-2 text-xs transition-opacity",
                 isDone
-                  ? "text-emerald-400"
+                  ? "text-success"
                   : isActive
                     ? "text-foreground"
                     : "text-muted-foreground/40"
@@ -104,7 +104,7 @@ export function ScanAnimation({
               ) : (
                 <div className="h-3.5 w-3.5 rounded-full border border-muted-foreground/30" />
               )}
-              {p.label.replace("...", "")}
+              {p.label}
             </div>
           );
         })}
@@ -152,7 +152,7 @@ export function SecurityScore({
         </div>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        Your project security score
+        Your app's security score
       </p>
     </div>
   );
@@ -164,21 +164,21 @@ export function CategoryCard({ category }: { category: ScanCategory }) {
   const Icon = category.icon;
   const statusConfig = {
     pass: {
-      color: "text-emerald-400",
-      bg: "bg-emerald-500/10",
-      border: "border-emerald-500/20",
+      color: "text-success",
+      bg: "bg-success/10",
+      border: "border-success/20",
       icon: ShieldCheck,
     },
     warn: {
-      color: "text-amber-400",
-      bg: "bg-amber-500/10",
-      border: "border-amber-500/20",
+      color: "text-warning",
+      bg: "bg-warning/10",
+      border: "border-warning/20",
       icon: AlertTriangle,
     },
     fail: {
-      color: "text-red-400",
-      bg: "bg-red-500/10",
-      border: "border-red-500/20",
+      color: "text-danger",
+      bg: "bg-danger/10",
+      border: "border-danger/20",
       icon: ShieldAlert,
     },
   };
@@ -283,7 +283,7 @@ export function FindingRow({
           )}
           {finding.fixSuggestion && (
             <div className="mt-2 flex items-center gap-1.5 text-[11px]">
-              <ArrowUpRight className="h-3 w-3 text-emerald-400" />
+              <ArrowUpRight className="h-3 w-3 text-success" />
               <span className="text-muted-foreground">{finding.fixSuggestion}</span>
             </div>
           )}
@@ -305,10 +305,10 @@ export function SecretFindingRow({
   onDismiss: () => void;
 }) {
   return (
-    <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-3">
+    <div className="rounded-lg border border-danger/20 bg-danger/5 p-3">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
-          <KeyRound className="h-3.5 w-3.5 flex-none text-red-400" />
+          <KeyRound className="h-3.5 w-3.5 flex-none text-danger" />
           <div>
             <span className="text-xs font-medium text-foreground">{finding.title}</span>
           </div>
@@ -340,7 +340,7 @@ export function SecretFindingRow({
       )}
       {finding.codeSnippet && (
         <div className="mt-1.5 rounded bg-muted/50 px-2 py-1.5">
-          <code className="text-[10px] text-red-400/80">{finding.codeSnippet}</code>
+          <code className="text-[10px] text-danger/80">{finding.codeSnippet}</code>
         </div>
       )}
     </div>

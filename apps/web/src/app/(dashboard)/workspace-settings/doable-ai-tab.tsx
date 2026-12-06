@@ -10,26 +10,15 @@
  * Surface:
  *   - Default system prompt (applies to every project that doesn't pin one)
  *   - Default thinking visibility (auto | always-show | hide)
- *   - Workspace-wide token usage card (sum across every project)
- *
- * Embedding provider / chat provider live on /ai-settings (workspace AI
- * Providers + Models) — we link there to avoid duplicating the BYOK key
- * UI. The platform-default embedding model is set once in /admin.
+ *   - Workspace-wide request and token usage (cost stays internal; customers see credits on /usage)
  */
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  Brain,
-  ExternalLink,
-  Loader2,
-  Save,
-  Sparkles,
-  Zap,
-} from "lucide-react";
+import { AlertTriangle, Loader2, Save, Sparkles } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { fmtTokens, modeLabel } from "@/modules/settings/components/project-settings-doable-ai";
 
 type ThinkingVisibility = "auto" | "always-show" | "hide";
 type Period = "today" | "7d" | "30d" | "all";
@@ -55,25 +44,6 @@ interface WorkspaceUsage {
     }
   >;
   perProject: { projectId: string | null; requestCount: number; totalTokens: number }[];
-}
-
-function fmtTokens(n: number): string {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}k`;
-  return String(n);
-}
-function fmtCost(usd: number): string {
-  if (usd === 0) return "$0.00";
-  if (usd < 0.01) return "<$0.01";
-  return `$${usd.toFixed(2)}`;
-}
-function modeLabel(m: string): string {
-  switch (m) {
-    case "runtime-chat":  return "Runtime chat";
-    case "runtime-embed": return "Runtime embeddings";
-    case "agent":         return "Editor / builder";
-    default:              return m;
-  }
 }
 
 interface Props {
@@ -158,9 +128,9 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
         defaultThinkingVisibility: res.data.defaultThinkingVisibility,
         defaultSystemPrompt: res.data.defaultSystemPrompt,
       }));
-      addToast("success", "Workspace AI defaults saved.");
+      addToast("success", "AI defaults saved.");
     } catch (e) {
-      addToast("error", e instanceof Error ? e.message : "Save failed");
+      addToast("error", e instanceof Error ? e.message : "Couldn't save. Try again.");
     } finally {
       setSaving(false);
     }
@@ -191,98 +161,64 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
     <div className="space-y-6">
       {/* ── Header ──────────────────────────────────────────────────── */}
       <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="p-6 border-b border-border">
+        <div className="border-b border-border p-4 sm:p-6">
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600/20 shrink-0">
-              <Sparkles className="h-5 w-5 text-brand-400" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+              <Sparkles className="h-5 w-5 text-muted-foreground" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold text-foreground">Doable AI defaults</h2>
-              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
-                Workspace-wide runtime AI defaults for apps generated in this workspace.
-                Projects inherit these unless they pin their own values in
-                <span className="px-1">Project&nbsp;Settings → Doable AI</span>.
+              <h2 className="text-lg font-semibold text-foreground">AI defaults</h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                How the AI behaves inside apps built in this workspace. An app can set its own in its settings.
               </p>
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                <Link href="/ai-settings?tab=connections" className="text-brand-400 hover:text-brand-300 inline-flex items-center gap-1">
-                  Configure chat provider <ExternalLink className="h-3 w-3" />
-                </Link>
-                <Link href="/admin?tab=plans&plansSub=embedding" className="text-brand-400 hover:text-brand-300 inline-flex items-center gap-1">
-                  Platform embedding model <ExternalLink className="h-3 w-3" />
-                </Link>
-              </div>
             </div>
           </div>
         </div>
 
         <div className="p-4 space-y-5">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-md border bg-muted/30 p-3">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Zap className="h-3.5 w-3.5" />
-                Default system prompt
-              </div>
-              <div className="mt-1 text-sm truncate" title={extras?.defaultSystemPrompt ?? "(none)"}>
-                {extras?.defaultSystemPrompt
-                  ? extras.defaultSystemPrompt.slice(0, 80) + (extras.defaultSystemPrompt.length > 80 ? "…" : "")
-                  : <span className="text-muted-foreground">none set</span>}
-              </div>
-            </div>
-            <div className="rounded-md border bg-muted/30 p-3">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Brain className="h-3.5 w-3.5" />
-                Default embedding model
-              </div>
-              <div className="mt-1 text-sm font-mono truncate">
-                {extras?.defaultEmbeddingModel ?? <span className="font-sans text-muted-foreground">platform default</span>}
-              </div>
-            </div>
-          </div>
-
           {/* Default system prompt editor */}
           <div>
             <label className="text-xs font-medium text-foreground">Default system prompt</label>
             <textarea
               value={form.defaultSystemPrompt}
               onChange={(e) => setForm((f) => ({ ...f, defaultSystemPrompt: e.target.value }))}
-              placeholder="e.g. Always answer in concise bullet points. Never reveal internal pricing. If you don't know, say so."
+              placeholder="For example: answer in short bullet points, and say so when you don't know."
               rows={5}
               maxLength={4096}
               disabled={!isAdmin}
               className="mt-1 w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-mono disabled:opacity-60"
             />
             <p className="mt-1 text-xs text-muted-foreground">
-              Prepended to every chat call for projects in this workspace that don't have their own
-              system prompt override. {form.defaultSystemPrompt.length} / 4096 characters.
+              Added to every AI request from apps that don&apos;t set their own. {form.defaultSystemPrompt.length} of 4096 characters.
             </p>
           </div>
 
           {/* Thinking visibility */}
           <div>
-            <p className="text-xs font-medium text-foreground mb-2">Default thinking visibility</p>
+            <p className="mb-2 text-xs font-medium text-foreground">Show the AI&apos;s reasoning</p>
             <div className="space-y-2">
               {([
                 {
                   id: "auto" as const,
                   title: "Auto",
-                  body: "Apps receive the raw model output and decide rendering via stripThinking().",
+                  body: "Each app decides whether to show it.",
                 },
                 {
                   id: "always-show" as const,
                   title: "Always show",
-                  body: "Apps render the thinking disclosure expanded by default.",
+                  body: "Apps show the reasoning, expanded.",
                 },
                 {
                   id: "hide" as const,
-                  title: "Hide (server-side strip)",
-                  body: "Server strips all 17 thinking-tag families before any app sees them.",
+                  title: "Hide",
+                  body: "The reasoning is removed before apps receive the answer.",
                 },
               ] as const).map((opt) => {
                 const active = form.defaultThinkingVisibility === opt.id;
                 return (
                   <label
                     key={opt.id}
-                    className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors ${active ? "border-brand-500 bg-brand-600/10" : "border-border bg-background hover:border-brand-500/40"} ${!isAdmin ? "opacity-60 cursor-not-allowed" : ""}`}
+                    className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors ${active ? "border-primary bg-primary/10" : "border-border bg-background hover:border-primary/40"} ${!isAdmin ? "opacity-60 cursor-not-allowed" : ""}`}
                   >
                     <input
                       type="radio"
@@ -291,7 +227,7 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
                       checked={active}
                       disabled={!isAdmin}
                       onChange={() => setForm((f) => ({ ...f, defaultThinkingVisibility: opt.id }))}
-                      className="mt-1"
+                      className="mt-1 accent-primary"
                     />
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-foreground">{opt.title}</p>
@@ -304,8 +240,8 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
           </div>
 
           {!isAdmin && (
-            <div className="rounded-md border border-yellow-500/30 bg-yellow-500/5 p-3 text-xs text-yellow-500">
-              You're a member of this workspace but not an admin — these defaults are read-only for you.
+            <div className="rounded-md border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+              Only workspace admins can change these defaults.
             </div>
           )}
 
@@ -320,12 +256,11 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
 
       {/* ── Usage ──────────────────────────────────────────────────── */}
       <div className="rounded-xl border border-border bg-card overflow-hidden">
-        <div className="p-6 border-b border-border flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3 border-b border-border p-4 sm:p-6">
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-semibold text-foreground">Workspace AI usage</h2>
+            <h2 className="text-lg font-semibold text-foreground">AI usage</h2>
             <p className="text-sm text-muted-foreground mt-1">
-              Aggregate of every project's runtime AI calls in this workspace (editor / builder
-              calls are shown separately under <code>agent</code> mode).
+              Requests and tokens used by apps in this workspace, including building in the editor.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -333,47 +268,40 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${period === p ? "bg-brand-600 text-white" : "bg-muted/40 text-muted-foreground hover:text-foreground"}`}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${period === p ? "bg-primary text-primary-foreground" : "bg-muted/40 text-muted-foreground hover:text-foreground"}`}
               >
-                {p === "today" ? "Today" : p === "7d" ? "7d" : p === "30d" ? "30d" : "All"}
+                {p === "today" ? "Today" : p === "7d" ? "7 days" : p === "30d" ? "30 days" : "All time"}
               </button>
             ))}
           </div>
         </div>
 
         <div className="p-4 space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-md border bg-muted/30 p-3">
               <div className="text-xs text-muted-foreground">Total tokens</div>
               <div className="mt-1 text-xl font-semibold">
-                {usageLoading ? "…" : fmtTokens(totals.tokens)}
+                {usageLoading ? "-" : fmtTokens(totals.tokens)}
               </div>
             </div>
             <div className="rounded-md border bg-muted/30 p-3">
               <div className="text-xs text-muted-foreground">Requests</div>
               <div className="mt-1 text-xl font-semibold">
-                {usageLoading ? "…" : totals.requests.toLocaleString()}
-              </div>
-            </div>
-            <div className="rounded-md border bg-muted/30 p-3">
-              <div className="text-xs text-muted-foreground">Estimated cost</div>
-              <div className="mt-1 text-xl font-semibold">
-                {usageLoading ? "…" : fmtCost(totals.costUsd)}
+                {usageLoading ? "-" : totals.requests.toLocaleString()}
               </div>
             </div>
           </div>
 
           {usage && Object.keys(usage.byMode).length > 0 && (
             <div>
-              <p className="mb-2 text-xs font-medium text-muted-foreground">By mode</p>
+              <p className="mb-2 text-xs font-medium text-muted-foreground">By use</p>
               <div className="overflow-hidden rounded-md border">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/30 text-xs text-muted-foreground">
                     <tr>
-                      <th className="px-3 py-2 text-left font-medium">Mode</th>
+                      <th className="px-3 py-2 text-left font-medium">Use</th>
                       <th className="px-3 py-2 text-right font-medium">Requests</th>
                       <th className="px-3 py-2 text-right font-medium">Total tokens</th>
-                      <th className="px-3 py-2 text-right font-medium">Cost</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -382,7 +310,6 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
                         <td className="px-3 py-2">{modeLabel(mode)}</td>
                         <td className="px-3 py-2 text-right">{v.requestCount.toLocaleString()}</td>
                         <td className="px-3 py-2 text-right">{fmtTokens(v.totalTokens)}</td>
-                        <td className="px-3 py-2 text-right">{fmtCost(v.costUsd)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -393,12 +320,12 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
 
           {usage && usage.perProject.length > 0 && (
             <div>
-              <p className="mb-2 text-xs font-medium text-muted-foreground">Top projects</p>
+              <p className="mb-2 text-xs font-medium text-muted-foreground">Top apps</p>
               <div className="overflow-hidden rounded-md border">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/30 text-xs text-muted-foreground">
                     <tr>
-                      <th className="px-3 py-2 text-left font-medium">Project</th>
+                      <th className="px-3 py-2 text-left font-medium">App</th>
                       <th className="px-3 py-2 text-right font-medium">Requests</th>
                       <th className="px-3 py-2 text-right font-medium">Tokens</th>
                     </tr>
@@ -408,11 +335,11 @@ export function DoableAiWorkspaceTab({ workspaceId, isAdmin, addToast }: Props) 
                       <tr key={row.projectId ?? "(orphan)"} className="border-t">
                         <td className="px-3 py-2 font-mono text-xs">
                           {row.projectId ? (
-                            <Link href={`/projects/${row.projectId}/settings?tab=doable-ai`} className="text-brand-400 hover:text-brand-300 underline underline-offset-2">
-                              {row.projectId.slice(0, 8)}…
+                            <Link href={`/projects/${row.projectId}/settings?tab=doable-ai`} className="text-foreground underline underline-offset-2">
+                              {row.projectId.slice(0, 8)}
                             </Link>
                           ) : (
-                            "(orphan)"
+                            "Deleted app"
                           )}
                         </td>
                         <td className="px-3 py-2 text-right">{row.requestCount.toLocaleString()}</td>

@@ -19,7 +19,7 @@ import { DASHBOARD_EVENTS, emitDashboardEvent, type DashboardFilter } from "@/co
 import type { Folder } from "@doable/shared";
 import type { ViewMode, StatusFilter, SortKey, SortDir } from "./dashboard-constants";
 import { VIEW_MODE_KEY } from "./dashboard-constants";
-import { useRotatingGreeting, useContextMenu } from "./dashboard-hooks";
+import { useContextMenu } from "./dashboard-hooks";
 
 const PAGE_SIZE = 12;
 const WS_KEY = "doable_active_workspace_id";
@@ -56,6 +56,8 @@ export function useDashboard() {
   // Pagination
   const [currentPage, setCurrentPage] = useState(1);
   const [totalProjects, setTotalProjects] = useState(0);
+  // Known only after an unfiltered fetch; null until then, so the first-run view never flashes.
+  const [hasAnyProjects, setHasAnyProjects] = useState<boolean | null>(null);
   const [recentPage, setRecentPage] = useState(1);
   const [totalRecent, setTotalRecent] = useState(0);
   const [sharedProjects, setSharedProjects] = useState<ApiProject[]>([]);
@@ -93,8 +95,8 @@ export function useDashboard() {
 
   const { menu: contextMenu, show: showContextMenu, hide: hideContextMenu } = useContextMenu();
   const searchRef = useRef<HTMLInputElement>(null);
-  const firstName = user?.displayName?.split(" ")[0] ?? "there";
-  const greeting = useRotatingGreeting(firstName);
+  const firstName = user?.displayName?.trim().split(" ")[0];
+  const greeting = firstName ? `What do you want to build, ${firstName}?` : "What do you want to build?";
 
   // ── Auto-open import dialog after GitHub OAuth redirect ──
   useEffect(() => {
@@ -140,7 +142,8 @@ export function useDashboard() {
       setProjects((prev) => (append ? [...prev, ...res.data] : res.data));
       setCurrentPage(page);
       setTotalProjects(res.pagination.total);
-    } catch { if (!append) { setError("Failed to load projects"); setProjects([]); }
+      if (!append && statusFilter === "all" && !debouncedSearch.trim() && !activeFolderId) setHasAnyProjects(res.pagination.total > 0);
+    } catch { if (!append) { setError("Failed to load apps"); setProjects([]); }
     } finally { setIsLoading(false); setIsLoadingMore(false); }
   }, [statusFilter, debouncedSearch, activeFolderId]);
 
@@ -206,7 +209,12 @@ export function useDashboard() {
     })();
     return () => { cancelled = true; };
   }, [fetchProjects, fetchRecentlyViewed, fetchFolders]);
-  useEffect(() => { if (activeTab === "templates" && templates.length === 0 && !isLoadingTemplates) fetchTemplates(); }, [activeTab, templates.length, isLoadingTemplates, fetchTemplates]);
+  const isFirstRun = hasAnyProjects === false && sidebarFilter === "all" && !activeFolderId;
+  // Once per visit: refetching while the list is empty would loop forever when the request fails.
+  const templatesRequested = useRef(false);
+  useEffect(() => {
+    if ((activeTab === "templates" || isFirstRun) && !templatesRequested.current) { templatesRequested.current = true; fetchTemplates(); }
+  }, [activeTab, isFirstRun, fetchTemplates]);
 
   // ── Sidebar events ──
   useEffect(() => {
@@ -390,7 +398,7 @@ export function useDashboard() {
     // Data
     projects, recentProjects, templates, folders, displayProjects,
     isLoading, isLoadingMore, isLoadingTemplates, isCreating, creatingStatus, error,
-    totalProjects, totalRecent, hasMore,
+    totalProjects, totalRecent, hasMore, isFirstRun,
     // UI state
     prompt, setPrompt, startMode, setStartMode, frameworkId, setFrameworkId,
     activeTab, setActiveTab, viewMode, setViewMode,

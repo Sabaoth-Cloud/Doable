@@ -39,12 +39,12 @@ function OptionChips({
           disabled={disabled || !!selected}
           className={`rounded-md border px-2.5 py-2 text-xs text-left transition-all duration-200 ${
             selected === opt
-              ? "border-brand-500 bg-brand-500/10 text-brand-400 font-medium"
-              : "border-border text-muted-foreground hover:border-brand-500/50 hover:bg-brand-500/5 hover:text-foreground"
+              ? "border-ring bg-secondary text-secondary-foreground font-medium"
+              : "border-border text-muted-foreground hover:border-ring/50 hover:bg-accent hover:text-foreground"
           } disabled:pointer-events-none`}
         >
           {selected === opt && (
-            <Check className="inline h-3 w-3 mr-1 text-brand-500" />
+            <Check className="inline h-3 w-3 mr-1 text-primary" />
           )}
           {opt}
         </button>
@@ -57,7 +57,7 @@ function OptionChips({
 function AnswerInput({
   onSubmit,
   disabled,
-  placeholder = "Type your answer…",
+  placeholder = "Type your answer",
 }: {
   onSubmit: (val: string) => void;
   disabled: boolean;
@@ -80,12 +80,12 @@ function AnswerInput({
         onKeyDown={(e) => e.key === "Enter" && commit()}
         disabled={disabled}
         placeholder={placeholder}
-        className="flex-1 min-w-0 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-brand-500/40 disabled:opacity-50"
+        className="flex-1 min-w-0 rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-ring/40 disabled:opacity-50"
       />
       <button
         onClick={commit}
         disabled={disabled || !val.trim()}
-        className="flex items-center gap-1 rounded-md bg-brand-500 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-brand-600 disabled:opacity-40 transition-colors shrink-0"
+        className="flex items-center gap-1 rounded-md bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 disabled:opacity-40 transition-opacity shrink-0"
       >
         <ChevronRight className="h-3 w-3" />
       </button>
@@ -132,10 +132,10 @@ export const ClarificationFlow = memo(function ClarificationFlow({
   // ── Completed state ───────────────────────────────────────
   if (completed) {
     return (
-      <div className="rounded-lg border border-blue-500/20 bg-blue-500/[0.03] p-4">
+      <div className="rounded-lg border border-ring/20 bg-muted/60 p-4">
         <div className="flex items-center gap-2 mb-3">
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-500/10">
-            <Check className="h-3.5 w-3.5 text-blue-500" />
+          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-muted/60">
+            <Check className="h-3.5 w-3.5 text-foreground" />
           </div>
           <span className="text-sm font-medium text-foreground">Answers submitted</span>
         </div>
@@ -161,13 +161,13 @@ export const ClarificationFlow = memo(function ClarificationFlow({
   const options: string[] | undefined = (currentQuestion as any).options;
 
   return (
-    <div className="rounded-lg border border-blue-500/20 bg-blue-500/[0.03] p-4">
+    <div className="rounded-lg border border-ring/20 bg-muted/60 p-4">
       {/* Header */}
       <div className="flex items-center gap-2 mb-3">
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-500/10">
-          <HelpCircle className="h-3.5 w-3.5 text-blue-500" />
+        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-muted/60">
+          <HelpCircle className="h-3.5 w-3.5 text-foreground" />
         </div>
-        <span className="text-sm font-medium text-foreground">Before we start…</span>
+        <span className="text-sm font-medium text-foreground">Before Doth starts</span>
       </div>
 
       {/* Progress bar strips */}
@@ -178,9 +178,9 @@ export const ClarificationFlow = memo(function ClarificationFlow({
               key={i}
               className={`block h-1 flex-1 min-w-[14px] rounded-full transition-all duration-300 ${
                 i < currentIndex
-                  ? "bg-blue-500"
+                  ? "bg-primary"
                   : i === currentIndex
-                  ? "bg-blue-400 animate-pulse"
+                  ? "bg-primary animate-pulse"
                   : "bg-muted-foreground/20"
               }`}
             />
@@ -218,7 +218,7 @@ export const ClarificationFlow = memo(function ClarificationFlow({
       {/* Current question — animated in */}
       <div
         key={currentQuestion.id}
-        className="animate-in fade-in slide-in-from-bottom-2 duration-300"
+        className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-300"
       >
         {/* Question text */}
         <p className="text-sm font-medium text-foreground mb-1">

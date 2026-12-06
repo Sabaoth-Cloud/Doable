@@ -128,7 +128,7 @@ export function AnalyticsPanel({ projectId, onClose }: AnalyticsPanelProps) {
       setBrowsers(browsersRes.data);
       setOsData(osRes.data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load analytics");
+      setError(err instanceof Error ? err.message : "Couldn't load analytics");
     } finally {
       setLoading(false);
     }
@@ -189,17 +189,17 @@ export function AnalyticsPanel({ projectId, onClose }: AnalyticsPanelProps) {
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex items-center gap-2">
-          <BarChart3 className="h-4 w-4 text-brand-500" />
+          <BarChart3 className="h-4 w-4 text-primary" />
           <h2 className="text-sm font-semibold text-foreground">Analytics</h2>
-          <span className="inline-flex items-center gap-1 rounded-full bg-brand-500/10 px-2 py-0.5 text-[10px] font-medium text-brand-400">
+          <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground">
             <Zap className="h-2.5 w-2.5" />
             Built-in analytics
           </span>
           {settings?.enabled && realtime && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
               </span>
               {realtime.activeVisitors} live
             </span>
@@ -217,7 +217,7 @@ export function AnalyticsPanel({ projectId, onClose }: AnalyticsPanelProps) {
                     range === "7d" && "rounded-l-md",
                     range === "90d" && "rounded-r-md",
                     dateRange === range
-                      ? "bg-brand-500/20 text-brand-400"
+                      ? "bg-secondary text-secondary-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -242,8 +242,8 @@ export function AnalyticsPanel({ projectId, onClose }: AnalyticsPanelProps) {
           {/* Enable Analytics Toggle */}
           <div className="flex items-center justify-between rounded-lg border border-border bg-card px-4 py-3">
             <div>
-              <p className="text-sm font-medium text-foreground">Enable analytics for this project</p>
-              <p className="text-xs text-muted-foreground">Track visitors, page views, and engagement — privacy-friendly, no cookie banner needed.</p>
+              <p className="text-sm font-medium text-foreground">Turn on analytics for this app</p>
+              <p className="text-xs text-muted-foreground">See visitors, page views and engagement on your published app.</p>
             </div>
             <button
               onClick={handleToggleEnabled}
@@ -251,12 +251,12 @@ export function AnalyticsPanel({ projectId, onClose }: AnalyticsPanelProps) {
               className={cn(
                 "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200",
                 settingsLoading || togglingEnabled ? "opacity-50 cursor-not-allowed" : "",
-                settings?.enabled ? "bg-brand-500" : "bg-muted"
+                settings?.enabled ? "bg-primary" : "bg-muted"
               )}
               role="switch"
               aria-checked={settings?.enabled ?? false}
             >
-              <span className={cn("absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200", settings?.enabled && "translate-x-5")} />
+              <span className={cn("absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-background shadow-sm transition-transform duration-200", settings?.enabled && "translate-x-5")} />
             </button>
           </div>
 
@@ -266,7 +266,7 @@ export function AnalyticsPanel({ projectId, onClose }: AnalyticsPanelProps) {
               <BarChart3 className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
               <h3 className="text-sm font-semibold text-foreground mb-1">Analytics is disabled</h3>
               <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                Enable analytics to track visitor counts, page views, session duration, traffic sources, device breakdown, and more. All data is collected in a privacy-friendly way — no cookies or consent banners required.
+                Turn on analytics to see visitors, page views, session length, traffic sources and devices for your published app.
               </p>
             </div>
           )}
@@ -275,13 +275,13 @@ export function AnalyticsPanel({ projectId, onClose }: AnalyticsPanelProps) {
           {settings?.enabled && (
             <>
               {error && (
-                <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 text-center">
-                  <AlertCircle className="mx-auto h-6 w-6 text-red-400 mb-2" />
-                  <p className="text-sm font-medium text-red-400 mb-1">Failed to load analytics</p>
+                <div className="rounded-lg border border-danger/20 bg-danger/5 p-4 text-center">
+                  <AlertCircle className="mx-auto h-6 w-6 text-danger mb-2" />
+                  <p className="text-sm font-medium text-danger mb-1">Couldn't load analytics</p>
                   <p className="text-xs text-muted-foreground mb-3">{error}</p>
                   <button
                     onClick={handleRetry}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-brand-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-600 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity"
                   >
                     <RefreshCw className="h-3 w-3" /> Retry
                   </button>
@@ -306,7 +306,7 @@ export function AnalyticsPanel({ projectId, onClose }: AnalyticsPanelProps) {
                   <Eye className="mx-auto h-10 w-10 text-muted-foreground mb-3" />
                   <h3 className="text-sm font-semibold text-foreground mb-1">No data yet</h3>
                   <p className="text-xs text-muted-foreground max-w-md mx-auto">
-                    Analytics will appear once your published site receives visitors. Make sure your project is published and accessible.
+                    Analytics will appear once your published site receives visitors. Make sure your app is published and public.
                   </p>
                 </div>
               )}
@@ -314,10 +314,10 @@ export function AnalyticsPanel({ projectId, onClose }: AnalyticsPanelProps) {
               {!loading && !error && hasData && overview && (
                 <>
                   <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-                    <OverviewCard label="Total Visitors" value={formatNumber(overview.visitors)} change={overview.changes.visitors} icon={Users} />
-                    <OverviewCard label="Page Views" value={formatNumber(overview.pageViews)} change={overview.changes.pageViews} icon={Eye} />
+                    <OverviewCard label="Total visitors" value={formatNumber(overview.visitors)} change={overview.changes.visitors} icon={Users} />
+                    <OverviewCard label="Page views" value={formatNumber(overview.pageViews)} change={overview.changes.pageViews} icon={Eye} />
                     <OverviewCard label="Avg. Session" value={formatDuration(overview.avgDuration)} change={overview.changes.avgDuration} icon={Clock} />
-                    <OverviewCard label="Bounce Rate" value={`${overview.bounceRate.toFixed(1)}%`} change={overview.changes.bounceRate} icon={ArrowUpRight} />
+                    <OverviewCard label="Bounce rate" value={`${overview.bounceRate.toFixed(1)}%`} change={overview.changes.bounceRate} icon={ArrowUpRight} />
                   </div>
 
                   <TrafficChart data={timeseries} />
@@ -331,8 +331,8 @@ export function AnalyticsPanel({ projectId, onClose }: AnalyticsPanelProps) {
                   </div>
 
                   <div className="grid gap-4 lg:grid-cols-2">
-                    <HorizontalBarSection title="Browser Distribution" items={browsers.map((b) => ({ name: b.browser, count: b.count, percent: b.percent }))} />
-                    <HorizontalBarSection title="Operating System" items={osData.map((o) => ({ name: o.os, count: o.count, percent: o.percent }))} />
+                    <HorizontalBarSection title="Browser distribution" items={browsers.map((b) => ({ name: b.browser, count: b.count, percent: b.percent }))} />
+                    <HorizontalBarSection title="Operating system" items={osData.map((o) => ({ name: o.os, count: o.count, percent: o.percent }))} />
                   </div>
 
                   <RealtimeSection realtime={realtime} loading={realtimeLoading} />

@@ -3,8 +3,8 @@
 import { useState, useMemo, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { Monitor, ArrowLeft } from "lucide-react";
-import { getPasswordStrength, SettingsSection } from "./settings-helpers";
+import { apiFetch, ApiError } from "@/lib/api";
+import { getPasswordStrength } from "./settings-helpers";
 import {
   ProfileSection,
   SecuritySection,
@@ -34,12 +34,13 @@ export default function SettingsPage() {
   const [theme, setTheme] = useState<"dark" | "light" | "system">(() => {
     if (typeof window === "undefined") return "dark";
     const stored = localStorage.getItem("doable_theme") as "dark" | "light" | "system" | null;
-    return stored ?? "dark";
+    return stored ?? "system";
   });
 
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteConfirmation, setDeleteConfirmation] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const newPasswordStrength = useMemo(() => getPasswordStrength(newPassword), [newPassword]);
 
@@ -56,17 +57,7 @@ export default function SettingsPage() {
     setProfileSuccess(false);
     setProfileError(null);
     try {
-      const token = localStorage.getItem("doable_access_token");
-      const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-      const res = await fetch(`${API_URL}/auth/me`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ displayName }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({ error: "Failed to save profile" }));
-        throw new Error(data.error ?? "Failed to save profile");
-      }
+      await apiFetch("/auth/me", { method: "PATCH", body: JSON.stringify({ displayName }) });
       // Pull the saved value back into the auth context so the profile card
       // and dashboard user chip reflect the new name without a page reload.
       await refreshUser();
@@ -74,7 +65,7 @@ export default function SettingsPage() {
       setTimeout(() => setProfileSuccess(false), 3000);
     } catch (err) {
       console.error("Failed to save profile:", err);
-      setProfileError(err instanceof Error ? err.message : "Failed to save profile.");
+      setProfileError(err instanceof ApiError ? err.message : "Couldn't save your profile. Try again.");
     } finally {
       setProfileSaving(false);
     }
@@ -86,30 +77,19 @@ export default function SettingsPage() {
     setPasswordSuccess(false);
     if (newPassword !== confirmPassword) { setPasswordError("Passwords do not match."); return; }
     if (newPasswordStrength.score < 2) {
-      setPasswordError("Password is too weak. Use at least 8 characters with uppercase, lowercase, and numbers.");
+      setPasswordError("Use at least 8 characters, with upper and lower case letters and a number.");
       return;
     }
     setPasswordSaving(true);
     try {
-      const token = localStorage.getItem("doable_access_token");
-      const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-      const res = await fetch(`${API_URL}/auth/change-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({ error: "Failed to change password" }));
-        setPasswordError(data.error ?? "Failed to change password");
-        return;
-      }
+      await apiFetch("/auth/change-password", { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) });
       setPasswordSuccess(true);
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setTimeout(() => setPasswordSuccess(false), 3000);
-    } catch {
-      setPasswordError("Failed to change password. Please try again.");
+    } catch (err) {
+      setPasswordError(err instanceof ApiError && err.status < 500 && err.status !== 404 ? err.message : "Couldn't change your password. Try again later.");
     } finally {
       setPasswordSaving(false);
     }
@@ -130,67 +110,39 @@ export default function SettingsPage() {
     root.style.colorScheme = resolved;
   }
 
+  // Sign out only after the server confirms: signing out on failure would tell the user their data is
+  // gone when it is not.
   async function handleDeleteAccount() {
-    if (deleteConfirmation !== "DELETE") return;
+    if (!user?.email || deleteConfirmation.trim() !== user.email) return;
     setIsDeleting(true);
+    setDeleteError(null);
     try {
-      const token = localStorage.getItem("doable_access_token");
-      const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-      await fetch(`${API_URL}/auth/delete-account`, { method: "DELETE", headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
-    } catch { /* proceed with logout */ }
+      await apiFetch("/auth/delete-account", { method: "DELETE" });
+    } catch {
+      setDeleteError("We couldn't delete your account. Nothing was removed. Try again later.");
+      setIsDeleting(false);
+      return;
+    }
     await logout();
     router.push("/");
   }
 
-  const sessions = [
-    {
-      id: "current",
-      device: typeof navigator !== "undefined" ? navigator.userAgent.split("(")[1]?.split(")")[0] ?? "Unknown Device" : "Unknown Device",
-      icon: Monitor,
-      location: "Current session",
-      lastActive: "Now",
-      current: true,
-    },
-  ];
-
   return (
-    <div className="mx-auto max-w-2xl px-6 py-10">
+    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="mb-8">
-        <button onClick={() => router.push("/dashboard")} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
-          <ArrowLeft className="h-4 w-4" />Back to dashboard
-        </button>
-        <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Manage your account preferences and security.</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">Settings</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Your profile, sign-in and how Doth looks.</p>
       </div>
 
       <div className="space-y-6">
         <ProfileSection user={user} displayName={displayName} setDisplayName={setDisplayName} initials={initials} profileSaving={profileSaving} profileSuccess={profileSuccess} profileError={profileError} onSave={handleProfileSave} />
         <SecuritySection currentPassword={currentPassword} newPassword={newPassword} confirmPassword={confirmPassword} showCurrentPassword={showCurrentPassword} showNewPassword={showNewPassword} passwordSaving={passwordSaving} passwordSuccess={passwordSuccess} passwordError={passwordError} newPasswordStrength={newPasswordStrength} setCurrentPassword={setCurrentPassword} setNewPassword={setNewPassword} setConfirmPassword={setConfirmPassword} setShowCurrentPassword={setShowCurrentPassword} setShowNewPassword={setShowNewPassword} onPasswordChange={handlePasswordChange} />
 
-        <SettingsSection icon={Monitor} title="Active Sessions" description="Devices where you are currently signed in">
-          <div className="space-y-3">
-            {sessions.map((session) => (
-              <div key={session.id} className="flex items-center justify-between rounded-lg border border-border bg-secondary px-4 py-3">
-                <div className="flex items-center gap-3">
-                  <session.icon className="h-5 w-5 text-muted-foreground" />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
-                      {session.device}
-                      {session.current && <span className="ml-2 inline-flex items-center rounded-full bg-green-900/30 px-2 py-0.5 text-[10px] font-medium text-green-400">Current</span>}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{session.location} &middot; {session.lastActive}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </SettingsSection>
-
         <AppearanceSection theme={theme} onThemeChange={handleThemeChange} />
         <DangerZoneSection onShowDeleteDialog={() => setShowDeleteDialog(true)} />
       </div>
 
-      <DeleteAccountDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog} deleteConfirmation={deleteConfirmation} setDeleteConfirmation={setDeleteConfirmation} isDeleting={isDeleting} onDelete={handleDeleteAccount} />
+      <DeleteAccountDialog open={showDeleteDialog} onOpenChange={(open) => { setShowDeleteDialog(open); if (!open) setDeleteError(null); }} deleteConfirmation={deleteConfirmation} setDeleteConfirmation={setDeleteConfirmation} isDeleting={isDeleting} deleteError={deleteError} email={user?.email ?? ""} onDelete={handleDeleteAccount} />
     </div>
   );
 }

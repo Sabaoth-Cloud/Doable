@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   useIntegrationCatalog,
-  CATEGORY_LABELS,
+  categoryLabel,
   type CatalogItem,
 } from "./use-integration-catalog";
 import { IntegrationCard } from "./integration-card";
@@ -76,6 +76,7 @@ export function IntegrationCatalog({
   }, []);
 
   const handleConnect = useCallback((item: CatalogItem) => {
+    setSheetOpen(false);
     setConnectItem(item);
     setConnectOpen(true);
   }, []);
@@ -95,13 +96,6 @@ export function IntegrationCatalog({
     [connect, projectId]
   );
 
-  const handleDisconnect = useCallback(
-    (connectionId: string) => {
-      void disconnect(connectionId);
-    },
-    [disconnect]
-  );
-
   const handleConnectFlowClose = useCallback(
     (open: boolean) => {
       setConnectOpen(open);
@@ -112,11 +106,7 @@ export function IntegrationCatalog({
     [refresh]
   );
 
-  const handleSheetClose = useCallback(() => {
-    setSheetOpen(false);
-    // Slight delay to allow animation
-    setTimeout(() => setSelectedItem(null), 200);
-  }, []);
+  const handleSheetClose = useCallback(() => setSheetOpen(false), []);
 
   // Search debounce
   const [searchInput, setSearchInput] = useState("");
@@ -137,7 +127,7 @@ export function IntegrationCatalog({
     { key: null, label: "All" },
     ...categories.map((c) => ({
       key: c,
-      label: CATEGORY_LABELS[c] ?? c,
+      label: categoryLabel(c),
     })),
   ];
 
@@ -145,14 +135,15 @@ export function IntegrationCatalog({
     <div className="space-y-4">
       {/* Search Bar */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search aria-hidden className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
-          type="text"
-          placeholder="Search integrations..."
+          type="search"
+          aria-label="Search integrations"
+          placeholder="Search integrations"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           className={cn(
-            "w-full rounded-lg border border-input bg-background pl-9 pr-8 py-2 text-sm",
+            "w-full rounded-lg border border-input bg-background py-2 pl-9 pr-8 text-sm text-foreground",
             "placeholder:text-muted-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
             "transition-colors"
@@ -164,7 +155,8 @@ export function IntegrationCatalog({
               setSearchInput("");
               setSearch("");
             }}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-muted transition-colors"
+            aria-label="Clear search"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 transition-colors hover:bg-muted"
           >
             <X className="h-3.5 w-3.5 text-muted-foreground" />
           </button>
@@ -175,11 +167,14 @@ export function IntegrationCatalog({
       {categories.length > 0 && (
         <div
           ref={scrollRef}
-          className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none -mx-1 px-1"
+          role="group"
+          aria-label="Filter by category"
+          className="scrollbar-none -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1"
         >
           {allCategories.map((cat) => (
             <button
               key={cat.key ?? "all"}
+              aria-pressed={category === cat.key}
               onClick={() => setCategory(cat.key)}
               className={cn(
                 "shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-colors",
@@ -196,7 +191,7 @@ export function IntegrationCatalog({
 
       {/* Error */}
       {error && (
-        <div className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/20 px-3 py-2 text-xs text-red-600">
+        <div role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
           {error}
         </div>
       )}
@@ -205,7 +200,7 @@ export function IntegrationCatalog({
       {loading && catalog.length === 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="rounded-xl border p-4 space-y-3">
+            <div key={i} className="space-y-3 rounded-xl border border-border p-4">
               <div className="flex items-start justify-between">
                 <Skeleton className="h-10 w-10 rounded-lg" />
                 <Skeleton className="h-2 w-2 rounded-full" />
@@ -226,11 +221,9 @@ export function IntegrationCatalog({
       {!loading && connectedItems.length > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-2.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Connected
-            </h4>
-            <span className="text-[10px] font-medium text-muted-foreground/60 bg-muted rounded-full px-1.5 py-0.5">
+            <span aria-hidden className="h-2 w-2 rounded-full bg-success" />
+            <h4 className="text-xs font-semibold text-muted-foreground">Connected</h4>
+            <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
               {connectedItems.length}
             </span>
           </div>
@@ -251,10 +244,8 @@ export function IntegrationCatalog({
       {!loading && availableItems.length > 0 && (
         <div>
           <div className="flex items-center gap-2 mb-2.5">
-            <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Available
-            </h4>
-            <span className="text-[10px] font-medium text-muted-foreground/60 bg-muted rounded-full px-1.5 py-0.5">
+            <h4 className="text-xs font-semibold text-muted-foreground">Available</h4>
+            <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
               {availableItems.length}
             </span>
           </div>
@@ -277,7 +268,7 @@ export function IntegrationCatalog({
                   "border border-input text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
-                Load more ({availableItems.length - visibleCount} remaining)
+                Show more ({availableItems.length - visibleCount} left)
               </button>
             </div>
           )}
@@ -290,13 +281,13 @@ export function IntegrationCatalog({
           <Plug className="h-8 w-8 text-muted-foreground/40 mb-3" />
           <p className="text-sm text-muted-foreground mb-1">
             {search || category
-              ? "No integrations match your search"
-              : "No integrations available"}
+              ? "No integrations match your search."
+              : "No integrations available yet."}
           </p>
-          <p className="text-xs text-muted-foreground/70 max-w-[240px]">
+          <p className="max-w-[240px] text-xs text-muted-foreground">
             {search || category
-              ? "Try adjusting your search or filters."
-              : "Native integrations will appear here once configured."}
+              ? "Try another search or category."
+              : "Integrations appear here once an admin turns them on."}
           </p>
         </div>
       )}
@@ -308,7 +299,7 @@ export function IntegrationCatalog({
         open={sheetOpen}
         onClose={handleSheetClose}
         onConnect={handleConnect}
-        onDisconnect={handleDisconnect}
+        onDisconnect={disconnect}
         onTestConnection={testConnection}
         onGetActions={getActions}
       />

@@ -55,16 +55,16 @@ export function SecurityPanel({ projectId, onClose }: Props) {
 
   const scoreColor =
     score >= 80
-      ? "text-emerald-400"
+      ? "text-success"
       : score >= 60
-        ? "text-amber-400"
-        : "text-red-400";
+        ? "text-warning"
+        : "text-danger";
   const scoreTrackColor =
     score >= 80
-      ? "stroke-emerald-400"
+      ? "stroke-success"
       : score >= 60
-        ? "stroke-amber-400"
-        : "stroke-red-400";
+        ? "stroke-warning"
+        : "stroke-danger";
 
   // ─── Scan animation + API call ────────────────────────────
 
@@ -126,7 +126,7 @@ export function SecurityPanel({ projectId, onClose }: Props) {
     (finding: Finding) => {
       const msg = finding.fixSuggestion
         ? `Fix security issue: ${finding.title}. ${finding.fixSuggestion}`
-        : `Fix security issue: ${finding.title} in ${finding.filePath ?? "the project"}.`;
+        : `Fix security issue: ${finding.title} in ${finding.filePath ?? "the app"}.`;
       void sendMessage(msg);
     },
     [sendMessage]
@@ -189,7 +189,7 @@ export function SecurityPanel({ projectId, onClose }: Props) {
             )}
           >
             <Play className="h-3 w-3" />
-            {isScanning ? "Scanning..." : "Run scan"}
+            {isScanning ? "Scanning" : "Run scan"}
           </button>
           <button
             onClick={onClose}
@@ -212,9 +212,9 @@ export function SecurityPanel({ projectId, onClose }: Props) {
         {/* Error state */}
         {error && !isScanning && (
           <div className="p-4">
-            <div className="rounded-lg border border-red-500/20 bg-red-500/5 p-4 text-center">
-              <ShieldAlert className="mx-auto h-6 w-6 text-red-400" />
-              <p className="mt-2 text-sm text-red-400">{error}</p>
+            <div className="rounded-lg border border-danger/20 bg-danger/5 p-4 text-center">
+              <ShieldAlert className="mx-auto h-6 w-6 text-danger" />
+              <p className="mt-2 text-sm text-danger">{error}</p>
               <button
                 onClick={runScan}
                 className="mt-3 text-xs text-primary hover:underline"
@@ -238,8 +238,8 @@ export function SecurityPanel({ projectId, onClose }: Props) {
 
             {/* Category cards */}
             <div className="border-b border-border px-4 py-4">
-              <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Scan Results
+              <h4 className="mb-3 text-xs font-semibold text-muted-foreground">
+                Scan results
               </h4>
               <div className="grid grid-cols-2 gap-2">
                 {categories.map((cat) => (
@@ -252,7 +252,7 @@ export function SecurityPanel({ projectId, onClose }: Props) {
             {depFindings.length > 0 && (
               <div className="border-b border-border px-4 py-4">
                 <div className="mb-3 flex items-center justify-between">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <h4 className="text-xs font-semibold text-muted-foreground">
                     Vulnerabilities
                   </h4>
                   <div className="flex items-center gap-1.5">
@@ -280,8 +280,8 @@ export function SecurityPanel({ projectId, onClose }: Props) {
             {/* Secret findings */}
             {secretFindings.length > 0 && (
               <div className="border-b border-border px-4 py-4">
-                <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Secrets Detected
+                <h4 className="mb-3 text-xs font-semibold text-muted-foreground">
+                  Secrets detected
                 </h4>
                 <div className="space-y-1.5">
                   {secretFindings.map((finding) => (
@@ -299,8 +299,8 @@ export function SecurityPanel({ projectId, onClose }: Props) {
             {/* Code quality findings */}
             {codeFindings.length > 0 && (
               <div className="border-b border-border px-4 py-4">
-                <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Code Quality Issues
+                <h4 className="mb-3 text-xs font-semibold text-muted-foreground">
+                  Code quality issues
                 </h4>
                 <div className="space-y-1.5">
                   {codeFindings.map((finding) => (
@@ -320,10 +320,10 @@ export function SecurityPanel({ projectId, onClose }: Props) {
             {/* All clear message */}
             {activeFindings.length === 0 && (
               <div className="px-4 py-8 text-center">
-                <ShieldCheck className="mx-auto h-8 w-8 text-emerald-400" />
+                <ShieldCheck className="mx-auto h-8 w-8 text-success" />
                 <p className="mt-2 text-sm font-medium text-foreground">All clear!</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  No security issues found in your project.
+                  No security issues found in your app.
                 </p>
               </div>
             )}

@@ -23,7 +23,7 @@ export function PresenceAvatars({ users, maxVisible = 4 }: Props) {
             <div
               className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-card text-[10px] font-semibold text-white cursor-default transition-transform hover:scale-110 hover:z-10"
               style={{ backgroundColor: user.color }}
-              title={`${user.displayName ?? "User"} — ${user.status}`}
+              title={`${user.displayName ?? "User"}: ${user.status}`}
             >
               {(user.displayName ?? "?").charAt(0).toUpperCase()}
             </div>
@@ -31,9 +31,9 @@ export function PresenceAvatars({ users, maxVisible = 4 }: Props) {
             <span
               className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-card ${
                 user.status === "active"
-                  ? "bg-green-400"
+                  ? "bg-success"
                   : user.status === "idle"
-                    ? "bg-yellow-400"
+                    ? "bg-warning"
                     : "bg-muted-foreground"
               }`}
             />

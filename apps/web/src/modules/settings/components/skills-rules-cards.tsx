@@ -13,7 +13,11 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { ScopeBadge } from "@/modules/environments/env-shared";
 import type { Skill, Rule } from "../hooks/use-skills-rules";
+
+const message = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
+const FIELD = "w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground";
 
 // ─── Inline Edit ───────────────────────────────────────
 
@@ -33,17 +37,20 @@ export function InlineEdit({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const commit = async () => {
     if (draft === value) { setEditing(false); return; }
     setSaving(true);
-    try { await onSave(draft); setEditing(false); } finally { setSaving(false); }
+    setError(null);
+    try { await onSave(draft); setEditing(false); } catch (err) { setError(message(err, "Couldn't save. Try again.")); } finally { setSaving(false); }
   };
+  const cancel = () => { setEditing(false); setError(null); };
 
   if (!editing) {
     return (
-      <button onClick={() => { setDraft(value); setEditing(true); }} className={cn("group/edit flex items-center gap-1 text-left rounded px-1 -mx-1 hover:bg-muted/60 min-w-0", className)} title="Click to edit">
-        <span className="truncate">{value || <span className="text-muted-foreground/50 italic">{placeholder ?? "Empty"}</span>}</span>
+      <button onClick={() => { setDraft(value); setEditing(true); }} className={cn("group/edit -mx-1 flex min-w-0 items-center gap-1 rounded px-1 text-left text-foreground hover:bg-muted/60", className)} title="Select to edit">
+        <span className={multiline ? "whitespace-pre-wrap break-words" : "truncate"}>{value || <span className="italic text-muted-foreground">{placeholder ?? "Empty"}</span>}</span>
         <Pencil className="h-2.5 w-2.5 shrink-0 text-muted-foreground/40 opacity-0 group-hover/edit:opacity-100" />
       </button>
     );
@@ -52,12 +59,13 @@ export function InlineEdit({
   if (multiline) {
     return (
       <div className="space-y-1">
-        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus rows={4}
-          className="w-full rounded-md border border-ring bg-background px-2 py-1 text-xs font-mono outline-none resize-none"
-          onKeyDown={(e) => { if (e.key === "Escape") setEditing(false); }} />
+        <textarea value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus rows={6} aria-label={placeholder}
+          className="w-full resize-y rounded-md border border-ring bg-background px-2 py-1 font-mono text-xs text-foreground outline-none"
+          onKeyDown={(e) => { if (e.key === "Escape") cancel(); }} />
+        {error && <p role="alert" className="text-xs text-danger">{error}</p>}
         <div className="flex justify-end gap-1">
-          <button onClick={() => setEditing(false)} className="rounded p-0.5 hover:bg-muted"><X className="h-3 w-3" /></button>
-          <button onClick={commit} disabled={saving} className="rounded bg-primary p-0.5 text-primary-foreground disabled:opacity-50">
+          <button onClick={cancel} aria-label="Cancel" className="rounded p-1 hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
+          <button onClick={commit} disabled={saving} aria-label="Save" className="rounded bg-primary p-1 text-primary-foreground disabled:opacity-50">
             {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
           </button>
         </div>
@@ -66,14 +74,17 @@ export function InlineEdit({
   }
 
   return (
-    <div className="flex items-center gap-1">
-      <input type="text" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus
-        className="flex-1 rounded border border-ring bg-background px-1.5 py-0.5 text-xs outline-none min-w-0"
-        onKeyDown={(e) => { if (e.key === "Enter") void commit(); if (e.key === "Escape") setEditing(false); }} />
-      <button onClick={() => setEditing(false)} className="rounded p-0.5 hover:bg-muted"><X className="h-3 w-3" /></button>
-      <button onClick={commit} disabled={saving} className="rounded bg-primary p-0.5 text-primary-foreground disabled:opacity-50">
-        {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
-      </button>
+    <div className="space-y-1">
+      <div className="flex items-center gap-1">
+        <input type="text" value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus aria-label={placeholder}
+          className="min-w-0 flex-1 rounded border border-ring bg-background px-1.5 py-0.5 text-xs text-foreground outline-none"
+          onKeyDown={(e) => { if (e.key === "Enter") void commit(); if (e.key === "Escape") cancel(); }} />
+        <button onClick={cancel} aria-label="Cancel" className="rounded p-1 hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
+        <button onClick={commit} disabled={saving} aria-label="Save" className="rounded bg-primary p-1 text-primary-foreground disabled:opacity-50">
+          {saving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
+        </button>
+      </div>
+      {error && <p role="alert" className="text-xs text-danger">{error}</p>}
     </div>
   );
 }
@@ -92,23 +103,26 @@ export function SkillCard({
   const [expanded, setExpanded] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleDelete = async () => {
     setDeleting(true);
-    try { await onDelete(skill.id); } finally { setDeleting(false); setConfirmDelete(false); }
+    setError(null);
+    try { await onDelete(skill.id); } catch (err) { setError(message(err, "Couldn't delete this skill. Try again.")); } finally { setDeleting(false); setConfirmDelete(false); }
   };
 
   return (
-    <div className="rounded-lg border bg-card transition-colors hover:border-muted-foreground/30">
+    <div className="rounded-lg border border-border bg-card transition-colors hover:border-muted-foreground/30">
       <button
         onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
         className="flex w-full items-center gap-3 px-3 py-2.5 text-left"
       >
         {expanded ? <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium truncate">{skill.skill_name}</span>
-            <Badge variant="outline" className="text-[10px] shrink-0">{skill.scope}</Badge>
+            <span className="truncate text-sm font-medium text-foreground">{skill.skill_name}</span>
+            <ScopeBadge scope={skill.scope} />
           </div>
           {!expanded && (
             <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">{skill.skill_content}</p>
@@ -117,19 +131,20 @@ export function SkillCard({
       </button>
 
       {expanded && (
-        <div className="border-t px-3 py-2.5 space-y-2">
+        <div className="space-y-2 border-t border-border px-3 py-2.5">
           <InlineEdit
             value={skill.skill_content}
             onSave={async (val) => onUpdate(skill.id, val)}
             multiline
-            placeholder="Skill content..."
+            placeholder="Skill content"
             className="text-xs"
           />
+          {error && <p role="alert" className="text-xs text-danger">{error}</p>}
           <div className="flex justify-end">
             {confirmDelete ? (
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
                 <span className="text-xs text-muted-foreground">Delete this skill?</span>
-                <button onClick={() => setConfirmDelete(false)} className="rounded border px-2 py-0.5 text-xs hover:bg-muted">Cancel</button>
+                <button onClick={() => setConfirmDelete(false)} className="rounded border border-border px-2 py-0.5 text-xs hover:bg-muted">Cancel</button>
                 <button onClick={handleDelete} disabled={deleting}
                   className="flex items-center gap-1 rounded bg-destructive px-2 py-0.5 text-xs text-destructive-foreground disabled:opacity-50">
                   {deleting && <Loader2 className="h-3 w-3 animate-spin" />} Delete
@@ -137,7 +152,7 @@ export function SkillCard({
               </div>
             ) : (
               <button onClick={() => setConfirmDelete(true)}
-                className="flex items-center gap-1 rounded px-2 py-0.5 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10">
+                className="flex items-center gap-1 rounded px-2 py-0.5 text-xs text-muted-foreground hover:bg-danger/10 hover:text-danger">
                 <Trash2 className="h-3 w-3" /> Delete
               </button>
             )}
@@ -160,32 +175,33 @@ export function CreateSkillForm({
   const [name, setName] = useState("");
   const [content, setContent] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async () => {
     if (!name.trim() || !content.trim()) return;
     setSaving(true);
-    try { await onSubmit({ skillName: name.trim(), skillContent: content.trim() }); } finally { setSaving(false); }
+    setError(null);
+    try { await onSubmit({ skillName: name.trim(), skillContent: content.trim() }); } catch (err) { setError(message(err, "Couldn't create this skill. Try again.")); } finally { setSaving(false); }
   };
 
   return (
-    <div className="rounded-lg border bg-muted/30">
-      <div className="flex items-center justify-between border-b px-3 py-2">
-        <span className="text-xs font-semibold">New Skill</span>
-        <button onClick={onCancel} className="rounded-md p-1 hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
+    <div className="rounded-lg border border-border bg-muted/30">
+      <div className="flex items-center justify-between border-b border-border px-3 py-2">
+        <span className="text-xs font-semibold text-foreground">New skill</span>
+        <button onClick={onCancel} aria-label="Close" className="rounded-md p-1 hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
       </div>
       <div className="space-y-3 p-3">
         <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1">Name</label>
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. React Best Practices" autoFocus
-            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground" />
+          <label htmlFor="skill-name" className="mb-1 block text-xs font-medium text-muted-foreground">Name</label>
+          <input id="skill-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example: Form validation" autoFocus className={FIELD} />
         </div>
         <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1">Content</label>
-          <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="Describe what this skill teaches the AI..." rows={5}
-            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm font-mono outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground resize-none" />
+          <label htmlFor="skill-content" className="mb-1 block text-xs font-medium text-muted-foreground">Content</label>
+          <textarea id="skill-content" value={content} onChange={(e) => setContent(e.target.value)} placeholder="What should the AI know or be able to do?" rows={5} className={cn(FIELD, "resize-y font-mono")} />
         </div>
+        {error && <p role="alert" className="text-xs text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button onClick={onCancel} className="rounded-md border px-3 py-1.5 text-xs hover:bg-muted">Cancel</button>
+          <button onClick={onCancel} className="rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted">Cancel</button>
           <button onClick={handleSubmit} disabled={saving || !name.trim() || !content.trim()}
             className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
             {saving && <Loader2 className="h-3 w-3 animate-spin" />}
@@ -214,29 +230,33 @@ export function RuleCard({
   const [editingPatterns, setEditingPatterns] = useState(false);
   const [patternsDraft, setPatternsDraft] = useState(rule.file_patterns.join(", "));
   const [savingPatterns, setSavingPatterns] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleDelete = async () => {
     setDeleting(true);
-    try { await onDelete(rule.id); } finally { setDeleting(false); setConfirmDelete(false); }
+    setError(null);
+    try { await onDelete(rule.id); } catch (err) { setError(message(err, "Couldn't delete this rule. Try again.")); } finally { setDeleting(false); setConfirmDelete(false); }
   };
 
   const handleSavePatterns = async () => {
     const patterns = patternsDraft.split(",").map((p) => p.trim()).filter(Boolean);
     setSavingPatterns(true);
-    try { await onUpdate(rule.id, rule.content, patterns); setEditingPatterns(false); } finally { setSavingPatterns(false); }
+    setError(null);
+    try { await onUpdate(rule.id, rule.content, patterns); setEditingPatterns(false); } catch (err) { setError(message(err, "Couldn't save the file patterns. Try again.")); } finally { setSavingPatterns(false); }
   };
 
   return (
-    <div className="rounded-lg border bg-card transition-colors hover:border-muted-foreground/30">
+    <div className="rounded-lg border border-border bg-card transition-colors hover:border-muted-foreground/30">
       <button
         onClick={() => setExpanded(!expanded)}
+        aria-expanded={expanded}
         className="flex w-full items-center gap-3 px-3 py-2.5 text-left"
       >
         {expanded ? <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium truncate">{rule.rule_name}</span>
-            <Badge variant="outline" className="text-[10px] shrink-0">{rule.scope}</Badge>
+            <span className="truncate text-sm font-medium text-foreground">{rule.rule_name}</span>
+            <ScopeBadge scope={rule.scope} />
           </div>
           <div className="mt-1 flex flex-wrap gap-1">
             {rule.file_patterns.length > 0 ? (
@@ -244,7 +264,7 @@ export function RuleCard({
                 <Badge key={p} variant="secondary" className="text-[10px] font-mono">{p}</Badge>
               ))
             ) : (
-              <span className="text-[10px] text-muted-foreground/50 italic">No file patterns</span>
+              <span className="text-[10px] italic text-muted-foreground">Applies to all files</span>
             )}
           </div>
           {!expanded && (
@@ -254,11 +274,11 @@ export function RuleCard({
       </button>
 
       {expanded && (
-        <div className="border-t px-3 py-2.5 space-y-2">
+        <div className="space-y-2 border-t border-border px-3 py-2.5">
           {/* File patterns editor */}
           <div>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wide">File Patterns</span>
+              <span id={`rule-${rule.id}-patterns`} className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">File patterns</span>
               <button onClick={() => { setPatternsDraft(rule.file_patterns.join(", ")); setEditingPatterns(!editingPatterns); }}
                 className="text-[10px] text-muted-foreground hover:text-foreground">
                 {editingPatterns ? "Cancel" : "Edit"}
@@ -266,11 +286,12 @@ export function RuleCard({
             </div>
             {editingPatterns ? (
               <div className="flex items-center gap-1">
-                <input type="text" value={patternsDraft} onChange={(e) => setPatternsDraft(e.target.value)}
+                <input type="text" value={patternsDraft} onChange={(e) => setPatternsDraft(e.target.value)} autoFocus
+                  aria-labelledby={`rule-${rule.id}-patterns`}
                   placeholder="*.tsx, *.ts, src/**/*.js"
-                  className="flex-1 rounded border border-ring bg-background px-1.5 py-0.5 text-xs font-mono outline-none min-w-0"
+                  className="min-w-0 flex-1 rounded border border-ring bg-background px-1.5 py-0.5 font-mono text-xs text-foreground outline-none"
                   onKeyDown={(e) => { if (e.key === "Enter") void handleSavePatterns(); if (e.key === "Escape") setEditingPatterns(false); }} />
-                <button onClick={handleSavePatterns} disabled={savingPatterns} className="rounded bg-primary p-0.5 text-primary-foreground disabled:opacity-50">
+                <button onClick={handleSavePatterns} disabled={savingPatterns} aria-label="Save file patterns" className="rounded bg-primary p-1 text-primary-foreground disabled:opacity-50">
                   {savingPatterns ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                 </button>
               </div>
@@ -281,7 +302,7 @@ export function RuleCard({
                     <Badge key={p} variant="secondary" className="text-[10px] font-mono">{p}</Badge>
                   ))
                 ) : (
-                  <span className="text-[10px] text-muted-foreground/50 italic">No file patterns — applies to all files</span>
+                  <span className="text-[10px] italic text-muted-foreground">None. This rule applies to all files.</span>
                 )}
               </div>
             )}
@@ -294,16 +315,17 @@ export function RuleCard({
               value={rule.content}
               onSave={async (val) => onUpdate(rule.id, val)}
               multiline
-              placeholder="Rule content..."
+              placeholder="Rule content"
               className="text-xs mt-1"
             />
           </div>
 
+          {error && <p role="alert" className="text-xs text-danger">{error}</p>}
           <div className="flex justify-end">
             {confirmDelete ? (
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
                 <span className="text-xs text-muted-foreground">Delete this rule?</span>
-                <button onClick={() => setConfirmDelete(false)} className="rounded border px-2 py-0.5 text-xs hover:bg-muted">Cancel</button>
+                <button onClick={() => setConfirmDelete(false)} className="rounded border border-border px-2 py-0.5 text-xs hover:bg-muted">Cancel</button>
                 <button onClick={handleDelete} disabled={deleting}
                   className="flex items-center gap-1 rounded bg-destructive px-2 py-0.5 text-xs text-destructive-foreground disabled:opacity-50">
                   {deleting && <Loader2 className="h-3 w-3 animate-spin" />} Delete
@@ -311,7 +333,7 @@ export function RuleCard({
               </div>
             ) : (
               <button onClick={() => setConfirmDelete(true)}
-                className="flex items-center gap-1 rounded px-2 py-0.5 text-xs text-muted-foreground hover:text-destructive hover:bg-destructive/10">
+                className="flex items-center gap-1 rounded px-2 py-0.5 text-xs text-muted-foreground hover:bg-danger/10 hover:text-danger">
                 <Trash2 className="h-3 w-3" /> Delete
               </button>
             )}
@@ -335,38 +357,38 @@ export function CreateRuleForm({
   const [content, setContent] = useState("");
   const [patterns, setPatterns] = useState("");
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async () => {
     if (!name.trim() || !content.trim()) return;
     const filePatterns = patterns.split(",").map((p) => p.trim()).filter(Boolean);
     setSaving(true);
-    try { await onSubmit({ ruleName: name.trim(), content: content.trim(), filePatterns }); } finally { setSaving(false); }
+    setError(null);
+    try { await onSubmit({ ruleName: name.trim(), content: content.trim(), filePatterns }); } catch (err) { setError(message(err, "Couldn't create this rule. Try again.")); } finally { setSaving(false); }
   };
 
   return (
-    <div className="rounded-lg border bg-muted/30">
-      <div className="flex items-center justify-between border-b px-3 py-2">
-        <span className="text-xs font-semibold">New Rule</span>
-        <button onClick={onCancel} className="rounded-md p-1 hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
+    <div className="rounded-lg border border-border bg-muted/30">
+      <div className="flex items-center justify-between border-b border-border px-3 py-2">
+        <span className="text-xs font-semibold text-foreground">New rule</span>
+        <button onClick={onCancel} aria-label="Close" className="rounded-md p-1 hover:bg-muted"><X className="h-3.5 w-3.5" /></button>
       </div>
       <div className="space-y-3 p-3">
         <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1">Name</label>
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. TypeScript Conventions" autoFocus
-            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground" />
+          <label htmlFor="rule-name" className="mb-1 block text-xs font-medium text-muted-foreground">Name</label>
+          <input id="rule-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="For example: TypeScript conventions" autoFocus className={FIELD} />
         </div>
         <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1">File Patterns <span className="font-normal text-muted-foreground">(comma-separated, optional)</span></label>
-          <input type="text" value={patterns} onChange={(e) => setPatterns(e.target.value)} placeholder="*.tsx, *.ts, src/**/*.js"
-            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm font-mono outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground" />
+          <label htmlFor="rule-patterns" className="mb-1 block text-xs font-medium text-muted-foreground">File patterns <span className="font-normal">(optional, separated by commas)</span></label>
+          <input id="rule-patterns" type="text" value={patterns} onChange={(e) => setPatterns(e.target.value)} placeholder="*.tsx, *.ts, src/**/*.js" className={cn(FIELD, "font-mono")} />
         </div>
         <div>
-          <label className="block text-xs font-medium text-muted-foreground mb-1">Content</label>
-          <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="Describe the rule the AI should follow..." rows={5}
-            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm font-mono outline-none focus:ring-2 focus:ring-ring placeholder:text-muted-foreground resize-none" />
+          <label htmlFor="rule-content" className="mb-1 block text-xs font-medium text-muted-foreground">Content</label>
+          <textarea id="rule-content" value={content} onChange={(e) => setContent(e.target.value)} placeholder="What should the AI always or never do?" rows={5} className={cn(FIELD, "resize-y font-mono")} />
         </div>
+        {error && <p role="alert" className="text-xs text-danger">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button onClick={onCancel} className="rounded-md border px-3 py-1.5 text-xs hover:bg-muted">Cancel</button>
+          <button onClick={onCancel} className="rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted">Cancel</button>
           <button onClick={handleSubmit} disabled={saving || !name.trim() || !content.trim()}
             className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
             {saving && <Loader2 className="h-3 w-3 animate-spin" />}

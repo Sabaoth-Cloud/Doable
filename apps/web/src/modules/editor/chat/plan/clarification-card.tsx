@@ -62,10 +62,10 @@ export const ClarificationCard = memo(function ClarificationCard({
   // Answered state — compact summary with checkmark
   if (answered) {
     return (
-      <div className="rounded-lg border border-blue-500/20 bg-blue-500/[0.03] px-3 py-2">
+      <div className="rounded-lg border border-ring/20 bg-muted/60 px-3 py-2">
         <div className="flex items-start gap-2">
-          <div className="mt-0.5 flex h-4 w-4 flex-none items-center justify-center rounded-full bg-green-500/10">
-            <Check className="h-2.5 w-2.5 text-green-500" />
+          <div className="mt-0.5 flex h-4 w-4 flex-none items-center justify-center rounded-full bg-success/10">
+            <Check className="h-2.5 w-2.5 text-success" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground">{question.question}</p>
@@ -108,19 +108,19 @@ export const ClarificationCard = memo(function ClarificationCard({
                 disabled={disabled}
                 className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors disabled:opacity-50 ${
                   isSelected
-                    ? "border-blue-500/40 bg-blue-500/[0.06] text-foreground"
-                    : "border-border bg-background text-foreground hover:border-blue-500/30 hover:bg-blue-500/[0.03]"
+                    ? "border-ring/40 bg-muted/60 text-foreground"
+                    : "border-border bg-background text-foreground hover:border-ring/30 hover:bg-accent"
                 }`}
               >
                 <span
                   className={`flex h-4 w-4 flex-none items-center justify-center rounded-full border ${
                     isSelected
-                      ? "border-blue-500 bg-blue-500"
+                      ? "border-ring bg-primary"
                       : "border-muted-foreground/40"
                   }`}
                 >
                   {isSelected && (
-                    <span className="block h-1.5 w-1.5 rounded-full bg-white" />
+                    <span className="block h-1.5 w-1.5 rounded-full bg-primary-foreground" />
                   )}
                 </span>
                 <span>{label}</span>
@@ -142,19 +142,19 @@ export const ClarificationCard = memo(function ClarificationCard({
                 disabled={disabled}
                 className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors disabled:opacity-50 ${
                   isSelected
-                    ? "border-blue-500/40 bg-blue-500/[0.06] text-foreground"
-                    : "border-border bg-background text-foreground hover:border-blue-500/30 hover:bg-blue-500/[0.03]"
+                    ? "border-ring/40 bg-muted/60 text-foreground"
+                    : "border-border bg-background text-foreground hover:border-ring/30 hover:bg-accent"
                 }`}
               >
                 <span
                   className={`flex h-4 w-4 flex-none items-center justify-center rounded-full border ${
                     isSelected
-                      ? "border-blue-500 bg-blue-500"
+                      ? "border-ring bg-primary"
                       : "border-muted-foreground/40"
                   }`}
                 >
                   {isSelected && (
-                    <span className="block h-1.5 w-1.5 rounded-full bg-white" />
+                    <span className="block h-1.5 w-1.5 rounded-full bg-primary-foreground" />
                   )}
                 </span>
                 <span>{option}</span>
@@ -175,7 +175,7 @@ export const ClarificationCard = memo(function ClarificationCard({
               onKeyDown={handleFreeTextKeyDown}
               placeholder="Or type your own..."
               disabled={disabled}
-              className="w-full rounded-lg border border-dashed border-blue-500/20 bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-blue-500/40 focus:outline-none disabled:opacity-50"
+              className="w-full rounded-lg border border-dashed border-ring/20 bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-ring/40 focus:outline-none disabled:opacity-50"
             />
           </div>
         </div>
@@ -188,9 +188,9 @@ export const ClarificationCard = memo(function ClarificationCard({
           value={freeText}
           onChange={(e) => setFreeText(e.target.value)}
           onKeyDown={handleFreeTextKeyDown}
-          placeholder={question.default ?? "Type your answer..."}
+          placeholder={question.default ?? "Type your answer"}
           disabled={disabled}
-          className="w-full rounded-lg border border-blue-500/20 bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-blue-500/40 focus:outline-none disabled:opacity-50"
+          className="w-full rounded-lg border border-ring/20 bg-transparent px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-ring/40 focus:outline-none disabled:opacity-50"
         />
       )}
 
@@ -201,7 +201,7 @@ export const ClarificationCard = memo(function ClarificationCard({
           disabled={disabled}
           className="text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors disabled:opacity-50"
         >
-          Skip — let AI decide
+          Skip and let Doth decide
         </button>
 
         <button
@@ -216,7 +216,7 @@ export const ClarificationCard = memo(function ClarificationCard({
             handleSubmit();
           }}
           disabled={disabled || !hasSelection}
-          className="flex items-center gap-1.5 rounded-md bg-blue-500 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Continue
           <ArrowRight className="h-3 w-3" />

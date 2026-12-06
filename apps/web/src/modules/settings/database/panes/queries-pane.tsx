@@ -27,7 +27,7 @@ export function QueriesPane({ tokenState }: QueriesPaneProps) {
       setResult(await client.query(sql));
     } catch (err) {
       setResult(null);
-      setError(err instanceof Error ? err.message : "Query failed");
+      setError(err instanceof Error ? err.message : "The query didn't run. Check it and try again.");
     } finally {
       setRunning(false);
     }
@@ -43,7 +43,7 @@ export function QueriesPane({ tokenState }: QueriesPaneProps) {
   if (tokenError) {
     return (
       <SectionCard title="Queries">
-        <p className="text-sm text-destructive">{tokenError}</p>
+        <p role="alert" className="text-sm text-danger">{tokenError}</p>
       </SectionCard>
     );
   }
@@ -54,7 +54,7 @@ export function QueriesPane({ tokenState }: QueriesPaneProps) {
   return (
     <SectionCard
       title="Queries"
-      description="Run SELECT / INSERT / UPDATE / DELETE against your database. Queries respect row-level security."
+      description="Run SELECT, INSERT, UPDATE or DELETE statements on this app's database. Queries respect row-level security."
     >
       <div className="space-y-3">
         <textarea
@@ -66,9 +66,10 @@ export function QueriesPane({ tokenState }: QueriesPaneProps) {
           placeholder={SAMPLE}
           spellCheck={false}
           rows={5}
-          className="w-full rounded-md border bg-background px-3 py-2 font-mono text-xs"
+          aria-label="SQL query"
+          className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground"
         />
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={() => void run()}
             disabled={running || !sql.trim()}
@@ -77,7 +78,7 @@ export function QueriesPane({ tokenState }: QueriesPaneProps) {
             {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
             Run
           </button>
-          <span className="text-xs text-muted-foreground">⌘/Ctrl + Enter</span>
+          <span className="text-xs text-muted-foreground">Ctrl+Enter or Cmd+Enter</span>
           {result && !error && (
             <span className="ml-auto text-xs text-muted-foreground">
               {result.rowCount} {result.rowCount === 1 ? "row" : "rows"}
@@ -85,13 +86,13 @@ export function QueriesPane({ tokenState }: QueriesPaneProps) {
           )}
         </div>
 
-        {error && <p className="text-sm text-destructive whitespace-pre-wrap">{error}</p>}
+        {error && <p role="alert" className="whitespace-pre-wrap break-words text-sm text-danger">{error}</p>}
 
         {result && !error && (
           columns.length === 0 ? (
-            <p className="py-2 text-sm text-muted-foreground">Query OK — no rows returned.</p>
+            <p className="py-2 text-sm text-muted-foreground">Query ran. No rows returned.</p>
           ) : (
-            <div className="overflow-x-auto rounded-md border">
+            <div className="overflow-x-auto rounded-md border border-border">
               <table className="w-full text-xs">
                 <thead className="bg-muted/50">
                   <tr>

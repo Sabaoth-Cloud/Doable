@@ -65,7 +65,7 @@ export function TopPagesTable({ pages }: { pages: PageData[] }) {
     return (
       <div className="rounded-lg border border-border bg-card">
         <div className="border-b border-border px-4 py-3">
-          <h3 className="text-sm font-semibold text-foreground">Top Pages</h3>
+          <h3 className="text-sm font-semibold text-foreground">Top pages</h3>
         </div>
         <p className="p-4 text-center text-xs text-muted-foreground">No page data available yet.</p>
       </div>
@@ -75,7 +75,7 @@ export function TopPagesTable({ pages }: { pages: PageData[] }) {
   return (
     <div className="rounded-lg border border-border bg-card">
       <div className="border-b border-border px-4 py-3">
-        <h3 className="text-sm font-semibold text-foreground">Top Pages</h3>
+        <h3 className="text-sm font-semibold text-foreground">Top pages</h3>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-xs">
@@ -84,7 +84,7 @@ export function TopPagesTable({ pages }: { pages: PageData[] }) {
               {[
                 { key: "path" as SortColumn, label: "Page" },
                 { key: "views" as SortColumn, label: "Views" },
-                { key: "visitors" as SortColumn, label: "Unique Visitors" },
+                { key: "visitors" as SortColumn, label: "Unique visitors" },
                 { key: "avgDuration" as SortColumn, label: "Avg. Time" },
               ].map(({ key, label }) => (
                 <th

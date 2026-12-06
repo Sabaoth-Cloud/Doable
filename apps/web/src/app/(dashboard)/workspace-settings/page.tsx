@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { DASHBOARD_EVENTS } from "@/components/dashboard/sidebar";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Settings, Loader2, Boxes, Plug, Radio, Brain, Sparkles, Bot } from "lucide-react";
+import { Settings, Loader2, Boxes, Plug, Radio, Brain, Sparkles, Bot } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   apiListWorkspaces,
@@ -38,18 +38,18 @@ const TABS = [
   { id: "general", label: "General", icon: Settings },
   { id: "environments", label: "Environments", icon: Boxes },
   { id: "integrations", label: "Integrations", icon: Plug },
-  { id: "mcp", label: "MCP Servers", icon: Radio },
-  { id: "skills", label: "Skills & Rules", icon: Sparkles },
+  { id: "mcp", label: "MCP servers", icon: Radio },
+  { id: "skills", label: "Skills and rules", icon: Sparkles },
   { id: "knowledge", label: "Knowledge", icon: Brain },
-  { id: "doable-ai", label: "Doable AI", icon: Bot },
+  { id: "doable-ai", label: "AI", icon: Bot },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
 function SettingsSection({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-card overflow-hidden">
-      <div className="p-6 border-b border-border">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="border-b border-border p-4 sm:p-6">
         <h2 className="text-lg font-semibold text-foreground">{title}</h2>
         <p className="text-sm text-muted-foreground mt-1">{description}</p>
       </div>
@@ -155,7 +155,7 @@ function WorkspaceSettingsPageInner() {
       setLoadError(
         err instanceof Error
           ? `Couldn't load workspaces: ${err.message}`
-          : "Couldn't load workspaces. Please try again.",
+          : "Couldn't load your workspaces. Try again.",
       );
     } finally {
       setLoading(false);
@@ -168,7 +168,7 @@ function WorkspaceSettingsPageInner() {
     if (authLoading) return;
     if (!isAuthenticated) {
       setLoading(false);
-      setLoadError("You're signed out. Please sign in to view workspace settings.");
+      setLoadError("You're signed out. Sign in to see workspace settings.");
       return;
     }
     loadData();
@@ -207,6 +207,7 @@ function WorkspaceSettingsPageInner() {
       loadData();
     } catch (err) {
       console.error("Failed to update workspace:", err);
+      addToast("error", "Couldn't save the workspace. Try again.");
     } finally {
       setSaving(false);
     }
@@ -224,7 +225,7 @@ function WorkspaceSettingsPageInner() {
       setInviteEmail("");
       loadData();
     } catch (err) {
-      setInviteError(err instanceof Error ? err.message : "Failed to send invite");
+      setInviteError(err instanceof Error ? err.message : "Couldn't send the invite.");
     } finally {
       setInviting(false);
     }
@@ -241,6 +242,7 @@ function WorkspaceSettingsPageInner() {
       loadData();
     } catch (err) {
       console.error("Failed to generate invite link:", err);
+      addToast("error", "Couldn't create an invite link. Try again.");
     } finally {
       setGeneratingLink(false);
     }
@@ -260,6 +262,7 @@ function WorkspaceSettingsPageInner() {
       loadData();
     } catch (err) {
       console.error("Failed to remove member:", err);
+      addToast("error", "Couldn't remove that member. Try again.");
     }
   };
 
@@ -271,6 +274,7 @@ function WorkspaceSettingsPageInner() {
       loadData();
     } catch (err) {
       console.error("Failed to change role:", err);
+      addToast("error", "Couldn't change that role. Try again.");
     } finally {
       setChangingRole(null);
     }
@@ -283,6 +287,7 @@ function WorkspaceSettingsPageInner() {
       loadData();
     } catch (err) {
       console.error("Failed to revoke invite:", err);
+      addToast("error", "Couldn't revoke that invite. Try again.");
     }
   };
 
@@ -303,6 +308,7 @@ function WorkspaceSettingsPageInner() {
       window.location.href = "/dashboard";
     } catch (err) {
       console.error("Failed to delete workspace:", err);
+      addToast("error", "Couldn't delete the workspace. Nothing was removed.");
     } finally {
       setDeleting(false);
     }
@@ -335,19 +341,12 @@ function WorkspaceSettingsPageInner() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-6 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       {/* Header */}
-      <button
-        onClick={() => router.push("/dashboard")}
-        className="mb-6 flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to dashboard
-      </button>
 
-      <h1 className="text-2xl font-bold text-foreground mb-1">Workspace Settings</h1>
+      <h1 className="mb-1 text-3xl font-semibold tracking-tight text-foreground">Workspace settings</h1>
       <p className="text-sm text-muted-foreground mb-2">
-        Manage your workspace, team members, environments, and integrations.
+        Your workspace, its members, and the tools and AI setup its apps share.
       </p>
 
       {/* ─── Tab Bar ──────────────────────────────────────── */}
@@ -360,9 +359,9 @@ function WorkspaceSettingsPageInner() {
               key={tab.id}
               onClick={() => handleTabChange(tab.id)}
               className={cn(
-                "flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px whitespace-nowrap",
+                "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors",
                 isActive
-                  ? "border-brand-500 text-foreground"
+                  ? "border-primary text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
               )}
             >
@@ -416,31 +415,31 @@ function WorkspaceSettingsPageInner() {
       )}
 
       {activeTab === "environments" && (
-        <SettingsSection title="Environments" description="Bundle skills, rules, knowledge, and MCP connectors into reusable presets. Projects inherit the workspace default environment.">
+        <SettingsSection title="Environments" description="Bundle skills, rules, knowledge and MCP connectors into reusable presets. Apps use the workspace default.">
           <EnvironmentsPanel workspaceId={workspace.id} />
         </SettingsSection>
       )}
 
       {activeTab === "integrations" && (
-        <SettingsSection title="Integrations" description="Connect third-party services like Slack, Notion, GitHub, and more. Workspace-level integrations are available to all projects.">
+        <SettingsSection title="Integrations" description="Connect services like Slack, Notion and GitHub. Every app in this workspace can use them.">
           <IntegrationsPanel workspaceId={workspace.id} variant="settings" />
         </SettingsSection>
       )}
 
       {activeTab === "mcp" && (
-        <SettingsSection title="MCP Servers" description="Connect Model Context Protocol servers for custom tools and capabilities. Workspace-scoped connectors are available to all projects.">
+        <SettingsSection title="MCP servers" description="Connect Model Context Protocol servers to give the AI more tools. Every app in this workspace can use them.">
           <McpPanel workspaceId={workspace.id} />
         </SettingsSection>
       )}
 
       {activeTab === "skills" && (
-        <SettingsSection title="Skills & Rules" description="Manage reusable skills and rules that shape how the AI works. Workspace-level skills are inherited by all projects.">
+        <SettingsSection title="Skills and rules" description="Reusable instructions that shape how the AI works. Every app in this workspace inherits them.">
           <SkillsRulesPanel workspaceId={workspace.id} />
         </SettingsSection>
       )}
 
       {activeTab === "knowledge" && (
-        <SettingsSection title="Knowledge Base" description="Context files the AI reads before every interaction. Workspace knowledge is inherited by all projects. Projects can add their own overrides.">
+        <SettingsSection title="Knowledge" description="Files the AI reads before it answers. Every app inherits them, and apps can add their own.">
           <WorkspaceKnowledgePanel workspaceId={workspace.id} />
         </SettingsSection>
       )}

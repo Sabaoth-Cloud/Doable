@@ -70,7 +70,7 @@ export function IntegrationConnectDialog({
           <div className="flex flex-col items-center justify-center gap-3 py-8">
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
-              Connecting {request.displayName}…
+              Connecting {request.displayName}
             </p>
           </div>
         </DialogContent>
@@ -88,9 +88,8 @@ export function IntegrationConnectDialog({
           <DialogHeader>
             <DialogTitle>Connect {request.displayName}</DialogTitle>
             <DialogDescription className="mt-1">
-              {request.displayName} isn’t enabled for this workspace yet. Ask a
-              workspace admin to enable it under Settings → Integrations, then
-              try again.
+              {request.displayName} isn&apos;t turned on for this workspace yet. Ask an
+              admin to turn it on, then try again.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

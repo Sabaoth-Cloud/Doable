@@ -203,7 +203,8 @@ export async function apiFetch<T>(
   const { accessToken } = getStoredTokens();
 
   const headers = new Headers(options.headers);
-  if (!headers.has("Content-Type") && options.body) {
+  // FormData needs the browser to set its own multipart boundary.
+  if (!headers.has("Content-Type") && options.body && !(options.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
   if (accessToken) {

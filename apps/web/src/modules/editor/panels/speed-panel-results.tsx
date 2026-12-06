@@ -93,17 +93,17 @@ function ratingLabel(rating: Rating): string {
 
 function ratingBg(rating: Rating): string {
   switch (rating) {
-    case "good": return "bg-emerald-500/10";
-    case "needs-improvement": return "bg-amber-500/10";
-    case "poor": return "bg-red-500/10";
+    case "good": return "bg-success/10";
+    case "needs-improvement": return "bg-warning/10";
+    case "poor": return "bg-danger/10";
   }
 }
 
 function impactColor(impact: "high" | "medium" | "low"): string {
   switch (impact) {
-    case "high": return "text-red-400 bg-red-500/10 border-red-500/20";
-    case "medium": return "text-amber-400 bg-amber-500/10 border-amber-500/20";
-    case "low": return "text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
+    case "high": return "text-danger bg-danger/10 border-danger/20";
+    case "medium": return "text-warning bg-warning/10 border-warning/20";
+    case "low": return "text-success bg-success/10 border-success/20";
   }
 }
 
@@ -125,10 +125,10 @@ function formatSize(kb: number): string {
 
 function fileIcon(type: string) {
   switch (type) {
-    case "js": return <FileCode2 className="h-3.5 w-3.5 text-yellow-400" />;
+    case "js": return <FileCode2 className="h-3.5 w-3.5 text-warning" />;
     case "css": return <FileCode2 className="h-3.5 w-3.5 text-blue-400" />;
-    case "html": return <FileText className="h-3.5 w-3.5 text-orange-400" />;
-    case "image": return <Image className="h-3.5 w-3.5 text-emerald-400" />;
+    case "html": return <FileText className="h-3.5 w-3.5 text-warning" />;
+    case "image": return <Image className="h-3.5 w-3.5 text-success" />;
     case "font": return <FileText className="h-3.5 w-3.5 text-purple-400" />;
     default: return <FileText className="h-3.5 w-3.5 text-muted-foreground" />;
   }
@@ -205,15 +205,15 @@ export function SpeedPanelResults({
       <div className="flex flex-col items-center py-4">
         <CircularGauge score={results.score} animated />
         <div className="mt-3 flex items-center gap-4 text-[11px] text-muted-foreground">
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-400" />90-100</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-amber-400" />50-89</span>
-          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-red-400" />0-49</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success" />90-100</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-warning" />50-89</span>
+          <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-destructive" />0-49</span>
         </div>
       </div>
 
       {/* Core Web Vitals */}
       <section>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Core Web Vitals</h3>
+        <h3 className="text-xs font-semibold text-muted-foreground mb-3">Core Web Vitals</h3>
         <div className="grid grid-cols-1 gap-2">
           {results.webVitals.map((vital) => (
             <div key={vital.shortName} className={`rounded-lg border border-border p-3 ${ratingBg(vital.rating)}`}>
@@ -238,7 +238,7 @@ export function SpeedPanelResults({
 
       {/* Additional Metrics */}
       <section>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Additional Metrics</h3>
+        <h3 className="text-xs font-semibold text-muted-foreground mb-3">Additional metrics</h3>
         <div className="grid grid-cols-2 gap-2">
           {results.additionalMetrics.map((metric) => {
             const pct = Math.min((metric.value / metric.maxValue) * 100, 100);
@@ -260,10 +260,10 @@ export function SpeedPanelResults({
 
       {/* Bundle Analysis */}
       <section>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Bundle Analysis</h3>
+        <h3 className="text-xs font-semibold text-muted-foreground mb-3">Bundle analysis</h3>
         <div className="rounded-lg border border-border bg-card p-3 mb-3">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] text-muted-foreground">Total Bundle Size</span>
+            <span className="text-[11px] text-muted-foreground">Total bundle size</span>
             <span className="text-sm font-bold text-foreground">{formatSize(results.bundle.total)}</span>
           </div>
           <div className="h-3 rounded-full overflow-hidden flex">
@@ -303,7 +303,7 @@ export function SpeedPanelResults({
         {/* Largest files */}
         <div className="rounded-lg border border-border bg-card overflow-hidden">
           <div className="px-3 py-2 border-b border-border">
-            <span className="text-[11px] font-medium text-foreground">Largest Files</span>
+            <span className="text-[11px] font-medium text-foreground">Largest files</span>
           </div>
           <div className="divide-y divide-border">
             {results.bundle.files
@@ -323,13 +323,13 @@ export function SpeedPanelResults({
         </div>
 
         {/* Tree-shaking suggestion */}
-        <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 flex items-start gap-2.5">
-          <AlertTriangle className="h-4 w-4 text-amber-400 flex-shrink-0 mt-0.5" />
+        <div className="mt-3 rounded-lg border border-warning/20 bg-warning/5 p-3 flex items-start gap-2.5">
+          <AlertTriangle className="h-4 w-4 text-warning flex-shrink-0 mt-0.5" />
           <div>
-            <p className="text-[12px] font-medium text-amber-300">Tree-shaking opportunity</p>
+            <p className="text-[12px] font-medium text-warning">Tree-shaking opportunity</p>
             <p className="text-[11px] text-foreground mt-0.5">
               The vendor bundle contains unused exports from large libraries. Consider importing only the specific modules you need (e.g.{" "}
-              <code className="rounded bg-secondary px-1 py-0.5 text-[10px] text-amber-300">
+              <code className="rounded bg-secondary px-1 py-0.5 text-[10px] text-warning">
                 import {"{"} debounce {"}"} from &apos;lodash/debounce&apos;
               </code>{" "}
               instead of importing the entire library).
@@ -340,7 +340,7 @@ export function SpeedPanelResults({
 
       {/* Recommendations */}
       <section>
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">Recommendations</h3>
+        <h3 className="text-xs font-semibold text-muted-foreground mb-3">Recommendations</h3>
         <div className="space-y-2">
           {results.recommendations.map((rec) => {
             const isExpanded = expandedRecs.has(rec.id);
@@ -355,7 +355,7 @@ export function SpeedPanelResults({
                 {isExpanded && (
                   <div className="px-3 pb-3 pt-0 border-t border-border">
                     <p className="text-[12px] text-foreground leading-relaxed mt-2.5 mb-3">{rec.description}</p>
-                    <button onClick={() => onSendMessage(rec.fixPrompt)} className="flex items-center gap-1.5 rounded-md bg-brand-600/20 border border-brand-500/30 px-3 py-1.5 text-[11px] font-medium text-brand-300 hover:bg-brand-600/30 transition-colors">
+                    <button onClick={() => onSendMessage(rec.fixPrompt)} className="flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[11px] font-medium text-foreground hover:bg-accent transition-colors">
                       <Zap className="h-3 w-3" />
                       Fix with AI
                     </button>

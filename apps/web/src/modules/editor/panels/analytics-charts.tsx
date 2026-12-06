@@ -99,8 +99,8 @@ export function OverviewCard({
             change === 0
               ? "text-muted-foreground"
               : isGood
-                ? "text-emerald-500"
-                : "text-red-400"
+                ? "text-success"
+                : "text-danger"
           )}
         >
           {change !== 0 &&
@@ -109,7 +109,7 @@ export function OverviewCard({
             ) : (
               <TrendingDown className="h-3 w-3" />
             ))}
-          {change === 0 ? "—" : `${Math.abs(change).toFixed(1)}%`}
+          {change === 0 ? "0%" : `${Math.abs(change).toFixed(1)}%`}
         </div>
       </div>
       <p className="mt-2 text-2xl font-bold text-foreground">{value}</p>
@@ -127,7 +127,7 @@ export function TrafficChart({ data }: { data: TimeseriesPoint[] }) {
   if (data.length === 0) {
     return (
       <div className="rounded-lg border border-border bg-card p-4">
-        <h3 className="text-sm font-semibold text-foreground">Traffic Overview</h3>
+        <h3 className="text-sm font-semibold text-foreground">Traffic overview</h3>
         <p className="mt-4 text-center text-xs text-muted-foreground">No traffic data available yet.</p>
       </div>
     );
@@ -175,14 +175,14 @@ export function TrafficChart({ data }: { data: TimeseriesPoint[] }) {
   return (
     <div className="rounded-lg border border-border bg-card p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-foreground">Traffic Overview</h3>
+        <h3 className="text-sm font-semibold text-foreground">Traffic overview</h3>
         <div className="flex rounded-md border border-border bg-muted/30">
           <button
             onClick={() => setMetric("visitors")}
             className={cn(
               "px-2.5 py-1 text-xs font-medium transition-colors rounded-l-md",
               metric === "visitors"
-                ? "bg-brand-500/20 text-brand-400"
+                ? "bg-secondary text-secondary-foreground"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -193,11 +193,11 @@ export function TrafficChart({ data }: { data: TimeseriesPoint[] }) {
             className={cn(
               "px-2.5 py-1 text-xs font-medium transition-colors rounded-r-md",
               metric === "pageViews"
-                ? "bg-brand-500/20 text-brand-400"
+                ? "bg-secondary text-secondary-foreground"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            Page Views
+            Page views
           </button>
         </div>
       </div>

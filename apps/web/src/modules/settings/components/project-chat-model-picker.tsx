@@ -120,7 +120,7 @@ export function ProjectChatModelPicker({
         }
       }
       if (!cancelled) {
-        // Override exists but we couldn't map it — show custom source with model id
+        // Override exists but we couldn't map it: show custom source with model id
         // pre-selected once user picks a provider.
         setState((s) => ({
           ...s,
@@ -158,8 +158,8 @@ export function ProjectChatModelPicker({
   };
 
   const inheritLabel = defaultModel
-    ? `Inherit workspace default (${defaultModel})`
-    : "Inherit workspace default";
+    ? `Workspace default (${defaultModel})`
+    : "Workspace default";
 
   const showModelDropdown =
     state.source === "custom" &&
@@ -171,10 +171,10 @@ export function ProjectChatModelPicker({
     <div className="space-y-4" data-testid="chat-model-override">
       <div className="grid gap-3 sm:grid-cols-2">
         <label
-          className={`cursor-pointer rounded-lg border p-3 transition-colors ${
+          className={`cursor-pointer rounded-lg border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
             inherit
-              ? "border-primary bg-primary/5"
-              : "border-border hover:bg-muted/30"
+              ? "border-primary bg-primary/10"
+              : "border-border hover:border-primary/40"
           }`}
         >
           <input
@@ -185,16 +185,16 @@ export function ProjectChatModelPicker({
             className="sr-only"
             data-testid="chat-model-inherit"
           />
-          <p className="text-sm font-medium">{inheritLabel}</p>
+          <p className="break-words text-sm font-medium text-foreground">{inheritLabel}</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Use the model configured in AI Settings for this workspace.
+            The model set in AI settings for this workspace.
           </p>
         </label>
         <label
-          className={`cursor-pointer rounded-lg border p-3 transition-colors ${
+          className={`cursor-pointer rounded-lg border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
             !inherit
-              ? "border-primary bg-primary/5"
-              : "border-border hover:bg-muted/30"
+              ? "border-primary bg-primary/10"
+              : "border-border hover:border-primary/40"
           }`}
         >
           <input
@@ -205,9 +205,9 @@ export function ProjectChatModelPicker({
             className="sr-only"
             data-testid="chat-model-override-mode"
           />
-          <p className="text-sm font-medium">Override for this project</p>
+          <p className="text-sm font-medium text-foreground">Pick one for this app</p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Pick a provider and model from your workspace catalog.
+            Choose a provider and model connected to this workspace.
           </p>
         </label>
       </div>
@@ -217,7 +217,7 @@ export function ProjectChatModelPicker({
           {(accountsLoading || providersLoading) && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
-              Loading providers…
+              Loading providers
             </div>
           )}
 
@@ -233,7 +233,7 @@ export function ProjectChatModelPicker({
                 }
                 className={`px-4 py-2 text-sm font-medium transition-colors ${
                   state.source === "copilot"
-                    ? "bg-brand-600 text-white"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-secondary text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -246,7 +246,7 @@ export function ProjectChatModelPicker({
                 }
                 className={`px-4 py-2 text-sm font-medium transition-colors ${
                   state.source === "custom"
-                    ? "bg-brand-600 text-white"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-secondary text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -267,7 +267,7 @@ export function ProjectChatModelPicker({
                     onChange={(e) =>
                       applyState({ ...state, copilotAccountId: e.target.value, copilotModel: "" })
                     }
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-brand-500"
+                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring"
                     data-testid="chat-model-copilot-account"
                   >
                     <option value="">Server default</option>
@@ -284,16 +284,16 @@ export function ProjectChatModelPicker({
                   </label>
                   {copilotModelsLoading ? (
                     <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-xs text-muted-foreground">
-                      <Loader2 className="h-3 w-3 animate-spin" /> Loading models…
+                      <Loader2 className="h-3 w-3 animate-spin" /> Loading models
                     </div>
                   ) : (
                     <select
                       value={state.copilotModel}
                       onChange={(e) => applyState({ ...state, copilotModel: e.target.value })}
-                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-brand-500"
+                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring"
                       data-testid="chat-model-copilot-model"
                     >
-                      <option value="">Select a model…</option>
+                      <option value="">Choose a model</option>
                       {copilotModels
                         .filter((m) => m.id !== "")
                         .map((m) => (
@@ -316,10 +316,10 @@ export function ProjectChatModelPicker({
                     onChange={(e) =>
                       applyState({ ...state, providerId: e.target.value, providerModel: "" })
                     }
-                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-brand-500"
+                    className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring"
                     data-testid="chat-model-provider"
                   >
-                    <option value="">Select a provider…</option>
+                    <option value="">Choose a provider</option>
                     {validProviders.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.label} ({p.provider_type})
@@ -329,8 +329,8 @@ export function ProjectChatModelPicker({
                   {validProviders.length === 0 && (
                     <p className="mt-1 text-[10px] text-muted-foreground">
                       No workspace providers configured. Add one in{" "}
-                      <a href="/ai-settings" className="text-brand-400 underline">
-                        AI Settings
+                      <a href="/ai-settings" className="text-foreground underline underline-offset-2">
+                        AI settings
                       </a>
                       .
                     </p>
@@ -353,17 +353,17 @@ export function ProjectChatModelPicker({
                   </div>
                   {providerModelsLoading && state.providerId ? (
                     <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-xs text-muted-foreground">
-                      <Loader2 className="h-3 w-3 animate-spin" /> Loading models…
+                      <Loader2 className="h-3 w-3 animate-spin" /> Loading models
                     </div>
                   ) : showModelDropdown ? (
                     <>
                       <select
                         value={state.providerModel}
                         onChange={(e) => applyState({ ...state, providerModel: e.target.value })}
-                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-brand-500"
+                        className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none focus:border-ring"
                         data-testid="chat-model-provider-model"
                       >
-                        <option value="">Select a model…</option>
+                        <option value="">Choose a model</option>
                         {providerModels.map((m) => (
                           <option key={m.id} value={m.id}>
                             {m.name || m.id}
@@ -381,7 +381,7 @@ export function ProjectChatModelPicker({
                   ) : (
                     <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
                       {state.providerId
-                        ? "No models discovered yet. Click Refresh or check the provider in AI Settings."
+                        ? "No models discovered yet. Click Refresh or check the provider in AI settings."
                         : "Select a provider first."}
                     </p>
                   )}
@@ -391,9 +391,8 @@ export function ProjectChatModelPicker({
           </div>
 
           {value && !modelFromState(state) && (
-            <p className="text-xs text-amber-700 dark:text-amber-400">
-              Current saved override: <span className="font-mono">{value}</span> — pick a model above
-              to update it.
+            <p className="text-xs text-warning">
+              Saved model: <span className="font-mono">{value}</span>. Choose a model above to change it.
             </p>
           )}
         </div>

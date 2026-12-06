@@ -24,7 +24,7 @@ export function OverviewPane({ tokenState, onNavigate }: OverviewPaneProps) {
     client
       .schema()
       .then((s) => { setSchema(s); setError(null); })
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load schema"))
+      .catch((err) => setError(err instanceof Error ? err.message : "Couldn't load the database."))
       .finally(() => setLoading(false));
   }, [client]);
 
@@ -38,8 +38,8 @@ export function OverviewPane({ tokenState, onNavigate }: OverviewPaneProps) {
 
   if (tokenError) {
     return (
-      <SectionCard title="Database Overview">
-        <p className="text-sm text-destructive">{tokenError}</p>
+      <SectionCard title="Database">
+        <p role="alert" className="text-sm text-danger">{tokenError}</p>
       </SectionCard>
     );
   }
@@ -52,21 +52,21 @@ export function OverviewPane({ tokenState, onNavigate }: OverviewPaneProps) {
   return (
     <div className="space-y-6">
       <SectionCard
-        title="Database Overview"
-        description="A snapshot of your project database."
+        title="Database"
+        description="A snapshot of this app's database."
       >
         {loading ? (
           <div className="flex items-center justify-center py-8">
             <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
           </div>
         ) : error ? (
-          <p className="text-sm text-destructive">{error}</p>
+          <p role="alert" className="text-sm text-danger">{error}</p>
         ) : !schema || tables.length === 0 ? (
-          <div className="rounded-lg border-2 border-dashed p-8 text-center">
+          <div className="rounded-lg border-2 border-dashed border-border p-8 text-center">
             <Table2 className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
-            <p className="text-sm font-medium">No tables yet</p>
+            <p className="text-sm font-medium text-foreground">No tables yet</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Ask the AI to add some — it will create your schema automatically.
+              Ask the AI for a feature that stores data, and it creates the tables.
             </p>
           </div>
         ) : (
@@ -84,21 +84,21 @@ export function OverviewPane({ tokenState, onNavigate }: OverviewPaneProps) {
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => onNavigate("schema")}
-              className="rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+              className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
-              Open Schema
+              Open schema
             </button>
             <button
               onClick={() => onNavigate("rows")}
-              className="rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+              className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
-              Browse Rows
+              Browse rows
             </button>
             <button
               onClick={() => onNavigate("queries")}
-              className="rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+              className="rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
-              Run Query
+              Run a query
             </button>
           </div>
         </SectionCard>
@@ -117,9 +117,9 @@ function StatCard({
   value: string | number;
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border bg-muted/30 p-4">
+    <div className="flex flex-col gap-1 rounded-lg border border-border bg-muted/30 p-4">
       <Icon className="h-4 w-4 text-muted-foreground" />
-      <p className="text-2xl font-semibold">{value}</p>
+      <p className="text-2xl font-semibold text-foreground">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>
   );

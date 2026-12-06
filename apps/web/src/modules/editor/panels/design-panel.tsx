@@ -198,7 +198,7 @@ export function DesignPanel({
         <div className="flex items-center gap-2 text-sm">
           <span className="text-muted-foreground">Design</span>
           <span className="text-muted-foreground">/</span>
-          <span className="font-semibold text-foreground">Design View</span>
+          <span className="font-semibold text-foreground">Design view</span>
         </div>
         {selectedElement && (
           <button
@@ -218,12 +218,12 @@ export function DesignPanel({
           <div className="flex flex-col items-center px-6 pt-12">
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-secondary">
               {mode === "selecting" ? (
-                <Crosshair className="h-6 w-6 text-brand-400 animate-pulse" />
+                <Crosshair className="h-6 w-6 text-primary animate-pulse" />
               ) : (
                 <Sparkles className="h-6 w-6 text-muted-foreground" />
               )}
             </div>
-            <h3 className="mb-1 text-base font-semibold text-foreground">Design View</h3>
+            <h3 className="mb-1 text-base font-semibold text-foreground">Design view</h3>
             <p className="mb-2 text-center text-sm text-muted-foreground">
               Select an element to edit it
             </p>
@@ -233,15 +233,15 @@ export function DesignPanel({
             {mode === "idle" && (
               <button
                 onClick={onActivate}
-                className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-500 transition-colors shadow-md shadow-brand-900/30"
+                className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity"
               >
                 <MousePointer2 className="h-4 w-4" />
                 Start selecting
               </button>
             )}
             {mode === "selecting" && (
-              <p className="text-xs text-brand-400 animate-pulse">
-                Click an element in the preview...
+              <p className="text-xs text-primary animate-pulse">
+                Click an element in the preview
               </p>
             )}
           </div>
@@ -332,7 +332,7 @@ export function DesignPanel({
             {hasPendingLiveChanges && (
               <div className="sticky bottom-0 border-t border-border bg-background px-4 py-3">
                 <div className="mb-2 flex items-center gap-2">
-                  <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
                   <span className="text-xs font-medium text-foreground">Unsaved changes</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -345,15 +345,15 @@ export function DesignPanel({
                   <button
                     onClick={() => onDirectSave()}
                     disabled={isSaving}
-                    className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-500 transition-all shadow-md shadow-emerald-900/30 disabled:opacity-50"
+                    className="flex-1 flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity shadow-md disabled:opacity-50"
                   >
                     {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-                    {isSaving ? "Saving..." : "Save"}
+                    {isSaving ? "Saving" : "Save"}
                   </button>
                   <button
                     onClick={onCommitChanges}
                     disabled={isSaving}
-                    className="flex items-center justify-center gap-2 rounded-lg bg-brand-600/80 px-3 py-2 text-xs font-medium text-white hover:bg-brand-500 transition-all disabled:opacity-50"
+                    className="flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
                     title="Send changes to AI for smarter code updates"
                   >
                     <Sparkles className="h-3.5 w-3.5" />
@@ -377,7 +377,7 @@ export function DesignPanel({
           {selectedElement && (
             <>
               <span className="text-muted-foreground text-[11px]">›</span>
-              <span className="flex items-center gap-1 rounded-md bg-brand-500/15 px-2 py-1 text-[11px] font-medium text-brand-300">
+              <span className="flex items-center gap-1 rounded-md bg-secondary px-2 py-1 text-[11px] font-medium text-secondary-foreground">
                 {selectedElement.tagName}
               </span>
             </>
@@ -388,7 +388,7 @@ export function DesignPanel({
           className="flex w-full items-center justify-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="h-3 w-3" />
-          Back to Chat
+          Back to chat
         </button>
       </div>
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { Loader2, ExternalLink, Eye, EyeOff, ShieldAlert } from "lucide-react";
+import { Loader2, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
@@ -12,8 +12,8 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { AUTH_LABELS, type CatalogItem } from "./use-integration-catalog";
+import { IntegrationLogo } from "./integration-card";
 
 import { OAuthForm, SecretTextForm, BasicAuthForm, CustomAuthForm } from "./connect-flow-forms";
 import { runOAuthPopup, runEnhancedAuthPopup } from "./connect-flow-oauth";
@@ -93,7 +93,7 @@ export function ConnectFlow({
       await onConnect(item.id, { credentials: {}, projectId });
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Connection failed");
+      setError(err instanceof Error ? err.message : "Couldn't connect. Try again.");
     } finally {
       setLoading(false);
     }
@@ -137,7 +137,7 @@ export function ConnectFlow({
       });
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Connection failed");
+      setError(err instanceof Error ? err.message : "Couldn't connect. Try again.");
     } finally {
       setLoading(false);
     }
@@ -155,7 +155,7 @@ export function ConnectFlow({
       });
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Connection failed");
+      setError(err instanceof Error ? err.message : "Couldn't connect. Try again.");
     } finally {
       setLoading(false);
     }
@@ -189,7 +189,7 @@ export function ConnectFlow({
       });
       onOpenChange(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Connection failed");
+      setError(err instanceof Error ? err.message : "Couldn't connect. Try again.");
     } finally {
       setLoading(false);
     }
@@ -225,18 +225,18 @@ export function ConnectFlow({
               <>
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  Connecting to {item.displayName}...
+                  Connecting to {item.displayName}
                 </p>
               </>
             ) : error ? (
               <>
-                <p className="text-sm text-red-600">{error}</p>
+                <p role="alert" className="text-sm text-danger">{error}</p>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => void handleNoAuthConnect()}
                 >
-                  Try Again
+                  Try again
                 </Button>
               </>
             ) : null}
@@ -251,19 +251,7 @@ export function ConnectFlow({
       <DialogContent>
         <DialogHeader>
           <div className="flex items-center gap-3 mb-1">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted shrink-0 overflow-hidden">
-              {item.logoUrl ? (
-                <img
-                  src={item.logoUrl}
-                  alt={item.displayName}
-                  className="h-6 w-6 object-contain"
-                />
-              ) : (
-                <span className="text-sm font-bold text-muted-foreground">
-                  {item.displayName.charAt(0).toUpperCase()}
-                </span>
-              )}
-            </div>
+            <IntegrationLogo item={item} />
             <div>
               <DialogTitle>Connect {item.displayName}</DialogTitle>
               <DialogDescription className="mt-0.5">
@@ -275,14 +263,14 @@ export function ConnectFlow({
 
         {/* Error */}
         {error && (
-          <div className={cn(
+          <div role="alert" className={cn(
             "rounded-md border px-3 py-2 text-xs",
             error.includes("not set up") || error.includes("OAuth")
-              ? "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400"
-              : "bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800 text-red-600"
+              ? "border-warning/30 bg-warning/10 text-foreground"
+              : "border-danger/30 bg-danger/10 text-danger"
           )}>
             {(error.includes("not set up") || error.includes("OAuth")) && (
-              <ShieldAlert className="inline h-3.5 w-3.5 mr-1.5 -mt-0.5" />
+              <ShieldAlert className="-mt-0.5 mr-1.5 inline h-3.5 w-3.5 text-warning" />
             )}
             {error}
           </div>
@@ -296,7 +284,7 @@ export function ConnectFlow({
               disabled={loading}
               onClick={() => void handleEnhancedAuth()}
             >
-              {loading ? "Connecting…" : (item.enhancedAuth.connectLabel ?? `Connect ${item.displayName}`)}
+              {loading ? "Connecting" : (item.enhancedAuth.connectLabel ?? `Connect ${item.displayName}`)}
             </Button>
           </div>
         )}

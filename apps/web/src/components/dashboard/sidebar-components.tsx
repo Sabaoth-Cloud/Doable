@@ -70,7 +70,7 @@ export function NavItem({
   return (
     <button
       onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+      className={`flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors lg:min-h-9 ${
         active
           ? "bg-accent text-accent-foreground"
           : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
@@ -103,9 +103,7 @@ export function GitHubIcon({ className }: { className?: string }) {
 export function SectionHeader({ label, action }: { label: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between px-3 pt-5 pb-1">
-      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-        {label}
-      </span>
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
       {action}
     </div>
   );

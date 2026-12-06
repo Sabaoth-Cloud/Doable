@@ -69,7 +69,7 @@ export function GitHubConnectDialog({
     if (!onSwitchAccount) return;
     if (!confirm(
       `Disconnect ${githubUsername ? `@${githubUsername}` : "your GitHub account"} and connect a different one?\n\n` +
-      "Existing project-to-repo links won't be deleted, but new pushes/pulls will use the next account you sign in with.",
+      "Existing app-to-repo links won't be deleted, but new pushes/pulls will use the next account you sign in with.",
     )) return;
     setSwitching(true);
     setError(null);
@@ -145,7 +145,7 @@ export function GitHubConnectDialog({
         <div className="border-b px-6 py-4">
           <h2 className="text-lg font-semibold">Connect to GitHub</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Push this project to a GitHub repository.
+            Push this app to a GitHub repository.
           </p>
         </div>
 
@@ -165,7 +165,7 @@ export function GitHubConnectDialog({
                 Connect your GitHub account
               </h4>
               <p className="mt-1 text-xs text-muted-foreground">
-                Authorize Doable to access your repositories so you can push and
+                Authorize Doth to access your repositories so you can push and
                 pull code.
               </p>
               <button
@@ -192,7 +192,7 @@ export function GitHubConnectDialog({
               {/* Connected user */}
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="h-2 w-2 rounded-full bg-green-500 shrink-0" />
+                  <span className="h-2 w-2 rounded-full bg-success shrink-0" />
                   <span className="text-sm text-muted-foreground truncate">
                     Connected as{" "}
                     <span className="font-medium text-foreground">
@@ -211,7 +211,7 @@ export function GitHubConnectDialog({
                     {switching ? (
                       <span className="flex items-center gap-1.5">
                         <Loader2 className="h-3 w-3 animate-spin" />
-                        Disconnecting…
+                        Disconnecting
                       </span>
                     ) : (
                       "Switch account"
@@ -299,8 +299,8 @@ export function GitHubConnectDialog({
 
               {/* Error */}
               {error && (
-                <div className="rounded-md border border-red-200 bg-red-50 p-3">
-                  <p className="text-sm text-red-800">{error}</p>
+                <div className="rounded-md border border-danger bg-danger/10 p-3">
+                  <p className="text-sm text-danger">{error}</p>
                 </div>
               )}
             </div>
@@ -322,7 +322,7 @@ export function GitHubConnectDialog({
                 {connecting ? (
                   <span className="flex items-center gap-2">
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Creating...
+                    Creating
                   </span>
                 ) : (
                   "Create & Connect"

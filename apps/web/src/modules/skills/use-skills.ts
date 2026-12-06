@@ -52,7 +52,7 @@ export function useSkills(workspaceId: string, projectId?: string) {
       setSkills(skillsJson.data);
       setRules(rulesJson.data);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load skills");
+      setError(err instanceof Error ? err.message : "Couldn't load skills");
     } finally {
       setLoading(false);
     }

@@ -53,7 +53,7 @@ export function useFilesPanel(projectId: string) {
       const topFolders = tree.filter((n) => n.type === "folder").map((n) => n.path);
       setExpandedFolders((prev: Set<string>) => new Set([...prev, ...topFolders]));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load files");
+      setError(err instanceof Error ? err.message : "Couldn't load files");
     } finally {
       setLoading(false);
     }
@@ -108,7 +108,7 @@ export function useFilesPanel(projectId: string) {
         setExpandedFolders((prev: Set<string>) => new Set([...prev, ...parentPaths]));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create file");
+      setError(err instanceof Error ? err.message : "Couldn't create file");
     } finally { setOperationLoading(false); }
   }, [projectId, newFilePath, fetchTree]);
 
@@ -126,7 +126,7 @@ export function useFilesPanel(projectId: string) {
       for (let i = 1; i <= parts.length; i++) parentPaths.push(parts.slice(0, i).join("/"));
       setExpandedFolders((prev: Set<string>) => new Set([...prev, ...parentPaths]));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create folder");
+      setError(err instanceof Error ? err.message : "Couldn't create folder");
     } finally { setOperationLoading(false); }
   }, [projectId, newFolderPath, fetchTree]);
 
@@ -151,7 +151,7 @@ export function useFilesPanel(projectId: string) {
       await fetchTree();
       if (selectedFile === oldPath) setSelectedFile(newPath);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to rename file");
+      setError(err instanceof Error ? err.message : "Couldn't rename file");
     } finally { setRenamingPath(null); setOperationLoading(false); }
   }, [renamingPath, renameValue, projectId, fetchTree, selectedFile]);
 
@@ -163,7 +163,7 @@ export function useFilesPanel(projectId: string) {
       if (selectedFile === path) { setSelectedFile(null); setSelectedFileInfo(null); }
       setShowDeleteConfirm(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to delete file");
+      setError(err instanceof Error ? err.message : "Couldn't delete file");
     } finally { setOperationLoading(false); }
   }, [projectId, fetchTree, selectedFile]);
 
@@ -199,7 +199,7 @@ export function useFilesPanel(projectId: string) {
       await fetchTree();
       if (selectedFile === oldPath) setSelectedFile(newPath);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to move file");
+      setError(err instanceof Error ? err.message : "Couldn't move file");
     } finally { setDraggedNode(null); setOperationLoading(false); }
   }, [draggedNode, projectId, fetchTree, selectedFile]);
 

@@ -127,7 +127,7 @@ export function FileEditor({
           </p>
         </div>
         <div className="flex items-center gap-1.5">
-          {dirty && <span className="text-[10px] text-amber-400 mr-1">unsaved</span>}
+          {dirty && <span className="mr-1 text-[11px] text-warning">Unsaved</span>}
           <button
             onClick={() => setContent(originalContent)}
             disabled={!dirty}
@@ -154,7 +154,7 @@ export function FileEditor({
             <button
               onClick={() => void handleDelete()}
               disabled={deleting}
-              className="p-1.5 rounded-md transition-colors text-muted-foreground hover:text-red-400 hover:bg-red-950/20"
+              className="p-1.5 rounded-md transition-colors text-muted-foreground hover:bg-danger/10 hover:text-danger"
               title="Delete file"
             >
               <Trash2 className={cn("h-3.5 w-3.5", deleting && "animate-pulse")} />
@@ -165,7 +165,7 @@ export function FileEditor({
 
       {/* Error */}
       {error && (
-        <div className="flex items-center gap-2 px-3 py-2 mb-3 text-xs text-red-400 bg-red-950/20 rounded-lg border border-red-900/30">
+        <div className="flex items-center gap-2 px-3 py-2 mb-3 rounded-lg border border-danger/30 bg-danger/10 text-xs text-danger">
           <AlertCircle className="h-3 w-3 shrink-0" />
           {error}
         </div>
@@ -175,8 +175,8 @@ export function FileEditor({
       <textarea
         value={content}
         onChange={(e) => handleChange(e.target.value)}
-        className="w-full min-h-[400px] rounded-lg border border-input bg-background p-4 text-sm font-mono leading-relaxed text-foreground placeholder:text-muted-foreground resize-y focus:outline-none focus:ring-1 focus:ring-brand-500"
-        placeholder={`# ${file.filename.replace(".md", "")}\n\nStart typing...`}
+        className="w-full min-h-[400px] rounded-lg border border-input bg-background p-4 text-sm font-mono leading-relaxed text-foreground placeholder:text-muted-foreground resize-y focus:outline-none focus:ring-1 focus:ring-ring"
+        placeholder={`# ${file.filename.replace(".md", "")}\n\nStart typing`}
         spellCheck={false}
       />
 
@@ -184,10 +184,10 @@ export function FileEditor({
       <div className="flex items-center justify-between mt-2 text-[11px] text-muted-foreground">
         <span>{content.length.toLocaleString()} chars</span>
         <div className="flex items-center gap-2">
-          {saving && <span className="text-brand-400">Saving...</span>}
+          {saving && <span className="text-muted-foreground">Saving</span>}
           {lastSaved && !saving && (
             <span className="flex items-center gap-1">
-              <Check className="h-2.5 w-2.5 text-green-500" />
+              <Check className="h-2.5 w-2.5 text-success" />
               Saved {lastSaved}
             </span>
           )}

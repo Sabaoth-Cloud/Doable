@@ -18,8 +18,6 @@ interface SkillsRulesPanelProps {
   workspaceId: string;
 }
 
-// ─── Inline Edit ───────────────────────────────────────
-
 // ─── Main Panel ────────────────────────────────────────
 
 export function SkillsRulesPanel({ workspaceId }: SkillsRulesPanelProps) {
@@ -32,7 +30,8 @@ export function SkillsRulesPanel({ workspaceId }: SkillsRulesPanelProps) {
   const [showCreateSkill, setShowCreateSkill] = useState(false);
   const [showCreateRule, setShowCreateRule] = useState(false);
 
-  if (loading) {
+  // Refreshes after each save keep the lists on screen; only the first load shows the spinner.
+  if (loading && skills.length === 0 && rules.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -45,8 +44,8 @@ export function SkillsRulesPanel({ workspaceId }: SkillsRulesPanelProps) {
       <div className="flex flex-col items-center justify-center py-12 text-center">
         <AlertCircle className="mb-2 h-8 w-8 text-muted-foreground" />
         <p className="text-sm text-muted-foreground">{error}</p>
-        <button onClick={refresh} className="mt-3 flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs hover:bg-muted">
-          <RefreshCw className="h-3 w-3" /> Retry
+        <button onClick={() => void refresh()} className="mt-3 flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs hover:bg-muted">
+          <RefreshCw className="h-3 w-3" /> Try again
         </button>
       </div>
     );
@@ -56,23 +55,23 @@ export function SkillsRulesPanel({ workspaceId }: SkillsRulesPanelProps) {
     <div className="space-y-8">
       {/* ── Skills Section ── */}
       <div>
-        <div className="flex items-center justify-between mb-3">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Brain className="h-4 w-4 text-muted-foreground" />
-            <h3 className="text-sm font-semibold">Skills</h3>
+            <h3 className="text-sm font-semibold text-foreground">Skills</h3>
             <span className="text-xs text-muted-foreground">({skills.length})</span>
           </div>
           <button
             onClick={() => setShowCreateSkill(true)}
             disabled={showCreateSkill}
-            className="flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs hover:bg-muted disabled:opacity-50"
+            className="flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs hover:bg-muted disabled:opacity-50"
           >
-            <Plus className="h-3 w-3" /> Add Skill
+            <Plus className="h-3 w-3" /> Add skill
           </button>
         </div>
 
-        <p className="text-xs text-muted-foreground mb-3">
-          Skills teach the AI specific capabilities or knowledge. They are included in the AI's context when working on your projects.
+        <p className="mb-3 text-xs text-muted-foreground">
+          Skills give the AI knowledge it should use. The AI reads them when it works on your apps.
         </p>
 
         {showCreateSkill && (
@@ -85,9 +84,9 @@ export function SkillsRulesPanel({ workspaceId }: SkillsRulesPanelProps) {
         )}
 
         {skills.length === 0 && !showCreateSkill ? (
-          <div className="rounded-lg border border-dashed py-6 text-center">
+          <div className="rounded-lg border border-dashed border-border px-4 py-6 text-center">
             <Brain className="mx-auto mb-2 h-6 w-6 text-muted-foreground/40" />
-            <p className="text-xs text-muted-foreground">No skills yet. Add one to teach the AI new capabilities.</p>
+            <p className="text-xs text-muted-foreground">No skills yet. Add one to teach the AI something new.</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -100,23 +99,23 @@ export function SkillsRulesPanel({ workspaceId }: SkillsRulesPanelProps) {
 
       {/* ── Rules Section ── */}
       <div>
-        <div className="flex items-center justify-between mb-3">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <ScrollText className="h-4 w-4 text-muted-foreground" />
-            <h3 className="text-sm font-semibold">Rules</h3>
+            <h3 className="text-sm font-semibold text-foreground">Rules</h3>
             <span className="text-xs text-muted-foreground">({rules.length})</span>
           </div>
           <button
             onClick={() => setShowCreateRule(true)}
             disabled={showCreateRule}
-            className="flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs hover:bg-muted disabled:opacity-50"
+            className="flex shrink-0 items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs hover:bg-muted disabled:opacity-50"
           >
-            <Plus className="h-3 w-3" /> Add Rule
+            <Plus className="h-3 w-3" /> Add rule
           </button>
         </div>
 
-        <p className="text-xs text-muted-foreground mb-3">
-          Rules define constraints and conventions the AI must follow. File patterns control which files a rule applies to.
+        <p className="mb-3 text-xs text-muted-foreground">
+          Rules set conventions the AI must follow. File patterns limit a rule to matching files.
         </p>
 
         {showCreateRule && (
@@ -129,7 +128,7 @@ export function SkillsRulesPanel({ workspaceId }: SkillsRulesPanelProps) {
         )}
 
         {rules.length === 0 && !showCreateRule ? (
-          <div className="rounded-lg border border-dashed py-6 text-center">
+          <div className="rounded-lg border border-dashed border-border px-4 py-6 text-center">
             <ScrollText className="mx-auto mb-2 h-6 w-6 text-muted-foreground/40" />
             <p className="text-xs text-muted-foreground">No rules yet. Add one to set constraints for the AI.</p>
           </div>

@@ -24,7 +24,7 @@ import { CollabAiSync } from "@/modules/collaboration/components/collab-ai-sync"
 import { useGitHub } from "@/modules/editor/hooks/use-github";
 import { GitHubConnectDialog } from "@/modules/editor/components/github-connect-dialog";
 import { GitHubButton } from "@/modules/editor/toolbar/github-button";
-import { RuntimePanel } from "@/modules/editor/components/runtime-panel";
+import { DothMark } from "@/components/brand/brand";
 import { CollabChatTyping } from "@/modules/collaboration/components/collab-chat-typing";
 import { useAttachments, ACCEPTED_EXTENSIONS, type Attachment } from "@/hooks/use-attachments";
 import { EditorModelSelector, type ModelOption } from "@/modules/ai-settings/components/editor-model-selector";
@@ -37,7 +37,6 @@ import {
   Monitor,
   ExternalLink,
   Globe,
-  MessageSquare,
   Code2,
   UserPlus,
   Sparkles,
@@ -70,7 +69,6 @@ import {
   BarChart3,
   Github,
   Crown,
-  Coins,
   Plus,
   Mic,
   X,
@@ -87,7 +85,6 @@ import {
   Minimize2,
   CheckCircle2,
   XCircle,
-  Rocket,
   Circle,
   Map,
   Lock,
@@ -105,6 +102,8 @@ import {
   Boxes,
   Hammer,
   Target,
+  Presentation,
+  Paperclip,
 } from "lucide-react";
 import {
   Dialog,
@@ -148,7 +147,6 @@ const MonacoEditorWrapper = dynamic<MonacoEditorWrapperProps>(
 );
 
 // ─── Dynamic panel imports ──────────────────────────────────
-const CodePanel = dynamic(() => import("@/modules/editor/panels/code-panel").then(m => ({ default: m.CodePanel })), { ssr: false });
 const DesignPanel = dynamic(() => import("@/modules/editor/panels/design-panel").then(m => ({ default: m.DesignPanel })), { ssr: false });
 const FilesPanel = dynamic(() => import("@/modules/editor/panels/files-panel").then(m => ({ default: m.FilesPanel })), { ssr: false });
 const CloudPanel = dynamic(() => import("@/modules/editor/panels/cloud-panel").then(m => ({ default: m.CloudPanel })), { ssr: false });
@@ -278,7 +276,7 @@ const MORE_MENU_ITEMS: MoreMenuItem[] = [
   { key: "security", icon: Shield, label: "Security" },
   { key: "speed", icon: Gauge, label: "Speed" },
   { key: "environment", icon: Boxes, label: "Environment" },
-  { key: "skills", icon: Sparkles, label: "Skills & Rules" },
+  { key: "skills", icon: Sparkles, label: "Skills and rules" },
   { key: "build", icon: Hammer, label: "Build" },
 ];
 
@@ -1474,6 +1472,11 @@ function deriveProjectName(prompt: string): string {
 }
 
 /** Generate a human-readable description for a tool action */
+/** Reduces every path in free text to its file name, so server paths never show. */
+function toFileNames(text: string): string {
+  return text.replace(/[\w.\-]*(?:\/[\w.\-]*)+/g, (path) => path.split("/").filter(Boolean).pop() ?? path);
+}
+
 function describeToolAction(toolName: string, args?: Record<string, unknown>): string {
   // Some SDK channels deliver { toolName, arguments: {...real args...}, toolCallId };
   // unwrap so the file-name extraction below finds the real path field.
@@ -1502,7 +1505,7 @@ function describeToolAction(toolName: string, args?: Record<string, unknown>): s
     }
     if (cmd) {
       // Strip absolute paths and UUIDs from commands
-      cmd = cmd.replace(/\/[\w.\-/]+\/([\w.\-]+)/g, "$1");
+      cmd = toFileNames(cmd);
       cmd = cmd.replace(/[A-Za-z]:\\[\w.\\-]+\\([\w.\-]+)/g, "$1");
       cmd = cmd.replace(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/gi, "***");
       if (cmd.length > 80) cmd = cmd.slice(0, 77) + "\u2026";
@@ -2007,8 +2010,10 @@ function EditorPageInner() {
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(
     new Set<string>()
   );
-  const [showCreditsBar, setShowCreditsBar] = useState(false);
   const [showSidebar, setShowSidebar] = useState(true);
+  // Below 1024px only one pane shows: the chat, or the stage (preview, code or a panel).
+  const [mobilePane, setMobilePane] = useState<"chat" | "stage">("chat");
+  useEffect(() => { if (activeTab !== "chat" && activeTab !== "preview") setMobilePane("stage"); }, [activeTab]);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [pinnedItems, setPinnedItems] = useState<ActiveTab[]>(() => loadPinnedItems());
   const moreMenuRef = useRef<HTMLDivElement>(null);
@@ -2046,6 +2051,7 @@ function EditorPageInner() {
   const [shareCopied, setShareCopied] = useState<string | null>(null);
   const [collaborators, setCollaborators] = useState<ApiCollaborator[]>([]);
   const [removingCollabId, setRemovingCollabId] = useState<string | null>(null);
+  const [collabError, setCollabError] = useState<string | null>(null);
 
   // Publish modal state
   const [publishStatus, setPublishStatus] = useState<"idle" | "building" | "deploying" | "success" | "error">("idle");
@@ -2314,18 +2320,15 @@ function EditorPageInner() {
       // a cold dev-server boot. See R11 r11-trace-finding.md.
       const startTime = Date.now();
       let phase: "scaffolding" | "preview-boot" = "scaffolding";
-      setScaffoldProgressMsg("Creating project files…");
+      setScaffoldProgressMsg("Creating app files");
       const ticker = setInterval(() => {
         const elapsed = Math.round((Date.now() - startTime) / 1000);
         if (phase === "preview-boot") {
-          setScaffoldProgressMsg(`Loading preview… (${elapsed}s)`);
+          setScaffoldProgressMsg(`Starting the preview (${elapsed}s)`);
           return;
         }
-        if (elapsed < 5) setScaffoldProgressMsg("Creating project files…");
-        else if (elapsed < 15) setScaffoldProgressMsg(`Downloading packages… (${elapsed}s)`);
-        else if (elapsed < 40) setScaffoldProgressMsg(`Installing dependencies… (${elapsed}s)`);
-        else if (elapsed < 90) setScaffoldProgressMsg(`Linking packages… (${elapsed}s)`);
-        else setScaffoldProgressMsg(`Almost there… (${elapsed}s)`);
+        if (elapsed < 5) setScaffoldProgressMsg("Creating app files");
+        else setScaffoldProgressMsg(`Installing packages (${elapsed}s)`);
       }, 2000);
 
       try {
@@ -2336,7 +2339,7 @@ function EditorPageInner() {
         // the scaffold POST returns, instead of waiting up to 2 s for the
         // next ticker tick.
         phase = "preview-boot";
-        setScaffoldProgressMsg(`Loading preview… (${Math.round((Date.now() - startTime) / 1000)}s)`);
+        setScaffoldProgressMsg(`Starting the preview (${Math.round((Date.now() - startTime) / 1000)}s)`);
 
         if (scaffoldUrl) {
           clearInterval(ticker);
@@ -4468,7 +4471,7 @@ function EditorPageInner() {
             }}
             className={`flex w-full items-center gap-1.5 px-2 py-1 text-left text-[13px] hover:bg-accent transition-colors ${
               isSelected && !isFolder
-                ? "bg-brand-500/10 text-brand-700 dark:text-brand-300"
+                ? "bg-secondary text-secondary-foreground"
                 : "text-muted-foreground"
             }`}
             style={{ paddingLeft: `${depth * 16 + 8}px` }}
@@ -4519,19 +4522,16 @@ function EditorPageInner() {
       const ticker = setInterval(() => {
         const elapsed = Math.round((Date.now() - startTime) / 1000);
         if (phase === "preview-boot") {
-          setScaffoldProgressMsg(`Loading preview… (${elapsed}s)`);
+          setScaffoldProgressMsg(`Starting the preview (${elapsed}s)`);
           return;
         }
-        if (elapsed < 5) setScaffoldProgressMsg("Creating project files…");
-        else if (elapsed < 15) setScaffoldProgressMsg(`Downloading packages… (${elapsed}s)`);
-        else if (elapsed < 40) setScaffoldProgressMsg(`Installing dependencies… (${elapsed}s)`);
-        else if (elapsed < 90) setScaffoldProgressMsg(`Linking packages… (${elapsed}s)`);
-        else setScaffoldProgressMsg(`Almost there… (${elapsed}s)`);
+        if (elapsed < 5) setScaffoldProgressMsg("Creating app files");
+        else setScaffoldProgressMsg(`Installing packages (${elapsed}s)`);
       }, 2000);
       try {
         const scaffoldUrl = await scaffoldProject(resolvedProjectId);
         phase = "preview-boot";
-        setScaffoldProgressMsg(`Loading preview… (${Math.round((Date.now() - startTime) / 1000)}s)`);
+        setScaffoldProgressMsg(`Starting the preview (${Math.round((Date.now() - startTime) / 1000)}s)`);
 
         if (scaffoldUrl) {
           clearInterval(ticker);
@@ -4820,8 +4820,8 @@ function EditorPageInner() {
       const cleanErr = rawErr.replace(/\x1b\[[0-9;]*m/g, "");
       const exitMatch = cleanErr.match(/exit(?:ed)?\s+(?:with\s+code\s+)?(-?\d+)/i);
       const summary = exitMatch
-        ? `Preview failed to start (exit code ${exitMatch[1]}).`
-        : "Preview failed to start.";
+        ? `The preview process stopped with exit code ${exitMatch[1]}.`
+        : "The preview process stopped before it was ready.";
       const hasLogs = cleanErr.trim().length > 0;
       const copyLogs = () => {
         if (typeof navigator !== "undefined" && navigator.clipboard) {
@@ -4830,11 +4830,11 @@ function EditorPageInner() {
       };
       return (
         <div className="flex flex-col items-center justify-center h-full text-center px-8">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-600/10 mb-4">
-            <AlertCircle className="h-7 w-7 text-red-400" />
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger/10 mb-4">
+            <AlertCircle aria-hidden className="h-6 w-6 text-danger" />
           </div>
-          <h3 className="text-sm font-medium text-red-300 mb-2">
-            Failed to start project
+          <h3 className="text-sm font-semibold text-foreground mb-1.5">
+            Couldn&apos;t start the preview
           </h3>
           <p className="text-[13px] text-muted-foreground max-w-sm mb-4">
             {summary}
@@ -4842,7 +4842,7 @@ function EditorPageInner() {
           {hasLogs && (
             <details className="mb-4 w-full max-w-xl text-left">
               <summary className="cursor-pointer text-[12px] text-muted-foreground hover:text-foreground select-none">
-                View install logs
+                Show install logs
               </summary>
               <div className="mt-2 rounded-lg border border-border bg-muted/40">
                 <div className="flex items-center justify-end border-b border-border px-2 py-1">
@@ -4851,7 +4851,7 @@ function EditorPageInner() {
                     onClick={copyLogs}
                     className="flex items-center gap-1 rounded px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                   >
-                    <Copy className="h-3 w-3" />
+                    <Copy aria-hidden className="h-3 w-3" />
                     Copy logs
                   </button>
                 </div>
@@ -4863,10 +4863,10 @@ function EditorPageInner() {
           )}
           <button
             onClick={retryScaffold}
-            className="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 transition-colors"
+            className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <RotateCcw className="h-4 w-4" />
-            Retry
+            <RotateCcw aria-hidden className="h-4 w-4" />
+            Try again
           </button>
         </div>
       );
@@ -4875,22 +4875,22 @@ function EditorPageInner() {
     // Loading states with friendly messaging
     const statusMsg =
       scaffoldStatus === "scaffolding"
-        ? "Setting up your workspace..."
+        ? "Setting up your app"
         : scaffoldStatus === "starting"
-          ? "Preparing live preview..."
-          : "Getting things ready...";
+          ? "Starting the preview"
+          : "Getting ready";
 
     const subtitleMsg = liveStatus
       || scaffoldProgressMsg
       || (scaffoldStatus === "scaffolding"
-        ? "Installing dependencies..."
-        : "Starting the live preview so you can see changes instantly.");
+        ? "Installing packages"
+        : "The preview updates as Doth makes changes.");
 
     return (
-      <div className="flex flex-col items-center justify-center h-full text-center px-8">
+      <div role="status" className="flex flex-col items-center justify-center h-full text-center px-8">
         <div className="relative mb-5">
-          <div className="h-10 w-10 rounded-full border-2 border-border border-t-brand-700 dark:border-t-brand-400 animate-spin" />
-          <Sparkles className="absolute inset-0 m-auto h-4 w-4 text-brand-700 dark:text-brand-400" />
+          <div className="h-10 w-10 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin" />
+          <Sparkles aria-hidden className="absolute inset-0 m-auto h-4 w-4 text-primary" />
         </div>
         <h3 className="text-sm font-medium text-foreground mb-1.5">{statusMsg}</h3>
         <p className="text-[13px] text-muted-foreground max-w-[280px] transition-all">
@@ -5123,17 +5123,17 @@ function EditorPageInner() {
     />
     <div className="flex h-screen flex-col bg-card text-foreground">
       {/* ─── Top Bar ──────────────────────────────────────────── */}
-      <header className="flex h-12 flex-shrink-0 items-center justify-between border-b border-border bg-card px-2 md:px-3">
+      <header className="flex h-12 flex-shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-2 md:px-3">
         {/* Left: Logo + Back arrow + Project name with dropdown */}
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Doable logo icon */}
           <button
             onClick={() => router.push("/dashboard")}
-            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-brand-100 border border-brand-600 dark:bg-gradient-to-br dark:from-brand-600 dark:to-brand-700 dark:border-transparent shadow-sm shadow-brand-700/20 dark:shadow-brand-900/30 hover:brightness-95 transition-all"
+            aria-label="Back to dashboard"
             title="Back to dashboard"
+            className="flex-shrink-0 rounded-[9px] transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="text-sm font-bold text-brand-700 dark:text-white self-end mb-0.5">D</span>
-            <span className="h-1.5 w-1.5 rounded-full bg-violet-700 dark:bg-violet-400 self-end mb-1.5 ml-0.5 shrink-0" />
+            <DothMark className="h-7 w-7" />
           </button>
 
           {/* Editable project name with dropdown chevron + status subtitle */}
@@ -5160,7 +5160,8 @@ function EditorPageInner() {
                     setIsEditingName(false);
                     apiUpdateProject(resolvedProjectId, { name: nameInput }).catch(() => {});
                   }}
-                  className="bg-background border border-input rounded px-2 py-0.5 text-sm text-foreground outline-none focus:border-brand-500 w-48"
+                  aria-label="App name"
+                  className="bg-background border border-input rounded px-2 py-0.5 text-sm text-foreground outline-none focus:border-ring w-48"
                 />
                 <button
                   onClick={() => {
@@ -5168,6 +5169,7 @@ function EditorPageInner() {
                     setIsEditingName(false);
                     apiUpdateProject(resolvedProjectId, { name: nameInput }).catch(() => {});
                   }}
+                  aria-label="Save name"
                   className="p-1 text-muted-foreground hover:text-foreground"
                 >
                   <Check className="h-3.5 w-3.5" />
@@ -5176,20 +5178,24 @@ function EditorPageInner() {
             ) : (
               <button
                 onClick={() => setIsEditingName(true)}
-                className="group flex items-center gap-1 text-sm font-semibold text-foreground hover:text-foreground truncate"
+                title="Rename"
+                className="group flex items-center gap-1.5 text-sm font-semibold text-foreground truncate"
               >
-                {projectName}
-                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground flex-shrink-0" />
+                <span className="truncate">{projectName}</span>
+                <Pencil aria-hidden className="h-3 w-3 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 flex-shrink-0" />
               </button>
             )}
             {/* Preview status subtitle */}
-            <span className="text-[11px] text-[#9b9a97] leading-tight truncate flex items-center gap-1.5">
+            <span className="text-[11px] text-muted-foreground leading-tight truncate flex items-center gap-1.5">
               {isStreaming && liveStatus ? (
                 <>
-                  <span className="truncate">{liveStatus}{streamIdleSeconds != null ? ` · ${streamIdleSeconds}s` : ""}</span>
-                  <span className="font-mono tabular-nums text-[#9b9a77]/70 text-[10px] flex-shrink-0">{chatElapsedSec}s</span>
+                  <span className="truncate">{liveStatus}</span>
+                  <span className="font-mono tabular-nums text-muted-foreground/70 text-[10px] flex-shrink-0">{chatElapsedSec}s</span>
+                  {streamIdleSeconds != null && (
+                    <span className="tabular-nums text-muted-foreground/70 text-[10px] flex-shrink-0">{streamIdleSeconds}s idle</span>
+                  )}
                   {chatElapsedSec >= 60 && (
-                    <span className="italic text-[#9b9a77]/60 text-[10px] flex-shrink-0">Taking longer than usual</span>
+                    <span className="text-muted-foreground text-[10px] flex-shrink-0">Taking longer than usual</span>
                   )}
                 </>
               ) : (
@@ -5197,23 +5203,41 @@ function EditorPageInner() {
                   ? "Previewing last saved version"
                   : scaffoldStatus === "error"
                     ? "Preview unavailable"
-                    : "Loading Live Preview..."
+                    : "Starting preview"
               )}
             </span>
           </div>
 
           {/* Scaffold status indicator */}
           {scaffoldStatus !== "ready" && scaffoldStatus !== "idle" && scaffoldStatus !== "error" && (
-            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground flex-shrink-0">
-              <Loader2 className="h-3 w-3 animate-spin text-brand-700 dark:text-brand-400" />
-              {scaffoldStatus === "scaffolding" ? "Getting ready..." : "Starting..."}
+            <div className="hidden items-center gap-1.5 text-[11px] text-muted-foreground flex-shrink-0 sm:flex">
+              <Loader2 aria-hidden className="h-3 w-3 animate-spin text-primary" />
+              {scaffoldStatus === "scaffolding" ? "Getting ready" : "Starting"}
             </div>
           )}
         </div>
 
-        {/* Center: View toggle icon buttons */}
+        <div role="group" aria-label="Show" className="flex min-w-0 items-center rounded-lg border border-border bg-muted p-0.5 lg:hidden">
+          {(["chat", "stage"] as const).map((pane) => (
+            <button
+              key={pane}
+              onClick={() => {
+                setMobilePane(pane);
+                if (pane === "chat") { setShowSidebar(true); if (activeTab === "code") setActiveTab("chat"); }
+              }}
+              aria-pressed={mobilePane === pane}
+              className={`max-w-[7.5rem] truncate rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                mobilePane === pane ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {pane === "chat" ? "Chat" : activeTab === "history" ? "History" : showCode ? "Code" : MORE_MENU_ITEMS.find((m) => m.key === activeTab && isPanelView)?.label ?? "Preview"}
+            </button>
+          ))}
+        </div>
+
+        {/* Center: view buttons (the More menu stays on phones) */}
         <div className="flex items-center gap-0.5 rounded-xl bg-muted border border-border p-0.5">
-          <div className="flex items-center gap-0.5 overflow-x-auto scrollbar-none">
+          <div className="hidden items-center gap-0.5 overflow-x-auto scrollbar-none lg:flex">
           {/* Core toolbar buttons */}
           {([
             { key: "history" as ActiveTab, icon: Clock, label: "History", isToggle: false },
@@ -5234,10 +5258,12 @@ function EditorPageInner() {
                 }}
                 className={`flex items-center justify-center text-[13px] font-medium transition-all rounded-md ${
                   isActive
-                    ? "gap-1.5 bg-brand-500/15 text-brand-700 dark:text-brand-400 px-2.5 py-1"
+                    ? "gap-1.5 bg-background text-foreground shadow-sm px-2.5 py-1"
                     : "text-muted-foreground hover:text-foreground hover:bg-accent p-1.5"
                 }`}
                 title={label}
+                aria-label={label}
+                aria-pressed={isToggle ? showSidebar : isActive}
               >
                 <Icon className="h-4 w-4" />
                 {isActive && <span className="text-xs">{label}</span>}
@@ -5257,10 +5283,12 @@ function EditorPageInner() {
                 onClick={() => setActiveTab(tabKey)}
                 className={`flex items-center justify-center text-[13px] font-medium transition-all rounded-md ${
                   isActive
-                    ? "gap-1.5 bg-brand-500/15 text-brand-700 dark:text-brand-400 px-2.5 py-1"
+                    ? "gap-1.5 bg-background text-foreground shadow-sm px-2.5 py-1"
                     : "text-muted-foreground hover:text-foreground hover:bg-accent p-1.5"
                 }`}
                 title={item.label}
+                aria-label={item.label}
+                aria-pressed={isActive}
               >
                 <IconComp className="h-4 w-4" />
                 {isActive && <span className="text-xs">{item.label}</span>}
@@ -5275,19 +5303,34 @@ function EditorPageInner() {
               onClick={() => setShowMoreMenu((v) => !v)}
               className={`flex items-center justify-center text-[13px] font-medium transition-all rounded-md p-1.5 ${
                 showMoreMenu
-                  ? "bg-brand-500/15 text-brand-700 dark:text-brand-400"
+                  ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground hover:bg-accent"
               }`}
-              title="More views"
+              title="More"
+              aria-label="More"
+              aria-expanded={showMoreMenu}
             >
               <MoreHorizontal className="h-4 w-4" />
             </button>
 
             {/* Dropdown */}
             {showMoreMenu && (
-              <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-52 rounded-lg border border-border bg-muted shadow-xl shadow-md py-1 z-50">
+              <div className="z-50 max-h-[calc(100svh-4rem)] overflow-y-auto rounded-lg border border-border bg-popover py-1 text-popover-foreground shadow-xl max-lg:fixed max-lg:inset-x-2 max-lg:top-12 lg:absolute lg:left-1/2 lg:top-full lg:mt-1 lg:w-52 lg:-translate-x-1/2">
                 {/* View tabs with pin/unpin */}
-                <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Views</div>
+                <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground">Views</div>
+                {([
+                  { key: "history" as ActiveTab, icon: Clock, label: "History" },
+                  { key: "code" as ActiveTab, icon: Code2, label: "Code" },
+                ]).map(({ key, icon: MenuIcon, label }) => (
+                  <button
+                    key={key}
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-foreground transition-colors hover:bg-accent lg:hidden"
+                    onClick={() => { setActiveTab(key); setShowMoreMenu(false); }}
+                  >
+                    <MenuIcon className="h-4 w-4 flex-shrink-0" />
+                    <span>{label}</span>
+                  </button>
+                ))}
                 {MORE_MENU_ITEMS.map(({ key, icon: MenuIcon, label }) => {
                   const isActive = activeTab === key;
                   const isPinned = pinnedItems.includes(key);
@@ -5296,7 +5339,7 @@ function EditorPageInner() {
                       key={key}
                       className={`flex items-center justify-between px-3 py-2 text-sm cursor-pointer transition-colors ${
                         isActive
-                          ? "bg-brand-500/10 text-brand-700 dark:text-brand-400"
+                          ? "bg-accent text-foreground"
                           : "text-foreground hover:bg-accent"
                       }`}
                     >
@@ -5315,12 +5358,13 @@ function EditorPageInner() {
                           e.stopPropagation();
                           togglePin(key);
                         }}
-                        className={`flex-shrink-0 p-1 rounded transition-colors ${
+                        className={`flex-shrink-0 p-1 rounded transition-colors max-lg:hidden ${
                           isPinned
-                            ? "text-[#4D91FF] hover:text-blue-300"
+                            ? "text-primary"
                             : "text-muted-foreground hover:text-foreground"
                         }`}
                         title={isPinned ? "Unpin from toolbar" : "Pin to toolbar"}
+                        aria-label={isPinned ? `Unpin ${label}` : `Pin ${label}`}
                       >
                         {isPinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
                       </button>
@@ -5330,7 +5374,7 @@ function EditorPageInner() {
                 {/* Separator */}
                 <div className="my-1 border-t border-border" />
                 {/* Project actions */}
-                <div className="px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Project</div>
+                <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground">App</div>
                 <button
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                   onClick={() => { router.push(`/projects/${resolvedProjectId}/settings`); setShowMoreMenu(false); }}
@@ -5343,21 +5387,21 @@ function EditorPageInner() {
                   onClick={() => { handleDownloadZip(); setShowMoreMenu(false); }}
                 >
                   <Download className="h-4 w-4 flex-shrink-0" />
-                  <span>Download project</span>
+                  <span>Download code</span>
                 </button>
                 <button
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                   onClick={() => { handleDuplicateProject(); setShowMoreMenu(false); }}
                 >
                   <CopyPlus className="h-4 w-4 flex-shrink-0" />
-                  <span>{isDuplicating ? "Duplicating..." : "Duplicate project"}</span>
+                  <span>{isDuplicating ? "Duplicating" : "Duplicate app"}</span>
                 </button>
                 <button
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
                   onClick={() => { handleCopyProjectLink(); setShowMoreMenu(false); }}
                 >
                   <Link className="h-4 w-4 flex-shrink-0" />
-                  <span>Copy project link</span>
+                  <span>Copy app link</span>
                 </button>
                 <button
                   className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-foreground hover:bg-accent transition-colors"
@@ -5369,11 +5413,11 @@ function EditorPageInner() {
                 {/* Separator */}
                 <div className="my-1 border-t border-border" />
                 <button
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-red-950/50 hover:text-red-300 transition-colors"
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-danger hover:bg-danger/10 transition-colors"
                   onClick={() => { setDeleteConfirmOpen(true); setShowMoreMenu(false); }}
                 >
                   <Trash2 className="h-4 w-4 flex-shrink-0" />
-                  <span>Delete project</span>
+                  <span>Delete app</span>
                 </button>
               </div>
             )}
@@ -5381,10 +5425,10 @@ function EditorPageInner() {
         </div>
 
         {/* Preview controls inline in top bar */}
-        <div className="flex items-center gap-1">
+        <div className="hidden items-center gap-1 lg:flex">
           {isEditingRoute ? (
             <form
-              className="flex items-center gap-1 rounded-full bg-muted border border-[#4D91FF] px-2.5 py-1"
+              className="flex items-center gap-1 rounded-full bg-muted border border-ring px-2.5 py-1"
               onSubmit={(e) => {
                 e.preventDefault();
                 const route = routeInputValue.startsWith("/") ? routeInputValue : `/${routeInputValue}`;
@@ -5402,7 +5446,7 @@ function EditorPageInner() {
                 }
               }}
             >
-              <Globe className="h-3 w-3 text-[#4D91FF]" />
+              <Globe aria-hidden className="h-3 w-3 text-foreground" />
               <input
                 ref={routeInputRef}
                 type="text"
@@ -5415,6 +5459,7 @@ function EditorPageInner() {
                     setIsEditingRoute(false);
                   }
                 }}
+                aria-label="Preview route"
                 className="bg-transparent text-[11px] text-foreground font-mono outline-none w-24 placeholder:text-muted-foreground"
                 placeholder="/path"
                 autoFocus
@@ -5428,7 +5473,8 @@ function EditorPageInner() {
                 setTimeout(() => routeInputRef.current?.select(), 0);
               }}
               className="flex items-center gap-1 rounded-full bg-muted border border-border px-2.5 py-1 hover:border-border transition-colors cursor-text"
-              title="Click to navigate to a route"
+              title="Change the preview route"
+              aria-label={`Preview route ${previewRoute}. Change it`}
             >
               <Globe className="h-3 w-3 text-muted-foreground" />
               <span className="text-[11px] text-muted-foreground font-mono">{previewRoute}</span>
@@ -5438,7 +5484,7 @@ function EditorPageInner() {
             {([
               { mode: "desktop" as DeviceMode, Icon: Monitor, label: "Desktop" },
               { mode: "tablet" as DeviceMode, Icon: Tablet, label: "Tablet (768px)" },
-              { mode: "mobile" as DeviceMode, Icon: Smartphone, label: "Mobile (375px)" },
+              { mode: "mobile" as DeviceMode, Icon: Smartphone, label: "Phone (375px)" },
             ]).map(({ mode, Icon, label }) => (
               <button
                 key={mode}
@@ -5449,6 +5495,8 @@ function EditorPageInner() {
                     : "text-muted-foreground hover:text-foreground"
                 }`}
                 title={label}
+                aria-label={label}
+                aria-pressed={deviceMode === mode}
               >
                 <Icon className="h-3 w-3" />
               </button>
@@ -5461,7 +5509,8 @@ function EditorPageInner() {
               }
             }}
             className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            title="Refresh preview"
+            title="Reload preview"
+            aria-label="Reload preview"
             disabled={!previewUrl}
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -5472,6 +5521,7 @@ function EditorPageInner() {
             }}
             className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
             title="Open in new tab"
+            aria-label="Open preview in a new tab"
             disabled={!previewUrl}
           >
             <ExternalLink className="h-3.5 w-3.5" />
@@ -5479,7 +5529,8 @@ function EditorPageInner() {
           <button
             onClick={handleToggleFullscreen}
             className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-            title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            title={isFullscreen ? "Exit full screen" : "Full screen"}
+            aria-label={isFullscreen ? "Exit full screen" : "Full screen"}
           >
             {isFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
           </button>
@@ -5488,17 +5539,19 @@ function EditorPageInner() {
         {/* Right: Share + GitHub + Upgrade + Publish */}
         <div className="flex items-center gap-1 md:gap-1.5">
           {/* Collaboration presence avatars */}
-          <CollabHeaderItems />
+          <div className="hidden sm:contents"><CollabHeaderItems /></div>
 
           {/* Share: pill with muted bg, h-7 */}
           <button
             onClick={() => setShareDialogOpen(true)}
-            className="flex h-7 items-center gap-1.5 rounded-full bg-muted px-2.5 text-sm text-[#FCFBF8] hover:bg-[#333] transition-colors"
+            aria-label="Share"
+            className="flex h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-sm text-foreground transition-colors hover:bg-accent"
           >
-            <UserPlus className="h-4 w-4" />
+            <UserPlus aria-hidden className="h-4 w-4" />
             <span className="hidden lg:inline">Share</span>
           </button>
           {/* GitHub sync button with status */}
+          <div className="hidden md:block">
           <GitHubButton
             status={github.status}
             pushing={github.pushing}
@@ -5510,12 +5563,13 @@ function EditorPageInner() {
             error={github.error}
             onClearError={() => github.clearError()}
           />
+          </div>
           {/* Upgrade */}
           <button
             onClick={() => router.push("/billing")}
-            className="flex h-7 items-center gap-1.5 rounded-lg bg-accent border border-border px-2.5 text-sm text-foreground hover:bg-accent hover:text-foreground transition-all"
+            className="hidden h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-sm text-foreground transition-colors hover:bg-accent md:flex"
           >
-            <Crown className="h-4 w-4 text-amber-600 dark:text-amber-400" /><span className="hidden md:inline">Upgrade</span>
+            <Crown aria-hidden className="h-4 w-4 text-muted-foreground" />Upgrade
           </button>
           {/* Deploy */}
           <button
@@ -5524,11 +5578,10 @@ function EditorPageInner() {
               setPublishError(null);
               setPublishModalOpen(true);
             }}
-            className="flex h-7 items-center gap-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-brand-500 px-3 text-sm font-medium text-white shadow-lg shadow-brand-900/30 hover:brightness-110 transition-all"
-            title="Deploy to a public URL"
+            className="flex h-8 flex-shrink-0 items-center gap-1.5 rounded-lg bg-doth-chartreuse px-3 text-sm font-semibold text-doth-chartreuse-ink transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <CloudUpload className="h-4 w-4 md:hidden" />
-            <span className="hidden md:inline">Deploy</span>
+            <CloudUpload aria-hidden className="hidden h-4 w-4 sm:block" />
+            Publish
           </button>
         </div>
       </header>
@@ -5538,11 +5591,8 @@ function EditorPageInner() {
         {/* ─── Chat Panel ───────────────────────────────────── */}
         {showChat && (
           <div
-            className="flex flex-col border-r border-border bg-card"
-            style={{
-              width: (showPreview || isPanelView) ? `${splitPos}%` : "100%",
-              minWidth: "260px",
-            }}
+            className={cn("flex w-full flex-col border-border bg-card lg:w-[var(--chat-w)] lg:min-w-[260px] lg:border-r", mobilePane === "stage" && (showPreview || isPanelView) && "max-lg:hidden")}
+            style={{ "--chat-w": (showPreview || isPanelView) ? `${splitPos}%` : "100%" } as React.CSSProperties}
           >
             {/* ─── Design Mode: Show DesignPanel ─────────────── */}
             {isDesignMode ? (
@@ -5574,27 +5624,24 @@ function EditorPageInner() {
               <div className="flex-1" />
               {messages.length === 0 && (
                 <div className="flex flex-col items-center justify-center h-full text-center px-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-600/10 mb-4">
-                    <Sparkles className="h-6 w-6 text-brand-700 dark:text-brand-400" />
-                  </div>
-                  <h3 className="text-sm font-medium text-foreground mb-1">
-                    Start a conversation
+                  <DothMark className="mb-4 h-10 w-10" />
+                  <h3 className="font-display text-base font-semibold text-foreground mb-1">
+                    What should Doth build?
                   </h3>
                   <p className="text-[13px] text-muted-foreground max-w-[280px]">
-                    Describe what you want to build and Doable AI will generate
-                    the code for you.
+                    Describe the app in plain words. Doth writes the code and shows it running in the preview.
                   </p>
                   {/* Mode indicator in empty state */}
-                  <div className="mt-4 flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-[12px] text-muted-foreground">
+                  <div className="mt-4 flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-[12px] text-muted-foreground">
                     {chatMode === "agent" ? (
                       <>
-                        <Hammer className="h-3.5 w-3.5 text-brand-700 dark:text-brand-400" />
-                        <span>Work mode — generates code</span>
+                        <Hammer aria-hidden className="h-3.5 w-3.5" />
+                        <span>Work mode: builds straight away</span>
                       </>
                     ) : (
                       <>
-                        <Target className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
-                        <span>Strategize mode — creates plans only</span>
+                        <Target aria-hidden className="h-3.5 w-3.5" />
+                        <span>Strategize mode: plans first, no code yet</span>
                       </>
                     )}
                   </div>
@@ -5609,7 +5656,7 @@ function EditorPageInner() {
                       <button
                         key={starter}
                         onClick={() => sendMessage(starter)}
-                        className="rounded-full border border-border bg-secondary px-3.5 py-1.5 text-[13px] text-foreground hover:bg-accent hover:text-foreground hover:border-border transition-all"
+                        className="rounded-full border border-border bg-background px-3.5 py-1.5 text-[13px] text-foreground transition-colors hover:bg-accent"
                       >
                         {starter}
                       </button>
@@ -5660,8 +5707,8 @@ function EditorPageInner() {
                                     return <img key={ai} src={att.data} alt={att.name} className="h-20 w-20 rounded-lg object-cover border border-border" />;
                                   }
                                   return (
-                                    <span key={ai} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-border px-2.5 py-1.5 text-xs text-muted-foreground">
-                                      <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                    <span key={ai} className="inline-flex items-center gap-1.5 rounded-lg bg-background/60 border border-border px-2.5 py-1.5 text-xs text-muted-foreground">
+                                      <FileText aria-hidden className="h-3.5 w-3.5 flex-shrink-0" />
                                       <span className="truncate max-w-[120px]">{att.name}</span>
                                     </span>
                                   );
@@ -5693,8 +5740,8 @@ function EditorPageInner() {
                                     return <img key={ai} src={att.data} alt={att.name} className="h-20 w-20 rounded-lg object-cover border border-border" />;
                                   }
                                   return (
-                                    <span key={ai} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 border border-border px-2.5 py-1.5 text-xs text-muted-foreground">
-                                      <svg className="h-3.5 w-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                                    <span key={ai} className="inline-flex items-center gap-1.5 rounded-lg bg-background/60 border border-border px-2.5 py-1.5 text-xs text-muted-foreground">
+                                      <FileText aria-hidden className="h-3.5 w-3.5 flex-shrink-0" />
                                       <span className="truncate max-w-[120px]">{att.name}</span>
                                     </span>
                                   );
@@ -5703,12 +5750,12 @@ function EditorPageInner() {
                             )}
                             {msg.content.length > 500 && !expandedUserMsgs.has(msg.id) ? (
                               <>
-                                {msg.content.slice(0, 500)}…
+                                {msg.content.slice(0, 500).trimEnd()}...
                                 <button
                                   onClick={() => setExpandedUserMsgs((prev) => new Set(prev).add(msg.id))}
-                                  className="ml-1 text-xs text-brand-600 dark:text-brand-400 hover:underline"
+                                  className="ml-1 text-xs font-medium text-foreground underline underline-offset-2 hover:no-underline"
                                 >
-                                  Show full prompt ({Math.round(msg.content.length / 1000)}k chars)
+                                  Show full prompt
                                 </button>
                               </>
                             ) : (
@@ -5717,9 +5764,9 @@ function EditorPageInner() {
                                 {msg.content.length > 500 && (
                                   <button
                                     onClick={() => setExpandedUserMsgs((prev) => { const next = new Set(prev); next.delete(msg.id); return next; })}
-                                    className="ml-1 text-xs text-muted-foreground hover:underline"
+                                    className="ml-1 text-xs text-muted-foreground underline underline-offset-2 hover:no-underline"
                                   >
-                                    Collapse
+                                    Show less
                                   </button>
                                 )}
                               </>
@@ -5731,50 +5778,41 @@ function EditorPageInner() {
                   ) : (
                     /* ── Assistant message: left-aligned ── */
                     <div className="flex items-start gap-3">
-                      <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-brand-600/20 mt-0.5">
-                        {msg.isError ? (
-                          <AlertCircle className="h-3.5 w-3.5 text-red-400" />
-                        ) : (
-                          <Sparkles className="h-3.5 w-3.5 text-brand-700 dark:text-brand-400" />
-                        )}
-                      </div>
+                      {msg.isError ? (
+                        <div className="mt-0.5 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-danger/10">
+                          <AlertCircle aria-hidden className="h-3.5 w-3.5 text-danger" />
+                        </div>
+                      ) : (
+                        <DothMark className="mt-0.5 h-6 w-6 flex-shrink-0" />
+                      )}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
                           <span
-                            className={`text-xs font-medium ${
-                              msg.isError
-                                ? "text-red-400"
-                                : "text-brand-700 dark:text-brand-400"
-                            }`}
+                            className={`text-xs font-semibold ${msg.isError ? "text-danger" : "text-foreground"}`}
                           >
-                            {msg.isError ? "Error" : "Doable AI"}
+                            {msg.isError ? "Something went wrong" : "Doth"}
                           </span>
                           <span className="text-[10px] text-muted-foreground">
                             {msg.timestamp}
                           </span>
                           {msg.isStreaming && !msg.content && (
                             <span className="flex items-center gap-1">
-                              <span className="status-dot-1 h-1 w-1 rounded-full bg-brand-700 dark:bg-brand-400" />
-                              <span className="status-dot-2 h-1 w-1 rounded-full bg-brand-700 dark:bg-brand-400" />
-                              <span className="status-dot-3 h-1 w-1 rounded-full bg-brand-700 dark:bg-brand-400" />
+                              <span className="status-dot-1 h-1 w-1 rounded-full bg-primary" />
+                              <span className="status-dot-2 h-1 w-1 rounded-full bg-primary" />
+                              <span className="status-dot-3 h-1 w-1 rounded-full bg-primary" />
                             </span>
                           )}
                           {msg.isStreaming && msg.content && (
-                            <Loader2 className="h-3 w-3 animate-spin text-brand-700 dark:text-brand-400" />
+                            <Loader2 aria-hidden className="h-3 w-3 animate-spin text-muted-foreground" />
                           )}
                         </div>
-
-                        {/* ── Task Card: collapsible card with tool actions ──
-                            Removed per user request — only the purple streaming
-                            orb below should display file modifications. ── */}
-                        {/* Task card block removed — the purple streaming orb below displays file modifications. */}
 
                         {/* Inline thinking indicator — auto-open during streaming for live visibility */}
                         {msg.thinkingContent && (
                           <details open={msg.isStreaming} className="mb-2 rounded-lg border border-border bg-card text-[13px]">
-                            <summary className="cursor-pointer select-none px-3 py-1.5 text-muted-foreground hover:text-muted-foreground flex items-center gap-2">
+                            <summary className="cursor-pointer select-none px-3 py-1.5 text-muted-foreground hover:text-foreground flex items-center gap-2">
                               {msg.isStreaming && (
-                                <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand-700 dark:bg-brand-400 animate-pulse" />
+                                <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary motion-safe:animate-pulse" />
                               )}
                               {msg.isStreaming ? (() => {
                                 const actions = msg.toolActions ?? [];
@@ -5785,9 +5823,9 @@ function EditorPageInner() {
                                   const label = latest.filePath
                                     ? latest.filePath.split("/").pop()
                                     : latest.description;
-                                  return `Step ${stepCount} — ${label}`;
+                                  return `Step ${stepCount}: ${label}`;
                                 }
-                                return "Thinking...";
+                                return "Thinking";
                               })() : "Thought process"}
                             </summary>
                             <div className="px-3 pb-2 text-muted-foreground max-h-60 overflow-y-auto scroll-smooth">
@@ -5805,18 +5843,11 @@ function EditorPageInner() {
                         <div
                           className={`text-[14px] leading-relaxed ${
                             msg.isError
-                              ? "text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 flex items-start gap-3 shadow-sm backdrop-blur-sm relative overflow-hidden"
+                              ? "text-danger bg-danger/10 border border-danger/20 rounded-xl px-4 py-3 flex items-start gap-3"
                               : "text-foreground"
                           }`}
                         >
-                          {msg.isError && (
-                            <>
-                              <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-b from-red-500/10 to-transparent pointer-events-none" />
-                              <div className="shrink-0 mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500/20">
-                                <XCircle className="h-3 w-3 text-red-400" />
-                              </div>
-                            </>
-                          )}
+                          {msg.isError && <XCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />}
                           <div className={msg.isError ? "flex-1 min-w-0 font-medium text-[13px]" : ""}>
                             {msg.content && /AI is not configured/i.test(msg.content) ? (
                               // Friendly CTA replaces the raw "Copilot SDK error: AI is not configured…"
@@ -5825,28 +5856,27 @@ function EditorPageInner() {
                               // streams the SDK error string is concatenated into the
                               // assistant content WITHOUT the isError flag being set.
                               <div data-testid="ai-not-configured-cta" className="space-y-2">
-                                <div className="font-semibold text-red-300">
-                                  AI provider not connected
+                                <div className="font-semibold">
+                                  Doth AI isn&apos;t set up yet
                                 </div>
-                                <div className="text-[12px] text-red-400/90 leading-relaxed">
-                                  Connect a GitHub Copilot account or add a custom provider key in
-                                  Settings &rarr; AI.
+                                <div className="text-[12px] text-foreground/80 leading-relaxed">
+                                  A workspace admin needs to finish the AI setup before Doth can build.
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2 pt-1">
                                   <a
                                     data-testid="ai-not-configured-cta-primary"
                                     href="/admin?tab=users"
-                                    className="inline-flex items-center gap-1.5 rounded-md bg-brand-500 px-3 py-1.5 text-[12px] font-medium text-white hover:bg-brand-600 transition-colors no-underline"
+                                    className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-[12px] font-medium text-primary-foreground transition-opacity hover:opacity-90 no-underline"
                                   >
-                                    <Settings className="h-3.5 w-3.5" />
-                                    Configure AI
+                                    <Settings aria-hidden className="h-3.5 w-3.5" />
+                                    Open admin settings
                                   </a>
                                 </div>
-                                <details className="mt-2 text-[11px] text-red-400/70">
-                                  <summary className="cursor-pointer select-none hover:text-red-300">
-                                    Show raw SDK error (for debugging)
+                                <details className="mt-2 text-[11px] text-muted-foreground">
+                                  <summary className="cursor-pointer select-none hover:text-foreground">
+                                    Error details
                                   </summary>
-                                  <pre className="mt-1 whitespace-pre-wrap break-words rounded-md bg-red-500/5 p-2 font-mono text-[10px] text-red-300/80">
+                                  <pre className="mt-1 whitespace-pre-wrap break-words rounded-md bg-background/60 p-2 font-mono text-[10px] text-muted-foreground">
                                     {msg.content}
                                   </pre>
                                 </details>
@@ -5857,15 +5887,7 @@ function EditorPageInner() {
                                 : <MemoizedMessageContent content={stripFunctionMarkup(msg.content)} />
                             )}
                             
-                            {/* Live Streaming Glowing Orb - visible while streaming, and
-                                afterwards as a summary when there are tool actions.
-                                NOTE: bg uses `bg-card/70 backdrop-blur-md` (not
-                                `bg-foreground/30`) so this card adapts to the
-                                active theme — `--foreground` is white in dark
-                                mode, which produced an ugly translucent-white
-                                overlay during presentation creation. `--card`
-                                is a slightly elevated panel color that reads
-                                as a subtle lift in both dark + light modes. */}
+                            {/* Build progress: live while streaming, then a summary of the changes. */}
                             {!msg.isError && (msg.isStreaming || (msg.toolActions && msg.toolActions.length > 0)) && (() => {
                               const allActions = msg.toolActions ?? [];
                               // Reformat MCP tool descriptions and sanitize paths/PII at display time
@@ -5879,7 +5901,7 @@ function EditorPageInner() {
                                 }
                                 // Sanitize: strip absolute paths, UUIDs, emails
                                 let desc = action.description;
-                                desc = desc.replace(/\/[\w.\-/]+\/([\w.\-]+)/g, "$1"); // /abs/path/file → file
+                                desc = toFileNames(desc);
                                 desc = desc.replace(/[A-Za-z]:\\[\w.\\-]+\\([\w.\-]+)/g, "$1"); // C:\path\file → file
                                 desc = desc.replace(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/gi, "***"); // UUIDs
                                 desc = desc.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "***@***"); // emails
@@ -5887,25 +5909,19 @@ function EditorPageInner() {
                               };
                               if (!msg.isStreaming && allActions.length === 0) return null;
                               return (
-                              <div data-testid="streaming-orb-card" className="relative mt-4 mb-4 overflow-hidden rounded-2xl border border-border bg-card/70 backdrop-blur-md p-5 shadow-[0_0_40px_rgba(0,0,0,0.5)] max-w-sm ml-auto mr-auto">
-                                <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-brand-600/10 to-transparent pointer-events-none" />
-                                <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-brand-500/20 blur-[60px] pointer-events-none rounded-full" />
-                                
-                                <div className="flex flex-col items-center relative z-10 w-full text-center">
-                                  <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-brand-400/20 via-purple-500/20 to-transparent border border-border shadow-[0_0_30px_rgba(168,85,247,0.3)]">
+                              <div data-testid="streaming-orb-card" className="mt-3 mb-1 w-full max-w-md rounded-xl border border-border bg-background/60 p-3">
+                                <div className="flex w-full flex-col">
+                                  <h3 aria-live="polite" className="mb-2 flex items-center gap-2 text-[13px] font-medium text-foreground">
                                     {msg.isStreaming ? (
-                                      <>
-                                        <Sparkles className="h-7 w-7 text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.8)] animate-pulse" />
-                                        <div className="absolute inset-0 rounded-full border border-dashed border-border animate-[spin_10s_linear_infinite]" />
-                                      </>
+                                      <Loader2 aria-hidden className="h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" />
                                     ) : (
-                                      <Check className="h-7 w-7 text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.8)]" />
+                                      <CheckCircle2 aria-hidden className="h-3.5 w-3.5 shrink-0 text-success" />
                                     )}
-                                  </div>
-                                  <h3 className="mt-4 mb-3 text-sm font-semibold text-foreground tracking-wide">
-                                    {msg.isStreaming
-                                      ? (liveStatus || "Building...")
-                                      : `${allActions.length} ${(allActions.length === 1) ? "change" : "changes"} applied`}
+                                    <span className="truncate">
+                                      {msg.isStreaming
+                                        ? (liveStatus || "Building")
+                                        : `${allActions.length} ${(allActions.length === 1) ? "change" : "changes"} applied`}
+                                    </span>
                                   </h3>
                                   
                                   {allActions.length > 0 && (() => {
@@ -5915,7 +5931,7 @@ function EditorPageInner() {
                                     const visibleActions = shouldCollapse ? allActions.slice(-COLLAPSE_THRESHOLD) : allActions;
                                     const hiddenCount = allActions.length - COLLAPSE_THRESHOLD;
                                     return (
-                                    <div className="w-full flex flex-col gap-2 relative mt-1">
+                                    <div className="w-full flex flex-col gap-1">
                                       {allActions.length > COLLAPSE_THRESHOLD && (
                                         <button
                                           type="button"
@@ -5928,7 +5944,7 @@ function EditorPageInner() {
                                               return next;
                                             });
                                           }}
-                                          className="self-center inline-flex items-center gap-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-border px-2.5 py-1 text-[10px] font-medium text-foreground/80 hover:text-foreground transition-colors"
+                                          className="self-start inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                                         >
                                           {isExpanded ? (
                                             <>
@@ -5944,17 +5960,17 @@ function EditorPageInner() {
                                         </button>
                                       )}
                                       {visibleActions.map((action, idx) => (
-                                        <div key={idx} className="flex items-center gap-2.5 animate-in slide-in-from-bottom-2 fade-in duration-300 w-full bg-accent rounded-md p-1.5 border border-border text-left">
-                                          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500/15 border border-brand-500/30">
+                                        <div key={idx} className="flex w-full items-center gap-2 rounded-md px-1.5 py-1 text-left motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
+                                          <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                                              {action.status === "running" ? (
-                                               <Loader2 className="h-3 w-3 text-brand-400 animate-spin" />
+                                               <Loader2 aria-label="Running" className="h-3 w-3 text-muted-foreground animate-spin" />
                                              ) : action.status === "failed" ? (
-                                               <XCircle className="h-3 w-3 text-red-400" />
+                                               <XCircle aria-label="Failed" className="h-3 w-3 text-danger" />
                                              ) : (
-                                               <Check className="h-3 w-3 text-brand-400" />
+                                               <Check aria-label="Done" className="h-3 w-3 text-success" />
                                              )}
-                                          </div>
-                                          <span className="text-[11px] font-medium truncate text-foreground flex-1">
+                                          </span>
+                                          <span className="text-[12px] truncate text-foreground flex-1">
                                             {formatDescription(action)}
                                           </span>
                                         </div>
@@ -5977,10 +5993,12 @@ function EditorPageInner() {
                               onClick={() => handleFeedback(msg.id, "up")}
                               className={`rounded-md p-1.5 transition-colors ${
                                 msg.feedbackGiven === "up"
-                                  ? "bg-emerald-900/30 text-emerald-400"
+                                  ? "bg-success/10 text-success"
                                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
                               }`}
                               title="Good response"
+                              aria-label="Good response"
+                              aria-pressed={msg.feedbackGiven === "up"}
                             >
                               <ThumbsUp className="h-3.5 w-3.5" />
                             </button>
@@ -5989,10 +6007,12 @@ function EditorPageInner() {
                               onClick={() => handleFeedback(msg.id, "down")}
                               className={`rounded-md p-1.5 transition-colors ${
                                 msg.feedbackGiven === "down"
-                                  ? "bg-red-900/30 text-red-400"
+                                  ? "bg-danger/10 text-danger"
                                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
                               }`}
                               title="Bad response"
+                              aria-label="Bad response"
+                              aria-pressed={msg.feedbackGiven === "down"}
                             >
                               <ThumbsDown className="h-3.5 w-3.5" />
                             </button>
@@ -6000,6 +6020,7 @@ function EditorPageInner() {
                             <button
                               className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                               title="Copy message"
+                              aria-label={copiedMsgId === msg.id ? "Copied" : "Copy message"}
                               onClick={() => {
                                 navigator.clipboard.writeText(msg.content).then(() => {
                                   setCopiedMsgId(msg.id);
@@ -6008,7 +6029,7 @@ function EditorPageInner() {
                               }}
                             >
                               {copiedMsgId === msg.id ? (
-                                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                                <Check className="h-3.5 w-3.5 text-success" />
                               ) : (
                                 <Copy className="h-3.5 w-3.5" />
                               )}
@@ -6023,6 +6044,8 @@ function EditorPageInner() {
                                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                                 }`}
                                 title="More actions"
+                                aria-label="More actions"
+                                aria-expanded={moreMenuMsgId === msg.id}
                               >
                                 <MoreHorizontal className="h-3.5 w-3.5" />
                               </button>
@@ -6165,17 +6188,18 @@ function EditorPageInner() {
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 hover:border-primary/50 hover:bg-accent transition-colors text-sm no-underline"
                               >
-                                <span className="text-2xl leading-none">
-                                  {a.mimeType.includes("presentationml") ? "📊" :
-                                   a.mimeType.includes("html") ? "🌐" :
-                                   a.mimeType.includes("pdf") ? "📄" : "📎"}
-                                </span>
+                                {(() => {
+                                  const FileIcon = a.mimeType.includes("presentationml") ? Presentation
+                                    : a.mimeType.includes("html") ? Globe
+                                    : a.mimeType.includes("pdf") ? FileText : Paperclip;
+                                  return <FileIcon aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />;
+                                })()}
                                 <span className="flex-1 min-w-0">
                                   <span className="block font-semibold text-foreground truncate">
                                     {a.fileName}
                                   </span>
                                   <span className="block text-xs text-muted-foreground">
-                                    {a.sizeBytes > 0 ? `${(a.sizeBytes / 1024).toFixed(1)} KB · ` : ""}Click to download
+                                    {a.sizeBytes > 0 ? `${(a.sizeBytes / 1024).toFixed(1)} KB` : "File"}
                                   </span>
                                 </span>
                                 <span className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">
@@ -6198,7 +6222,7 @@ function EditorPageInner() {
                                   <button
                                     key={suggestion}
                                     onClick={() => sendMessage(suggestion)}
-                                    className="rounded-full border border-border bg-secondary px-3.5 py-1.5 text-[13px] text-foreground hover:bg-accent hover:text-foreground hover:border-border transition-all"
+                                    className="rounded-full border border-border bg-background px-3.5 py-1.5 text-[13px] text-foreground transition-colors hover:bg-accent"
                                   >
                                     {suggestion}
                                   </button>
@@ -6347,8 +6371,8 @@ function EditorPageInner() {
                 onClick={handlePanelClose}
                 className="flex items-center gap-2 px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground border-t border-border transition-colors"
               >
-                <ArrowLeft className="h-4 w-4" />
-                Back to Chat
+                <ArrowLeft aria-hidden className="h-4 w-4" />
+                Back to chat
               </button>
             )}
 
@@ -6357,10 +6381,10 @@ function EditorPageInner() {
               <div className="flex justify-center px-4 -mb-1">
                 <button
                   onClick={handleStopStreaming}
-                  className="flex items-center gap-2 rounded-full border border-border bg-secondary px-4 py-2 text-[13px] font-medium text-foreground shadow-lg shadow-md hover:bg-accent hover:border-border transition-all backdrop-blur-sm"
+                  className="flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-[13px] font-medium text-foreground shadow-md transition-colors hover:bg-accent"
                 >
-                  <Square className="h-3 w-3 fill-current" />
-                  Stop Doable
+                  <Square aria-hidden className="h-3 w-3 fill-current" />
+                  Stop building
                 </button>
               </div>
             )}
@@ -6370,39 +6394,12 @@ function EditorPageInner() {
 
             {/* Input area */}
             <div className="border-t border-border">
-              {/* Credits bar */}
-              {showCreditsBar && (
-                <div className="flex items-center justify-between px-4 py-2 bg-muted border-b border-border">
-                  <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
-                    <Coins className="h-3.5 w-3.5 text-amber-400" />
-                    <span>5 credits remaining</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => router.push("/billing")}
-                      className="text-[12px] font-medium text-brand-400 hover:text-brand-300 transition-colors"
-                    >
-                      Add credits
-                    </button>
-                    <button
-                      onClick={() => setShowCreditsBar(false)}
-                      className="p-0.5 text-muted-foreground hover:text-muted-foreground transition-colors"
-                      title="Dismiss"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
               {/* Chat input toolbar */}
-              <div className="px-2 py-2">
-                <div className="pt-2 pb-4 px-4 bg-gradient-to-t from-background via-background to-transparent shrink-0">
+              <div className="px-3 pb-3 pt-3">
+                <div className="shrink-0">
                   <div
-                    className={`relative flex flex-col rounded-3xl border shadow-lg backdrop-blur-xl transition-all duration-300 ease-out ${
-                      isDragging
-                        ? "border-brand-500 bg-brand-500/10 ring-1 ring-brand-500 scale-[1.01]"
-                        : "border-border bg-muted"
+                    className={`relative flex flex-col rounded-2xl border bg-background shadow-sm transition-[border-color,box-shadow] duration-150 focus-within:border-ring ${
+                      isDragging ? "border-ring ring-2 ring-ring/30" : "border-border"
                     }`}
                     onDragOver={(e) => { e.preventDefault(); e.stopPropagation(); }}
                     onDrop={fileAttachments.handleDrop}
@@ -6426,9 +6423,10 @@ function EditorPageInner() {
                             )}
                             <button
                               onClick={() => fileAttachments.removeAttachment(att.id)}
-                              className="absolute -top-1.5 -right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-secondary border border-border text-muted-foreground hover:text-white hover:bg-red-600 hover:border-red-600 transition-colors opacity-0 group-hover/thumb:opacity-100 shadow-xl"
+                              aria-label={`Remove ${att.name}`}
+                              className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-background border border-border text-muted-foreground transition-colors hover:border-destructive hover:bg-destructive hover:text-destructive-foreground opacity-0 group-hover/thumb:opacity-100 focus-visible:opacity-100 max-lg:opacity-100 shadow-sm"
                             >
-                              <X className="h-2.5 w-2.5" />
+                              <X aria-hidden className="h-3 w-3" />
                             </button>
                           </div>
                         ))}
@@ -6458,7 +6456,8 @@ function EditorPageInner() {
                         }
                       }}
                       onPaste={fileAttachments.handlePaste}
-                      placeholder={inputValue.length > 0 ? "" : "Ask Doable..."}
+                      placeholder={inputValue.length > 0 ? "" : "Describe what to build or change"}
+                      aria-label="Message Doth"
                       rows={1}
                       disabled={isStreaming}
                       className="w-full max-h-[40vh] min-h-[48px] resize-none bg-transparent px-4 py-3.5 text-[14px] leading-relaxed text-foreground placeholder:text-muted-foreground/70 outline-none disabled:opacity-50"
@@ -6471,12 +6470,13 @@ function EditorPageInner() {
                         {/* + button (rounded-full) */}
                         <button
                           onClick={fileAttachments.openFilePicker}
-                          className="shrink-0 relative flex h-7 w-7 items-center justify-center rounded-full border border-border bg-accent text-muted-foreground hover:bg-accent hover:text-foreground transition-all duration-200"
-                          title="Attach file (images, text, code, PDF)"
+                          className="shrink-0 relative flex h-7 w-7 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                          title="Attach files (images, text, code, PDF)"
+                          aria-label="Attach files"
                         >
-                          <Plus className="h-3.5 w-3.5" />
+                          <Plus aria-hidden className="h-3.5 w-3.5" />
                           {fileAttachments.attachments.length > 0 && (
-                            <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-500 text-[9px] font-medium text-white shadow-sm">
+                            <span className="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary text-[9px] font-medium text-primary-foreground">
                               {fileAttachments.attachments.length}
                             </span>
                           )}
@@ -6489,32 +6489,36 @@ function EditorPageInner() {
                           disabled={isStreaming}
                         />
 
-                        <div className="shrink-0 h-4 w-px bg-accent mx-0.5" />
+                        <div className="shrink-0 h-4 w-px bg-border mx-0.5" />
 
                         {/* ── Strategize / Work Mode Toggle ── */}
-                        <div className="shrink-0 flex items-center rounded-full bg-muted border border-border p-0.5">
+                        <div role="group" aria-label="Mode" className="shrink-0 flex items-center rounded-full bg-muted border border-border p-0.5">
                           <button
                             onClick={() => setChatMode("plan")}
                             className={`flex items-center gap-1 px-2.5 h-6 rounded-full text-[10px] sm:text-[11px] font-medium transition-all ${
                               chatMode === "plan"
-                                ? "bg-brand-500/20 text-brand-700 dark:text-brand-300 shadow-[0_0_10px_rgba(168,85,247,0.1)]"
+                                ? "bg-background text-foreground shadow-sm"
                                 : "text-muted-foreground hover:text-foreground"
                             }`}
-                            title="Strategize mode — creates plans only"
+                            title="Strategize: plan first, no code yet"
+                            aria-label="Strategize"
+                            aria-pressed={chatMode === "plan"}
                           >
-                            <Target className="h-3 w-3" />
+                            <Target aria-hidden className="h-3 w-3" />
                             <span className="hidden @[26rem]:inline">Strategize</span>
                           </button>
                           <button
                             onClick={() => setChatMode("agent")}
                             className={`flex items-center gap-1 px-2.5 h-6 rounded-full text-[10px] sm:text-[11px] font-medium transition-all ${
                               chatMode === "agent"
-                                ? "bg-brand-500/20 text-brand-700 dark:text-brand-300 shadow-[0_0_10px_rgba(168,85,247,0.1)]"
+                                ? "bg-background text-foreground shadow-sm"
                                 : "text-muted-foreground hover:text-foreground"
                             }`}
-                            title="Work mode — generates code"
+                            title="Work: build straight away"
+                            aria-label="Work"
+                            aria-pressed={chatMode === "agent"}
                           >
-                            <Hammer className="h-3 w-3" />
+                            <Hammer aria-hidden className="h-3 w-3" />
                             <span className="hidden @[26rem]:inline">Work</span>
                           </button>
                         </div>
@@ -6524,13 +6528,15 @@ function EditorPageInner() {
                           onClick={() => setActiveTab("design")}
                           className={`shrink-0 flex items-center gap-1.5 rounded-full border h-7 w-7 @[26rem]:w-auto @[26rem]:px-2 justify-center text-[10px] sm:text-[11px] font-medium transition-all ${
                             isDesignMode
-                              ? "border-brand-500/50 bg-brand-500/10 text-brand-700 dark:text-brand-300"
-                              : "border-border bg-muted text-muted-foreground hover:bg-accent hover:text-foreground"
+                              ? "border-ring bg-accent text-foreground"
+                              : "border-border text-muted-foreground hover:bg-accent hover:text-foreground"
                           }`}
-                          title="Design View"
+                          title="Design: click parts of the preview to edit them"
+                          aria-label="Design"
+                          aria-pressed={isDesignMode}
                         >
-                          <Paintbrush className="h-3 w-3" />
-                          <span className="hidden @[26rem]:inline">Design View</span>
+                          <Paintbrush aria-hidden className="h-3 w-3" />
+                          <span className="hidden @[26rem]:inline">Design</span>
                         </button>
                         
                         {/* Model selector — hidden unless admin enables it */}
@@ -6557,12 +6563,14 @@ function EditorPageInner() {
                             onClick={speechRecognition.toggle}
                             className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
                               speechRecognition.isListening
-                                ? "text-red-400 bg-red-500/10 border border-red-500/20 animate-pulse"
+                                ? "text-danger bg-danger/10 border border-danger/20 motion-safe:animate-pulse"
                                 : "text-muted-foreground hover:text-foreground hover:bg-accent border border-transparent"
                             }`}
                             title={speechRecognition.isListening ? "Stop recording" : "Voice input"}
+                            aria-label={speechRecognition.isListening ? "Stop recording" : "Voice input"}
+                            aria-pressed={speechRecognition.isListening}
                           >
-                            <Mic className="h-3.5 w-3.5" />
+                            <Mic aria-hidden className="h-3.5 w-3.5" />
                           </button>
                         )}
 
@@ -6570,44 +6578,33 @@ function EditorPageInner() {
                         {isStreaming ? (
                           <button
                             onClick={handleStopStreaming}
-                            className="flex h-7 items-center gap-1.5 rounded-full bg-red-500/10 border border-red-500/20 px-2.5 text-red-500 hover:bg-red-500/20 transition-colors shadow-sm"
-                            title="Stop generation"
+                            className="flex h-7 items-center gap-1.5 rounded-full bg-danger/10 border border-danger/20 px-2.5 text-danger transition-colors hover:bg-danger/20"
+                            title="Stop building"
                           >
-                            <Square className="h-3 w-3 fill-current" />
+                            <Square aria-hidden className="h-3 w-3 fill-current" />
                             <span className="text-[10px] sm:text-[11px] font-medium">Stop</span>
                           </button>
                         ) : (
                           <button
                             onClick={handleSend}
                             disabled={!inputValue.trim() && fileAttachments.attachments.length === 0}
-                            className="group flex h-7 w-7 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-full bg-brand-500 border border-brand-500/20 text-white shadow-md hover:bg-brand-400 transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                            aria-label="Send"
+                            className="group flex h-7 w-7 sm:w-auto sm:px-2.5 items-center justify-center gap-1.5 rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-40 disabled:cursor-not-allowed"
                           >
-                            <span className="hidden sm:inline text-[10px] sm:text-[11px] font-medium tracking-wide">Send</span>
-                            <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" />
+                            <span className="hidden sm:inline text-[11px] font-semibold">Send</span>
+                            <ArrowUp aria-hidden className="h-3.5 w-3.5 transition-transform motion-safe:group-hover:-translate-y-0.5" />
                           </button>
                         )}
                       </div>
                     </div>
                   </div>
                   
-                  <div className="mt-2 text-center text-[10px] text-muted-foreground/60 font-medium tracking-wide">
-                    Shift + Enter for new line
+                  <div className="mt-2 hidden text-center text-[11px] text-muted-foreground sm:block">
+                    Shift + Enter for a new line
                   </div>
                 </div>
               </div>
 
-              {/* ── "Back to Chat" link when on non-chat tabs ── */}
-              {activeTab !== "chat" && (
-                <div className="flex justify-center pb-2">
-                  <button
-                    onClick={() => setActiveTab("chat")}
-                    className="flex items-center gap-1.5 text-[12px] text-brand-400 hover:text-brand-300 transition-colors"
-                  >
-                    <MessageSquare className="h-3 w-3" />
-                    Back to Chat
-                  </button>
-                </div>
-              )}
             </div>
             </>
             )}
@@ -6618,10 +6615,10 @@ function EditorPageInner() {
         {showCode && (
           <div className="flex flex-1 overflow-hidden bg-card">
             {/* File tree sidebar */}
-            <div className="w-56 flex-shrink-0 overflow-y-auto border-r border-border bg-card py-2">
+            <div className={cn("w-full overflow-y-auto border-border bg-card py-2 lg:w-56 lg:flex-shrink-0 lg:border-r", selectedFile && "max-lg:hidden")}>
               <div className="mb-1 px-3 flex items-center justify-between">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Explorer
+                <span className="text-xs font-medium text-muted-foreground">
+                  Files
                 </span>
                 {fileTreeLoading && (
                   <Loader2 className="h-3 w-3 animate-spin text-muted-foreground" />
@@ -6630,29 +6627,29 @@ function EditorPageInner() {
               {scaffoldStatus !== "ready" ? (
                 <div className="px-3 py-4 text-center">
                   {scaffoldStatus === "error" ? (
-                    <p className="text-[12px] text-red-400">Failed to load</p>
+                    <p className="text-[12px] text-danger">Couldn&apos;t load files</p>
                   ) : (
                     <div className="flex flex-col items-center gap-2">
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                      <p className="text-[12px] text-muted-foreground">Loading files...</p>
+                      <p className="text-[12px] text-muted-foreground">Loading files</p>
                     </div>
                   )}
                 </div>
               ) : fileTreeError ? (
                 <div className="px-3 py-4 text-center">
-                  <p className="text-[12px] text-red-400 mb-2">{fileTreeError}</p>
+                  <p className="text-[12px] text-danger mb-2">{fileTreeError}</p>
                   <button
                     onClick={loadFileTree}
-                    className="text-[11px] text-brand-400 hover:text-brand-300"
+                    className="text-[11px] text-foreground underline underline-offset-2 hover:no-underline"
                   >
-                    Retry
+                    Try again
                   </button>
                 </div>
               ) : fileTree.length === 0 ? (
                 <div className="px-3 py-4 text-center">
                   <p className="text-[12px] text-muted-foreground">No files yet</p>
                   <p className="text-[11px] text-muted-foreground mt-1">
-                    Ask the AI to create some files
+                    Ask Doth to build something first
                   </p>
                 </div>
               ) : (
@@ -6661,9 +6658,16 @@ function EditorPageInner() {
             </div>
 
             {/* Code display with Monaco editor */}
-            <div className="flex flex-1 flex-col overflow-hidden">
+            <div className={cn("flex flex-1 flex-col overflow-hidden", !selectedFile && "max-lg:hidden")}>
               {/* Multi-tab bar */}
               <div className="flex h-9 items-center overflow-x-auto border-b border-border bg-background">
+                <button
+                  onClick={() => setSelectedFile(null)}
+                  aria-label="Back to files"
+                  className="flex h-full w-9 flex-none items-center justify-center border-r border-border text-muted-foreground hover:text-foreground lg:hidden"
+                >
+                  <ArrowLeft aria-hidden className="h-3.5 w-3.5" />
+                </button>
                 {openFileTabs.length > 0 ? (
                   openFileTabs.map((tab) => {
                     const isActiveTab = tab.path === selectedFile;
@@ -6689,17 +6693,18 @@ function EditorPageInner() {
                         <span className="truncate max-w-[120px]">{tab.name}</span>
                         <FileTabPresenceDots filePath={tab.path} currentUserId={authUser?.id ?? ""} />
                         {tab.isDirty && (
-                          <Circle className="h-2 w-2 flex-none fill-current text-brand-400" />
+                          <Circle aria-label="Unsaved changes" className="h-2 w-2 flex-none fill-current text-primary" />
                         )}
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             closeFileTab(tab.path);
                           }}
-                          className="flex h-4 w-4 flex-none items-center justify-center rounded opacity-0 group-hover:opacity-100 hover:bg-muted transition-all"
+                          className="flex h-4 w-4 flex-none items-center justify-center rounded opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-lg:opacity-100 hover:bg-muted transition-opacity"
                           title="Close (Ctrl+W)"
+                          aria-label={`Close ${tab.name}`}
                         >
-                          <X className="h-3 w-3" />
+                          <X aria-hidden className="h-3 w-3" />
                         </button>
                       </div>
                     );
@@ -6716,10 +6721,12 @@ function EditorPageInner() {
                     onClick={() => setShowMinimap((v) => !v)}
                     className={`flex h-6 w-6 items-center justify-center rounded transition-colors ${
                       showMinimap
-                        ? "text-brand-400 bg-secondary"
-                        : "text-muted-foreground hover:text-muted-foreground"
+                        ? "text-foreground bg-secondary"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                     title={showMinimap ? "Hide minimap" : "Show minimap"}
+                    aria-label={showMinimap ? "Hide minimap" : "Show minimap"}
+                    aria-pressed={showMinimap}
                   >
                     <Map className="h-3 w-3" />
                   </button>
@@ -6743,12 +6750,9 @@ function EditorPageInner() {
                       <Code2 className="h-6 w-6 text-muted-foreground" />
                     </div>
                     <p className="text-sm text-muted-foreground mb-1">
-                      Select a file from the explorer
+                      Pick a file to view it
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      Click on any file to view its content
-                    </p>
-                    <div className="mt-4 flex flex-col gap-1 text-[11px] text-muted-foreground">
+                    <div className="mt-4 hidden flex-col gap-1 text-[11px] text-muted-foreground lg:flex">
                       <span>Ctrl+S to save</span>
                       <span>Ctrl+F to search</span>
                       <span>Ctrl+H to replace</span>
@@ -6759,20 +6763,20 @@ function EditorPageInner() {
               ) : fileContentLoading ? (
                 <div className="flex flex-1 items-center justify-center bg-background">
                   <div className="flex flex-col items-center gap-2">
-                    <Loader2 className="h-6 w-6 animate-spin text-brand-400" />
-                    <p className="text-sm text-muted-foreground">Loading file...</p>
+                    <Loader2 aria-hidden className="h-6 w-6 animate-spin text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">Loading file</p>
                   </div>
                 </div>
               ) : fileContentError ? (
                 <div className="flex flex-1 items-center justify-center bg-background">
                   <div className="text-center px-8">
-                    <AlertCircle className="h-8 w-8 text-red-400 mx-auto mb-3" />
-                    <p className="text-sm text-red-300 mb-2">{fileContentError}</p>
+                    <AlertCircle aria-hidden className="h-8 w-8 text-danger mx-auto mb-3" />
+                    <p className="text-sm text-danger mb-2">{fileContentError}</p>
                     <button
                       onClick={() => loadFileContent(selectedFile)}
-                      className="text-sm text-brand-400 hover:text-brand-300"
+                      className="text-sm text-foreground underline underline-offset-2 hover:no-underline"
                     >
-                      Retry
+                      Try again
                     </button>
                   </div>
                 </div>
@@ -6796,11 +6800,10 @@ function EditorPageInner() {
                       <Code2 className="h-6 w-6 text-muted-foreground" />
                     </div>
                     <p className="text-sm text-muted-foreground mb-1">
-                      Code will appear here as the AI generates files
+                      Code shows up here as Doth writes files
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Start a conversation in the Chat tab to generate your
-                      project
+                      Ask Doth in the chat to build your app.
                     </p>
                   </div>
                 </div>
@@ -6812,14 +6815,14 @@ function EditorPageInner() {
         {/* ─── Resize Handle ────────────────────────────────── */}
         {showChat && (showPreview || isPanelView) && (
           <div
-            className="group relative z-20 w-1 flex-shrink-0 cursor-col-resize"
+            className="group relative z-20 hidden w-1 flex-shrink-0 cursor-col-resize lg:block"
             onMouseDown={handleMouseDown}
           >
             <div
               className={`absolute inset-y-0 -left-px w-[3px] transition-colors ${
                 isDragging
-                  ? "bg-brand-500"
-                  : "bg-transparent group-hover:bg-brand-500/40"
+                  ? "bg-ring"
+                  : "bg-transparent group-hover:bg-ring/40"
               }`}
             />
           </div>
@@ -6827,7 +6830,7 @@ function EditorPageInner() {
 
         {/* ─── Preview Panel ────────────────────────────────── */}
         {showPreview && !showCode && (
-          <div className="flex flex-1 flex-col overflow-hidden bg-card">
+          <div className={cn("flex flex-1 flex-col overflow-hidden bg-card", mobilePane === "chat" && showChat && "max-lg:hidden")}>
             {/* Preview iframe or loading state */}
             <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-background p-2">
               {!previewUrl ? (
@@ -6837,36 +6840,23 @@ function EditorPageInner() {
                   ref={previewContainerRef}
                   className={`relative h-full overflow-hidden bg-white transition-all duration-300 ${
                     deviceMode === "mobile"
-                      ? "w-[375px] rounded-[24px] shadow-2xl shadow-md"
+                      ? "w-[375px] max-h-[calc(100%-16px)] rounded-[24px] border-4 border-doth-obsidian shadow-xl"
                       : deviceMode === "tablet"
-                        ? "w-[768px] rounded-2xl shadow-xl shadow-md"
-                        : "w-full rounded-2xl"
+                        ? "w-[768px] max-w-full rounded-2xl border-[3px] border-doth-obsidian shadow-lg"
+                        : "w-full rounded-xl border border-border"
                   }`}
-                  style={
-                    deviceMode === "mobile"
-                      ? {
-                          maxHeight: "calc(100% - 16px)",
-                          border: "4px solid #1e1e2e",
-                        }
-                      : deviceMode === "tablet"
-                        ? {
-                            maxWidth: "100%",
-                            border: "3px solid #1e1e2e",
-                          }
-                        : {}
-                  }
                 >
                   {/* Mobile notch mockup */}
                   {deviceMode === "mobile" && (
                     <div className="absolute top-0 left-1/2 z-20 -translate-x-1/2">
-                      <div className="h-[22px] w-[120px] rounded-b-xl bg-[#1e1e2e]" />
+                      <div className="h-[22px] w-[120px] rounded-b-xl bg-doth-obsidian" />
                     </div>
                   )}
                   <iframe
                     ref={iframeRef}
                     src={previewUrl}
                     className="h-full w-full border-0"
-                    title="App Preview"
+                    title="App preview"
                     // allow-same-origin is required: without it the iframe gets
                     // an opaque origin and accessing window.localStorage throws
                     // SecurityError, which crashes any user app that touches
@@ -6876,64 +6866,53 @@ function EditorPageInner() {
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
                     allow="microphone; autoplay; clipboard-write"
                   />
-                  {/* BUG-R27-010 — auto-fix kill-switch banner. Surfaces when
-                      the same error has retried 3× in 5min (hard) or the AI
-                      streamed without a tool call (soft 2min cooldown). */}
+                  {/* Auto-fix stops after 3 tries on one error in 5 minutes (hard), or for 2 minutes after a try that edited no files (soft). */}
                   {autoFixPausedReason && (
                     <div className="pointer-events-auto absolute left-3 right-3 top-3 z-40">
-                      <div className="flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-md dark:border-amber-700 dark:bg-amber-950/80 dark:text-amber-100">
+                      <div role="status" className="flex items-start gap-3 rounded-lg border border-warning/40 bg-popover px-4 py-3 text-sm text-popover-foreground shadow-md">
+                        <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                         <div className="flex-1">
                           <div className="font-medium">
                             {autoFixPausedReason.kind === "hard"
-                              ? `Auto-fix paused — the AI couldn't fix this error after ${autoFixPausedReason.attempts} attempts.`
-                              : "Auto-fix paused — the AI didn't edit any files on the last attempt."}
+                              ? `Auto-fix paused. Doth couldn't fix this error after ${autoFixPausedReason.attempts} tries.`
+                              : "Auto-fix paused. Doth didn't change any files on the last try."}
                           </div>
-                          <div className="mt-0.5 text-xs opacity-90">
+                          <div className="mt-0.5 text-xs text-muted-foreground">
                             {autoFixPausedReason.kind === "hard"
-                              ? "Open the chat to fix it manually, or click Reset Preview."
-                              : "Will retry automatically in 2 minutes, or resume now."}
+                              ? "Describe the problem in the chat, or reload the preview."
+                              : "Doth tries again in 2 minutes, or you can resume now."}
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={resumeAutoFix}
-                          className="shrink-0 rounded-md border border-amber-400 bg-white px-2.5 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-600 dark:bg-amber-900/60 dark:text-amber-50 dark:hover:bg-amber-900"
+                          className="shrink-0 rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                         >
                           Resume auto-fix
                         </button>
                       </div>
                     </div>
                   )}
-                  {/* Runtime metrics overlay — bottom-right of preview pane.
-                      Reads from /projects/:id/runtime/metrics; degrades to
-                      "unavailable" copy on dev hosts (no systemd/cgroup). */}
-                  {false && resolvedProjectId && scaffoldStatus === "ready" && !isFirstGeneration && (
-                    <div className="pointer-events-auto absolute bottom-3 right-3 z-30 w-[280px] opacity-80 hover:opacity-100 transition-opacity">
-                      <RuntimePanel projectId={resolvedProjectId} />
-                    </div>
-                  )}
-                  {/* Building overlay — covers preview during scaffold setup,
-                      first generation, or any active AI building with tool calls.
-                      Shows live status as the AI works. Disappears when generation ends. */}
+                  {/* Covers the preview while it is set up, on the first build, and while tools run. */}
                   {(isFirstGeneration || scaffoldStatus !== "ready" || hasActiveToolCalls) && (
-                    <div className={`absolute inset-0 z-10 flex flex-col items-center justify-center transition-opacity duration-500 ${
+                    <div role="status" className={`absolute inset-0 z-10 flex flex-col items-center justify-center transition-opacity duration-300 ${
                       scaffoldStatus !== "ready" || isFirstGeneration
                         ? "bg-background/90 backdrop-blur-sm"
                         : "bg-background/75 backdrop-blur-[2px]"
                     }`}>
                       <div className="relative mb-5">
-                        <div className="h-10 w-10 rounded-full border-2 border-border border-t-brand-400 animate-spin" />
-                        <Sparkles className="absolute inset-0 m-auto h-4 w-4 text-brand-400" />
+                        <div className="h-10 w-10 rounded-full border-2 border-border border-t-primary motion-safe:animate-spin" />
+                        <Sparkles aria-hidden className="absolute inset-0 m-auto h-4 w-4 text-primary" />
                       </div>
                       <h3 className="text-sm font-medium text-foreground mb-1">
                         {scaffoldStatus !== "ready"
-                          ? "Setting up workspace..."
+                          ? "Setting up your app"
                           : planPhase === "building"
-                            ? "Building from plan..."
-                            : "Building your app..."}
+                            ? "Building from the plan"
+                            : "Building your app"}
                       </h3>
                       <p className="text-xs text-muted-foreground max-w-[260px] text-center">
-                        {liveStatus || scaffoldProgressMsg || (scaffoldStatus !== "ready" ? "Installing dependencies" : "AI is writing code")}
+                        {liveStatus || scaffoldProgressMsg || (scaffoldStatus !== "ready" ? "Installing packages" : "Doth is writing code")}
                       </p>
                     </div>
                   )}
@@ -6949,7 +6928,6 @@ function EditorPageInner() {
                   />
                 </div>
               )}
-              {/* First generation watermark is now merged into the building overlay above */}
               {/* ─── Visual Edit Floating Toolbar ────────────── */}
               {isDesignMode && visualEdit.selectedElement && (
                 <VisualEditToolbar
@@ -6978,7 +6956,7 @@ function EditorPageInner() {
 
         {/* ─── Full Panel Views (Cloud, Analytics, Files, Security, Speed) ── */}
         {isPanelView && (
-          <div className="flex flex-1 flex-col overflow-hidden bg-card">
+          <div className={cn("flex flex-1 flex-col overflow-hidden bg-card", mobilePane === "chat" && showChat && "max-lg:hidden")}>
             {activeTab === "history" && (
               <HistoryPanel projectId={resolvedProjectId} onClose={handlePanelClose} />
             )}
@@ -7011,43 +6989,45 @@ function EditorPageInner() {
       </div>
 
       {/* ─── Share Dialog ──────────────────────────────────────── */}
-      <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
+      <Dialog open={shareDialogOpen} onOpenChange={(o) => { setShareDialogOpen(o); if (!o) setCollabError(null); }}>
         <DialogContent className="bg-card border-border text-foreground max-w-md" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
-            <DialogTitle className="text-foreground">Share Project</DialogTitle>
+            <DialogTitle className="text-foreground">Share app</DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Share your project with others or embed it on your website.
+              Invite people to work on this app, or embed it on a website.
             </DialogDescription>
           </DialogHeader>
 
           <div className="mt-4 space-y-4">
-            {/* Link Sharing Toggle — controls whether anyone with the link can collaborate */}
             <div className="flex items-center justify-between rounded-lg bg-secondary border border-border px-4 py-3">
               <div className="flex items-center gap-3">
                 {projectVisibility === "public" ? (
-                  <Users className="h-4 w-4 text-brand-400" />
+                  <Users aria-hidden className="h-4 w-4 text-foreground" />
                 ) : (
-                  <Lock className="h-4 w-4 text-muted-foreground" />
+                  <Lock aria-hidden className="h-4 w-4 text-muted-foreground" />
                 )}
                 <div>
                   <p className="text-sm font-medium text-foreground">
-                    {projectVisibility === "public" ? "Link sharing enabled" : "Private project"}
+                    {projectVisibility === "public" ? "Link sharing is on" : "Private app"}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {projectVisibility === "public"
                       ? "Anyone with the link can join and collaborate"
-                      : "Only invited collaborators can access"}
+                      : "Only invited collaborators can open it"}
                   </p>
                 </div>
               </div>
               <button
                 onClick={handleToggleVisibility}
-                className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors ${
-                  projectVisibility === "public" ? "bg-brand-600" : "bg-muted-foreground/30"
+                role="switch"
+                aria-checked={projectVisibility === "public"}
+                aria-label="Link sharing"
+                className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${
+                  projectVisibility === "public" ? "bg-primary" : "bg-muted-foreground/30"
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition-transform ${
+                  className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-background shadow-sm ring-0 transition-transform ${
                     projectVisibility === "public" ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
@@ -7057,7 +7037,7 @@ function EditorPageInner() {
             {/* Collaborate Link — only shown when link sharing is enabled */}
             {projectVisibility === "public" && (
               <div>
-                <label className="text-sm font-medium text-foreground mb-1.5 block">Collaboration Link</label>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">Collaboration link</label>
                 <div className="flex items-center gap-2">
                   <div className="flex-1 rounded-md bg-secondary border border-border px-3 py-2 text-sm text-muted-foreground font-mono truncate">
                     {`${typeof window !== "undefined" ? window.location.origin : ""}/editor/${resolvedProjectId}`}
@@ -7070,10 +7050,10 @@ function EditorPageInner() {
                         setTimeout(() => setShareCopied(null), 2000);
                       });
                     }}
-                    className="flex h-9 items-center gap-1.5 rounded-md bg-brand-600 hover:bg-brand-500 px-3 text-sm font-medium text-white transition-colors"
+                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
                     title="Copy collaboration link"
                   >
-                    {shareCopied === "collab" ? <><Check className="h-4 w-4" /> Copied!</> : <><Copy className="h-4 w-4" /> Copy Link</>}
+                    {shareCopied === "collab" ? <><Check aria-hidden className="h-4 w-4" /> Copied</> : <><Copy aria-hidden className="h-4 w-4" /> Copy link</>}
                   </button>
                 </div>
               </div>
@@ -7104,7 +7084,7 @@ function EditorPageInner() {
                 {shareStats.visitors.length > 0 && (
                   <div className="rounded-lg bg-secondary border border-border overflow-hidden">
                     <div className="px-4 py-2 border-b border-border">
-                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">People who viewed this project</p>
+                      <p className="text-xs font-medium text-muted-foreground">People who viewed this app</p>
                     </div>
                     <div className="max-h-48 overflow-y-auto divide-y divide-border">
                       {shareStats.visitors.map((visitor) => (
@@ -7135,11 +7115,14 @@ function EditorPageInner() {
               <div className="px-4 py-2.5 border-b border-border flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Users className="h-3.5 w-3.5 text-muted-foreground" />
-                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Collaborators{collaborators.length > 0 ? ` (${collaborators.length})` : ""}
                   </p>
                 </div>
               </div>
+              {collabError && (
+                <p role="alert" className="border-b border-border bg-danger/10 px-4 py-2 text-xs text-danger">{collabError}</p>
+              )}
               {collaborators.length > 0 ? (
                 <div className="max-h-48 overflow-y-auto divide-y divide-border">
                   {collaborators.map((collab) => (
@@ -7158,18 +7141,20 @@ function EditorPageInner() {
                         <button
                           onClick={async () => {
                             setRemovingCollabId(collab.user_id);
+                            setCollabError(null);
                             try {
                               await apiRemoveCollaborator(resolvedProjectId, collab.user_id);
                               setCollaborators((prev) => prev.filter((c) => c.user_id !== collab.user_id));
                             } catch {
-                              // Failed to remove
+                              setCollabError(`Couldn't remove ${collab.display_name || collab.email || "this collaborator"}. Try again.`);
                             } finally {
                               setRemovingCollabId(null);
                             }
                           }}
                           disabled={removingCollabId === collab.user_id}
-                          className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:text-red-400 hover:bg-red-500/10 transition-colors disabled:opacity-50"
+                          className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-danger/10 hover:text-danger disabled:opacity-50"
                           title="Remove collaborator"
+                          aria-label={`Remove ${collab.display_name || collab.email || "collaborator"}`}
                         >
                           {removingCollabId === collab.user_id ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -7187,7 +7172,7 @@ function EditorPageInner() {
                   <p className="text-xs text-muted-foreground mt-1">
                     {projectVisibility === "public"
                       ? "Share the link above to invite people"
-                      : "Enable link sharing to let others join"}
+                      : "Turn on link sharing to let others join"}
                   </p>
                 </div>
               )}
@@ -7197,7 +7182,7 @@ function EditorPageInner() {
 
             {/* Preview URL */}
             <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">Preview URL</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Preview link</label>
               <div className="flex items-center gap-2">
                 <div className="flex-1 rounded-md bg-secondary border border-border px-3 py-2 text-sm text-muted-foreground font-mono truncate">
                   {previewUrl ?? "Not available yet"}
@@ -7205,19 +7190,18 @@ function EditorPageInner() {
                 <button
                   onClick={handleCopyPreviewUrl}
                   disabled={!previewUrl}
-                  className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
-                  title="Copy URL"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+                  title="Copy link"
+                  aria-label={shareCopied === "preview" ? "Copied" : "Copy preview link"}
                 >
-                  {shareCopied === "preview" ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+                  {shareCopied === "preview" ? <Check aria-hidden className="h-4 w-4 text-success" /> : <Copy aria-hidden className="h-4 w-4" />}
                 </button>
               </div>
             </div>
 
-            {/* (Visibility toggle moved to top of dialog as Link Sharing control) */}
-
             {/* Embed Code */}
             <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">Embed Code</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Embed code</label>
               <div className="flex items-center gap-2">
                 <div className="flex-1 rounded-md bg-secondary border border-border px-3 py-2 text-xs text-muted-foreground font-mono truncate">
                   {previewUrl
@@ -7227,10 +7211,11 @@ function EditorPageInner() {
                 <button
                   onClick={handleCopyEmbedCode}
                   disabled={!previewUrl}
-                  className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
                   title="Copy embed code"
+                  aria-label={shareCopied === "embed" ? "Copied" : "Copy embed code"}
                 >
-                  {shareCopied === "embed" ? <Check className="h-4 w-4 text-emerald-400" /> : <Code className="h-4 w-4" />}
+                  {shareCopied === "embed" ? <Check aria-hidden className="h-4 w-4 text-success" /> : <Code aria-hidden className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -7239,7 +7224,7 @@ function EditorPageInner() {
           <DialogFooter className="mt-6">
             <button
               onClick={() => setShareDialogOpen(false)}
-              className="rounded-md bg-secondary border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+              className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
             >
               Close
             </button>
@@ -7252,11 +7237,11 @@ function EditorPageInner() {
         <DialogContent className="bg-card border-border text-foreground max-w-md" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
             <DialogTitle className="text-foreground flex items-center gap-2">
-              <Rocket className="h-5 w-5 text-blue-400" />
-              Deploy Project
+              <CloudUpload aria-hidden className="h-5 w-5 text-muted-foreground" />
+              Publish app
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Push your project to a public URL.
+              Put your app on a public link.
             </DialogDescription>
           </DialogHeader>
 
@@ -7265,79 +7250,81 @@ function EditorPageInner() {
             {publishStatus === "idle" && (
               <>
                 <div>
-                  <label className="text-sm font-medium text-foreground mb-2 block">Environment</label>
-                  <div className="grid grid-cols-2 gap-2">
+                  <p className="text-sm font-medium text-foreground mb-2">Where to publish</p>
+                  <div role="group" aria-label="Where to publish" className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => setPublishEnv("production")}
-                      className={`flex flex-col items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition-all ${
+                      aria-pressed={publishEnv === "production"}
+                      className={`flex flex-col items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition-colors ${
                         publishEnv === "production"
-                          ? "border-blue-500 bg-blue-500/10 text-blue-300"
-                          : "border-border bg-secondary text-muted-foreground hover:border-border"
+                          ? "border-ring bg-accent text-foreground"
+                          : "border-border text-muted-foreground hover:bg-accent hover:text-foreground"
                       }`}
                     >
-                      <Globe className="h-5 w-5" />
+                      <Globe aria-hidden className="h-5 w-5" />
                       <span className="font-medium">Live</span>
-                      <span className="text-xs opacity-70">Production deploy</span>
+                      <span className="text-xs opacity-70">Your public site</span>
                     </button>
                     <button
                       onClick={() => setPublishEnv("preview")}
-                      className={`flex flex-col items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition-all ${
+                      aria-pressed={publishEnv === "preview"}
+                      className={`flex flex-col items-center gap-1.5 rounded-lg border px-4 py-3 text-sm transition-colors ${
                         publishEnv === "preview"
-                          ? "border-blue-500 bg-blue-500/10 text-blue-300"
-                          : "border-border bg-secondary text-muted-foreground hover:border-border"
+                          ? "border-ring bg-accent text-foreground"
+                          : "border-border text-muted-foreground hover:bg-accent hover:text-foreground"
                       }`}
                     >
-                      <Eye className="h-5 w-5" />
+                      <Eye aria-hidden className="h-5 w-5" />
                       <span className="font-medium">Test</span>
-                      <span className="text-xs opacity-70">Preview deploy</span>
+                      <span className="text-xs opacity-70">A separate test link</span>
                     </button>
                   </div>
                 </div>
 
                 <button
                   onClick={handlePublish}
-                  className="w-full flex items-center justify-center gap-2 rounded-md bg-[#1E52F1] px-4 py-2.5 text-sm font-medium text-white hover:brightness-110 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                  <Rocket className="h-4 w-4" />
-                  Deploy to {publishEnv === "production" ? "Live" : "Test"}
+                  <CloudUpload aria-hidden className="h-4 w-4" />
+                  Publish to {publishEnv === "production" ? "Live" : "Test"}
                 </button>
               </>
             )}
 
             {/* Building / Deploying progress */}
             {(publishStatus === "building" || publishStatus === "deploying") && (
-              <div className="flex flex-col items-center py-8 text-center">
-                <Loader2 className="h-10 w-10 animate-spin text-blue-400 mb-4" />
+              <div role="status" className="flex flex-col items-center py-8 text-center">
+                <Loader2 aria-hidden className="h-10 w-10 animate-spin text-muted-foreground mb-4" />
                 <h3 className="text-sm font-medium text-foreground mb-1">
-                  {publishStatus === "building" ? "Building project..." : "Deploying..."}
+                  {publishStatus === "building" ? "Building your app" : "Publishing"}
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  This may take a moment. Please don&apos;t close this dialog.
+                  This can take a minute. Keep this window open.
                 </p>
                 {/* Progress steps */}
                 <div className="mt-6 w-full max-w-xs space-y-2">
                   <div className="flex items-center gap-2 text-sm">
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                    <CheckCircle2 aria-hidden className="h-4 w-4 text-success" />
                     <span className="text-foreground">Preparing files</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     {publishStatus === "building" ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
+                      <Loader2 aria-hidden className="h-4 w-4 animate-spin text-muted-foreground" />
                     ) : (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                      <CheckCircle2 aria-hidden className="h-4 w-4 text-success" />
                     )}
-                    <span className={publishStatus === "building" ? "text-blue-300" : "text-foreground"}>
-                      Building project
+                    <span className={publishStatus === "building" ? "font-medium text-foreground" : "text-foreground"}>
+                      Building the app
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     {publishStatus === "deploying" ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
+                      <Loader2 aria-hidden className="h-4 w-4 animate-spin text-muted-foreground" />
                     ) : (
                       <div className="h-4 w-4 rounded-full border border-border" />
                     )}
-                    <span className={publishStatus === "deploying" ? "text-blue-300" : "text-muted-foreground"}>
-                      Deploying to {publishEnv === "production" ? "production" : "preview"}
+                    <span className={publishStatus === "deploying" ? "font-medium text-foreground" : "text-muted-foreground"}>
+                      Publishing to {publishEnv === "production" ? "Live" : "Test"}
                     </span>
                   </div>
                 </div>
@@ -7347,44 +7334,46 @@ function EditorPageInner() {
             {/* Success state */}
             {publishStatus === "success" && (
               <div className="flex flex-col items-center py-6 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10 mb-4">
-                  <CheckCircle2 className="h-8 w-8 text-emerald-400" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-success/10 mb-4">
+                  <CheckCircle2 aria-hidden className="h-8 w-8 text-success" />
                 </div>
-                <h3 className="text-sm font-semibold text-foreground mb-1">Live!</h3>
+                <h3 className="text-sm font-semibold text-foreground mb-1">Your app is live</h3>
                 <p className="text-xs text-muted-foreground mb-4">
-                  Your project is now live at:
+                  Anyone with this link can open it.
                 </p>
                 {publishedUrl && (
                   <div className="flex items-center gap-2 w-full">
-                    <div className="flex-1 rounded-md bg-secondary border border-border px-3 py-2 text-sm text-blue-400 font-mono truncate">
+                    <div className="flex-1 min-w-0 rounded-md bg-secondary border border-border px-3 py-2 text-sm text-foreground font-mono truncate">
                       {publishedUrl}
                     </div>
                     <button
                       onClick={() => {
                         navigator.clipboard.writeText(publishedUrl);
                       }}
-                      className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                      title="Copy URL"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                      title="Copy link"
+                      aria-label="Copy link"
                     >
-                      <Copy className="h-4 w-4" />
+                      <Copy aria-hidden className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => window.open(publishedUrl, "_blank")}
-                      className="flex h-9 w-9 items-center justify-center rounded-md bg-secondary border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                       title="Open in new tab"
+                      aria-label="Open in a new tab"
                     >
-                      <ExternalLink className="h-4 w-4" />
+                      <ExternalLink aria-hidden className="h-4 w-4" />
                     </button>
                   </div>
                 )}
                 <button
                   onClick={handleUnpublish}
                   disabled={unpublishing}
-                  className="mt-5 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-red-400 transition-colors disabled:opacity-50"
+                  className="mt-5 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-danger disabled:opacity-50"
                   title="Remove the live site and free the URL"
                 >
                   {unpublishing ? (
-                    <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Taking down…</>
+                    <><Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" /> Taking it down</>
                   ) : (
                     <><XCircle className="h-3.5 w-3.5" /> Take down this site</>
                   )}
@@ -7395,17 +7384,17 @@ function EditorPageInner() {
             {/* Error state */}
             {publishStatus === "error" && (
               <div className="flex flex-col items-center py-6 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-500/10 mb-4">
-                  <XCircle className="h-8 w-8 text-red-400" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-danger/10 mb-4">
+                  <XCircle aria-hidden className="h-8 w-8 text-danger" />
                 </div>
-                <h3 className="text-sm font-semibold text-red-300 mb-1">Deploy failed</h3>
+                <h3 className="text-sm font-semibold text-foreground mb-1">Couldn&apos;t publish</h3>
                 <p className="text-xs text-muted-foreground mb-4 max-w-sm">
-                  {publishError ?? "Something went wrong during deployment."}
+                  {publishError ?? "Something went wrong while publishing."}
                 </p>
                 {publishBuildLog && (
                   <details className="w-full text-left mb-4">
                     <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground">
-                      View build log
+                      Show build log
                     </summary>
                     <pre className="mt-2 max-h-40 overflow-auto rounded-md bg-card border border-border p-3 text-[11px] text-muted-foreground font-mono">
                       {publishBuildLog}
@@ -7418,7 +7407,7 @@ function EditorPageInner() {
                       setPublishStatus("idle");
                       setPublishError(null);
                     }}
-                    className="rounded-md bg-secondary border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                    className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
                   >
                     Try again
                   </button>
@@ -7427,9 +7416,9 @@ function EditorPageInner() {
                       setPublishModalOpen(false);
                       sendMessage("The publish/deploy failed with this error: " + (publishError ?? "unknown error") + ". Please help me fix it.");
                     }}
-                    className="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-500 transition-colors"
+                    className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
                   >
-                    Try to Fix
+                    Ask Doth to fix it
                   </button>
                 </div>
               </div>
@@ -7440,7 +7429,7 @@ function EditorPageInner() {
             <DialogFooter className="mt-4">
               <button
                 onClick={() => setPublishModalOpen(false)}
-                className="rounded-md bg-secondary border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+                className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
               >
                 {publishStatus === "success" ? "Done" : "Cancel"}
               </button>
@@ -7454,11 +7443,11 @@ function EditorPageInner() {
         <DialogContent className="bg-card border-border text-foreground max-w-sm" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
             <DialogTitle className="text-foreground flex items-center gap-2">
-              <Trash2 className="h-5 w-5 text-red-400" />
-              Delete Project
+              <Trash2 aria-hidden className="h-5 w-5 text-danger" />
+              Delete app
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
-              Are you sure you want to delete <strong className="text-foreground">{projectName}</strong>? This action cannot be undone.
+              Delete <strong className="text-foreground">{projectName}</strong>? You can&apos;t undo this.
             </DialogDescription>
           </DialogHeader>
 
@@ -7466,19 +7455,19 @@ function EditorPageInner() {
             <button
               onClick={() => setDeleteConfirmOpen(false)}
               disabled={isDeleting}
-              className="flex-1 rounded-md bg-secondary border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+              className="flex-1 rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               onClick={handleDeleteProject}
               disabled={isDeleting}
-              className="flex-1 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 transition-colors disabled:opacity-50"
+              className="flex-1 rounded-md bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground transition-colors hover:bg-destructive/90 disabled:opacity-50"
             >
               {isDeleting ? (
                 <span className="flex items-center justify-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Deleting...
+                  <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+                  Deleting
                 </span>
               ) : (
                 "Delete"
@@ -7517,8 +7506,8 @@ function EditorPageInner() {
         <DialogContent className="bg-card border-border text-foreground max-w-md" onClick={(e) => e.stopPropagation()}>
           <DialogHeader>
             <DialogTitle className="text-foreground flex items-center gap-2">
-              <Keyboard className="h-5 w-5 text-muted-foreground" />
-              Keyboard Shortcuts
+              <Keyboard aria-hidden className="h-5 w-5 text-muted-foreground" />
+              Keyboard shortcuts
             </DialogTitle>
           </DialogHeader>
 
@@ -7526,11 +7515,11 @@ function EditorPageInner() {
             {[
               { keys: "Enter", desc: "Send message" },
               { keys: "Shift + Enter", desc: "New line in chat" },
-              { keys: "Ctrl + /", desc: "Toggle sidebar" },
-              { keys: "Ctrl + B", desc: "Toggle code view" },
-              { keys: "Ctrl + P", desc: "Toggle preview" },
-              { keys: "Ctrl + Shift + P", desc: "Deploy project" },
-              { keys: "F11", desc: "Toggle fullscreen" },
+              { keys: "Ctrl + /", desc: "Show or hide chat" },
+              { keys: "Ctrl + B", desc: "Show or hide code" },
+              { keys: "Ctrl + P", desc: "Show or hide preview" },
+              { keys: "Ctrl + Shift + P", desc: "Publish app" },
+              { keys: "F11", desc: "Full screen" },
               { keys: "Esc", desc: "Close dialog" },
             ].map(({ keys, desc }) => (
               <div key={keys} className="flex items-center justify-between py-2 px-1">
@@ -7552,7 +7541,7 @@ function EditorPageInner() {
           <DialogFooter className="mt-4">
             <button
               onClick={() => setShortcutsDialogOpen(false)}
-              className="rounded-md bg-secondary border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted transition-colors"
+              className="rounded-md border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
             >
               Close
             </button>

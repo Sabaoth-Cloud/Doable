@@ -88,8 +88,8 @@ export function VersionHistory() {
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2 border-b border-border">
         <div className="flex items-center gap-2">
-          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Version History
+          <h3 className="text-xs font-medium text-muted-foreground">
+            Versions
           </h3>
           {total > 0 && (
             <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
@@ -140,15 +140,15 @@ export function VersionHistory() {
         {loading && versions.length === 0 && (
           <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
             <Loader2 className="h-5 w-5 animate-spin mb-2" />
-            <p className="text-xs">Loading versions...</p>
+            <p className="text-xs">Loading versions</p>
           </div>
         )}
 
         {/* Error state */}
         {error && versions.length === 0 && (
           <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-            <AlertCircle className="h-5 w-5 text-red-500 mb-2" />
-            <p className="text-xs text-red-600 mb-2">{error}</p>
+            <AlertCircle className="h-5 w-5 text-danger mb-2" />
+            <p className="text-xs text-danger mb-2">{error}</p>
             <button
               onClick={() => fetchVersions(1)}
               className="text-xs text-primary hover:text-primary/80 underline"
@@ -196,7 +196,7 @@ export function VersionHistory() {
                 <div key={dateGroup}>
                   {/* Date group header */}
                   <div className="sticky top-0 z-10 bg-muted/50 backdrop-blur-sm border-b border-border/50 px-3 py-1.5">
-                    <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    <span className="text-[11px] font-medium text-muted-foreground">
                       {dateGroup}
                     </span>
                   </div>
@@ -236,7 +236,7 @@ export function VersionHistory() {
                   {loadingMore ? (
                     <>
                       <Loader2 className="h-3 w-3 animate-spin" />
-                      Loading...
+                      Loading
                     </>
                   ) : (
                     <>
@@ -256,9 +256,9 @@ export function VersionHistory() {
       {/* Restore success toast */}
       {restoreSuccess && (
         <div className="absolute bottom-4 left-3 right-3 z-50 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 shadow-lg">
-            <Check className="h-3.5 w-3.5 text-green-600 flex-none" />
-            <p className="text-xs font-medium text-green-800">
+          <div className="flex items-center gap-2 rounded-lg border border-success bg-success/10 px-3 py-2 shadow-lg">
+            <Check className="h-3.5 w-3.5 text-success flex-none" />
+            <p className="text-xs font-medium text-success">
               {restoreSuccess}
             </p>
           </div>

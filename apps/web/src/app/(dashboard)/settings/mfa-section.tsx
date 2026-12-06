@@ -73,7 +73,7 @@ export function MfaSection() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {status?.enabled ? (
-            <ShieldCheck className="h-4 w-4 text-green-500" />
+            <ShieldCheck className="h-4 w-4 text-success" />
           ) : (
             <Shield className="h-4 w-4 text-muted-foreground" />
           )}
@@ -83,7 +83,7 @@ export function MfaSection() {
               {loading
                 ? "Loading…"
                 : status?.enabled
-                  ? `Enabled · ${status.unusedRecoveryCodes ?? 0} recovery code${status.unusedRecoveryCodes === 1 ? "" : "s"} remaining`
+                  ? `Enabled, ${status.unusedRecoveryCodes ?? 0} recovery code${status.unusedRecoveryCodes === 1 ? "" : "s"} left`
                   : "Add a code from your authenticator app on top of your password"}
             </p>
           </div>
@@ -92,7 +92,7 @@ export function MfaSection() {
           {!loading && !status?.enabled && (
             <Button
               size="sm"
-              className="rounded-lg bg-brand-700 text-white hover:bg-brand-800"
+              className="rounded-lg"
               onClick={() => setEnrollOpen(true)}
             >
               Set up
@@ -204,7 +204,7 @@ function EnrollDialog({
   function handleDownload() {
     if (!recoveryCodes) return;
     const text = [
-      "Doable recovery codes",
+      "Doth recovery codes",
       "",
       "Keep these somewhere safe. Each code can be used once if you lose access to your authenticator app.",
       "",
@@ -237,7 +237,7 @@ function EnrollDialog({
         </DialogHeader>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-lg bg-red-950/50 px-3 py-2.5 text-sm text-red-400">
+          <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-danger">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -262,7 +262,7 @@ function EnrollDialog({
               <Label className="text-xs text-muted-foreground">Or enter this code manually</Label>
               <div className="flex items-center gap-2">
                 <code className="flex-1 truncate rounded-md border border-border bg-secondary px-2.5 py-1.5 font-mono text-xs">
-                  {enroll?.secret ?? "—"}
+                  {enroll?.secret ?? ""}
                 </code>
                 <Button
                   size="sm"
@@ -285,9 +285,8 @@ function EnrollDialog({
               <Button
                 disabled={!enroll}
                 onClick={() => setStep("verify")}
-                className="bg-brand-700 text-white hover:bg-brand-800"
               >
-                I&apos;ve added it — next
+                I&apos;ve added it, next
               </Button>
             </DialogFooter>
           </div>
@@ -313,7 +312,6 @@ function EnrollDialog({
               <Button
                 type="submit"
                 disabled={busy || code.length !== 6}
-                className="bg-brand-700 text-white hover:bg-brand-800"
               >
                 {busy ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
                 Verify
@@ -324,9 +322,9 @@ function EnrollDialog({
 
         {step === "codes" && recoveryCodes && (
           <div className="space-y-4 py-2">
-            <div className="rounded-lg border border-amber-700/40 bg-amber-950/30 p-3 text-xs text-amber-200">
+            <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
               <p className="font-medium">Save these recovery codes now.</p>
-              <p className="mt-1 text-amber-200/80">
+              <p className="mt-1 text-warning/80">
                 Each code can be used once if you lose access to your authenticator. We won&apos;t show them again.
               </p>
             </div>
@@ -356,7 +354,7 @@ function EnrollDialog({
               </Button>
             </div>
             <DialogFooter>
-              <Button onClick={handleFinish} className="bg-brand-700 text-white hover:bg-brand-800">
+              <Button onClick={handleFinish}>
                 Done
               </Button>
             </DialogFooter>
@@ -421,7 +419,7 @@ function DisableDialog({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3 py-2">
           {error && (
-            <div className="flex items-start gap-2 rounded-lg bg-red-950/50 px-3 py-2.5 text-sm text-red-400">
+            <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-danger">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -524,7 +522,7 @@ function RegenerateDialog({
         {!newCodes ? (
           <form onSubmit={handleSubmit} className="space-y-3 py-2">
             {error && (
-              <div className="flex items-start gap-2 rounded-lg bg-red-950/50 px-3 py-2.5 text-sm text-red-400">
+              <div role="alert" className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2.5 text-sm text-danger">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
@@ -554,7 +552,7 @@ function RegenerateDialog({
             </div>
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button type="submit" disabled={busy} className="rounded-lg bg-brand-700 text-white hover:bg-brand-800">
+              <Button type="submit" disabled={busy} className="rounded-lg">
                 {busy ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" /> : null}
                 Generate new codes
               </Button>
@@ -562,8 +560,8 @@ function RegenerateDialog({
           </form>
         ) : (
           <div className="space-y-4 py-2">
-            <div className="rounded-lg border border-amber-700/40 bg-amber-950/30 p-3 text-xs text-amber-200">
-              Save these now — we won&apos;t show them again.
+            <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+              Save these now. We won&apos;t show them again.
             </div>
             <div className="grid grid-cols-2 gap-2 rounded-lg border border-border bg-secondary p-3 font-mono text-xs">
               {newCodes.map((c) => (
@@ -580,7 +578,7 @@ function RegenerateDialog({
               <Copy className="mr-1.5 h-3.5 w-3.5" /> Copy
             </Button>
             <DialogFooter>
-              <Button onClick={handleClose} className="bg-brand-700 text-white hover:bg-brand-800">
+              <Button onClick={handleClose}>
                 Done
               </Button>
             </DialogFooter>

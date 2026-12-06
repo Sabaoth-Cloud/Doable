@@ -361,7 +361,7 @@ export function McpUiResourceCard({ resource, projectId, onResource, onPrompt, i
 
   if (!themedHtml) {
     return (
-      <div className="not-prose w-full rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 shadow-sm dark:border-amber-400/50 dark:bg-amber-950/80 dark:text-amber-200">
+      <div className="not-prose w-full rounded-md border border-warning bg-warning/10 px-3 py-2 text-xs font-medium text-warning shadow-sm">
         MCP UI resource has no HTML payload.
       </div>
     );
@@ -384,7 +384,7 @@ export function McpUiResourceCard({ resource, projectId, onResource, onPrompt, i
         }}
       />
       {error && (
-        <div className="mt-2 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 shadow-sm dark:border-red-400/50 dark:bg-red-950/80 dark:text-red-200">
+        <div className="mt-2 rounded-md border border-danger bg-danger/10 px-3 py-2 text-xs font-medium text-danger shadow-sm">
           {error}
         </div>
       )}

@@ -22,8 +22,7 @@ export function OAuthForm({
   return (
     <div className="space-y-4 py-2">
       <p className="text-sm text-muted-foreground">
-        You&apos;ll be redirected to {itemName} to authorize
-        access. A popup window will open for you to sign in.
+        A {itemName} window opens so you can sign in and allow access.
       </p>
       <DialogFooter>
         <Button variant="outline" onClick={onCancel} disabled={loading}>
@@ -33,7 +32,7 @@ export function OAuthForm({
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              Connecting...
+              Connecting
             </>
           ) : (
             <>
@@ -75,9 +74,10 @@ export function SecretTextForm({
   return (
     <div className="space-y-4 py-2">
       <div className="space-y-2">
-        <label className="text-sm font-medium">API Key</label>
+        <label htmlFor="cf-api-key" className="text-sm font-medium">API key</label>
         <div className="relative">
           <Input
+            id="cf-api-key"
             type={showSecret ? "text" : "password"}
             placeholder="Enter your API key"
             value={apiKey}
@@ -88,17 +88,19 @@ export function SecretTextForm({
           <button
             type="button"
             onClick={() => setShowSecret(!showSecret)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label={showSecret ? "Hide" : "Show"}
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground transition-colors hover:text-foreground"
           >
             {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium">
-          Label <span className="text-muted-foreground font-normal">(optional)</span>
+        <label htmlFor="cf-label" className="text-sm font-medium">
+          Label <span className="font-normal text-muted-foreground">(optional)</span>
         </label>
         <Input
+          id="cf-label"
           type="text"
           placeholder={`My ${itemName} connection`}
           value={displayName}
@@ -109,7 +111,7 @@ export function SecretTextForm({
         <Button variant="outline" onClick={onCancel} disabled={loading}>Cancel</Button>
         <Button onClick={onConnect} disabled={loading || !apiKey.trim()}>
           {loading ? (
-            <><Loader2 className="h-4 w-4 animate-spin mr-2" />Connecting...</>
+            <><Loader2 className="h-4 w-4 animate-spin mr-2" />Connecting</>
           ) : "Connect"}
         </Button>
       </DialogFooter>
@@ -149,15 +151,16 @@ export function BasicAuthForm({
   return (
     <div className="space-y-4 py-2">
       <div className="space-y-2">
-        <label className="text-sm font-medium">Username</label>
-        <Input type="text" placeholder="Enter username" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus />
+        <label htmlFor="cf-username" className="text-sm font-medium">Username</label>
+        <Input id="cf-username" type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} autoFocus />
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium">Password</label>
+        <label htmlFor="cf-password" className="text-sm font-medium">Password</label>
         <div className="relative">
           <Input
+            id="cf-password"
             type={showSecret ? "text" : "password"}
-            placeholder="Enter password"
+            placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="pr-10"
@@ -165,23 +168,24 @@ export function BasicAuthForm({
           <button
             type="button"
             onClick={() => setShowSecret(!showSecret)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors"
+            aria-label={showSecret ? "Hide" : "Show"}
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground transition-colors hover:text-foreground"
           >
             {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium">
-          Label <span className="text-muted-foreground font-normal">(optional)</span>
+        <label htmlFor="cf-label" className="text-sm font-medium">
+          Label <span className="font-normal text-muted-foreground">(optional)</span>
         </label>
-        <Input type="text" placeholder={`My ${itemName} connection`} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
+        <Input id="cf-label" type="text" placeholder={`My ${itemName} connection`} value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
       </div>
       <DialogFooter>
         <Button variant="outline" onClick={onCancel} disabled={loading}>Cancel</Button>
         <Button onClick={onConnect} disabled={loading || !username.trim() || !password.trim()}>
           {loading ? (
-            <><Loader2 className="h-4 w-4 animate-spin mr-2" />Connecting...</>
+            <><Loader2 className="h-4 w-4 animate-spin mr-2" />Connecting</>
           ) : "Connect"}
         </Button>
       </DialogFooter>
@@ -227,7 +231,7 @@ export function CustomAuthForm({
       {fields.length > 0 ? (
         fields.map((field) => (
           <div key={field.name} className="space-y-2">
-            <label className="text-sm font-medium">
+            <label htmlFor={`cf-${field.name}`} className="text-sm font-medium">
               {field.displayName}
               {!field.required && (
                 <span className="text-muted-foreground font-normal ml-1">(optional)</span>
@@ -238,6 +242,7 @@ export function CustomAuthForm({
             )}
             {field.type === "dropdown" && field.options ? (
               <select
+                id={`cf-${field.name}`}
                 value={customFields[field.name] ?? ""}
                 onChange={(e) => setCustomField(field.name, e.target.value)}
                 className={cn(
@@ -246,7 +251,7 @@ export function CustomAuthForm({
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                 )}
               >
-                <option value="">Select...</option>
+                <option value="">Select</option>
                 {field.options.map((opt) => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
@@ -254,8 +259,9 @@ export function CustomAuthForm({
             ) : field.type === "secret" ? (
               <div className="relative">
                 <Input
+                  id={`cf-${field.name}`}
                   type={showSecret ? "text" : "password"}
-                  placeholder={`Enter ${field.displayName.toLowerCase()}`}
+                  placeholder={field.displayName}
                   value={customFields[field.name] ?? ""}
                   onChange={(e) => setCustomField(field.name, e.target.value)}
                   className="pr-10"
@@ -264,15 +270,17 @@ export function CustomAuthForm({
                 <button
                   type="button"
                   onClick={() => setShowSecret(!showSecret)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label={showSecret ? "Hide" : "Show"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground transition-colors hover:text-foreground"
                 >
                   {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             ) : (
               <Input
+                id={`cf-${field.name}`}
                 type="text"
-                placeholder={`Enter ${field.displayName.toLowerCase()}`}
+                placeholder={field.displayName}
                 value={customFields[field.name] ?? ""}
                 onChange={(e) => setCustomField(field.name, e.target.value)}
                 autoFocus={field === fields.find((f) => f.required)}
@@ -282,11 +290,12 @@ export function CustomAuthForm({
         ))
       ) : (
         <div className="space-y-2">
-          <label className="text-sm font-medium">Authentication Token</label>
+          <label htmlFor="cf-token" className="text-sm font-medium">Access token</label>
           <div className="relative">
             <Input
+              id="cf-token"
               type={showSecret ? "text" : "password"}
-              placeholder="Enter your authentication token"
+              placeholder="Paste your access token"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               className="pr-10"
@@ -295,7 +304,8 @@ export function CustomAuthForm({
             <button
               type="button"
               onClick={() => setShowSecret(!showSecret)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label={showSecret ? "Hide" : "Show"}
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground transition-colors hover:text-foreground"
             >
               {showSecret ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -304,10 +314,11 @@ export function CustomAuthForm({
       )}
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">
-          Label <span className="text-muted-foreground font-normal">(optional)</span>
+        <label htmlFor="cf-label" className="text-sm font-medium">
+          Label <span className="font-normal text-muted-foreground">(optional)</span>
         </label>
         <Input
+          id="cf-label"
           type="text"
           placeholder={`My ${item.displayName} connection`}
           value={displayName}
@@ -318,7 +329,7 @@ export function CustomAuthForm({
         <Button variant="outline" onClick={onCancel} disabled={loading}>Cancel</Button>
         <Button onClick={onConnect} disabled={loading || !isValid}>
           {loading ? (
-            <><Loader2 className="h-4 w-4 animate-spin mr-2" />Connecting...</>
+            <><Loader2 className="h-4 w-4 animate-spin mr-2" />Connecting</>
           ) : "Connect"}
         </Button>
       </DialogFooter>

@@ -18,7 +18,7 @@ const PANES: { id: Pane; label: string }[] = [
   { id: "rows", label: "Rows" },
   { id: "queries", label: "Queries" },
   { id: "migrations", label: "Migrations" },
-  { id: "danger", label: "Danger Zone" },
+  { id: "danger", label: "Danger zone" },
 ];
 
 interface DatabaseTabProps {
@@ -49,8 +49,8 @@ export function DatabaseTab({ projectId }: DatabaseTabProps) {
       {/* Sub-pane navigation */}
       <nav
         role="tablist"
-        aria-label="Database panes"
-        className="flex gap-1 overflow-x-auto rounded-lg border bg-muted/30 p-1"
+        aria-label="Database sections"
+        className="flex gap-1 overflow-x-auto rounded-lg border border-border bg-muted/30 p-1"
       >
         {PANES.map((pane) => (
           <button

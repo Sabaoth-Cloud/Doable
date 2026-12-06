@@ -34,7 +34,7 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
         setError(null);
         setSelectedName((cur) => cur ?? s.tables[0]?.name ?? null);
       })
-      .catch((err) => setError(err instanceof Error ? err.message : "Failed to load schema"))
+      .catch((err) => setError(err instanceof Error ? err.message : "Couldn't load the schema."))
       .finally(() => setLoading(false));
   }, [client]);
 
@@ -47,7 +47,7 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
       await enableRls(projectId, table);
       loadSchema();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to enable row-level security");
+      setError(err instanceof Error ? err.message : "Couldn't turn on row-level security.");
     } finally {
       setRlsBusy(null);
     }
@@ -64,7 +64,7 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
   if (tokenError ?? error) {
     return (
       <SectionCard title="Schema">
-        <p className="text-sm text-destructive">{tokenError ?? error}</p>
+        <p role="alert" className="text-sm text-danger">{tokenError ?? error}</p>
       </SectionCard>
     );
   }
@@ -83,9 +83,9 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
 
   return (
     <SectionCard title="Schema" description="Tables, columns, indexes, and row-level security.">
-      <div className="flex gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row">
         {/* Table list */}
-        <div className="w-52 shrink-0 space-y-1 border-r pr-4">
+        <div className="space-y-1 border-b border-border pb-4 sm:w-52 sm:shrink-0 sm:border-b-0 sm:border-r sm:pb-0 sm:pr-4">
           {tables.map((t) => {
             const open = expandedTables.has(t.name);
             return (
@@ -99,15 +99,16 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
                     return next;
                   });
                 }}
-                className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors ${
+                aria-pressed={selectedName === t.name}
+                className={`flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm text-foreground transition-colors ${
                   selectedName === t.name ? "bg-muted font-medium" : "hover:bg-muted/50"
                 }`}
               >
                 {open ? <ChevronDown className="h-3 w-3 shrink-0" /> : <ChevronRight className="h-3 w-3 shrink-0" />}
                 {/* RLS status at a glance */}
                 {t.rls_enabled
-                  ? <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-green-500" aria-label="RLS enabled" />
-                  : <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-label="RLS off" />}
+                  ? <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-success" aria-label="RLS on" />
+                  : <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-warning" aria-label="RLS off" />}
                 <span className="truncate">{t.name}</span>
                 <span className="ml-auto text-xs text-muted-foreground">{t.rowCount}</span>
               </button>
@@ -119,14 +120,14 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
         {selected && (
           <div className="flex-1 min-w-0 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-sm font-semibold">{selected.name}</h3>
+              <h3 className="break-all text-sm font-semibold text-foreground">{selected.name}</h3>
               {/* RLS status badge */}
               {selected.rls_enabled ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-green-500/15 px-2 py-0.5 text-[11px] font-medium text-green-600 dark:text-green-400">
-                  <ShieldCheck className="h-3 w-3" /> RLS enabled
+                <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-medium text-success">
+                  <ShieldCheck className="h-3 w-3" /> RLS on
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                <span className="inline-flex items-center gap-1 rounded-full bg-warning/15 px-2 py-0.5 text-[11px] font-medium text-warning">
                   <ShieldAlert className="h-3 w-3" /> RLS off
                 </span>
               )}
@@ -135,14 +136,14 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
                   <button
                     onClick={() => void doEnableRls(selected.name)}
                     disabled={rlsBusy === selected.name}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-green-500/40 px-2.5 py-1 text-xs font-medium text-green-600 transition-colors hover:bg-green-500/10 disabled:opacity-50 dark:text-green-400"
+                    className="inline-flex items-center gap-1.5 rounded-md border border-success/40 px-2.5 py-1 text-xs font-medium text-success transition-colors hover:bg-success/10 disabled:opacity-50"
                   >
                     {rlsBusy === selected.name && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                    <ShieldCheck className="h-3.5 w-3.5" /> Enable RLS
+                    <ShieldCheck className="h-3.5 w-3.5" /> Turn on RLS
                   </button>
                 ) : (
                   <span className="text-[11px] text-muted-foreground">
-                    add a created_by / owner_id column to enable RLS
+                    Add a created_by or owner_id column to turn on RLS.
                   </span>
                 )
               )}
@@ -151,9 +152,10 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
             {/* Columns */}
             <div>
               <p className="mb-1 text-xs font-medium text-muted-foreground uppercase tracking-wide">Columns</p>
-              <table className="w-full text-xs">
+              <div className="overflow-x-auto">
+              <table className="w-full text-xs text-foreground">
                 <thead>
-                  <tr className="border-b text-muted-foreground">
+                  <tr className="border-b border-border text-muted-foreground">
                     <th className="pb-1 text-left font-medium">Name</th>
                     <th className="pb-1 text-left font-medium">Type</th>
                     <th className="pb-1 text-left font-medium">Flags</th>
@@ -162,8 +164,8 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
                 <tbody>
                   {selected.columns.map((col) => (
                     <tr key={col.name} className="border-b border-muted/40">
-                      <td className="py-1 font-mono">{col.name}</td>
-                      <td className="py-1 text-muted-foreground">{col.type}</td>
+                      <td className="py-1 pr-3 font-mono">{col.name}</td>
+                      <td className="py-1 pr-3 text-muted-foreground">{col.type}</td>
                       <td className="py-1 space-x-1">
                         {!col.nullable && <span className="rounded bg-muted px-1">NOT NULL</span>}
                       </td>
@@ -171,6 +173,7 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
 
             {/* Indexes */}
@@ -184,7 +187,7 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
                     const name = indexdef.match(/INDEX (\w+)/i)?.[1] ?? indexdef;
                     const unique = /UNIQUE INDEX/i.test(indexdef);
                     return (
-                      <li key={indexdef} className="flex items-center gap-2 text-xs">
+                      <li key={indexdef} className="flex min-w-0 items-center gap-2 text-xs text-foreground">
                         <span className="font-mono">{name}</span>
                         {unique && <span className="rounded bg-muted px-1 text-muted-foreground">UNIQUE</span>}
                       </li>
@@ -201,13 +204,13 @@ export function SchemaPane({ projectId, tokenState }: SchemaPaneProps) {
               </p>
               {selected.policies.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
-                  No policies — {selected.rls_enabled ? "RLS is on but no policy grants access (rows are hidden)." : "this table is not row-level-secured."}
+                  {selected.rls_enabled ? "No policies. RLS is on, so every row stays hidden until a policy allows access." : "No policies. This table has no row-level security."}
                 </p>
               ) : (
                 <ul className="space-y-0.5">
                   {selected.policies.map((pol) => (
-                    <li key={pol.name} className="flex items-center gap-2 text-xs">
-                      <span className="h-2 w-2 rounded-full bg-green-500 shrink-0" />
+                    <li key={pol.name} className="flex min-w-0 items-center gap-2 text-xs text-foreground">
+                      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-success" />
                       <span className="font-mono">{pol.name}</span>
                       <span className="text-muted-foreground">{pol.command}</span>
                     </li>
