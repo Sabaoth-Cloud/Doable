@@ -30,7 +30,7 @@ export async function notifySlack(channel: string, text: string) {
 ```
 
 The client component imports `notifySlack` and calls it. The Slack token never
-leaves the Doable API server.
+leaves the Doth API server.
 
 ## Pattern 2 — Server Components (data fetching)
 
@@ -97,7 +97,7 @@ export async function POST(req: Request) {
 ## Auth — handled automatically
 
 - **Server-side** (`createServerClient()`): Uses `DOABLE_PROJECT_KEY` env var (auto-provisioned)
-- **Client-side** (`useIntegration()`): Token arrives via postMessage from Doable editor in preview,
+- **Client-side** (`useIntegration()`): Token arrives via postMessage from Doth editor in preview,
   or uses `NEXT_PUBLIC_DOABLE_PROJECT_KEY` when deployed
 
 ## Response shape

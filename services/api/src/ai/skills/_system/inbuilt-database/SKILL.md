@@ -5,7 +5,7 @@ description: "Built-in per-project PGlite database — no external DB needed. Tr
 
 # Inbuilt Database
 
-Every Doable project has a built-in PGlite (PostgreSQL-compatible) database that is per-project and isolated. You do **not** need Supabase, localStorage, an external API, or any third-party database service — the database is already there.
+Every Doth project has a built-in PGlite (PostgreSQL-compatible) database that is per-project and isolated. You do **not** need Supabase, localStorage, an external API, or any third-party database service — the database is already there.
 
 ## Core rules
 

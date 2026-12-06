@@ -141,7 +141,7 @@ Example: Connector "HPCA MCP" + Tool "get_user_info" → `mcp_hpca_mcp_get_user_
 ## Auth — Handled Automatically
 
 Same as integrations:
-- **In preview**: Token arrives via postMessage from the Doable editor
+- **In preview**: Token arrives via postMessage from the Doth editor
 - **When deployed**: Uses `VITE_DOABLE_PROJECT_KEY` env var
 
 ## Rules

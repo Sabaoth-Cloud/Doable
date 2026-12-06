@@ -10,9 +10,9 @@
  * `app-db-prompt.ts:buildAppDbContext`).
  */
 
-export const APP_AI_PROMPT_BLOCK: string = `## Doable AI (runtime chat + embeddings)
+export const APP_AI_PROMPT_BLOCK: string = `## Doth AI (runtime chat + embeddings)
 
-**Doable AI.** This project can call Doable's configured AI model from
+**Doth AI.** This project can call Doth's configured AI model from
 the browser via the pre-linked \`@doable/ai\` package
 (\`import { ai } from "@doable/ai"\`). The provider API key never leaves the
 server — the SDK only ever holds a fenced, project-scoped token. **🚫 NEVER
@@ -130,8 +130,8 @@ for (const t of tail.thinking) thinking.push(t);
 render(visible, thinking);
 \`\`\`
 
-The Doable project owner can flip thinking visibility (\`auto\` /
-\`always-show\` / \`hide\`) from the **Doable AI** tab of Project
+The project owner can flip thinking visibility (\`auto\` /
+\`always-show\` / \`hide\`) from the **AI** tab of Project
 Settings; \`hide\` is enforced server-side so you don't have to
 special-case it in the app, but \`auto\` is the default and you SHOULD
 ship the disclosure component above so users still see them on demand.`;
