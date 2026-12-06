@@ -125,7 +125,7 @@ export function workspaceQueries(sql: postgres.Sql) {
       id: string,
       data: Partial<{
         name: string;
-        description: string;
+        description: string | null;
         avatarUrl: string;
         plan: WorkspacePlan;
       }>
