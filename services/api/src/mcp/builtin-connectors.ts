@@ -88,17 +88,6 @@ export const BUILTIN_MCP_APPS: BuiltinMcpApp[] = [
       + "mcp-servers/pdf-builder.",
     entrypoint: path.join(MCP_SERVERS_DIR, "pdf-builder", "index.mjs"),
   },
-  {
-    id: "notebooklm@1",
-    name: "NotebookLM",
-    description:
-      "Built-in MCP App. Summarizes YouTube videos, answers questions about notebook "
-      + "content, lists sources, and generates visual infographics — all powered by "
-      + "Google NotebookLM. Requires the NotebookLM Chrome extension to be installed "
-      + "and synced. See mcp-servers/notebooklm for setup instructions.",
-    entrypoint: path.join(MCP_SERVERS_DIR, "notebooklm", "server", "dist", "server.js"),
-    extraArgs: ["--stdio"],
-  },
 ];
 
 const connectors = connectorQueries(sql);

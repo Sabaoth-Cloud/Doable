@@ -1,12 +1,10 @@
 /**
  * User-input registry — the blocking "ask the user and WAIT" primitive.
  *
- * Some tools (notably the NotebookLM MCP server) reach a fork that genuinely
- * needs a human decision — e.g. "this video is in 2 notebooks, which one?" or
- * "an infographic already exists, reuse or regenerate?". A plain text
- * instruction telling the model to "stop and ask" is advisory only: models
- * re-call the tool and auto-answer their own question. See the notebooklm
- * disambiguation memory for the history.
+ * Some MCP tools reach a fork that genuinely needs a human decision (e.g.
+ * "a result already exists, reuse or regenerate?"). A plain text instruction
+ * telling the model to "stop and ask" is advisory only: models re-call the
+ * tool and auto-answer their own question.
  *
  * This registry lets a tool handler PAUSE its own turn until a real answer
  * arrives from the UI. Because the Copilot SDK awaits tool handlers before the
@@ -56,9 +54,8 @@ interface PendingEntry {
   /**
    * All callers awaiting this decision. Multiple concurrent tool calls that ask
    * the SAME question (same dedupeKey) share one entry / one card, so a single
-   * user answer resolves all of them. This is the common case: asking for a
-   * summary AND an infographic of the same video makes both tools independently
-   * hit the same "which notebook?" fork.
+   * user answer resolves all of them, e.g. two tools on the same input hitting
+   * the same disambiguation fork.
    */
   waiters: ((result: UserInputResult) => void)[];
   projectId: string;

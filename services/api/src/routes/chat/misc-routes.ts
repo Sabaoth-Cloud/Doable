@@ -17,8 +17,7 @@ import { resolveUserInput } from "./user-input-registry.js";
 
 export function registerMiscRoutes(app: Hono<AuthEnv>) {
   // ─── POST /projects/:id/chat/user-input ──
-  // Answer a blocking "ask the user" prompt raised by a tool mid-turn (e.g.
-  // the NotebookLM duplicate-notebook / infographic-reuse forks). Resolves the
+  // Answer a blocking "ask the user" prompt raised by a tool mid-turn. Resolves the
   // paused tool handler so the SAME streaming turn continues — this is NOT a
   // new chat message. authMiddleware for /projects/:id/chat/* is applied in
   // the chat index router.

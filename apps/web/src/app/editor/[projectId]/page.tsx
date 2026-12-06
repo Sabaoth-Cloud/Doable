@@ -694,8 +694,7 @@ async function streamChat(
             }
           }
 
-          // Blocking "ask the user" prompt from a paused tool (e.g. NotebookLM
-          // duplicate-notebook / infographic-reuse fork). Surfaces a choice card.
+          // Blocking "ask the user" prompt from a paused tool. Surfaces a choice card.
           if (parsed.type === "user_input_request" && onUserInputRequest) {
             const d = parsed.data as Record<string, unknown> | undefined;
             const requestId = d?.requestId as string | undefined;
@@ -864,9 +863,8 @@ async function streamChat(
 // reading from the live reader. Uses the same callback interface as
 // streamChat so the editor state machine works identically.
 
-// Blocking "ask the user and WAIT" prompt raised by a tool mid-turn (e.g. the
-// NotebookLM duplicate-notebook / infographic-reuse fork). Surfaced as a choice
-// card; answered via POST /projects/:id/chat/user-input which resumes the
+// Blocking "ask the user and WAIT" prompt raised by a tool mid-turn. Surfaced
+// as a choice card; answered via POST /projects/:id/chat/user-input which resumes the
 // paused tool in the SAME streaming turn.
 interface UserInputRequestPayload {
   requestId: string;
@@ -1819,8 +1817,7 @@ function EditorPageInner() {
   const [planPhase, setPlanPhase] = useState<"idle" | "clarifying" | "planning" | "reviewing" | "building">("idle");
   const [pendingQuestions, setPendingQuestions] = useState<ClarificationQuestion[] | null>(null);
 
-  // Blocking "ask the user" prompt raised by a paused tool (NotebookLM
-  // duplicate-notebook / infographic-reuse fork). Rendered as a choice card.
+  // Blocking "ask the user" prompt raised by a paused tool, rendered as a choice card.
   const [pendingUserInput, setPendingUserInput] = useState<UserInputRequestPayload | null>(null);
 
   // Pending third-party integration connect request (e.g. ElevenLabs), set by
@@ -7445,8 +7442,7 @@ function EditorPageInner() {
     <ChatPopout currentUserId={authUser?.id ?? ""} />
     <ChatMessageToasts />
     <CollabPreviewSync iframeRef={iframeRef} />
-    {/* Blocking "ask the user" prompt from a paused tool (NotebookLM
-        duplicate-notebook / infographic-reuse fork). Floats above the chat
+    {/* Blocking "ask the user" prompt from a paused tool. Floats above the chat
         input so the choice is unmissable; answering resumes the paused turn. */}
     {pendingUserInput && resolvedProjectId && (
       <div className="fixed inset-x-0 bottom-28 z-[60] flex justify-center px-4 pointer-events-none">
@@ -7459,8 +7455,7 @@ function EditorPageInner() {
             choices={pendingUserInput.choices}
             allowFreeform={pendingUserInput.allowFreeform}
             onAnswered={() =>
-              // Clear only if a newer prompt (e.g. the infographic's follow-up
-              // reuse/regenerate ask) hasn't already replaced this one.
+              // Clear only if a newer prompt hasn't already replaced this one.
               setPendingUserInput((cur) =>
                 cur?.requestId === pendingUserInput.requestId ? null : cur,
               )

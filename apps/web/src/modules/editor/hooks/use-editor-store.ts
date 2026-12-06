@@ -105,8 +105,7 @@ export interface ChatMessage {
     answer?: string;
   };
   /**
-   * Blocking "ask the user" prompt raised by a tool mid-turn (e.g. NotebookLM
-   * duplicate-notebook / infographic-reuse fork). Unlike clarificationQuestion,
+   * Blocking "ask the user" prompt raised by a tool mid-turn. Unlike clarificationQuestion,
    * answering does NOT start a new turn — it POSTs to /chat/user-input to
    * resume the paused tool in the SAME streaming turn.
    */
@@ -168,8 +167,6 @@ interface EditorState {
   previewUrl: string;
   previewLoading: boolean;
   toolResultVersion: number;
-  /** NotebookLM result card that overlays the preview pane (null = hidden). */
-  notebooklmPreview: { html: string; toolName?: string } | null;
 
   // Sidebar
   activeSidebarTab: "pages" | "files" | "history" | "knowledge" | "skills";
@@ -221,8 +218,6 @@ interface EditorState {
   setPreviewUrl: (url: string) => void;
   setPreviewLoading: (loading: boolean) => void;
   bumpToolResultVersion: () => void;
-  setNotebooklmPreview: (preview: { html: string; toolName?: string } | null) => void;
-  clearNotebooklmPreview: () => void;
 
   // Actions - Sidebar
   setActiveSidebarTab: (tab: EditorState["activeSidebarTab"]) => void;
@@ -252,7 +247,6 @@ export const useEditorStore = create<EditorState>()(
       previewUrl: "",
       previewLoading: false,
       toolResultVersion: 0,
-      notebooklmPreview: null,
       activeSidebarTab: "files",
 
       // Project
@@ -402,8 +396,6 @@ export const useEditorStore = create<EditorState>()(
       setPreviewUrl: (url) => set({ previewUrl: url }),
       setPreviewLoading: (loading) => set({ previewLoading: loading }),
       bumpToolResultVersion: () => set((s) => ({ toolResultVersion: s.toolResultVersion + 1 })),
-      setNotebooklmPreview: (preview) => set({ notebooklmPreview: preview }),
-      clearNotebooklmPreview: () => set({ notebooklmPreview: null }),
 
       // Sidebar
       setActiveSidebarTab: (tab) => set({ activeSidebarTab: tab }),
