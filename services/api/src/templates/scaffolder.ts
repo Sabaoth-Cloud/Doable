@@ -178,7 +178,7 @@ async function writeCodeFiles(
 
     // Replace placeholder project name if provided
     if (projectName) {
-      content = content.replace(/doable-project/g, slugify(projectName));
+      content = content.replace(/doth-project/g, slugify(projectName));
     }
 
     await sql`

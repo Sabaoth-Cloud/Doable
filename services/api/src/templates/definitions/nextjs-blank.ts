@@ -15,7 +15,7 @@ import type { TemplateDefinition } from "../registry.js";
 
 const PACKAGE_JSON = JSON.stringify(
   {
-    name: "doable-nextjs-project",
+    name: "doth-nextjs-project",
     version: "0.1.0",
     private: true,
     scripts: {
@@ -46,7 +46,7 @@ const NEXT_CONFIG_TS = `import type { NextConfig } from "next";
 import path from "path";
 
 /**
- * Next.js config. Doable threads its preview base path via the
+ * Next.js config. Doth threads its preview base path via the
  * DOABLE_BASE_PATH env var; surface it as basePath so links resolve
  * correctly under /preview/{projectId}/. In production the runtime
  * supervisor (PRD 06) hosts this app at the project's root subdomain
@@ -138,8 +138,8 @@ const APP_LAYOUT = `import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Doable App",
-  description: "Built with Next.js on Doable",
+  title: "My App",
+  description: "Built with Doth",
 };
 
 export default function RootLayout({
@@ -149,7 +149,7 @@ export default function RootLayout({
 }) {
   return (
     // suppressHydrationWarning is REQUIRED on both <html> and <body>:
-    // the Doable preview proxy injects scripts (storage namespace, error
+    // the Doth preview proxy injects scripts (storage namespace, error
     // capture, visual-edit bridge, analytics) into <head> AND <body> on
     // the way out, so the served HTML doesn't match what React's server
     // bundle produced. Without these props, React logs a hydration error
@@ -179,15 +179,14 @@ const phrases = [
   "From zero to wow.",
 ];
 
-function DoableLogo({ className = "" }: { className?: string }) {
+function DothMark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 40" fill="none" className={className}>
-      <rect width="40" height="40" rx="10" className="fill-[#F97316]">
-        <animate attributeName="rx" values="10;14;10" dur="3s" repeatCount="indefinite" />
-      </rect>
-      <text x="50%" y="54%" dominantBaseline="middle" textAnchor="middle" className="fill-white" style={{ fontSize: "22px", fontWeight: 700, fontFamily: "system-ui" }}>
-        D
-      </text>
+    <svg viewBox="0 0 36 36" fill="none" aria-hidden="true" className={className}>
+      <rect width="36" height="36" rx="9" fill="#043927" />
+      <path d="M11 9H19.5C24.2 9 28 12.8 28 17.5V18.5C28 23.2 24.2 27 19.5 27H11V9Z" stroke="#F4F2EC" strokeWidth="2.6" />
+      <circle cx="17.5" cy="18" r="3" fill="#C8F542">
+        <animate attributeName="r" values="3;3.8;3" dur="3s" repeatCount="indefinite" />
+      </circle>
     </svg>
   );
 }
@@ -211,14 +210,14 @@ export default function Home() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-neutral-50 via-stone-100 to-white dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
       <div className="text-center space-y-6">
         <div className="flex justify-center">
-          <DoableLogo className="w-16 h-16 drop-shadow-lg" />
+          <DothMark className="w-16 h-16 drop-shadow-lg" />
         </div>
         <div className="space-y-2">
           <h1 className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-white">
-            Doable
+            Doth
           </h1>
           <p
-            className="text-lg text-[#F97316] font-medium transition-opacity duration-400"
+            className="text-lg text-[#043927] dark:text-[#4ADE80] font-medium transition-opacity duration-400"
             style={{ opacity, transitionDuration: "400ms" }}
           >
             {phrases[phraseIndex]}
@@ -230,7 +229,7 @@ export default function Home() {
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="w-1.5 h-1.5 rounded-full bg-[#F97316]"
+                className="w-1.5 h-1.5 rounded-full bg-[#10B981]"
                 style={{
                   animation: \`pulse-dot 1.4s ease-in-out \${i * 0.2}s infinite\`,
                 }}
