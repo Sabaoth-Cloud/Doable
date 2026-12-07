@@ -238,6 +238,7 @@ export function createUsageCollector(ctx: UsageCollectorContext) {
   };
 
   const pendingWrites: Promise<void>[] = [];
+  let onCost: ((totalUsd: number) => void) | null = null;
 
   /**
    * Handle a raw SDK event. Only processes usage-related event types;
@@ -298,6 +299,7 @@ export function createUsageCollector(ctx: UsageCollectorContext) {
           : toNum(data.cost ?? data.estimatedCost ?? 0);
 
         accumulatedUsage.estimatedCostUsd += costUsd;
+        onCost?.(accumulatedUsage.estimatedCostUsd);
 
         // Insert per-request usage log
         await sql`
@@ -347,6 +349,11 @@ export function createUsageCollector(ctx: UsageCollectorContext) {
      */
     setSessionId(id: string): void {
       ctx.sessionId = id;
+    },
+
+    /** Called with the running total each time a model call's cost is known. */
+    setOnCost(fn: (totalUsd: number) => void): void {
+      onCost = fn;
     },
 
     /**

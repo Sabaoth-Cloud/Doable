@@ -9,6 +9,8 @@ export interface ChatStreamState {
   assistantContent: string;
   assistantThinking: string;
   hadToolCalls: boolean;
+  /** The balance ran out mid-turn and the turn was stopped. */
+  creditsExhausted: boolean;
   sawToolDelta: boolean;
   versionSha: string | undefined;
   pendingToolNames: string[];
@@ -59,6 +61,7 @@ export function createInitialState(): ChatStreamState {
     assistantContent: "",
     assistantThinking: "",
     hadToolCalls: false,
+    creditsExhausted: false,
     sawToolDelta: false,
     versionSha: undefined,
     pendingToolNames: [],

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { sql, closeDb } from "../db/index.js";
 import {
   TURN_RESERVATION_CREDITS,
+  extendTurnHold,
   reserveTurnCredits,
   settleTurnCredits,
   splitRefund,
@@ -99,6 +100,48 @@ test("a turn that did no work returns the whole hold and logs nothing", { skip: 
     assert.equal(await settleTurnCredits(hold, 0, { actionType: "chat_message" }), 0);
     assert.deepEqual(await f.balance(), { daily: 0, monthly: 0, rollover: 0 });
     assert.deepEqual(await f.logged(), []);
+  } finally {
+    await f.cleanup();
+  }
+});
+
+test("a growing turn tops up its hold with headroom and refunds the unused part", { skip: SKIP_DB }, async () => {
+  const f = await fixture(50, 0, 0);
+  try {
+    const hold = await reserveTurnCredits(f.userId, f.workspaceId);
+    assert.equal(await extendTurnHold(hold, 15), true);
+    assert.equal(hold.reserved, 15 + TURN_RESERVATION_CREDITS);
+    assert.equal(await extendTurnHold(hold, 20), true, "still covered, no new hold");
+    assert.equal(hold.reserved, 15 + TURN_RESERVATION_CREDITS);
+    assert.equal(await settleTurnCredits(hold, 17, { actionType: "chat_message" }), 17);
+    assert.deepEqual(await f.balance(), { daily: 17, monthly: 0, rollover: 0 });
+    assert.deepEqual(await f.logged(), [17]);
+  } finally {
+    await f.cleanup();
+  }
+});
+
+test("a turn stops when the balance cannot cover its cost, and is charged what was left", { skip: SKIP_DB }, async () => {
+  const f = await fixture(12, 0, 0);
+  try {
+    const hold = await reserveTurnCredits(f.userId, f.workspaceId);
+    assert.equal(await extendTurnHold(hold, 20), false);
+    assert.equal(hold.reserved, 12);
+    assert.equal(await settleTurnCredits(hold, 20, { actionType: "chat_message" }), 12);
+    assert.deepEqual(await f.balance(), { daily: 12, monthly: 0, rollover: 0 });
+  } finally {
+    await f.cleanup();
+  }
+});
+
+test("parallel turns cannot both grow past the balance", { skip: SKIP_DB }, async () => {
+  const f = await fixture(25, 0, 0);
+  try {
+    const a = await reserveTurnCredits(f.userId, f.workspaceId);
+    const b = await reserveTurnCredits(f.userId, f.workspaceId);
+    const ok = await Promise.all([extendTurnHold(a, 15), extendTurnHold(b, 15)]);
+    assert.deepEqual(ok.sort(), [false, true]);
+    assert.equal(a.reserved + b.reserved, 25);
   } finally {
     await f.cleanup();
   }

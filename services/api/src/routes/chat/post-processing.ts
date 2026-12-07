@@ -35,7 +35,7 @@ export async function handleAutoFixPreview(
     const MAX_FIX_ATTEMPTS = 3;
     let fixedSuccessfully = false;
 
-    for (let attempt = 0; attempt < MAX_FIX_ATTEMPTS; attempt++) {
+    for (let attempt = 0; attempt < MAX_FIX_ATTEMPTS && !state.creditsExhausted; attempt++) {
       await stream.writeSSE({
         data: JSON.stringify({ type: "status", data: { phase: "checking", message: "Checking preview for errors..." } }),
       });

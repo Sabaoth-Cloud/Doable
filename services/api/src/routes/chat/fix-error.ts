@@ -24,7 +24,7 @@ import { chatAccessError } from "./access.js";
 import { creditQueries } from "@doable/db/queries/credits";
 import { createUsageCollector } from "../../ai/usage-collector.js";
 import { creditsForCost } from "../../lib/credit-pricing.js";
-import { NO_RESERVATION_BUCKETS, reserveTurnCredits, settleTurnCredits, type TurnReservation } from "../../lib/credit-reservation.js";
+import { NO_RESERVATION_BUCKETS, extendTurnHold, reserveTurnCredits, settleTurnCredits, type TurnReservation } from "../../lib/credit-reservation.js";
 
 const fixErrorSchema = z.object({
   error: z.string().min(1).max(16_000),
@@ -134,7 +134,25 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
 
       return streamSSE(c, async (stream) => {
         let hadToolCalls = false;
-        let fixCredits = 0;
+        let fixRan = false;
+        let creditsExhausted = false;
+        let holdQueue = Promise.resolve();
+        usage.setOnCost((totalUsd) => {
+          holdQueue = holdQueue.then(async () => {
+            if (creditsExhausted) return;
+            try {
+              if (await extendTurnHold(reservation, creditsForCost(totalUsd))) return;
+            } catch (err) {
+              console.warn("[Chat] fix-error credit hold top-up failed:", err instanceof Error ? err.message : err);
+              return;
+            }
+            creditsExhausted = true;
+            await stream.writeSSE({
+              data: JSON.stringify({ type: "error", data: "You've run out of credits, so this fix was stopped. Add credits to continue." }),
+            }).catch(() => {});
+            await engine.abortSession(sessionId).catch(() => {});
+          });
+        });
 
         try {
           const fixMessage =
@@ -174,7 +192,7 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
             }
           });
 
-          fixCredits = creditsForCost(usage.getAccumulatedUsage().estimatedCostUsd);
+          fixRan = true;
 
           await stream.writeSSE({
             data: JSON.stringify({ type: "status", data: { phase: "verifying", message: "Verifying the fix..." } }),
@@ -214,8 +232,10 @@ export function registerFixErrorRoute(app: Hono<AuthEnv>) {
         // A failed fix charges nothing and returns the hold.
         try {
           await usage.flush();
+          usage.setOnCost(() => {});
+          await holdQueue;
           const totals = usage.getAccumulatedUsage();
-          await settleTurnCredits(reservation, fixCredits, {
+          await settleTurnCredits(reservation, fixRan ? creditsForCost(totals.estimatedCostUsd) : 0, {
             actionType: "ai_fix",
             projectId,
             promptTokens: totals.promptTokens,
