@@ -29,7 +29,7 @@ import { TodoList } from "@/components/todo-list";
 import { TodoFilters } from "@/components/todo-filters";
 import type { Todo, TodoFilter, Priority } from "@/types";
 
-const STORAGE_KEY = "doable-todos";
+const STORAGE_KEY = "doth-todos";
 
 function loadTodos(): Todo[] {
   try {
