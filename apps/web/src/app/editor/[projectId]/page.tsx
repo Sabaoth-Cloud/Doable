@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback, useEffect, memo, Suspense } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
-import { getStoredTokens, apiFetch, apiUpdateProject, apiDeleteProject, apiDuplicateProject, apiGetProject, apiGetEffectiveAiConfig, apiRecordProjectView, apiListAiProviders, apiGetShareStats, apiListCollaborators, apiRemoveCollaborator, type ApiEffectiveAiConfig, type ApiAiProvider, type ApiCollaborator } from "@/lib/api";
+import { getStoredTokens, apiFetch, apiUpdateProject, apiDeleteProject, apiDuplicateProject, apiGetProject, apiGetEffectiveAiConfig, apiRecordProjectView, apiListAiProviders, apiGetShareStats, apiListCollaborators, apiRemoveCollaborator, apiListWorkspaces, type ApiWorkspace, type ApiEffectiveAiConfig, type ApiAiProvider, type ApiCollaborator } from "@/lib/api";
 import { consumeBridge, hasBridge, type BridgeSSEEvent } from "@/lib/prompt-bridge";
 import { cn } from "@/lib/utils";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
@@ -1778,6 +1778,8 @@ function EditorPageInner() {
 
   // ─── Workspace / AI enforcement state ────────────────────
   const [workspaceId, setWorkspaceId] = useState<string | null>(null);
+  // Null for collaborators outside the project's workspace: they get no billing entry.
+  const [billingWorkspace, setBillingWorkspace] = useState<ApiWorkspace | null>(null);
   const [effectiveAiConfig, setEffectiveAiConfig] = useState<ApiEffectiveAiConfig | null>(null);
 
   // ─── File tree state ──────────────────────────────────────
@@ -2174,6 +2176,13 @@ function EditorPageInner() {
       .then((res) => setCollaborators(res.data))
       .catch(() => setCollaborators([]));
   }, [shareDialogOpen, resolvedProjectId]);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    apiListWorkspaces()
+      .then(({ data }) => setBillingWorkspace(data.find((w) => w.id === workspaceId) ?? null))
+      .catch(() => setBillingWorkspace(null));
+  }, [workspaceId]);
 
   // ─── Fetch effective AI config for enforcement + user prefs ─
   useEffect(() => {
@@ -5448,13 +5457,22 @@ function EditorPageInner() {
             onClearError={() => github.clearError()}
           />
           </div>
-          {/* Upgrade */}
-          <button
-            onClick={() => router.push("/billing")}
-            className="hidden h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-sm text-foreground transition-colors hover:bg-accent md:flex"
-          >
-            <Crown aria-hidden className="h-4 w-4 text-muted-foreground" />Upgrade
-          </button>
+          {billingWorkspace && (
+            <button
+              onClick={() => {
+                // Billing opens the active workspace, so point it at this project's.
+                localStorage.setItem("doth_active_workspace_id", billingWorkspace.id);
+                router.push("/billing");
+              }}
+              className="hidden h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-sm text-foreground transition-colors hover:bg-accent md:flex"
+            >
+              {billingWorkspace.plan === "free" && (billingWorkspace.userRole === "owner" || billingWorkspace.userRole === "admin") ? (
+                <><Crown aria-hidden className="h-4 w-4 text-muted-foreground" />Upgrade</>
+              ) : (
+                <><Plus aria-hidden className="h-4 w-4 text-muted-foreground" />Add credits</>
+              )}
+            </button>
+          )}
           {/* Deploy */}
           <button
             onClick={() => {
